@@ -55,6 +55,9 @@ class PortionNutritionPreview {
     required this.carbsGrams,
     required this.fatsGrams,
     required this.fiberGrams,
+    this.sodiumMg = 0.0,
+    this.sugarGrams = 0.0,
+    this.saturatedFatGrams = 0.0,
   });
 
   final double totalGrams;
@@ -63,6 +66,9 @@ class PortionNutritionPreview {
   final double carbsGrams;
   final double fatsGrams;
   final double fiberGrams;
+  final double sodiumMg;
+  final double sugarGrams;
+  final double saturatedFatGrams;
 }
 
 /// Nutritional values normalized strictly per 100 g for Drift storage.
@@ -73,6 +79,9 @@ class NormalizedNutrition {
     required this.carbsPer100g,
     required this.fatsPer100g,
     required this.fiberPer100g,
+    this.sodiumMgPer100g = 0.0,
+    this.sugarPer100g = 0.0,
+    this.saturatedFatPer100g = 0.0,
   });
 
   final double caloriesPer100g;
@@ -80,12 +89,15 @@ class NormalizedNutrition {
   final double carbsPer100g;
   final double fatsPer100g;
   final double fiberPer100g;
+  final double sodiumMgPer100g;
+  final double sugarPer100g;
+  final double saturatedFatPer100g;
 }
 
 /// Pure Dart helpers for portion scaling and serving-to-100g normalization.
 abstract final class FoodPortionCalculator {
-  /// Calculates total grams and scaled macros for [quantity] units of
-  /// [gramsEquivalent] grams each.
+  /// Calculates total grams and scaled macros/micronutrients for [quantity]
+  /// units of [gramsEquivalent] grams each.
   static PortionNutritionPreview calculatePortion({
     required Food food,
     required double quantity,
@@ -101,6 +113,9 @@ abstract final class FoodPortionCalculator {
       carbsGrams: food.carbsPer100g * factor,
       fatsGrams: food.fatsPer100g * factor,
       fiberGrams: food.fiberPer100g * factor,
+      sodiumMg: food.sodiumMgPer100g * factor,
+      sugarGrams: food.sugarPer100g * factor,
+      saturatedFatGrams: food.saturatedFatPer100g * factor,
     );
   }
 
@@ -113,6 +128,9 @@ abstract final class FoodPortionCalculator {
     required double carbsGrams,
     required double fatsGrams,
     double fiberGrams = 0.0,
+    double sodiumMg = 0.0,
+    double sugarGrams = 0.0,
+    double saturatedFatGrams = 0.0,
   }) {
     if (servingGrams <= 0) {
       throw ArgumentError.value(
@@ -129,6 +147,9 @@ abstract final class FoodPortionCalculator {
       carbsPer100g: carbsGrams * factor,
       fatsPer100g: fatsGrams * factor,
       fiberPer100g: fiberGrams * factor,
+      sodiumMgPer100g: sodiumMg * factor,
+      sugarPer100g: sugarGrams * factor,
+      saturatedFatPer100g: saturatedFatGrams * factor,
     );
   }
 }

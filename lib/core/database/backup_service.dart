@@ -50,12 +50,16 @@ class BackupService {
         'nameEn': food.nameEn,
         'nameEs': food.nameEs,
         'brand': food.brand,
+        'barcode': food.barcode,
         'category': food.category,
         'caloriesPer100g': food.caloriesPer100g,
         'proteinPer100g': food.proteinPer100g,
         'carbsPer100g': food.carbsPer100g,
         'fatsPer100g': food.fatsPer100g,
         'fiberPer100g': food.fiberPer100g,
+        'sodiumMgPer100g': food.sodiumMgPer100g,
+        'sugarPer100g': food.sugarPer100g,
+        'saturatedFatPer100g': food.saturatedFatPer100g,
         'units': units
             .map(
               (FoodUnit unit) => <String, dynamic>{
@@ -117,6 +121,8 @@ class BackupService {
               'proteinGrams': profile.proteinGrams,
               'carbsGrams': profile.carbsGrams,
               'fatsGrams': profile.fatsGrams,
+              'dailyWaterGoalMl': profile.dailyWaterGoalMl,
+              'dailySodiumLimitMg': profile.dailySodiumLimitMg,
               'updatedAt': profile.updatedAt.toIso8601String(),
             },
       'customFoods': serializedCustomFoods,
@@ -299,6 +305,14 @@ class BackupService {
         proteinGrams: _requireDouble(rawProfile, 'proteinGrams'),
         carbsGrams: _requireDouble(rawProfile, 'carbsGrams'),
         fatsGrams: _requireDouble(rawProfile, 'fatsGrams'),
+        dailyWaterGoalMl: rawProfile['dailyWaterGoalMl'] is int
+            ? Value<int>(rawProfile['dailyWaterGoalMl'] as int)
+            : Value<int>((_requireDouble(rawProfile, 'currentWeightKg') * 35.0).round()),
+        dailySodiumLimitMg: Value<double>(
+          rawProfile['dailySodiumLimitMg'] is num
+              ? (rawProfile['dailySodiumLimitMg'] as num).toDouble()
+              : 2300.0,
+        ),
         updatedAt: rawProfile['updatedAt'] is String
             ? Value<DateTime>(
                 DateTime.tryParse(rawProfile['updatedAt'] as String) ??
@@ -334,6 +348,7 @@ class BackupService {
       }
 
       final Object? brand = item['brand'];
+      final Object? barcode = item['barcode'];
       customFoods.add(
         _ParsedCustomFood(
           originalId: item['id'] is int ? item['id'] as int : null,
@@ -343,12 +358,20 @@ class BackupService {
             brand: brand is String
                 ? Value<String>(brand)
                 : const Value<String>.absent(),
+            barcode: barcode is String
+                ? Value<String>(barcode)
+                : const Value<String>.absent(),
             category: _requireString(item, 'category'),
             caloriesPer100g: _requireDouble(item, 'caloriesPer100g'),
             proteinPer100g: _requireDouble(item, 'proteinPer100g'),
             carbsPer100g: _requireDouble(item, 'carbsPer100g'),
             fatsPer100g: _requireDouble(item, 'fatsPer100g'),
             fiberPer100g: Value<double>(_optionalDouble(item, 'fiberPer100g')),
+            sodiumMgPer100g: Value<double>(_optionalDouble(item, 'sodiumMgPer100g')),
+            sugarPer100g: Value<double>(_optionalDouble(item, 'sugarPer100g')),
+            saturatedFatPer100g: Value<double>(
+              _optionalDouble(item, 'saturatedFatPer100g'),
+            ),
             isCustom: const Value<bool>(true),
           ),
           units: units,

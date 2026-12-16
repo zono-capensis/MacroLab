@@ -137,6 +137,30 @@ class $UserProfilesTable extends UserProfiles
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _dailyWaterGoalMlMeta = const VerificationMeta(
+    'dailyWaterGoalMl',
+  );
+  @override
+  late final GeneratedColumn<int> dailyWaterGoalMl = GeneratedColumn<int>(
+    'daily_water_goal_ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<int>(2500),
+  );
+  static const VerificationMeta _dailySodiumLimitMgMeta =
+      const VerificationMeta('dailySodiumLimitMg');
+  @override
+  late final GeneratedColumn<double> dailySodiumLimitMg =
+      GeneratedColumn<double>(
+        'daily_sodium_limit_mg',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant<double>(2300.0),
+      );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -163,6 +187,8 @@ class $UserProfilesTable extends UserProfiles
     proteinGrams,
     carbsGrams,
     fatsGrams,
+    dailyWaterGoalMl,
+    dailySodiumLimitMg,
     updatedAt,
   ];
   @override
@@ -283,6 +309,24 @@ class $UserProfilesTable extends UserProfiles
     } else if (isInserting) {
       context.missing(_fatsGramsMeta);
     }
+    if (data.containsKey('daily_water_goal_ml')) {
+      context.handle(
+        _dailyWaterGoalMlMeta,
+        dailyWaterGoalMl.isAcceptableOrUnknown(
+          data['daily_water_goal_ml']!,
+          _dailyWaterGoalMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('daily_sodium_limit_mg')) {
+      context.handle(
+        _dailySodiumLimitMgMeta,
+        dailySodiumLimitMg.isAcceptableOrUnknown(
+          data['daily_sodium_limit_mg']!,
+          _dailySodiumLimitMgMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -346,6 +390,14 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.double,
         data['${effectivePrefix}fats_grams'],
       )!,
+      dailyWaterGoalMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_water_goal_ml'],
+      )!,
+      dailySodiumLimitMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}daily_sodium_limit_mg'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -370,12 +422,18 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final double targetWeightKg;
   final String activityLevel;
 
-  /// Expected values: `'lose'`, `'maintain'`, or `'gain'`.
+  /// Expected values: `'lose'`, `'recomp'`, `'maintain'`, or `'gain'`.
   final String goal;
   final double dailyCalories;
   final double proteinGrams;
   final double carbsGrams;
   final double fatsGrams;
+
+  /// Daily hydration goal in milliliters (default: `(currentWeightKg * 35).round()`).
+  final int dailyWaterGoalMl;
+
+  /// Daily sodium ceiling in milligrams (WHO/FDA guideline default: 2300 mg).
+  final double dailySodiumLimitMg;
   final DateTime updatedAt;
   const UserProfile({
     required this.id,
@@ -390,6 +448,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     required this.proteinGrams,
     required this.carbsGrams,
     required this.fatsGrams,
+    required this.dailyWaterGoalMl,
+    required this.dailySodiumLimitMg,
     required this.updatedAt,
   });
   @override
@@ -407,6 +467,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     map['protein_grams'] = Variable<double>(proteinGrams);
     map['carbs_grams'] = Variable<double>(carbsGrams);
     map['fats_grams'] = Variable<double>(fatsGrams);
+    map['daily_water_goal_ml'] = Variable<int>(dailyWaterGoalMl);
+    map['daily_sodium_limit_mg'] = Variable<double>(dailySodiumLimitMg);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -425,6 +487,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       proteinGrams: Value(proteinGrams),
       carbsGrams: Value(carbsGrams),
       fatsGrams: Value(fatsGrams),
+      dailyWaterGoalMl: Value(dailyWaterGoalMl),
+      dailySodiumLimitMg: Value(dailySodiumLimitMg),
       updatedAt: Value(updatedAt),
     );
   }
@@ -447,6 +511,10 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       proteinGrams: serializer.fromJson<double>(json['proteinGrams']),
       carbsGrams: serializer.fromJson<double>(json['carbsGrams']),
       fatsGrams: serializer.fromJson<double>(json['fatsGrams']),
+      dailyWaterGoalMl: serializer.fromJson<int>(json['dailyWaterGoalMl']),
+      dailySodiumLimitMg: serializer.fromJson<double>(
+        json['dailySodiumLimitMg'],
+      ),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -466,6 +534,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'proteinGrams': serializer.toJson<double>(proteinGrams),
       'carbsGrams': serializer.toJson<double>(carbsGrams),
       'fatsGrams': serializer.toJson<double>(fatsGrams),
+      'dailyWaterGoalMl': serializer.toJson<int>(dailyWaterGoalMl),
+      'dailySodiumLimitMg': serializer.toJson<double>(dailySodiumLimitMg),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -483,6 +553,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     double? proteinGrams,
     double? carbsGrams,
     double? fatsGrams,
+    int? dailyWaterGoalMl,
+    double? dailySodiumLimitMg,
     DateTime? updatedAt,
   }) => UserProfile(
     id: id ?? this.id,
@@ -497,6 +569,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     proteinGrams: proteinGrams ?? this.proteinGrams,
     carbsGrams: carbsGrams ?? this.carbsGrams,
     fatsGrams: fatsGrams ?? this.fatsGrams,
+    dailyWaterGoalMl: dailyWaterGoalMl ?? this.dailyWaterGoalMl,
+    dailySodiumLimitMg: dailySodiumLimitMg ?? this.dailySodiumLimitMg,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   UserProfile copyWithCompanion(UserProfilesCompanion data) {
@@ -525,6 +599,12 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ? data.carbsGrams.value
           : this.carbsGrams,
       fatsGrams: data.fatsGrams.present ? data.fatsGrams.value : this.fatsGrams,
+      dailyWaterGoalMl: data.dailyWaterGoalMl.present
+          ? data.dailyWaterGoalMl.value
+          : this.dailyWaterGoalMl,
+      dailySodiumLimitMg: data.dailySodiumLimitMg.present
+          ? data.dailySodiumLimitMg.value
+          : this.dailySodiumLimitMg,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -544,6 +624,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('proteinGrams: $proteinGrams, ')
           ..write('carbsGrams: $carbsGrams, ')
           ..write('fatsGrams: $fatsGrams, ')
+          ..write('dailyWaterGoalMl: $dailyWaterGoalMl, ')
+          ..write('dailySodiumLimitMg: $dailySodiumLimitMg, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -563,6 +645,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     proteinGrams,
     carbsGrams,
     fatsGrams,
+    dailyWaterGoalMl,
+    dailySodiumLimitMg,
     updatedAt,
   );
   @override
@@ -581,6 +665,8 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.proteinGrams == this.proteinGrams &&
           other.carbsGrams == this.carbsGrams &&
           other.fatsGrams == this.fatsGrams &&
+          other.dailyWaterGoalMl == this.dailyWaterGoalMl &&
+          other.dailySodiumLimitMg == this.dailySodiumLimitMg &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -597,6 +683,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<double> proteinGrams;
   final Value<double> carbsGrams;
   final Value<double> fatsGrams;
+  final Value<int> dailyWaterGoalMl;
+  final Value<double> dailySodiumLimitMg;
   final Value<DateTime> updatedAt;
   const UserProfilesCompanion({
     this.id = const Value.absent(),
@@ -611,6 +699,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.proteinGrams = const Value.absent(),
     this.carbsGrams = const Value.absent(),
     this.fatsGrams = const Value.absent(),
+    this.dailyWaterGoalMl = const Value.absent(),
+    this.dailySodiumLimitMg = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   UserProfilesCompanion.insert({
@@ -626,6 +716,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     required double proteinGrams,
     required double carbsGrams,
     required double fatsGrams,
+    this.dailyWaterGoalMl = const Value.absent(),
+    this.dailySodiumLimitMg = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : age = Value(age),
        sex = Value(sex),
@@ -651,6 +743,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<double>? proteinGrams,
     Expression<double>? carbsGrams,
     Expression<double>? fatsGrams,
+    Expression<int>? dailyWaterGoalMl,
+    Expression<double>? dailySodiumLimitMg,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -666,6 +760,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (proteinGrams != null) 'protein_grams': proteinGrams,
       if (carbsGrams != null) 'carbs_grams': carbsGrams,
       if (fatsGrams != null) 'fats_grams': fatsGrams,
+      if (dailyWaterGoalMl != null) 'daily_water_goal_ml': dailyWaterGoalMl,
+      if (dailySodiumLimitMg != null)
+        'daily_sodium_limit_mg': dailySodiumLimitMg,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -683,6 +780,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<double>? proteinGrams,
     Value<double>? carbsGrams,
     Value<double>? fatsGrams,
+    Value<int>? dailyWaterGoalMl,
+    Value<double>? dailySodiumLimitMg,
     Value<DateTime>? updatedAt,
   }) {
     return UserProfilesCompanion(
@@ -698,6 +797,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       proteinGrams: proteinGrams ?? this.proteinGrams,
       carbsGrams: carbsGrams ?? this.carbsGrams,
       fatsGrams: fatsGrams ?? this.fatsGrams,
+      dailyWaterGoalMl: dailyWaterGoalMl ?? this.dailyWaterGoalMl,
+      dailySodiumLimitMg: dailySodiumLimitMg ?? this.dailySodiumLimitMg,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -741,6 +842,12 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     if (fatsGrams.present) {
       map['fats_grams'] = Variable<double>(fatsGrams.value);
     }
+    if (dailyWaterGoalMl.present) {
+      map['daily_water_goal_ml'] = Variable<int>(dailyWaterGoalMl.value);
+    }
+    if (dailySodiumLimitMg.present) {
+      map['daily_sodium_limit_mg'] = Variable<double>(dailySodiumLimitMg.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -762,6 +869,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('proteinGrams: $proteinGrams, ')
           ..write('carbsGrams: $carbsGrams, ')
           ..write('fatsGrams: $fatsGrams, ')
+          ..write('dailyWaterGoalMl: $dailyWaterGoalMl, ')
+          ..write('dailySodiumLimitMg: $dailySodiumLimitMg, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -824,6 +933,17 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _barcodeMeta = const VerificationMeta(
+    'barcode',
+  );
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+    'barcode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _caloriesPer100gMeta = const VerificationMeta(
     'caloriesPer100g',
   );
@@ -880,6 +1000,42 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     requiredDuringInsert: false,
     defaultValue: const Constant<double>(0.0),
   );
+  static const VerificationMeta _sodiumMgPer100gMeta = const VerificationMeta(
+    'sodiumMgPer100g',
+  );
+  @override
+  late final GeneratedColumn<double> sodiumMgPer100g = GeneratedColumn<double>(
+    'sodium_mg_per100g',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _sugarPer100gMeta = const VerificationMeta(
+    'sugarPer100g',
+  );
+  @override
+  late final GeneratedColumn<double> sugarPer100g = GeneratedColumn<double>(
+    'sugar_per100g',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _saturatedFatPer100gMeta =
+      const VerificationMeta('saturatedFatPer100g');
+  @override
+  late final GeneratedColumn<double> saturatedFatPer100g =
+      GeneratedColumn<double>(
+        'saturated_fat_per100g',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant<double>(0.0),
+      );
   static const VerificationMeta _isCustomMeta = const VerificationMeta(
     'isCustom',
   );
@@ -902,11 +1058,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     nameEs,
     brand,
     category,
+    barcode,
     caloriesPer100g,
     proteinPer100g,
     carbsPer100g,
     fatsPer100g,
     fiberPer100g,
+    sodiumMgPer100g,
+    sugarPer100g,
+    saturatedFatPer100g,
     isCustom,
   ];
   @override
@@ -953,6 +1113,12 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
       );
     } else if (isInserting) {
       context.missing(_categoryMeta);
+    }
+    if (data.containsKey('barcode')) {
+      context.handle(
+        _barcodeMeta,
+        barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
+      );
     }
     if (data.containsKey('calories_per100g')) {
       context.handle(
@@ -1007,6 +1173,33 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         ),
       );
     }
+    if (data.containsKey('sodium_mg_per100g')) {
+      context.handle(
+        _sodiumMgPer100gMeta,
+        sodiumMgPer100g.isAcceptableOrUnknown(
+          data['sodium_mg_per100g']!,
+          _sodiumMgPer100gMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sugar_per100g')) {
+      context.handle(
+        _sugarPer100gMeta,
+        sugarPer100g.isAcceptableOrUnknown(
+          data['sugar_per100g']!,
+          _sugarPer100gMeta,
+        ),
+      );
+    }
+    if (data.containsKey('saturated_fat_per100g')) {
+      context.handle(
+        _saturatedFatPer100gMeta,
+        saturatedFatPer100g.isAcceptableOrUnknown(
+          data['saturated_fat_per100g']!,
+          _saturatedFatPer100gMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_custom')) {
       context.handle(
         _isCustomMeta,
@@ -1042,6 +1235,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.string,
         data['${effectivePrefix}category'],
       )!,
+      barcode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}barcode'],
+      ),
       caloriesPer100g: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}calories_per100g'],
@@ -1062,6 +1259,18 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.double,
         data['${effectivePrefix}fiber_per100g'],
       )!,
+      sodiumMgPer100g: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sodium_mg_per100g'],
+      )!,
+      sugarPer100g: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sugar_per100g'],
+      )!,
+      saturatedFatPer100g: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}saturated_fat_per100g'],
+      )!,
       isCustom: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_custom'],
@@ -1081,11 +1290,17 @@ class Food extends DataClass implements Insertable<Food> {
   final String nameEs;
   final String? brand;
   final String category;
+
+  /// Optional EAN/UPC barcode indexed for instant offline lookups.
+  final String? barcode;
   final double caloriesPer100g;
   final double proteinPer100g;
   final double carbsPer100g;
   final double fatsPer100g;
   final double fiberPer100g;
+  final double sodiumMgPer100g;
+  final double sugarPer100g;
+  final double saturatedFatPer100g;
   final bool isCustom;
   const Food({
     required this.id,
@@ -1093,11 +1308,15 @@ class Food extends DataClass implements Insertable<Food> {
     required this.nameEs,
     this.brand,
     required this.category,
+    this.barcode,
     required this.caloriesPer100g,
     required this.proteinPer100g,
     required this.carbsPer100g,
     required this.fatsPer100g,
     required this.fiberPer100g,
+    required this.sodiumMgPer100g,
+    required this.sugarPer100g,
+    required this.saturatedFatPer100g,
     required this.isCustom,
   });
   @override
@@ -1110,11 +1329,17 @@ class Food extends DataClass implements Insertable<Food> {
       map['brand'] = Variable<String>(brand);
     }
     map['category'] = Variable<String>(category);
+    if (!nullToAbsent || barcode != null) {
+      map['barcode'] = Variable<String>(barcode);
+    }
     map['calories_per100g'] = Variable<double>(caloriesPer100g);
     map['protein_per100g'] = Variable<double>(proteinPer100g);
     map['carbs_per100g'] = Variable<double>(carbsPer100g);
     map['fats_per100g'] = Variable<double>(fatsPer100g);
     map['fiber_per100g'] = Variable<double>(fiberPer100g);
+    map['sodium_mg_per100g'] = Variable<double>(sodiumMgPer100g);
+    map['sugar_per100g'] = Variable<double>(sugarPer100g);
+    map['saturated_fat_per100g'] = Variable<double>(saturatedFatPer100g);
     map['is_custom'] = Variable<bool>(isCustom);
     return map;
   }
@@ -1128,11 +1353,17 @@ class Food extends DataClass implements Insertable<Food> {
           ? const Value.absent()
           : Value(brand),
       category: Value(category),
+      barcode: barcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barcode),
       caloriesPer100g: Value(caloriesPer100g),
       proteinPer100g: Value(proteinPer100g),
       carbsPer100g: Value(carbsPer100g),
       fatsPer100g: Value(fatsPer100g),
       fiberPer100g: Value(fiberPer100g),
+      sodiumMgPer100g: Value(sodiumMgPer100g),
+      sugarPer100g: Value(sugarPer100g),
+      saturatedFatPer100g: Value(saturatedFatPer100g),
       isCustom: Value(isCustom),
     );
   }
@@ -1148,11 +1379,17 @@ class Food extends DataClass implements Insertable<Food> {
       nameEs: serializer.fromJson<String>(json['nameEs']),
       brand: serializer.fromJson<String?>(json['brand']),
       category: serializer.fromJson<String>(json['category']),
+      barcode: serializer.fromJson<String?>(json['barcode']),
       caloriesPer100g: serializer.fromJson<double>(json['caloriesPer100g']),
       proteinPer100g: serializer.fromJson<double>(json['proteinPer100g']),
       carbsPer100g: serializer.fromJson<double>(json['carbsPer100g']),
       fatsPer100g: serializer.fromJson<double>(json['fatsPer100g']),
       fiberPer100g: serializer.fromJson<double>(json['fiberPer100g']),
+      sodiumMgPer100g: serializer.fromJson<double>(json['sodiumMgPer100g']),
+      sugarPer100g: serializer.fromJson<double>(json['sugarPer100g']),
+      saturatedFatPer100g: serializer.fromJson<double>(
+        json['saturatedFatPer100g'],
+      ),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
     );
   }
@@ -1165,11 +1402,15 @@ class Food extends DataClass implements Insertable<Food> {
       'nameEs': serializer.toJson<String>(nameEs),
       'brand': serializer.toJson<String?>(brand),
       'category': serializer.toJson<String>(category),
+      'barcode': serializer.toJson<String?>(barcode),
       'caloriesPer100g': serializer.toJson<double>(caloriesPer100g),
       'proteinPer100g': serializer.toJson<double>(proteinPer100g),
       'carbsPer100g': serializer.toJson<double>(carbsPer100g),
       'fatsPer100g': serializer.toJson<double>(fatsPer100g),
       'fiberPer100g': serializer.toJson<double>(fiberPer100g),
+      'sodiumMgPer100g': serializer.toJson<double>(sodiumMgPer100g),
+      'sugarPer100g': serializer.toJson<double>(sugarPer100g),
+      'saturatedFatPer100g': serializer.toJson<double>(saturatedFatPer100g),
       'isCustom': serializer.toJson<bool>(isCustom),
     };
   }
@@ -1180,11 +1421,15 @@ class Food extends DataClass implements Insertable<Food> {
     String? nameEs,
     Value<String?> brand = const Value.absent(),
     String? category,
+    Value<String?> barcode = const Value.absent(),
     double? caloriesPer100g,
     double? proteinPer100g,
     double? carbsPer100g,
     double? fatsPer100g,
     double? fiberPer100g,
+    double? sodiumMgPer100g,
+    double? sugarPer100g,
+    double? saturatedFatPer100g,
     bool? isCustom,
   }) => Food(
     id: id ?? this.id,
@@ -1192,11 +1437,15 @@ class Food extends DataClass implements Insertable<Food> {
     nameEs: nameEs ?? this.nameEs,
     brand: brand.present ? brand.value : this.brand,
     category: category ?? this.category,
+    barcode: barcode.present ? barcode.value : this.barcode,
     caloriesPer100g: caloriesPer100g ?? this.caloriesPer100g,
     proteinPer100g: proteinPer100g ?? this.proteinPer100g,
     carbsPer100g: carbsPer100g ?? this.carbsPer100g,
     fatsPer100g: fatsPer100g ?? this.fatsPer100g,
     fiberPer100g: fiberPer100g ?? this.fiberPer100g,
+    sodiumMgPer100g: sodiumMgPer100g ?? this.sodiumMgPer100g,
+    sugarPer100g: sugarPer100g ?? this.sugarPer100g,
+    saturatedFatPer100g: saturatedFatPer100g ?? this.saturatedFatPer100g,
     isCustom: isCustom ?? this.isCustom,
   );
   Food copyWithCompanion(FoodsCompanion data) {
@@ -1206,6 +1455,7 @@ class Food extends DataClass implements Insertable<Food> {
       nameEs: data.nameEs.present ? data.nameEs.value : this.nameEs,
       brand: data.brand.present ? data.brand.value : this.brand,
       category: data.category.present ? data.category.value : this.category,
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
       caloriesPer100g: data.caloriesPer100g.present
           ? data.caloriesPer100g.value
           : this.caloriesPer100g,
@@ -1221,6 +1471,15 @@ class Food extends DataClass implements Insertable<Food> {
       fiberPer100g: data.fiberPer100g.present
           ? data.fiberPer100g.value
           : this.fiberPer100g,
+      sodiumMgPer100g: data.sodiumMgPer100g.present
+          ? data.sodiumMgPer100g.value
+          : this.sodiumMgPer100g,
+      sugarPer100g: data.sugarPer100g.present
+          ? data.sugarPer100g.value
+          : this.sugarPer100g,
+      saturatedFatPer100g: data.saturatedFatPer100g.present
+          ? data.saturatedFatPer100g.value
+          : this.saturatedFatPer100g,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
     );
   }
@@ -1233,11 +1492,15 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('nameEs: $nameEs, ')
           ..write('brand: $brand, ')
           ..write('category: $category, ')
+          ..write('barcode: $barcode, ')
           ..write('caloriesPer100g: $caloriesPer100g, ')
           ..write('proteinPer100g: $proteinPer100g, ')
           ..write('carbsPer100g: $carbsPer100g, ')
           ..write('fatsPer100g: $fatsPer100g, ')
           ..write('fiberPer100g: $fiberPer100g, ')
+          ..write('sodiumMgPer100g: $sodiumMgPer100g, ')
+          ..write('sugarPer100g: $sugarPer100g, ')
+          ..write('saturatedFatPer100g: $saturatedFatPer100g, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
         .toString();
@@ -1250,11 +1513,15 @@ class Food extends DataClass implements Insertable<Food> {
     nameEs,
     brand,
     category,
+    barcode,
     caloriesPer100g,
     proteinPer100g,
     carbsPer100g,
     fatsPer100g,
     fiberPer100g,
+    sodiumMgPer100g,
+    sugarPer100g,
+    saturatedFatPer100g,
     isCustom,
   );
   @override
@@ -1266,11 +1533,15 @@ class Food extends DataClass implements Insertable<Food> {
           other.nameEs == this.nameEs &&
           other.brand == this.brand &&
           other.category == this.category &&
+          other.barcode == this.barcode &&
           other.caloriesPer100g == this.caloriesPer100g &&
           other.proteinPer100g == this.proteinPer100g &&
           other.carbsPer100g == this.carbsPer100g &&
           other.fatsPer100g == this.fatsPer100g &&
           other.fiberPer100g == this.fiberPer100g &&
+          other.sodiumMgPer100g == this.sodiumMgPer100g &&
+          other.sugarPer100g == this.sugarPer100g &&
+          other.saturatedFatPer100g == this.saturatedFatPer100g &&
           other.isCustom == this.isCustom);
 }
 
@@ -1280,11 +1551,15 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<String> nameEs;
   final Value<String?> brand;
   final Value<String> category;
+  final Value<String?> barcode;
   final Value<double> caloriesPer100g;
   final Value<double> proteinPer100g;
   final Value<double> carbsPer100g;
   final Value<double> fatsPer100g;
   final Value<double> fiberPer100g;
+  final Value<double> sodiumMgPer100g;
+  final Value<double> sugarPer100g;
+  final Value<double> saturatedFatPer100g;
   final Value<bool> isCustom;
   const FoodsCompanion({
     this.id = const Value.absent(),
@@ -1292,11 +1567,15 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.nameEs = const Value.absent(),
     this.brand = const Value.absent(),
     this.category = const Value.absent(),
+    this.barcode = const Value.absent(),
     this.caloriesPer100g = const Value.absent(),
     this.proteinPer100g = const Value.absent(),
     this.carbsPer100g = const Value.absent(),
     this.fatsPer100g = const Value.absent(),
     this.fiberPer100g = const Value.absent(),
+    this.sodiumMgPer100g = const Value.absent(),
+    this.sugarPer100g = const Value.absent(),
+    this.saturatedFatPer100g = const Value.absent(),
     this.isCustom = const Value.absent(),
   });
   FoodsCompanion.insert({
@@ -1305,11 +1584,15 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     required String nameEs,
     this.brand = const Value.absent(),
     required String category,
+    this.barcode = const Value.absent(),
     required double caloriesPer100g,
     required double proteinPer100g,
     required double carbsPer100g,
     required double fatsPer100g,
     this.fiberPer100g = const Value.absent(),
+    this.sodiumMgPer100g = const Value.absent(),
+    this.sugarPer100g = const Value.absent(),
+    this.saturatedFatPer100g = const Value.absent(),
     this.isCustom = const Value.absent(),
   }) : nameEn = Value(nameEn),
        nameEs = Value(nameEs),
@@ -1324,11 +1607,15 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<String>? nameEs,
     Expression<String>? brand,
     Expression<String>? category,
+    Expression<String>? barcode,
     Expression<double>? caloriesPer100g,
     Expression<double>? proteinPer100g,
     Expression<double>? carbsPer100g,
     Expression<double>? fatsPer100g,
     Expression<double>? fiberPer100g,
+    Expression<double>? sodiumMgPer100g,
+    Expression<double>? sugarPer100g,
+    Expression<double>? saturatedFatPer100g,
     Expression<bool>? isCustom,
   }) {
     return RawValuesInsertable({
@@ -1337,11 +1624,16 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (nameEs != null) 'name_es': nameEs,
       if (brand != null) 'brand': brand,
       if (category != null) 'category': category,
+      if (barcode != null) 'barcode': barcode,
       if (caloriesPer100g != null) 'calories_per100g': caloriesPer100g,
       if (proteinPer100g != null) 'protein_per100g': proteinPer100g,
       if (carbsPer100g != null) 'carbs_per100g': carbsPer100g,
       if (fatsPer100g != null) 'fats_per100g': fatsPer100g,
       if (fiberPer100g != null) 'fiber_per100g': fiberPer100g,
+      if (sodiumMgPer100g != null) 'sodium_mg_per100g': sodiumMgPer100g,
+      if (sugarPer100g != null) 'sugar_per100g': sugarPer100g,
+      if (saturatedFatPer100g != null)
+        'saturated_fat_per100g': saturatedFatPer100g,
       if (isCustom != null) 'is_custom': isCustom,
     });
   }
@@ -1352,11 +1644,15 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<String>? nameEs,
     Value<String?>? brand,
     Value<String>? category,
+    Value<String?>? barcode,
     Value<double>? caloriesPer100g,
     Value<double>? proteinPer100g,
     Value<double>? carbsPer100g,
     Value<double>? fatsPer100g,
     Value<double>? fiberPer100g,
+    Value<double>? sodiumMgPer100g,
+    Value<double>? sugarPer100g,
+    Value<double>? saturatedFatPer100g,
     Value<bool>? isCustom,
   }) {
     return FoodsCompanion(
@@ -1365,11 +1661,15 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       nameEs: nameEs ?? this.nameEs,
       brand: brand ?? this.brand,
       category: category ?? this.category,
+      barcode: barcode ?? this.barcode,
       caloriesPer100g: caloriesPer100g ?? this.caloriesPer100g,
       proteinPer100g: proteinPer100g ?? this.proteinPer100g,
       carbsPer100g: carbsPer100g ?? this.carbsPer100g,
       fatsPer100g: fatsPer100g ?? this.fatsPer100g,
       fiberPer100g: fiberPer100g ?? this.fiberPer100g,
+      sodiumMgPer100g: sodiumMgPer100g ?? this.sodiumMgPer100g,
+      sugarPer100g: sugarPer100g ?? this.sugarPer100g,
+      saturatedFatPer100g: saturatedFatPer100g ?? this.saturatedFatPer100g,
       isCustom: isCustom ?? this.isCustom,
     );
   }
@@ -1392,6 +1692,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (category.present) {
       map['category'] = Variable<String>(category.value);
     }
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
+    }
     if (caloriesPer100g.present) {
       map['calories_per100g'] = Variable<double>(caloriesPer100g.value);
     }
@@ -1407,6 +1710,17 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (fiberPer100g.present) {
       map['fiber_per100g'] = Variable<double>(fiberPer100g.value);
     }
+    if (sodiumMgPer100g.present) {
+      map['sodium_mg_per100g'] = Variable<double>(sodiumMgPer100g.value);
+    }
+    if (sugarPer100g.present) {
+      map['sugar_per100g'] = Variable<double>(sugarPer100g.value);
+    }
+    if (saturatedFatPer100g.present) {
+      map['saturated_fat_per100g'] = Variable<double>(
+        saturatedFatPer100g.value,
+      );
+    }
     if (isCustom.present) {
       map['is_custom'] = Variable<bool>(isCustom.value);
     }
@@ -1421,11 +1735,15 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('nameEs: $nameEs, ')
           ..write('brand: $brand, ')
           ..write('category: $category, ')
+          ..write('barcode: $barcode, ')
           ..write('caloriesPer100g: $caloriesPer100g, ')
           ..write('proteinPer100g: $proteinPer100g, ')
           ..write('carbsPer100g: $carbsPer100g, ')
           ..write('fatsPer100g: $fatsPer100g, ')
           ..write('fiberPer100g: $fiberPer100g, ')
+          ..write('sodiumMgPer100g: $sodiumMgPer100g, ')
+          ..write('sugarPer100g: $sugarPer100g, ')
+          ..write('saturatedFatPer100g: $saturatedFatPer100g, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
         .toString();
@@ -2663,6 +2981,308 @@ class WeightLogsCompanion extends UpdateCompanion<WeightLog> {
   }
 }
 
+class $WaterLogsTable extends WaterLogs
+    with TableInfo<$WaterLogsTable, WaterLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<String> logDate = GeneratedColumn<String>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMlMeta = const VerificationMeta(
+    'amountMl',
+  );
+  @override
+  late final GeneratedColumn<int> amountMl = GeneratedColumn<int>(
+    'amount_ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, logDate, amountMl, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('amount_ml')) {
+      context.handle(
+        _amountMlMeta,
+        amountMl.isAcceptableOrUnknown(data['amount_ml']!, _amountMlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMlMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WaterLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}log_date'],
+      )!,
+      amountMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_ml'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterLogsTable createAlias(String alias) {
+    return $WaterLogsTable(attachedDatabase, alias);
+  }
+}
+
+class WaterLog extends DataClass implements Insertable<WaterLog> {
+  final int id;
+
+  /// Local ISO-8601 date string (`YYYY-MM-DD`) to prevent timezone drift.
+  final String logDate;
+
+  /// Logged water volume in milliliters.
+  final int amountMl;
+  final DateTime createdAt;
+  const WaterLog({
+    required this.id,
+    required this.logDate,
+    required this.amountMl,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['log_date'] = Variable<String>(logDate);
+    map['amount_ml'] = Variable<int>(amountMl);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  WaterLogsCompanion toCompanion(bool nullToAbsent) {
+    return WaterLogsCompanion(
+      id: Value(id),
+      logDate: Value(logDate),
+      amountMl: Value(amountMl),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory WaterLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterLog(
+      id: serializer.fromJson<int>(json['id']),
+      logDate: serializer.fromJson<String>(json['logDate']),
+      amountMl: serializer.fromJson<int>(json['amountMl']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'logDate': serializer.toJson<String>(logDate),
+      'amountMl': serializer.toJson<int>(amountMl),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  WaterLog copyWith({
+    int? id,
+    String? logDate,
+    int? amountMl,
+    DateTime? createdAt,
+  }) => WaterLog(
+    id: id ?? this.id,
+    logDate: logDate ?? this.logDate,
+    amountMl: amountMl ?? this.amountMl,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  WaterLog copyWithCompanion(WaterLogsCompanion data) {
+    return WaterLog(
+      id: data.id.present ? data.id.value : this.id,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      amountMl: data.amountMl.present ? data.amountMl.value : this.amountMl,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterLog(')
+          ..write('id: $id, ')
+          ..write('logDate: $logDate, ')
+          ..write('amountMl: $amountMl, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, logDate, amountMl, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterLog &&
+          other.id == this.id &&
+          other.logDate == this.logDate &&
+          other.amountMl == this.amountMl &&
+          other.createdAt == this.createdAt);
+}
+
+class WaterLogsCompanion extends UpdateCompanion<WaterLog> {
+  final Value<int> id;
+  final Value<String> logDate;
+  final Value<int> amountMl;
+  final Value<DateTime> createdAt;
+  const WaterLogsCompanion({
+    this.id = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.amountMl = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  WaterLogsCompanion.insert({
+    this.id = const Value.absent(),
+    required String logDate,
+    required int amountMl,
+    this.createdAt = const Value.absent(),
+  }) : logDate = Value(logDate),
+       amountMl = Value(amountMl);
+  static Insertable<WaterLog> custom({
+    Expression<int>? id,
+    Expression<String>? logDate,
+    Expression<int>? amountMl,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (logDate != null) 'log_date': logDate,
+      if (amountMl != null) 'amount_ml': amountMl,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  WaterLogsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? logDate,
+    Value<int>? amountMl,
+    Value<DateTime>? createdAt,
+  }) {
+    return WaterLogsCompanion(
+      id: id ?? this.id,
+      logDate: logDate ?? this.logDate,
+      amountMl: amountMl ?? this.amountMl,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<String>(logDate.value);
+    }
+    if (amountMl.present) {
+      map['amount_ml'] = Variable<int>(amountMl.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('logDate: $logDate, ')
+          ..write('amountMl: $amountMl, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2671,12 +3291,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FoodUnitsTable foodUnits = $FoodUnitsTable(this);
   late final $DailyLogsTable dailyLogs = $DailyLogsTable(this);
   late final $WeightLogsTable weightLogs = $WeightLogsTable(this);
+  late final $WaterLogsTable waterLogs = $WaterLogsTable(this);
   late final UserProfileDao userProfileDao = UserProfileDao(
     this as AppDatabase,
   );
   late final FoodDao foodDao = FoodDao(this as AppDatabase);
   late final DailyLogDao dailyLogDao = DailyLogDao(this as AppDatabase);
   late final WeightLogDao weightLogDao = WeightLogDao(this as AppDatabase);
+  late final WaterLogDao waterLogDao = WaterLogDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2687,6 +3309,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     foodUnits,
     dailyLogs,
     weightLogs,
+    waterLogs,
   ];
 }
 
@@ -2704,6 +3327,8 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       required double proteinGrams,
       required double carbsGrams,
       required double fatsGrams,
+      Value<int> dailyWaterGoalMl,
+      Value<double> dailySodiumLimitMg,
       Value<DateTime> updatedAt,
     });
 typedef $$UserProfilesTableUpdateCompanionBuilder =
@@ -2720,6 +3345,8 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<double> proteinGrams,
       Value<double> carbsGrams,
       Value<double> fatsGrams,
+      Value<int> dailyWaterGoalMl,
+      Value<double> dailySodiumLimitMg,
       Value<DateTime> updatedAt,
     });
 
@@ -2789,6 +3416,16 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<double> get fatsGrams => $composableBuilder(
     column: $table.fatsGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyWaterGoalMl => $composableBuilder(
+    column: $table.dailyWaterGoalMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get dailySodiumLimitMg => $composableBuilder(
+    column: $table.dailySodiumLimitMg,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2867,6 +3504,16 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get dailyWaterGoalMl => $composableBuilder(
+    column: $table.dailyWaterGoalMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get dailySodiumLimitMg => $composableBuilder(
+    column: $table.dailySodiumLimitMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2930,6 +3577,16 @@ class $$UserProfilesTableAnnotationComposer
   GeneratedColumn<double> get fatsGrams =>
       $composableBuilder(column: $table.fatsGrams, builder: (column) => column);
 
+  GeneratedColumn<int> get dailyWaterGoalMl => $composableBuilder(
+    column: $table.dailyWaterGoalMl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get dailySodiumLimitMg => $composableBuilder(
+    column: $table.dailySodiumLimitMg,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -2977,6 +3634,8 @@ class $$UserProfilesTableTableManager
                 Value<double> proteinGrams = const Value.absent(),
                 Value<double> carbsGrams = const Value.absent(),
                 Value<double> fatsGrams = const Value.absent(),
+                Value<int> dailyWaterGoalMl = const Value.absent(),
+                Value<double> dailySodiumLimitMg = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UserProfilesCompanion(
                 id: id,
@@ -2991,6 +3650,8 @@ class $$UserProfilesTableTableManager
                 proteinGrams: proteinGrams,
                 carbsGrams: carbsGrams,
                 fatsGrams: fatsGrams,
+                dailyWaterGoalMl: dailyWaterGoalMl,
+                dailySodiumLimitMg: dailySodiumLimitMg,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -3007,6 +3668,8 @@ class $$UserProfilesTableTableManager
                 required double proteinGrams,
                 required double carbsGrams,
                 required double fatsGrams,
+                Value<int> dailyWaterGoalMl = const Value.absent(),
+                Value<double> dailySodiumLimitMg = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UserProfilesCompanion.insert(
                 id: id,
@@ -3021,6 +3684,8 @@ class $$UserProfilesTableTableManager
                 proteinGrams: proteinGrams,
                 carbsGrams: carbsGrams,
                 fatsGrams: fatsGrams,
+                dailyWaterGoalMl: dailyWaterGoalMl,
+                dailySodiumLimitMg: dailySodiumLimitMg,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -3055,11 +3720,15 @@ typedef $$FoodsTableCreateCompanionBuilder =
       required String nameEs,
       Value<String?> brand,
       required String category,
+      Value<String?> barcode,
       required double caloriesPer100g,
       required double proteinPer100g,
       required double carbsPer100g,
       required double fatsPer100g,
       Value<double> fiberPer100g,
+      Value<double> sodiumMgPer100g,
+      Value<double> sugarPer100g,
+      Value<double> saturatedFatPer100g,
       Value<bool> isCustom,
     });
 typedef $$FoodsTableUpdateCompanionBuilder =
@@ -3069,11 +3738,15 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<String> nameEs,
       Value<String?> brand,
       Value<String> category,
+      Value<String?> barcode,
       Value<double> caloriesPer100g,
       Value<double> proteinPer100g,
       Value<double> carbsPer100g,
       Value<double> fatsPer100g,
       Value<double> fiberPer100g,
+      Value<double> sodiumMgPer100g,
+      Value<double> sugarPer100g,
+      Value<double> saturatedFatPer100g,
       Value<bool> isCustom,
     });
 
@@ -3110,6 +3783,11 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<double> get caloriesPer100g => $composableBuilder(
     column: $table.caloriesPer100g,
     builder: (column) => ColumnFilters(column),
@@ -3132,6 +3810,21 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
 
   ColumnFilters<double> get fiberPer100g => $composableBuilder(
     column: $table.fiberPer100g,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sodiumMgPer100g => $composableBuilder(
+    column: $table.sodiumMgPer100g,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sugarPer100g => $composableBuilder(
+    column: $table.sugarPer100g,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get saturatedFatPer100g => $composableBuilder(
+    column: $table.saturatedFatPer100g,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3175,6 +3868,11 @@ class $$FoodsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get barcode => $composableBuilder(
+    column: $table.barcode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get caloriesPer100g => $composableBuilder(
     column: $table.caloriesPer100g,
     builder: (column) => ColumnOrderings(column),
@@ -3197,6 +3895,21 @@ class $$FoodsTableOrderingComposer
 
   ColumnOrderings<double> get fiberPer100g => $composableBuilder(
     column: $table.fiberPer100g,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sodiumMgPer100g => $composableBuilder(
+    column: $table.sodiumMgPer100g,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sugarPer100g => $composableBuilder(
+    column: $table.sugarPer100g,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get saturatedFatPer100g => $composableBuilder(
+    column: $table.saturatedFatPer100g,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3230,6 +3943,9 @@ class $$FoodsTableAnnotationComposer
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
+  GeneratedColumn<String> get barcode =>
+      $composableBuilder(column: $table.barcode, builder: (column) => column);
+
   GeneratedColumn<double> get caloriesPer100g => $composableBuilder(
     column: $table.caloriesPer100g,
     builder: (column) => column,
@@ -3252,6 +3968,21 @@ class $$FoodsTableAnnotationComposer
 
   GeneratedColumn<double> get fiberPer100g => $composableBuilder(
     column: $table.fiberPer100g,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get sodiumMgPer100g => $composableBuilder(
+    column: $table.sodiumMgPer100g,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get sugarPer100g => $composableBuilder(
+    column: $table.sugarPer100g,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get saturatedFatPer100g => $composableBuilder(
+    column: $table.saturatedFatPer100g,
     builder: (column) => column,
   );
 
@@ -3292,11 +4023,15 @@ class $$FoodsTableTableManager
                 Value<String> nameEs = const Value.absent(),
                 Value<String?> brand = const Value.absent(),
                 Value<String> category = const Value.absent(),
+                Value<String?> barcode = const Value.absent(),
                 Value<double> caloriesPer100g = const Value.absent(),
                 Value<double> proteinPer100g = const Value.absent(),
                 Value<double> carbsPer100g = const Value.absent(),
                 Value<double> fatsPer100g = const Value.absent(),
                 Value<double> fiberPer100g = const Value.absent(),
+                Value<double> sodiumMgPer100g = const Value.absent(),
+                Value<double> sugarPer100g = const Value.absent(),
+                Value<double> saturatedFatPer100g = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion(
                 id: id,
@@ -3304,11 +4039,15 @@ class $$FoodsTableTableManager
                 nameEs: nameEs,
                 brand: brand,
                 category: category,
+                barcode: barcode,
                 caloriesPer100g: caloriesPer100g,
                 proteinPer100g: proteinPer100g,
                 carbsPer100g: carbsPer100g,
                 fatsPer100g: fatsPer100g,
                 fiberPer100g: fiberPer100g,
+                sodiumMgPer100g: sodiumMgPer100g,
+                sugarPer100g: sugarPer100g,
+                saturatedFatPer100g: saturatedFatPer100g,
                 isCustom: isCustom,
               ),
           createCompanionCallback:
@@ -3318,11 +4057,15 @@ class $$FoodsTableTableManager
                 required String nameEs,
                 Value<String?> brand = const Value.absent(),
                 required String category,
+                Value<String?> barcode = const Value.absent(),
                 required double caloriesPer100g,
                 required double proteinPer100g,
                 required double carbsPer100g,
                 required double fatsPer100g,
                 Value<double> fiberPer100g = const Value.absent(),
+                Value<double> sodiumMgPer100g = const Value.absent(),
+                Value<double> sugarPer100g = const Value.absent(),
+                Value<double> saturatedFatPer100g = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion.insert(
                 id: id,
@@ -3330,11 +4073,15 @@ class $$FoodsTableTableManager
                 nameEs: nameEs,
                 brand: brand,
                 category: category,
+                barcode: barcode,
                 caloriesPer100g: caloriesPer100g,
                 proteinPer100g: proteinPer100g,
                 carbsPer100g: carbsPer100g,
                 fatsPer100g: fatsPer100g,
                 fiberPer100g: fiberPer100g,
+                sodiumMgPer100g: sodiumMgPer100g,
+                sugarPer100g: sugarPer100g,
+                saturatedFatPer100g: saturatedFatPer100g,
                 isCustom: isCustom,
               ),
           withReferenceMapper: (p0) => p0
@@ -3995,6 +4742,175 @@ typedef $$WeightLogsTableProcessedTableManager =
       WeightLog,
       PrefetchHooks Function()
     >;
+typedef $$WaterLogsTableCreateCompanionBuilder =
+    WaterLogsCompanion Function({
+      Value<int> id,
+      required String logDate,
+      required int amountMl,
+      Value<DateTime> createdAt,
+    });
+typedef $$WaterLogsTableUpdateCompanionBuilder =
+    WaterLogsCompanion Function({
+      Value<int> id,
+      Value<String> logDate,
+      Value<int> amountMl,
+      Value<DateTime> createdAt,
+    });
+
+class $$WaterLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $WaterLogsTable> {
+  $$WaterLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMl => $composableBuilder(
+    column: $table.amountMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WaterLogsTable> {
+  $$WaterLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMl => $composableBuilder(
+    column: $table.amountMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WaterLogsTable> {
+  $$WaterLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMl =>
+      $composableBuilder(column: $table.amountMl, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$WaterLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WaterLogsTable,
+          WaterLog,
+          $$WaterLogsTableFilterComposer,
+          $$WaterLogsTableOrderingComposer,
+          $$WaterLogsTableAnnotationComposer,
+          $$WaterLogsTableCreateCompanionBuilder,
+          $$WaterLogsTableUpdateCompanionBuilder,
+          (WaterLog, BaseReferences<_$AppDatabase, $WaterLogsTable, WaterLog>),
+          WaterLog,
+          PrefetchHooks Function()
+        > {
+  $$WaterLogsTableTableManager(_$AppDatabase db, $WaterLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> logDate = const Value.absent(),
+                Value<int> amountMl = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => WaterLogsCompanion(
+                id: id,
+                logDate: logDate,
+                amountMl: amountMl,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String logDate,
+                required int amountMl,
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => WaterLogsCompanion.insert(
+                id: id,
+                logDate: logDate,
+                amountMl: amountMl,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WaterLogsTable,
+      WaterLog,
+      $$WaterLogsTableFilterComposer,
+      $$WaterLogsTableOrderingComposer,
+      $$WaterLogsTableAnnotationComposer,
+      $$WaterLogsTableCreateCompanionBuilder,
+      $$WaterLogsTableUpdateCompanionBuilder,
+      (WaterLog, BaseReferences<_$AppDatabase, $WaterLogsTable, WaterLog>),
+      WaterLog,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4009,4 +4925,6 @@ class $AppDatabaseManager {
       $$DailyLogsTableTableManager(_db, _db.dailyLogs);
   $$WeightLogsTableTableManager get weightLogs =>
       $$WeightLogsTableTableManager(_db, _db.weightLogs);
+  $$WaterLogsTableTableManager get waterLogs =>
+      $$WaterLogsTableTableManager(_db, _db.waterLogs);
 }

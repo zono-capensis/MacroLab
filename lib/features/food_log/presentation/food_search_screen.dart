@@ -7,6 +7,7 @@ import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
 import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/portion_selector_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
@@ -92,6 +93,32 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     }
   }
 
+  Future<void> _onScanBarcodePressed(String targetDateIso) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final BarcodeLookupResult? result =
+        await context.push<BarcodeLookupResult>(AppRoutes.scanBarcode);
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    if (result.found && result.food != null) {
+      await _onFoodTapped(result.food!, targetDateIso);
+      return;
+    }
+
+    if (result.barcode.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.productNotFoundOffline)));
+      final Uri createUri = Uri(
+        path: AppRoutes.createFood,
+        queryParameters: <String, String>{'barcode': result.barcode},
+      );
+      await context.push(createUri.toString());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -111,6 +138,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.foodSearch),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.scanBarcode,
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+            onPressed: () => _onScanBarcodePressed(targetDateIso),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.createFood),

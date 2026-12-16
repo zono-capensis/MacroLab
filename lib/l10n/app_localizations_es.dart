@@ -517,4 +517,126 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupSubtitle =>
       'Exporta o restaura tus datos locales en un archivo JSON portable';
+
+  @override
+  String get bodyRecomposition => 'Recomposición';
+
+  @override
+  String get scanBarcode => 'Escanear código';
+
+  @override
+  String get enterBarcodeManually => 'Ingresar código manualmente';
+
+  @override
+  String get productNotFoundOffline =>
+      'Producto no encontrado. Créalo una sola vez para guardarlo sin conexión.';
+
+  @override
+  String get sodium => 'Sodio';
+
+  @override
+  String get sugar => 'Azúcares';
+
+  @override
+  String get saturatedFat => 'Grasa saturada';
+
+  @override
+  String get fiber => 'Fibra';
+
+  @override
+  String get waterIntake => 'Hidratación';
+
+  @override
+  String get notifications => 'Recordatorios y notificaciones';
+
+  @override
+  String get mealReminders => 'Recordatorios de comidas';
+
+  @override
+  String get waterReminders => 'Recordatorios de hidratación';
+
+  @override
+  String get weeklyWeighInReminder => 'Pesaje semanal';
+
+  @override
+  String get barcodeOptional => 'Código de barras (opcional)';
+
+  @override
+  String get barcodeInputHint => 'ej. 7702177000018';
+
+  @override
+  String get searchBarcode => 'Buscar código';
+
+  @override
+  String get scanningHint => 'Alinea el código de barras dentro del recuadro';
+
+  @override
+  String get desktopScannerFallback =>
+      'El escáner de cámara está disponible en Android e iOS. Ingresa un código abajo para buscar localmente o en Open Food Facts.';
+
+  @override
+  String get lookingUpBarcode => 'Buscando producto...';
+
+  @override
+  String get micronutrients => 'Micronutrientes del día';
+
+  @override
+  String get mgUnit => 'mg';
+
+  @override
+  String get mlUnit => 'ml';
+
+  @override
+  String get customWaterAmount => 'Otro';
+
+  @override
+  String get addWaterMl => 'Agregar agua (ml)';
+
+  @override
+  String get sodiumMgOptional => 'Sodio (mg, opcional)';
+
+  @override
+  String get sugarOptional => 'Azúcares (g, opcional)';
+
+  @override
+  String get saturatedFatOptional => 'Grasa saturada (g, opcional)';
+
+  @override
+  String get notificationsDesc =>
+      'Programa recordatorios locales sin necesidad de internet';
+
+  @override
+  String get mealRemindersDesc => 'Alertas diarias en tus horarios de comida';
+
+  @override
+  String get waterRemindersDesc =>
+      'Alertas periódicas durante el día para hidratarte';
+
+  @override
+  String get weeklyWeighInDesc =>
+      'Recordatorio semanal cada lunes en la mañana';
+
+  @override
+  String get desktopNotificationsNote =>
+      'Las alertas programadas se ejecutan en Android e iOS. Tus preferencias se guardan localmente.';
+
+  @override
+  String get breakfastReminderBody =>
+      'Hora de registrar tu desayuno en MacroLab';
+
+  @override
+  String get lunchReminderBody => 'Hora de registrar tu almuerzo en MacroLab';
+
+  @override
+  String get dinnerReminderBody => 'Hora de registrar tu cena en MacroLab';
+
+  @override
+  String get waterReminderBody => 'Recuerda tomar un vaso de agua';
+
+  @override
+  String get weighInReminderBody =>
+      'Registra tu peso semanal para seguir tu progreso';
+
+  @override
+  String get waterAddedMessage => 'Hidratación registrada';
 }

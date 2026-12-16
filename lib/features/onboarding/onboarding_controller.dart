@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
@@ -143,6 +144,7 @@ class OnboardingController extends AutoDisposeNotifier<OnboardingState> {
               proteinGrams: computed.proteinGrams,
               carbsGrams: computed.carbsGrams,
               fatsGrams: computed.fatsGrams,
+              dailyWaterGoalMl: Value<int>(computed.waterGoalMl),
             ),
           );
 

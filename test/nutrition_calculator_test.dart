@@ -201,4 +201,43 @@ void main() {
       expect(targets.carbsGrams, equals(50.0));
     });
   });
+
+  group('NutritionCalculator body recomposition and hydration', () {
+    test('recomp applies 12% deficit, 2.2 g/kg protein, 25% fats, and 35 ml/kg water',
+        () {
+      // Male 30y, 180cm, 80kg, moderate -> BMR 1780, TDEE 2759
+      // Recomp calories: 2759 * 0.88 = 2427.92
+      // Protein: 80 * 2.2 = 176 g (704 kcal)
+      // Fats: 2427.92 * 0.25 / 9 = 67.4422 g (606.98 kcal)
+      // Carbs: (2427.92 - 704 - 606.98) / 4 = 279.235 g
+      // Water: 80 * 35 = 2800 ml
+      final MacroTargets maleRecomp = NutritionCalculator.calculateTargets(
+        sex: Sex.male,
+        age: 30,
+        heightCm: 180.0,
+        weightKg: 80.0,
+        activityLevel: ActivityLevel.moderate,
+        goal: FitnessGoal.recomp,
+      );
+
+      expect(maleRecomp.calories, closeTo(2427.92, 0.01));
+      expect(maleRecomp.proteinGrams, closeTo(176.0, 0.001));
+      expect(maleRecomp.fatsGrams, closeTo(67.4422, 0.001));
+      expect(maleRecomp.carbsGrams, closeTo(279.235, 0.001));
+      expect(maleRecomp.waterGoalMl, equals(2800));
+
+      // Female petite recomp respects 1200 kcal safe floor.
+      final MacroTargets femaleFloor = NutritionCalculator.calculateTargets(
+        sex: Sex.female,
+        age: 50,
+        heightCm: 150.0,
+        weightKg: 48.0,
+        activityLevel: ActivityLevel.sedentary,
+        goal: FitnessGoal.recomp,
+      );
+      expect(femaleFloor.calories, equals(1200.0));
+      expect(femaleFloor.proteinGrams, closeTo(105.6, 0.001));
+      expect(femaleFloor.waterGoalMl, equals(1680));
+    });
+  });
 }

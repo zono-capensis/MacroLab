@@ -4,12 +4,14 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
 import 'package:macrolab/core/database/daos/user_profile_dao.dart';
+import 'package:macrolab/core/database/daos/water_log_dao.dart';
 import 'package:macrolab/core/database/daos/weight_log_dao.dart';
 import 'package:macrolab/core/database/database_seeder.dart';
 import 'package:macrolab/core/database/tables/daily_logs.dart';
 import 'package:macrolab/core/database/tables/food_units.dart';
 import 'package:macrolab/core/database/tables/foods.dart';
 import 'package:macrolab/core/database/tables/user_profiles.dart';
+import 'package:macrolab/core/database/tables/water_logs.dart';
 import 'package:macrolab/core/database/tables/weight_logs.dart';
 
 part 'app_database.g.dart';
@@ -22,12 +24,14 @@ part 'app_database.g.dart';
     FoodUnits,
     DailyLogs,
     WeightLogs,
+    WaterLogs,
   ],
   daos: <Type>[
     UserProfileDao,
     FoodDao,
     DailyLogDao,
     WeightLogDao,
+    WaterLogDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,13 +39,34 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (Migrator m) async {
           await m.createAll();
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS idx_foods_barcode ON foods (barcode)',
+          );
           await DatabaseSeeder(this).seed();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.addColumn(foods, foods.barcode);
+            await m.addColumn(foods, foods.sodiumMgPer100g);
+            await m.addColumn(foods, foods.sugarPer100g);
+            await m.addColumn(foods, foods.saturatedFatPer100g);
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_foods_barcode ON foods (barcode)',
+            );
+            await m.createTable(waterLogs);
+            await m.addColumn(userProfiles, userProfiles.dailyWaterGoalMl);
+            await m.addColumn(userProfiles, userProfiles.dailySodiumLimitMg);
+            await customStatement(
+              'UPDATE user_profiles '
+              'SET daily_water_goal_ml = CAST(ROUND(current_weight_kg * 35.0) AS INTEGER)',
+            );
+          }
         },
         beforeOpen: (OpeningDetails details) async {
           await customStatement('PRAGMA foreign_keys = ON');

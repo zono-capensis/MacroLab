@@ -659,5 +659,157 @@
   "backupSubtitle": "Export or restore your offline data as a portable JSON file",
   "@backupSubtitle": {
     "description": "Subtitle describing offline JSON backup in settings"
+  },
+  "bodyRecomposition": "Recomposition",
+  "@bodyRecomposition": {
+    "description": "Body recomposition fitness goal label"
+  },
+  "scanBarcode": "Scan barcode",
+  "@scanBarcode": {
+    "description": "Tooltip and title for scanning a product barcode"
+  },
+  "enterBarcodeManually": "Enter barcode manually",
+  "@enterBarcodeManually": {
+    "description": "Label for manually typing a product barcode"
+  },
+  "productNotFoundOffline": "Product not found. Create it once to save it offline.",
+  "@productNotFoundOffline": {
+    "description": "Message when a scanned barcode is neither in local cache nor Open Food Facts"
+  },
+  "sodium": "Sodium",
+  "@sodium": {
+    "description": "Sodium micronutrient label"
+  },
+  "sugar": "Sugar",
+  "@sugar": {
+    "description": "Sugar micronutrient label"
+  },
+  "saturatedFat": "Saturated fat",
+  "@saturatedFat": {
+    "description": "Saturated fat micronutrient label"
+  },
+  "fiber": "Fiber",
+  "@fiber": {
+    "description": "Dietary fiber label"
+  },
+  "waterIntake": "Hydration",
+  "@waterIntake": {
+    "description": "Hydration tracking card title"
+  },
+  "notifications": "Reminders & Notifications",
+  "@notifications": {
+    "description": "Settings section title for local reminders"
+  },
+  "mealReminders": "Meal reminders",
+  "@mealReminders": {
+    "description": "Toggle label for daily meal logging reminders"
+  },
+  "waterReminders": "Hydration reminders",
+  "@waterReminders": {
+    "description": "Toggle label for periodic water intake reminders"
+  },
+  "weeklyWeighInReminder": "Weekly weigh-in",
+  "@weeklyWeighInReminder": {
+    "description": "Toggle label for weekly weight logging reminder"
+  },
+  "barcodeOptional": "Barcode (optional)",
+  "@barcodeOptional": {
+    "description": "Optional EAN/UPC barcode input label"
+  },
+  "barcodeInputHint": "e.g. 7702177000018",
+  "@barcodeInputHint": {
+    "description": "Hint example for Colombian EAN-13 barcode input"
+  },
+  "searchBarcode": "Lookup barcode",
+  "@searchBarcode": {
+    "description": "Button label to look up a manually typed barcode"
+  },
+  "scanningHint": "Align the product barcode inside the frame",
+  "@scanningHint": {
+    "description": "Camera guidance label on barcode scanner screen"
+  },
+  "desktopScannerFallback": "Camera scanning is available on Android and iOS. Enter a barcode below to search offline or on Open Food Facts.",
+  "@desktopScannerFallback": {
+    "description": "Explanation shown on desktop/web instead of camera preview"
+  },
+  "lookingUpBarcode": "Looking up product...",
+  "@lookingUpBarcode": {
+    "description": "Progress text while checking local cache and Open Food Facts"
+  },
+  "micronutrients": "Daily micronutrients",
+  "@micronutrients": {
+    "description": "Expandable section title for sodium, fiber, sugar, and saturated fat"
+  },
+  "mgUnit": "mg",
+  "@mgUnit": {
+    "description": "Milligrams unit abbreviation"
+  },
+  "mlUnit": "ml",
+  "@mlUnit": {
+    "description": "Milliliters unit abbreviation"
+  },
+  "customWaterAmount": "Custom",
+  "@customWaterAmount": {
+    "description": "Button label for logging a custom water amount"
+  },
+  "addWaterMl": "Add water (ml)",
+  "@addWaterMl": {
+    "description": "Dialog title and field label for logging custom water volume"
+  },
+  "sodiumMgOptional": "Sodium (mg, optional)",
+  "@sodiumMgOptional": {
+    "description": "Optional sodium in milligrams input label"
+  },
+  "sugarOptional": "Sugar (g, optional)",
+  "@sugarOptional": {
+    "description": "Optional sugar in grams input label"
+  },
+  "saturatedFatOptional": "Saturated fat (g, optional)",
+  "@saturatedFatOptional": {
+    "description": "Optional saturated fat in grams input label"
+  },
+  "notificationsDesc": "Schedule local offline reminders without an internet connection",
+  "@notificationsDesc": {
+    "description": "Helper subtitle for notifications section in settings"
+  },
+  "mealRemindersDesc": "Daily alerts at your chosen meal times",
+  "@mealRemindersDesc": {
+    "description": "Subtitle for meal reminders switch"
+  },
+  "waterRemindersDesc": "Periodic alerts throughout the day to stay hydrated",
+  "@waterRemindersDesc": {
+    "description": "Subtitle for water reminders switch"
+  },
+  "weeklyWeighInDesc": "Weekly alert every Monday morning",
+  "@weeklyWeighInDesc": {
+    "description": "Subtitle for weekly weigh-in reminder switch"
+  },
+  "desktopNotificationsNote": "Scheduled local alerts run on Android and iOS. Your preferences are saved locally.",
+  "@desktopNotificationsNote": {
+    "description": "Informational note displayed on desktop platforms"
+  },
+  "breakfastReminderBody": "Time to log your breakfast in MacroLab",
+  "@breakfastReminderBody": {
+    "description": "Notification body for breakfast reminder"
+  },
+  "lunchReminderBody": "Time to log your lunch in MacroLab",
+  "@lunchReminderBody": {
+    "description": "Notification body for lunch reminder"
+  },
+  "dinnerReminderBody": "Time to log your dinner in MacroLab",
+  "@dinnerReminderBody": {
+    "description": "Notification body for dinner reminder"
+  },
+  "waterReminderBody": "Remember to drink a glass of water",
+  "@waterReminderBody": {
+    "description": "Notification body for hydration reminder"
+  },
+  "weighInReminderBody": "Log your weekly weight to track your progress",
+  "@weighInReminderBody": {
+    "description": "Notification body for weekly weigh-in reminder"
+  },
+  "waterAddedMessage": "Water logged",
+  "@waterAddedMessage": {
+    "description": "Snackbar confirmation after logging water"
   }
 }

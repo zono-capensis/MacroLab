@@ -8,6 +8,7 @@ import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart'
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_macros_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/date_selector_header.dart';
+import 'package:macrolab/features/dashboard/presentation/widgets/hydration_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -81,9 +82,25 @@ class DashboardScreen extends ConsumerWidget {
             ],
             data: (DailyDashboardSummary summary) => <Widget>[
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 sliver: SliverToBoxAdapter(
                   child: CalorieAndMacrosCard(summary: summary),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(
+                  child: HydrationCard(
+                    consumedMl: summary.waterConsumedMl,
+                    goalMl: summary.waterGoalMl,
+                    progress: summary.waterProgress,
+                    onAddWater: (int amountMl) async {
+                      await ref.read(waterLogDaoProvider).addWater(
+                            date: summary.dateIso,
+                            amountMl: amountMl,
+                          );
+                    },
+                  ),
                 ),
               ),
               SliverPadding(

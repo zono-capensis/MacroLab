@@ -17,12 +17,21 @@ final Provider<String> selectedDateIsoProvider = Provider<String>(
   (Ref ref) => formatIsoDate(ref.watch(selectedDateProvider)),
 );
 
-/// Reactively combines [userProfileProvider] and [DailyLogDao.watchLogsForDate]
-/// to emit a computed [DailyDashboardSummary] for the selected day.
+/// Reactively observes hydration entries for [selectedDateIsoProvider].
+final StreamProvider<List<WaterLog>> waterLogsForDateProvider =
+    StreamProvider<List<WaterLog>>((Ref ref) {
+  final String dateIso = ref.watch(selectedDateIsoProvider);
+  return ref.watch(waterLogDaoProvider).watchWaterForDate(dateIso);
+});
+
+/// Reactively combines [userProfileProvider], [waterLogsForDateProvider], and
+/// [DailyLogDao.watchLogsForDate] to emit a [DailyDashboardSummary].
 final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
     StreamProvider<DailyDashboardSummary>((Ref ref) {
   final String dateIso = ref.watch(selectedDateIsoProvider);
   final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+  final List<WaterLog> waterLogs =
+      ref.watch(waterLogsForDateProvider).valueOrNull ?? const <WaterLog>[];
   final DailyLogDao logDao = ref.watch(dailyLogDaoProvider);
 
   return logDao.watchLogsForDate(dateIso).map((List<DailyLogWithFood> logs) {
@@ -30,6 +39,7 @@ final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
       dateIso: dateIso,
       profile: profile,
       logs: logs,
+      waterLogs: waterLogs,
     );
   });
 });

@@ -217,6 +217,9 @@ class _LoggedFoodRow extends StatelessWidget {
     final String quantityText = _formatQuantity(item.log.quantity);
     final String unitLabel = item.localizedUnit(languageCode);
     final String gramsText = '${item.log.totalGrams.round()} ${l10n.gramsShort}';
+    final String sodiumSuffix = item.sodiumMg > 0
+        ? ' · ${item.sodiumMg.round()} ${l10n.mgUnit} ${l10n.sodium}'
+        : '';
 
     return Dismissible(
       key: ValueKey<int>(item.log.id),
@@ -252,7 +255,7 @@ class _LoggedFoodRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$quantityText × $unitLabel · $gramsText',
+                      '$quantityText × $unitLabel · $gramsText$sodiumSuffix',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(

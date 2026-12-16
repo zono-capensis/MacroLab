@@ -20,13 +20,17 @@ enum MealType {
   }
 }
 
-/// Immutable aggregate of energy and macronutrient totals.
+/// Immutable aggregate of energy, macronutrients, and key micronutrients.
 class MacroTotals {
   const MacroTotals({
     required this.calories,
     required this.proteinGrams,
     required this.carbsGrams,
     required this.fatsGrams,
+    this.fiberGrams = 0.0,
+    this.sodiumMg = 0.0,
+    this.sugarGrams = 0.0,
+    this.saturatedFatGrams = 0.0,
   });
 
   static const MacroTotals zero = MacroTotals(
@@ -40,6 +44,10 @@ class MacroTotals {
   final double proteinGrams;
   final double carbsGrams;
   final double fatsGrams;
+  final double fiberGrams;
+  final double sodiumMg;
+  final double sugarGrams;
+  final double saturatedFatGrams;
 
   MacroTotals operator +(MacroTotals other) {
     return MacroTotals(
@@ -47,6 +55,10 @@ class MacroTotals {
       proteinGrams: proteinGrams + other.proteinGrams,
       carbsGrams: carbsGrams + other.carbsGrams,
       fatsGrams: fatsGrams + other.fatsGrams,
+      fiberGrams: fiberGrams + other.fiberGrams,
+      sodiumMg: sodiumMg + other.sodiumMg,
+      sugarGrams: sugarGrams + other.sugarGrams,
+      saturatedFatGrams: saturatedFatGrams + other.saturatedFatGrams,
     );
   }
 }
@@ -60,6 +72,10 @@ class LoggedFoodItem {
     required this.proteinGrams,
     required this.carbsGrams,
     required this.fatsGrams,
+    this.fiberGrams = 0.0,
+    this.sodiumMg = 0.0,
+    this.sugarGrams = 0.0,
+    this.saturatedFatGrams = 0.0,
   });
 
   factory LoggedFoodItem.fromJoin(DailyLogWithFood entry) {
@@ -71,6 +87,10 @@ class LoggedFoodItem {
       proteinGrams: entry.food.proteinPer100g * factor,
       carbsGrams: entry.food.carbsPer100g * factor,
       fatsGrams: entry.food.fatsPer100g * factor,
+      fiberGrams: entry.food.fiberPer100g * factor,
+      sodiumMg: entry.food.sodiumMgPer100g * factor,
+      sugarGrams: entry.food.sugarPer100g * factor,
+      saturatedFatGrams: entry.food.saturatedFatPer100g * factor,
     );
   }
 
@@ -80,12 +100,20 @@ class LoggedFoodItem {
   final double proteinGrams;
   final double carbsGrams;
   final double fatsGrams;
+  final double fiberGrams;
+  final double sodiumMg;
+  final double sugarGrams;
+  final double saturatedFatGrams;
 
   MacroTotals get totals => MacroTotals(
         calories: calories,
         proteinGrams: proteinGrams,
         carbsGrams: carbsGrams,
         fatsGrams: fatsGrams,
+        fiberGrams: fiberGrams,
+        sodiumMg: sodiumMg,
+        sugarGrams: sugarGrams,
+        saturatedFatGrams: saturatedFatGrams,
       );
 
   /// Grams represented by a single logged unit (`1.0` quantity).
@@ -112,19 +140,25 @@ class MealSectionSummary {
   final MacroTotals totals;
 }
 
-/// Complete daily nutrition snapshot combining consumed logs and user goals.
+/// Complete daily nutrition & hydration snapshot combining logs and user goals.
 class DailyDashboardSummary {
   const DailyDashboardSummary({
     required this.dateIso,
     required this.consumed,
     required this.target,
     required this.meals,
+    this.waterConsumedMl = 0,
+    this.waterGoalMl = 2500,
+    this.sodiumLimitMg = 2300.0,
   });
 
   final String dateIso;
   final MacroTotals consumed;
   final MacroTotals target;
   final Map<MealType, MealSectionSummary> meals;
+  final int waterConsumedMl;
+  final int waterGoalMl;
+  final double sodiumLimitMg;
 
   double get remainingCalories => target.calories - consumed.calories;
 
@@ -148,14 +182,24 @@ class DailyDashboardSummary {
   double get fatsProgress => target.fatsGrams > 0
       ? (consumed.fatsGrams / target.fatsGrams).clamp(0.0, 1.0)
       : 0.0;
+
+  double get waterProgress =>
+      waterGoalMl > 0 ? (waterConsumedMl / waterGoalMl).clamp(0.0, 1.0) : 0.0;
+
+  bool get isOverSodium => consumed.sodiumMg > sodiumLimitMg;
+
+  double get sodiumProgress => sodiumLimitMg > 0
+      ? (consumed.sodiumMg / sodiumLimitMg).clamp(0.0, 1.0)
+      : 0.0;
 }
 
 /// Pure function grouping joined [DailyLogWithFood] rows by [MealType] and
-/// computing per-meal subtotals plus daily totals against [UserProfile] goals.
+/// computing per-meal subtotals, micronutrients, and hydration totals.
 DailyDashboardSummary buildDailyDashboardSummary({
   required String dateIso,
   required UserProfile? profile,
   required List<DailyLogWithFood> logs,
+  List<WaterLog> waterLogs = const <WaterLog>[],
 }) {
   final Map<MealType, List<LoggedFoodItem>> grouped =
       <MealType, List<LoggedFoodItem>>{
@@ -186,6 +230,11 @@ DailyDashboardSummary buildDailyDashboardSummary({
     dailyConsumed = dailyConsumed + mealTotals;
   }
 
+  final int waterConsumedMl = waterLogs.fold<int>(
+    0,
+    (int sum, WaterLog entry) => sum + entry.amountMl,
+  );
+
   final MacroTotals target = profile == null
       ? MacroTotals.zero
       : MacroTotals(
@@ -200,5 +249,8 @@ DailyDashboardSummary buildDailyDashboardSummary({
     consumed: dailyConsumed,
     target: target,
     meals: Map<MealType, MealSectionSummary>.unmodifiable(meals),
+    waterConsumedMl: waterConsumedMl,
+    waterGoalMl: profile?.dailyWaterGoalMl ?? 2500,
+    sodiumLimitMg: profile?.dailySodiumLimitMg ?? 2300.0,
   );
 }

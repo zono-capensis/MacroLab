@@ -256,26 +256,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 24),
                 _SectionLabel(label: l10n.fitnessGoal),
                 const SizedBox(height: 8),
-                SegmentedButton<FitnessGoal>(
-                  showSelectedIcon: false,
-                  segments: <ButtonSegment<FitnessGoal>>[
-                    ButtonSegment<FitnessGoal>(
-                      value: FitnessGoal.lose,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    ChoiceChip(
                       label: Text(l10n.loseWeight),
+                      selected: state.goal == FitnessGoal.lose,
+                      onSelected: (_) => controller.setGoal(FitnessGoal.lose),
                     ),
-                    ButtonSegment<FitnessGoal>(
-                      value: FitnessGoal.maintain,
+                    ChoiceChip(
+                      label: Text(l10n.bodyRecomposition),
+                      selected: state.goal == FitnessGoal.recomp,
+                      onSelected: (_) => controller.setGoal(FitnessGoal.recomp),
+                    ),
+                    ChoiceChip(
                       label: Text(l10n.maintainWeight),
+                      selected: state.goal == FitnessGoal.maintain,
+                      onSelected: (_) =>
+                          controller.setGoal(FitnessGoal.maintain),
                     ),
-                    ButtonSegment<FitnessGoal>(
-                      value: FitnessGoal.gain,
+                    ChoiceChip(
                       label: Text(l10n.gainMuscle),
+                      selected: state.goal == FitnessGoal.gain,
+                      onSelected: (_) => controller.setGoal(FitnessGoal.gain),
                     ),
                   ],
-                  selected: <FitnessGoal>{state.goal},
-                  onSelectionChanged: (Set<FitnessGoal> selection) {
-                    controller.setGoal(selection.first);
-                  },
                 ),
                 const SizedBox(height: 24),
                 _TargetsPreviewCard(targets: state.targets),

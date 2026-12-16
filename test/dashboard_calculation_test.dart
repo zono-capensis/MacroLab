@@ -24,6 +24,8 @@ UserProfile _testProfile({double dailyCalories = 2000.0}) {
     proteinGrams: 150.0,
     carbsGrams: 220.0,
     fatsGrams: 55.0,
+    dailyWaterGoalMl: 2625,
+    dailySodiumLimitMg: 2300.0,
     updatedAt: DateTime(2026, 12, 15),
   );
 }
@@ -39,6 +41,9 @@ Food _eggFood() {
     carbsPer100g: 0.7,
     fatsPer100g: 9.5,
     fiberPer100g: 0.0,
+    sodiumMgPer100g: 142.0,
+    sugarPer100g: 0.4,
+    saturatedFatPer100g: 3.1,
     isCustom: false,
   );
 }
@@ -54,6 +59,9 @@ Food _chickenFood() {
     carbsPer100g: 0.0,
     fatsPer100g: 3.6,
     fiberPer100g: 0.0,
+    sodiumMgPer100g: 74.0,
+    sugarPer100g: 0.0,
+    saturatedFatPer100g: 1.0,
     isCustom: false,
   );
 }
@@ -69,6 +77,9 @@ Food _riceFood() {
     carbsPer100g: 28.2,
     fatsPer100g: 0.3,
     fiberPer100g: 0.4,
+    sodiumMgPer100g: 1.0,
+    sugarPer100g: 0.1,
+    saturatedFatPer100g: 0.1,
     isCustom: false,
   );
 }
@@ -207,6 +218,52 @@ void main() {
       expect(summary.remainingCalories, closeTo(-300.0, 0.001));
       expect(summary.calorieProgress, equals(1.0));
       expect(summary.carbsProgress, equals(1.0));
+    });
+
+    test('computes sodium, micronutrients, and hydration totals accurately',
+        () {
+      final DailyDashboardSummary summary = buildDailyDashboardSummary(
+        dateIso: '2026-12-15',
+        profile: _testProfile(dailyCalories: 2000.0),
+        logs: <DailyLogWithFood>[
+          DailyLogWithFood(
+            log: DailyLog(
+              id: 1,
+              logDate: '2026-12-15',
+              mealType: 'breakfast',
+              foodId: 1,
+              quantity: 2.0,
+              unitLabelEn: '1 large egg',
+              unitLabelEs: '1 huevo grande',
+              totalGrams: 120.0,
+              createdAt: DateTime(2026, 12, 15, 8, 0),
+            ),
+            food: _eggFood(),
+          ),
+        ],
+        waterLogs: <WaterLog>[
+          WaterLog(
+            id: 1,
+            logDate: '2026-12-15',
+            amountMl: 500,
+            createdAt: DateTime(2026, 12, 15, 9, 0),
+          ),
+          WaterLog(
+            id: 2,
+            logDate: '2026-12-15',
+            amountMl: 250,
+            createdAt: DateTime(2026, 12, 15, 11, 0),
+          ),
+        ],
+      );
+
+      expect(summary.consumed.sodiumMg, closeTo(170.4, 0.01));
+      expect(summary.consumed.sugarGrams, closeTo(0.48, 0.01));
+      expect(summary.consumed.saturatedFatGrams, closeTo(3.72, 0.01));
+      expect(summary.waterConsumedMl, equals(750));
+      expect(summary.waterGoalMl, equals(2625));
+      expect(summary.waterProgress, closeTo(750 / 2625, 0.001));
+      expect(summary.isOverSodium, isFalse);
     });
   });
 

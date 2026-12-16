@@ -143,6 +143,36 @@ class FoodDao extends DatabaseAccessor<AppDatabase> with _$FoodDaoMixin {
         .watch();
   }
 
+  /// Finds a food by exact EAN/UPC [barcode] for instant offline lookup.
+  Future<Food?> findFoodByBarcode(String barcode) {
+    final String cleaned = barcode.trim();
+    if (cleaned.isEmpty) {
+      return Future<Food?>.value(null);
+    }
+    return (select(foods)
+          ..where(($FoodsTable tbl) => tbl.barcode.equals(cleaned))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// Inserts a food discovered via barcode lookup (e.g., Open Food Facts) along
+  /// with optional household/serving units and returns the persisted [Food].
+  Future<Food> insertBarcodeFood({
+    required FoodsCompanion food,
+    List<FoodUnitsCompanion> units = const <FoodUnitsCompanion>[],
+  }) {
+    return transaction(() async {
+      final int foodId = await into(foods).insert(food);
+      for (final FoodUnitsCompanion unit in units) {
+        await into(foodUnits).insert(
+          unit.copyWith(foodId: Value<int>(foodId)),
+        );
+      }
+      return (select(foods)..where(($FoodsTable tbl) => tbl.id.equals(foodId)))
+          .getSingle();
+    });
+  }
+
   /// Creates a user-defined custom food along with its optional household units
   /// inside a single database transaction and returns the new food ID.
   Future<int> insertCustomFood({

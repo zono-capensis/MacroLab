@@ -144,9 +144,155 @@ class CalorieAndMacrosCard extends StatelessWidget {
               color: macroColors.fats,
               gramsShort: l10n.gramsShort,
             ),
+            const SizedBox(height: 8),
+            Theme(
+              data: theme.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(top: 4),
+                title: Text(
+                  l10n.micronutrients,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                children: <Widget>[
+                  _SodiumBarRow(
+                    label: l10n.sodium,
+                    consumedMg: summary.consumed.sodiumMg,
+                    limitMg: summary.sodiumLimitMg,
+                    progress: summary.sodiumProgress,
+                    isOver: summary.isOverSodium,
+                    mgUnit: l10n.mgUnit,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _MicroStatCell(
+                          label: l10n.fiber,
+                          value:
+                              '${summary.consumed.fiberGrams.toStringAsFixed(1)} ${l10n.gramsShort}',
+                        ),
+                      ),
+                      Expanded(
+                        child: _MicroStatCell(
+                          label: l10n.sugar,
+                          value:
+                              '${summary.consumed.sugarGrams.toStringAsFixed(1)} ${l10n.gramsShort}',
+                        ),
+                      ),
+                      Expanded(
+                        child: _MicroStatCell(
+                          label: l10n.saturatedFat,
+                          value:
+                              '${summary.consumed.saturatedFatGrams.toStringAsFixed(1)} ${l10n.gramsShort}',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SodiumBarRow extends StatelessWidget {
+  const _SodiumBarRow({
+    required this.label,
+    required this.consumedMg,
+    required this.limitMg,
+    required this.progress,
+    required this.isOver,
+    required this.mgUnit,
+  });
+
+  final String label;
+  final double consumedMg;
+  final double limitMg;
+  final double progress;
+  final bool isOver;
+  final String mgUnit;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final Color barColor =
+        isOver ? colorScheme.error : colorScheme.tertiary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              '${consumedMg.round()} / ${limitMg.round()} $mgUnit',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: isOver ? colorScheme.error : colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            backgroundColor: barColor.withValues(alpha: 0.16),
+            valueColor: AlwaysStoppedAnimation<Color>(barColor),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MicroStatCell extends StatelessWidget {
+  const _MicroStatCell({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

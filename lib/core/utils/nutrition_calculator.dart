@@ -44,6 +44,7 @@ enum ActivityLevel {
 /// High-level nutrition objective determining daily calorie offset and protein ratio.
 enum FitnessGoal {
   lose('lose'),
+  recomp('recomp'),
   maintain('maintain'),
   gain('gain');
 
@@ -68,6 +69,7 @@ class MacroTargets {
     required this.fatsGrams,
     required this.bmr,
     required this.tdee,
+    required this.waterGoalMl,
   });
 
   final double calories;
@@ -76,6 +78,7 @@ class MacroTargets {
   final double fatsGrams;
   final double bmr;
   final double tdee;
+  final int waterGoalMl;
 
   @override
   bool operator ==(Object other) {
@@ -88,7 +91,8 @@ class MacroTargets {
         other.carbsGrams == carbsGrams &&
         other.fatsGrams == fatsGrams &&
         other.bmr == bmr &&
-        other.tdee == tdee;
+        other.tdee == tdee &&
+        other.waterGoalMl == waterGoalMl;
   }
 
   @override
@@ -99,12 +103,14 @@ class MacroTargets {
         fatsGrams,
         bmr,
         tdee,
+        waterGoalMl,
       );
 
   @override
   String toString() {
     return 'MacroTargets(calories: $calories, proteinGrams: $proteinGrams, '
-        'carbsGrams: $carbsGrams, fatsGrams: $fatsGrams, bmr: $bmr, tdee: $tdee)';
+        'carbsGrams: $carbsGrams, fatsGrams: $fatsGrams, bmr: $bmr, '
+        'tdee: $tdee, waterGoalMl: $waterGoalMl)';
   }
 }
 
@@ -112,6 +118,7 @@ class MacroTargets {
 /// goal-oriented macronutrient splits.
 abstract final class NutritionCalculator {
   static const double _loseDeficitKcal = 500.0;
+  static const double _recompMultiplier = 0.88;
   static const double _gainSurplusKcal = 300.0;
   static const double _femaleMinCalories = 1200.0;
   static const double _maleMinCalories = 1500.0;
@@ -120,6 +127,7 @@ abstract final class NutritionCalculator {
   static const double _kcalPerCarbGram = 4.0;
   static const double _kcalPerFatGram = 9.0;
   static const double _minCarbsGrams = 50.0;
+  static const double _waterMlPerKg = 35.0;
 
   /// Calculates Basal Metabolic Rate (BMR) via the Mifflin-St Jeor equation.
   static double calculateBmr({
@@ -143,7 +151,12 @@ abstract final class NutritionCalculator {
     return bmr * activityLevel.multiplier;
   }
 
-  /// Calculates BMR, TDEE, daily target calories, and macronutrient targets.
+  /// Calculates recommended daily hydration goal in milliliters (`35 ml/kg`).
+  static int calculateWaterGoalMl(double weightKg) {
+    return (weightKg * _waterMlPerKg).round();
+  }
+
+  /// Calculates BMR, TDEE, daily target calories, macronutrients, and hydration.
   static MacroTargets calculateTargets({
     required Sex sex,
     required int age,
@@ -170,12 +183,14 @@ abstract final class NutritionCalculator {
 
     final double calories = switch (goal) {
       FitnessGoal.lose => math.max(tdee - _loseDeficitKcal, minCalories),
+      FitnessGoal.recomp => math.max(tdee * _recompMultiplier, minCalories),
       FitnessGoal.maintain => tdee,
       FitnessGoal.gain => tdee + _gainSurplusKcal,
     };
 
     final double proteinPerKg = switch (goal) {
       FitnessGoal.lose => 2.0,
+      FitnessGoal.recomp => 2.2,
       FitnessGoal.maintain => 1.8,
       FitnessGoal.gain => 1.8,
     };
@@ -199,6 +214,7 @@ abstract final class NutritionCalculator {
       fatsGrams: fatsGrams,
       bmr: bmr,
       tdee: tdee,
+      waterGoalMl: calculateWaterGoalMl(weightKg),
     );
   }
 }

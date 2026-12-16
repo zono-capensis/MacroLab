@@ -27,6 +27,8 @@ UserProfile _sampleProfile() {
     proteinGrams: 160.0,
     carbsGrams: 263.5,
     fatsGrams: 62.75,
+    dailyWaterGoalMl: 2800,
+    dailySodiumLimitMg: 2300.0,
     updatedAt: DateTime(2026, 12, 15),
   );
 }
@@ -51,6 +53,9 @@ List<Override> _authenticatedOverrides(UserProfile profile) {
     ),
     weightHistoryProvider.overrideWith(
       (Ref ref) => Stream<List<WeightLog>>.value(const <WeightLog>[]),
+    ),
+    waterLogsForDateProvider.overrideWith(
+      (Ref ref) => Stream<List<WaterLog>>.value(const <WaterLog>[]),
     ),
   ];
 }

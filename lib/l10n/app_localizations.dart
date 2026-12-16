@@ -1084,6 +1084,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export or restore your offline data as a portable JSON file'**
   String get backupSubtitle;
+
+  /// Body recomposition fitness goal label
+  ///
+  /// In en, this message translates to:
+  /// **'Recomposition'**
+  String get bodyRecomposition;
+
+  /// Tooltip and title for scanning a product barcode
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get scanBarcode;
+
+  /// Label for manually typing a product barcode
+  ///
+  /// In en, this message translates to:
+  /// **'Enter barcode manually'**
+  String get enterBarcodeManually;
+
+  /// Message when a scanned barcode is neither in local cache nor Open Food Facts
+  ///
+  /// In en, this message translates to:
+  /// **'Product not found. Create it once to save it offline.'**
+  String get productNotFoundOffline;
+
+  /// Sodium micronutrient label
+  ///
+  /// In en, this message translates to:
+  /// **'Sodium'**
+  String get sodium;
+
+  /// Sugar micronutrient label
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar'**
+  String get sugar;
+
+  /// Saturated fat micronutrient label
+  ///
+  /// In en, this message translates to:
+  /// **'Saturated fat'**
+  String get saturatedFat;
+
+  /// Dietary fiber label
+  ///
+  /// In en, this message translates to:
+  /// **'Fiber'**
+  String get fiber;
+
+  /// Hydration tracking card title
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration'**
+  String get waterIntake;
+
+  /// Settings section title for local reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & Notifications'**
+  String get notifications;
+
+  /// Toggle label for daily meal logging reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Meal reminders'**
+  String get mealReminders;
+
+  /// Toggle label for periodic water intake reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration reminders'**
+  String get waterReminders;
+
+  /// Toggle label for weekly weight logging reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly weigh-in'**
+  String get weeklyWeighInReminder;
+
+  /// Optional EAN/UPC barcode input label
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode (optional)'**
+  String get barcodeOptional;
+
+  /// Hint example for Colombian EAN-13 barcode input
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 7702177000018'**
+  String get barcodeInputHint;
+
+  /// Button label to look up a manually typed barcode
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup barcode'**
+  String get searchBarcode;
+
+  /// Camera guidance label on barcode scanner screen
+  ///
+  /// In en, this message translates to:
+  /// **'Align the product barcode inside the frame'**
+  String get scanningHint;
+
+  /// Explanation shown on desktop/web instead of camera preview
+  ///
+  /// In en, this message translates to:
+  /// **'Camera scanning is available on Android and iOS. Enter a barcode below to search offline or on Open Food Facts.'**
+  String get desktopScannerFallback;
+
+  /// Progress text while checking local cache and Open Food Facts
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up product...'**
+  String get lookingUpBarcode;
+
+  /// Expandable section title for sodium, fiber, sugar, and saturated fat
+  ///
+  /// In en, this message translates to:
+  /// **'Daily micronutrients'**
+  String get micronutrients;
+
+  /// Milligrams unit abbreviation
+  ///
+  /// In en, this message translates to:
+  /// **'mg'**
+  String get mgUnit;
+
+  /// Milliliters unit abbreviation
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get mlUnit;
+
+  /// Button label for logging a custom water amount
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customWaterAmount;
+
+  /// Dialog title and field label for logging custom water volume
+  ///
+  /// In en, this message translates to:
+  /// **'Add water (ml)'**
+  String get addWaterMl;
+
+  /// Optional sodium in milligrams input label
+  ///
+  /// In en, this message translates to:
+  /// **'Sodium (mg, optional)'**
+  String get sodiumMgOptional;
+
+  /// Optional sugar in grams input label
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar (g, optional)'**
+  String get sugarOptional;
+
+  /// Optional saturated fat in grams input label
+  ///
+  /// In en, this message translates to:
+  /// **'Saturated fat (g, optional)'**
+  String get saturatedFatOptional;
+
+  /// Helper subtitle for notifications section in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule local offline reminders without an internet connection'**
+  String get notificationsDesc;
+
+  /// Subtitle for meal reminders switch
+  ///
+  /// In en, this message translates to:
+  /// **'Daily alerts at your chosen meal times'**
+  String get mealRemindersDesc;
+
+  /// Subtitle for water reminders switch
+  ///
+  /// In en, this message translates to:
+  /// **'Periodic alerts throughout the day to stay hydrated'**
+  String get waterRemindersDesc;
+
+  /// Subtitle for weekly weigh-in reminder switch
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly alert every Monday morning'**
+  String get weeklyWeighInDesc;
+
+  /// Informational note displayed on desktop platforms
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled local alerts run on Android and iOS. Your preferences are saved locally.'**
+  String get desktopNotificationsNote;
+
+  /// Notification body for breakfast reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Time to log your breakfast in MacroLab'**
+  String get breakfastReminderBody;
+
+  /// Notification body for lunch reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Time to log your lunch in MacroLab'**
+  String get lunchReminderBody;
+
+  /// Notification body for dinner reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Time to log your dinner in MacroLab'**
+  String get dinnerReminderBody;
+
+  /// Notification body for hydration reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Remember to drink a glass of water'**
+  String get waterReminderBody;
+
+  /// Notification body for weekly weigh-in reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Log your weekly weight to track your progress'**
+  String get weighInReminderBody;
+
+  /// Snackbar confirmation after logging water
+  ///
+  /// In en, this message translates to:
+  /// **'Water logged'**
+  String get waterAddedMessage;
 }
 
 class _AppLocalizationsDelegate

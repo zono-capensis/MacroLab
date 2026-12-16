@@ -17,7 +17,7 @@ class UserProfiles extends Table {
 
   TextColumn get activityLevel => text()();
 
-  /// Expected values: `'lose'`, `'maintain'`, or `'gain'`.
+  /// Expected values: `'lose'`, `'recomp'`, `'maintain'`, or `'gain'`.
   TextColumn get goal => text()();
 
   RealColumn get dailyCalories => real()();
@@ -27,6 +27,14 @@ class UserProfiles extends Table {
   RealColumn get carbsGrams => real()();
 
   RealColumn get fatsGrams => real()();
+
+  /// Daily hydration goal in milliliters (default: `(currentWeightKg * 35).round()`).
+  IntColumn get dailyWaterGoalMl =>
+      integer().withDefault(const Constant<int>(2500))();
+
+  /// Daily sodium ceiling in milligrams (WHO/FDA guideline default: 2300 mg).
+  RealColumn get dailySodiumLimitMg =>
+      real().withDefault(const Constant<double>(2300.0))();
 
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

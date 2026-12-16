@@ -287,4 +287,170 @@ void main() {
       expect(weights.first.weightKg, equals(60.0));
     });
   });
+
+  group('Phase 7: Colombian barcodes, WaterLogDao, and v1->v2 migration', () {
+    test('finds seeded Colombian commercial products by EAN-13 barcode',
+        () async {
+      final Food? milk = await db.foodDao.findFoodByBarcode('7702177000018');
+      expect(milk, isNotNull);
+      expect(milk!.brand, equals('Alquería'));
+      expect(milk.sodiumMgPer100g, equals(45.0));
+
+      final Food? tuna = await db.foodDao.findFoodByBarcode('7702024010012');
+      expect(tuna, isNotNull);
+      expect(tuna!.brand, equals("Van Camp's"));
+      expect(tuna.sodiumMgPer100g, equals(360.0));
+
+      expect(await db.foodDao.findFoodByBarcode('0000000000000'), isNull);
+    });
+
+    test('WaterLogDao adds, watches by date, and deletes hydration logs',
+        () async {
+      final int id1 = await db.waterLogDao.addWater(
+        date: '2026-12-15',
+        amountMl: 250,
+      );
+      await db.waterLogDao.addWater(
+        date: '2026-12-15',
+        amountMl: 500,
+      );
+      await db.waterLogDao.addWater(
+        date: '2026-12-16',
+        amountMl: 300,
+      );
+
+      final List<WaterLog> dec15 =
+          await db.waterLogDao.watchWaterForDate('2026-12-15').first;
+      expect(dec15, hasLength(2));
+      expect(
+        dec15.fold<int>(0, (int s, WaterLog e) => s + e.amountMl),
+        equals(750),
+      );
+
+      await db.waterLogDao.deleteWaterLog(id1);
+      final List<WaterLog> afterDelete =
+          await db.waterLogDao.watchWaterForDate('2026-12-15').first;
+      expect(afterDelete, hasLength(1));
+      expect(afterDelete.first.amountMl, equals(500));
+    });
+
+    test('migrates schema v1 database to v2 without losing existing user data',
+        () async {
+      driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+      final AppDatabase migratedDb = AppDatabase(
+        NativeDatabase.memory(
+          setup: (rawDb) {
+            rawDb.execute('''
+              CREATE TABLE user_profiles (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                age INTEGER NOT NULL,
+                sex TEXT NOT NULL,
+                height_cm REAL NOT NULL,
+                current_weight_kg REAL NOT NULL,
+                target_weight_kg REAL NOT NULL,
+                activity_level TEXT NOT NULL,
+                goal TEXT NOT NULL,
+                daily_calories REAL NOT NULL,
+                protein_grams REAL NOT NULL,
+                carbs_grams REAL NOT NULL,
+                fats_grams REAL NOT NULL,
+                updated_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER))
+              );
+            ''');
+            rawDb.execute('''
+              CREATE TABLE foods (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                name_en TEXT NOT NULL,
+                name_es TEXT NOT NULL,
+                brand TEXT NULL,
+                category TEXT NOT NULL,
+                calories_per100g REAL NOT NULL,
+                protein_per100g REAL NOT NULL,
+                carbs_per100g REAL NOT NULL,
+                fats_per100g REAL NOT NULL,
+                fiber_per100g REAL NOT NULL DEFAULT 0.0,
+                is_custom INTEGER NOT NULL DEFAULT 0
+              );
+            ''');
+            rawDb.execute('''
+              CREATE TABLE food_units (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                food_id INTEGER NOT NULL,
+                unit_name_en TEXT NOT NULL,
+                unit_name_es TEXT NOT NULL,
+                grams_equivalent REAL NOT NULL,
+                FOREIGN KEY (food_id) REFERENCES foods (id) ON DELETE CASCADE
+              );
+            ''');
+            rawDb.execute('''
+              CREATE TABLE daily_logs (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                log_date TEXT NOT NULL,
+                meal_type TEXT NOT NULL,
+                food_id INTEGER NOT NULL,
+                quantity REAL NOT NULL,
+                unit_label_en TEXT NOT NULL,
+                unit_label_es TEXT NOT NULL,
+                total_grams REAL NOT NULL,
+                created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+                FOREIGN KEY (food_id) REFERENCES foods (id) ON DELETE CASCADE
+              );
+            ''');
+            rawDb.execute('''
+              CREATE TABLE weight_logs (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                log_date TEXT NOT NULL,
+                weight_kg REAL NOT NULL,
+                note TEXT NULL
+              );
+            ''');
+            rawDb.execute('''
+              INSERT INTO user_profiles (
+                age, sex, height_cm, current_weight_kg, target_weight_kg,
+                activity_level, goal, daily_calories, protein_grams,
+                carbs_grams, fats_grams
+              ) VALUES (
+                30, 'male', 180.0, 80.0, 75.0,
+                'moderate', 'lose', 2259.0, 160.0, 263.5, 62.75
+              );
+            ''');
+            rawDb.execute('''
+              INSERT INTO foods (
+                name_en, name_es, category, calories_per100g,
+                protein_per100g, carbs_per100g, fats_per100g, is_custom
+              ) VALUES (
+                'Legacy Oats', 'Avena antigua', 'grains', 389.0,
+                16.9, 66.3, 6.9, 1
+              );
+            ''');
+            rawDb.execute('PRAGMA user_version = 1;');
+          },
+        ),
+      );
+      addTearDown(migratedDb.close);
+
+      final UserProfile? profile = await migratedDb.userProfileDao.getProfile();
+      expect(profile, isNotNull);
+      expect(profile!.age, equals(30));
+      expect(profile.dailyWaterGoalMl, equals(2800));
+      expect(profile.dailySodiumLimitMg, equals(2300.0));
+
+      final List<Food> legacyFoods =
+          await migratedDb.foodDao.searchFoods('legacy oats');
+      expect(legacyFoods, hasLength(1));
+      expect(legacyFoods.first.barcode, isNull);
+      expect(legacyFoods.first.sodiumMgPer100g, equals(0.0));
+
+      // Verify newly created WaterLogs table works seamlessly after upgrade.
+      await migratedDb.waterLogDao.addWater(
+        date: '2026-12-15',
+        amountMl: 400,
+      );
+      final List<WaterLog> water =
+          await migratedDb.waterLogDao.watchWaterForDate('2026-12-15').first;
+      expect(water, hasLength(1));
+      expect(water.first.amountMl, equals(400));
+    });
+  });
 }

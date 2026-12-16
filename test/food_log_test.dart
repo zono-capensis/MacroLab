@@ -1,12 +1,17 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
 import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
 import 'package:macrolab/features/food_log/presentation/create_food_screen.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/portion_selector_sheet.dart';
@@ -22,6 +27,9 @@ const Food _eggFood = Food(
   carbsPer100g: 0.7,
   fatsPer100g: 9.5,
   fiberPer100g: 0.0,
+  sodiumMgPer100g: 142.0,
+  sugarPer100g: 0.4,
+  saturatedFatPer100g: 3.1,
   isCustom: false,
 );
 
@@ -155,6 +163,84 @@ void main() {
       expect(recents[0].id, equals(rice.id));
       expect(recents[1].id, equals(egg.id));
     });
+
+    test(
+      'BarcodeLookupService hits local cache offline, falls back to Open Food Facts, and caches locally',
+      () async {
+        int networkCalls = 0;
+        final MockClient mockClient = MockClient((http.Request request) async {
+          networkCalls++;
+          if (request.url.path.contains('7709999888877')) {
+            return http.Response(
+              jsonEncode(<String, dynamic>{
+                'status': 1,
+                'product': <String, dynamic>{
+                  'product_name_es': 'Galletas Integrales Noel',
+                  'product_name_en': 'Noel Whole Wheat Crackers',
+                  'brands': 'Noel',
+                  'serving_size': '1 paquete (33 g)',
+                  'serving_quantity': 33,
+                  'nutriments': <String, dynamic>{
+                    'energy-kcal_100g': 440,
+                    'proteins_100g': 10.5,
+                    'carbohydrates_100g': 68.0,
+                    'fat_100g': 14.0,
+                    'fiber_100g': 6.0,
+                    'sugars_100g': 8.5,
+                    'saturated-fat_100g': 3.5,
+                    'sodium_100g': 0.48,
+                  },
+                },
+              }),
+              200,
+            );
+          }
+          return http.Response('{"status": 0}', 404);
+        });
+
+        final BarcodeLookupService service = BarcodeLookupService(
+          foodDao: db.foodDao,
+          httpClient: mockClient,
+        );
+
+        // 1. Seeded Colombian product hits local SQLite with 0 network calls.
+        final BarcodeLookupResult localHit =
+            await service.lookupBarcode('7702177000018');
+        expect(localHit.found, isTrue);
+        expect(localHit.source, equals(BarcodeLookupSource.localCache));
+        expect(localHit.food!.brand, equals('Alquería'));
+        expect(networkCalls, equals(0));
+
+        // 2. Uncached barcode queries Open Food Facts, converts sodium g->mg, and caches in Drift.
+        final BarcodeLookupResult remoteHit =
+            await service.lookupBarcode('7709999888877');
+        expect(remoteHit.found, isTrue);
+        expect(remoteHit.source, equals(BarcodeLookupSource.openFoodFacts));
+        expect(remoteHit.food!.nameEs, equals('Galletas Integrales Noel'));
+        expect(remoteHit.food!.sodiumMgPer100g, closeTo(480.0, 0.01));
+        expect(remoteHit.food!.sugarPer100g, closeTo(8.5, 0.01));
+        expect(remoteHit.food!.saturatedFatPer100g, closeTo(3.5, 0.01));
+        expect(networkCalls, equals(1));
+
+        final List<FoodUnit> cachedUnits =
+            await db.foodDao.getUnitsForFood(remoteHit.food!.id);
+        expect(cachedUnits, hasLength(1));
+        expect(cachedUnits.first.gramsEquivalent, equals(33.0));
+
+        // 3. Second scan of the same barcode now hits local cache without HTTP.
+        final BarcodeLookupResult secondScan =
+            await service.lookupBarcode('7709999888877');
+        expect(secondScan.found, isTrue);
+        expect(secondScan.source, equals(BarcodeLookupSource.localCache));
+        expect(networkCalls, equals(1));
+
+        // 4. Unknown barcode gracefully returns notFound for manual creation fallback.
+        final BarcodeLookupResult missing =
+            await service.lookupBarcode('7700000000000');
+        expect(missing.found, isFalse);
+        expect(missing.barcode, equals('7700000000000'));
+      },
+    );
   });
 
   group('Food log widgets', () {
@@ -272,10 +358,15 @@ void main() {
         await tester.ensureVisible(
           find.widgetWithText(TextFormField, 'Unit name (English)'),
         );
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.enterText(
           find.widgetWithText(TextFormField, 'Unit name (English)'),
           '1 scoop',
         );
+        await tester.ensureVisible(
+          find.widgetWithText(TextFormField, 'Unit weight (g)'),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.enterText(
           find.widgetWithText(TextFormField, 'Unit weight (g)'),
           '30',
@@ -283,6 +374,7 @@ void main() {
 
         final Finder saveButton = find.text('Save');
         await tester.ensureVisible(saveButton);
+        await tester.pump(const Duration(milliseconds: 50));
         await tester.tap(saveButton);
         await tester.pump(const Duration(milliseconds: 100));
 

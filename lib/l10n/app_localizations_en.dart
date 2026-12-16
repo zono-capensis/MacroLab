@@ -514,4 +514,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupSubtitle =>
       'Export or restore your offline data as a portable JSON file';
+
+  @override
+  String get bodyRecomposition => 'Recomposition';
+
+  @override
+  String get scanBarcode => 'Scan barcode';
+
+  @override
+  String get enterBarcodeManually => 'Enter barcode manually';
+
+  @override
+  String get productNotFoundOffline =>
+      'Product not found. Create it once to save it offline.';
+
+  @override
+  String get sodium => 'Sodium';
+
+  @override
+  String get sugar => 'Sugar';
+
+  @override
+  String get saturatedFat => 'Saturated fat';
+
+  @override
+  String get fiber => 'Fiber';
+
+  @override
+  String get waterIntake => 'Hydration';
+
+  @override
+  String get notifications => 'Reminders & Notifications';
+
+  @override
+  String get mealReminders => 'Meal reminders';
+
+  @override
+  String get waterReminders => 'Hydration reminders';
+
+  @override
+  String get weeklyWeighInReminder => 'Weekly weigh-in';
+
+  @override
+  String get barcodeOptional => 'Barcode (optional)';
+
+  @override
+  String get barcodeInputHint => 'e.g. 7702177000018';
+
+  @override
+  String get searchBarcode => 'Lookup barcode';
+
+  @override
+  String get scanningHint => 'Align the product barcode inside the frame';
+
+  @override
+  String get desktopScannerFallback =>
+      'Camera scanning is available on Android and iOS. Enter a barcode below to search offline or on Open Food Facts.';
+
+  @override
+  String get lookingUpBarcode => 'Looking up product...';
+
+  @override
+  String get micronutrients => 'Daily micronutrients';
+
+  @override
+  String get mgUnit => 'mg';
+
+  @override
+  String get mlUnit => 'ml';
+
+  @override
+  String get customWaterAmount => 'Custom';
+
+  @override
+  String get addWaterMl => 'Add water (ml)';
+
+  @override
+  String get sodiumMgOptional => 'Sodium (mg, optional)';
+
+  @override
+  String get sugarOptional => 'Sugar (g, optional)';
+
+  @override
+  String get saturatedFatOptional => 'Saturated fat (g, optional)';
+
+  @override
+  String get notificationsDesc =>
+      'Schedule local offline reminders without an internet connection';
+
+  @override
+  String get mealRemindersDesc => 'Daily alerts at your chosen meal times';
+
+  @override
+  String get waterRemindersDesc =>
+      'Periodic alerts throughout the day to stay hydrated';
+
+  @override
+  String get weeklyWeighInDesc => 'Weekly alert every Monday morning';
+
+  @override
+  String get desktopNotificationsNote =>
+      'Scheduled local alerts run on Android and iOS. Your preferences are saved locally.';
+
+  @override
+  String get breakfastReminderBody => 'Time to log your breakfast in MacroLab';
+
+  @override
+  String get lunchReminderBody => 'Time to log your lunch in MacroLab';
+
+  @override
+  String get dinnerReminderBody => 'Time to log your dinner in MacroLab';
+
+  @override
+  String get waterReminderBody => 'Remember to drink a glass of water';
+
+  @override
+  String get weighInReminderBody =>
+      'Log your weekly weight to track your progress';
+
+  @override
+  String get waterAddedMessage => 'Water logged';
 }

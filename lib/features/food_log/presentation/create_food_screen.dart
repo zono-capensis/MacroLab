@@ -15,8 +15,12 @@ enum NutritionBasis { per100g, perServing }
 class CreateFoodScreen extends ConsumerStatefulWidget {
   const CreateFoodScreen({
     super.key,
+    this.initialBarcode,
     this.onCreateFood,
   });
+
+  /// Pre-filled EAN/UPC barcode when opened from a barcode scan miss.
+  final String? initialBarcode;
 
   /// Optional persistence hook for isolated widget testing.
   final Future<int> Function({
@@ -34,15 +38,27 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
   final TextEditingController _nameEnController = TextEditingController();
   final TextEditingController _nameEsController = TextEditingController();
   final TextEditingController _brandController = TextEditingController();
+  late final TextEditingController _barcodeController;
   final TextEditingController _servingSizeController = TextEditingController();
   final TextEditingController _caloriesController = TextEditingController();
   final TextEditingController _proteinController = TextEditingController();
   final TextEditingController _carbsController = TextEditingController();
   final TextEditingController _fatsController = TextEditingController();
   final TextEditingController _fiberController = TextEditingController();
+  final TextEditingController _sodiumController = TextEditingController();
+  final TextEditingController _sugarController = TextEditingController();
+  final TextEditingController _saturatedFatController = TextEditingController();
   final TextEditingController _unitNameEnController = TextEditingController();
   final TextEditingController _unitNameEsController = TextEditingController();
   final TextEditingController _unitGramsController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _barcodeController = TextEditingController(
+      text: widget.initialBarcode ?? '',
+    );
+  }
 
   static const List<String> _categories = <String>[
     'protein',
@@ -64,12 +80,16 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     _nameEnController.dispose();
     _nameEsController.dispose();
     _brandController.dispose();
+    _barcodeController.dispose();
     _servingSizeController.dispose();
     _caloriesController.dispose();
     _proteinController.dispose();
     _carbsController.dispose();
     _fatsController.dispose();
     _fiberController.dispose();
+    _sodiumController.dispose();
+    _sugarController.dispose();
+    _saturatedFatController.dispose();
     _unitNameEnController.dispose();
     _unitNameEsController.dispose();
     _unitGramsController.dispose();
@@ -141,12 +161,17 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     final String nameEn = rawEn.isNotEmpty ? rawEn : rawEs;
     final String nameEs = rawEs.isNotEmpty ? rawEs : rawEn;
     final String brand = _brandController.text.trim();
+    final String barcode = _barcodeController.text.trim();
 
     final double caloriesInput = _parseDecimal(_caloriesController.text)!;
     final double proteinInput = _parseDecimal(_proteinController.text)!;
     final double carbsInput = _parseDecimal(_carbsController.text)!;
     final double fatsInput = _parseDecimal(_fatsController.text)!;
     final double fiberInput = _parseDecimal(_fiberController.text) ?? 0.0;
+    final double sodiumInput = _parseDecimal(_sodiumController.text) ?? 0.0;
+    final double sugarInput = _parseDecimal(_sugarController.text) ?? 0.0;
+    final double saturatedFatInput =
+        _parseDecimal(_saturatedFatController.text) ?? 0.0;
 
     final NormalizedNutrition normalized = _basis == NutritionBasis.per100g
         ? NormalizedNutrition(
@@ -155,6 +180,9 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
             carbsPer100g: carbsInput,
             fatsPer100g: fatsInput,
             fiberPer100g: fiberInput,
+            sodiumMgPer100g: sodiumInput,
+            sugarPer100g: sugarInput,
+            saturatedFatPer100g: saturatedFatInput,
           )
         : FoodPortionCalculator.normalizeTo100g(
             servingGrams: _parseDecimal(_servingSizeController.text)!,
@@ -163,6 +191,9 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
             carbsGrams: carbsInput,
             fatsGrams: fatsInput,
             fiberGrams: fiberInput,
+            sodiumMg: sodiumInput,
+            sugarGrams: sugarInput,
+            saturatedFatGrams: saturatedFatInput,
           );
 
     final List<FoodUnitsCompanion> units = <FoodUnitsCompanion>[];
@@ -186,12 +217,18 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       brand: brand.isNotEmpty
           ? Value<String>(brand)
           : const Value<String>.absent(),
+      barcode: barcode.isNotEmpty
+          ? Value<String>(barcode)
+          : const Value<String>.absent(),
       category: _selectedCategory,
       caloriesPer100g: normalized.caloriesPer100g,
       proteinPer100g: normalized.proteinPer100g,
       carbsPer100g: normalized.carbsPer100g,
       fatsPer100g: normalized.fatsPer100g,
       fiberPer100g: Value<double>(normalized.fiberPer100g),
+      sodiumMgPer100g: Value<double>(normalized.sodiumMgPer100g),
+      sugarPer100g: Value<double>(normalized.sugarPer100g),
+      saturatedFatPer100g: Value<double>(normalized.saturatedFatPer100g),
       isCustom: const Value<bool>(true),
     );
 
@@ -270,6 +307,15 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
                   controller: _brandController,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: l10n.brandOptional),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _barcodeController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.barcodeOptional,
+                    hintText: l10n.barcodeInputHint,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
@@ -414,14 +460,70 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
-                  controller: _fiberController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(labelText: l10n.fiberOptional),
-                  validator: (String? v) =>
-                      _validateOptionalNonNegative(v, l10n),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: TextFormField(
+                        controller: _fiberController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.fiberOptional,
+                        ),
+                        validator: (String? v) =>
+                            _validateOptionalNonNegative(v, l10n),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _sodiumController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.sodiumMgOptional,
+                        ),
+                        validator: (String? v) =>
+                            _validateOptionalNonNegative(v, l10n),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: TextFormField(
+                        controller: _sugarController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.sugarOptional,
+                        ),
+                        validator: (String? v) =>
+                            _validateOptionalNonNegative(v, l10n),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _saturatedFatController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.saturatedFatOptional,
+                        ),
+                        validator: (String? v) =>
+                            _validateOptionalNonNegative(v, l10n),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 24),
                 Text(
