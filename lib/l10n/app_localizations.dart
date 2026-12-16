@@ -2584,6 +2584,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not generate the PDF report'**
   String get pdfReportError;
+
+  /// Title for the dedicated target weight projection chart card in ProgressScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Target Weight Projection'**
+  String get targetWeightProjectionTitle;
+
+  /// Estimated number of weeks remaining to reach target weight
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks} weeks remaining'**
+  String weeksRemainingLabel(String weeks);
+
+  /// Kilograms per week rate unit
+  ///
+  /// In en, this message translates to:
+  /// **'kg/wk'**
+  String get kgPerWeekUnit;
+
+  /// Legend label for the dotted projected weight curve
+  ///
+  /// In en, this message translates to:
+  /// **'Projected'**
+  String get projectedCurveLegend;
+
+  /// Expandable toggle label showing the full NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'View full nutrition facts'**
+  String get viewFullNutritionFacts;
+
+  /// Official nutrition label header inside NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition Facts'**
+  String get nutritionFactsTitle;
+
+  /// Subheader indicating the exact scaled gram portion in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Amount per {grams} g'**
+  String amountPerPortion(String grams);
+
+  /// Column header for % Daily Value inside NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'% Daily Value*'**
+  String get dailyValueHeader;
+
+  /// Footer disclaimer for % Daily Value percentages
+  ///
+  /// In en, this message translates to:
+  /// **'* Based on a 2,000 kcal reference daily diet.'**
+  String get dailyValueFootnote;
+
+  /// Total fat row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Total Fat'**
+  String get totalFat;
+
+  /// Trans fat sub-row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Trans Fat'**
+  String get transFat;
+
+  /// Cholesterol row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Cholesterol'**
+  String get cholesterol;
+
+  /// Total carbohydrate row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Total Carbohydrate'**
+  String get totalCarbohydrate;
+
+  /// Added sugars sub-row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Added Sugars'**
+  String get addedSugars;
+
+  /// Vitamin D row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin D'**
+  String get vitaminD;
+
+  /// Calcium row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Calcium'**
+  String get calcium;
+
+  /// Iron row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Iron'**
+  String get iron;
+
+  /// Potassium row label in NutritionFactsTable
+  ///
+  /// In en, this message translates to:
+  /// **'Potassium'**
+  String get potassium;
+
+  /// Micrograms unit abbreviation
+  ///
+  /// In en, this message translates to:
+  /// **'mcg'**
+  String get mcgUnit;
+
+  /// Section title in CreateFoodScreen for optional fats, cholesterol, sugars, and vitamins/minerals
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed Nutrition Facts (optional)'**
+  String get nutritionLabelDetailsOptional;
+
+  /// Optional trans fat input label in CreateFoodScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Trans fat (g, optional)'**
+  String get transFatOptional;
+
+  /// Optional cholesterol input label in CreateFoodScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Cholesterol (mg, optional)'**
+  String get cholesterolMgOptional;
+
+  /// Optional added sugars input label in CreateFoodScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Added sugars (g, optional)'**
+  String get addedSugarOptional;
+
+  /// Optional vitamin D input label in CreateFoodScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin D (mcg, optional)'**
+  String get vitaminDMcgOptional;
+
+  /// Optional calcium input label in CreateFoodScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Calcium (mg, optional)'**
+  String get calciumMgOptional;
+
+  /// Optional iron input label in CreateFoodScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Iron (mg, optional)'**
+  String get ironMgOptional;
+
+  /// Optional potassium input label in CreateFoodScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Potassium (mg, optional)'**
+  String get potassiumMgOptional;
 }
 
 class _AppLocalizationsDelegate

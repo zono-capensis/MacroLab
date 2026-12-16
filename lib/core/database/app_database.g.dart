@@ -1348,6 +1348,88 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         requiredDuringInsert: false,
         defaultValue: const Constant<double>(0.0),
       );
+  static const VerificationMeta _transFatGramsMeta = const VerificationMeta(
+    'transFatGrams',
+  );
+  @override
+  late final GeneratedColumn<double> transFatGrams = GeneratedColumn<double>(
+    'trans_fat_grams',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _cholesterolMgMeta = const VerificationMeta(
+    'cholesterolMg',
+  );
+  @override
+  late final GeneratedColumn<double> cholesterolMg = GeneratedColumn<double>(
+    'cholesterol_mg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _addedSugarGramsMeta = const VerificationMeta(
+    'addedSugarGrams',
+  );
+  @override
+  late final GeneratedColumn<double> addedSugarGrams = GeneratedColumn<double>(
+    'added_sugar_grams',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _vitaminDMcgMeta = const VerificationMeta(
+    'vitaminDMcg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminDMcg = GeneratedColumn<double>(
+    'vitamin_d_mcg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _calciumMgMeta = const VerificationMeta(
+    'calciumMg',
+  );
+  @override
+  late final GeneratedColumn<double> calciumMg = GeneratedColumn<double>(
+    'calcium_mg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _ironMgMeta = const VerificationMeta('ironMg');
+  @override
+  late final GeneratedColumn<double> ironMg = GeneratedColumn<double>(
+    'iron_mg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
+  static const VerificationMeta _potassiumMgMeta = const VerificationMeta(
+    'potassiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> potassiumMg = GeneratedColumn<double>(
+    'potassium_mg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(0.0),
+  );
   static const VerificationMeta _rawToCookedRatioMeta = const VerificationMeta(
     'rawToCookedRatio',
   );
@@ -1391,6 +1473,13 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     sodiumMgPer100g,
     sugarPer100g,
     saturatedFatPer100g,
+    transFatGrams,
+    cholesterolMg,
+    addedSugarGrams,
+    vitaminDMcg,
+    calciumMg,
+    ironMg,
+    potassiumMg,
     rawToCookedRatio,
     isCustom,
   ];
@@ -1525,6 +1614,63 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         ),
       );
     }
+    if (data.containsKey('trans_fat_grams')) {
+      context.handle(
+        _transFatGramsMeta,
+        transFatGrams.isAcceptableOrUnknown(
+          data['trans_fat_grams']!,
+          _transFatGramsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cholesterol_mg')) {
+      context.handle(
+        _cholesterolMgMeta,
+        cholesterolMg.isAcceptableOrUnknown(
+          data['cholesterol_mg']!,
+          _cholesterolMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('added_sugar_grams')) {
+      context.handle(
+        _addedSugarGramsMeta,
+        addedSugarGrams.isAcceptableOrUnknown(
+          data['added_sugar_grams']!,
+          _addedSugarGramsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitamin_d_mcg')) {
+      context.handle(
+        _vitaminDMcgMeta,
+        vitaminDMcg.isAcceptableOrUnknown(
+          data['vitamin_d_mcg']!,
+          _vitaminDMcgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('calcium_mg')) {
+      context.handle(
+        _calciumMgMeta,
+        calciumMg.isAcceptableOrUnknown(data['calcium_mg']!, _calciumMgMeta),
+      );
+    }
+    if (data.containsKey('iron_mg')) {
+      context.handle(
+        _ironMgMeta,
+        ironMg.isAcceptableOrUnknown(data['iron_mg']!, _ironMgMeta),
+      );
+    }
+    if (data.containsKey('potassium_mg')) {
+      context.handle(
+        _potassiumMgMeta,
+        potassiumMg.isAcceptableOrUnknown(
+          data['potassium_mg']!,
+          _potassiumMgMeta,
+        ),
+      );
+    }
     if (data.containsKey('raw_to_cooked_ratio')) {
       context.handle(
         _rawToCookedRatioMeta,
@@ -1605,6 +1751,34 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.double,
         data['${effectivePrefix}saturated_fat_per100g'],
       )!,
+      transFatGrams: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}trans_fat_grams'],
+      )!,
+      cholesterolMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cholesterol_mg'],
+      )!,
+      addedSugarGrams: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}added_sugar_grams'],
+      )!,
+      vitaminDMcg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_d_mcg'],
+      )!,
+      calciumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}calcium_mg'],
+      )!,
+      ironMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}iron_mg'],
+      )!,
+      potassiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}potassium_mg'],
+      )!,
       rawToCookedRatio: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}raw_to_cooked_ratio'],
@@ -1639,6 +1813,13 @@ class Food extends DataClass implements Insertable<Food> {
   final double sodiumMgPer100g;
   final double sugarPer100g;
   final double saturatedFatPer100g;
+  final double transFatGrams;
+  final double cholesterolMg;
+  final double addedSugarGrams;
+  final double vitaminDMcg;
+  final double calciumMg;
+  final double ironMg;
+  final double potassiumMg;
 
   /// Yield ratio `cookedWeight / rawWeight` (e.g., `2.5` for rice, `2.2` for
   /// pasta, `0.75` for chicken breast, `2.4` for lentils; `1.0` when unchanged).
@@ -1659,6 +1840,13 @@ class Food extends DataClass implements Insertable<Food> {
     required this.sodiumMgPer100g,
     required this.sugarPer100g,
     required this.saturatedFatPer100g,
+    required this.transFatGrams,
+    required this.cholesterolMg,
+    required this.addedSugarGrams,
+    required this.vitaminDMcg,
+    required this.calciumMg,
+    required this.ironMg,
+    required this.potassiumMg,
     required this.rawToCookedRatio,
     required this.isCustom,
   });
@@ -1683,6 +1871,13 @@ class Food extends DataClass implements Insertable<Food> {
     map['sodium_mg_per100g'] = Variable<double>(sodiumMgPer100g);
     map['sugar_per100g'] = Variable<double>(sugarPer100g);
     map['saturated_fat_per100g'] = Variable<double>(saturatedFatPer100g);
+    map['trans_fat_grams'] = Variable<double>(transFatGrams);
+    map['cholesterol_mg'] = Variable<double>(cholesterolMg);
+    map['added_sugar_grams'] = Variable<double>(addedSugarGrams);
+    map['vitamin_d_mcg'] = Variable<double>(vitaminDMcg);
+    map['calcium_mg'] = Variable<double>(calciumMg);
+    map['iron_mg'] = Variable<double>(ironMg);
+    map['potassium_mg'] = Variable<double>(potassiumMg);
     map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio);
     map['is_custom'] = Variable<bool>(isCustom);
     return map;
@@ -1708,6 +1903,13 @@ class Food extends DataClass implements Insertable<Food> {
       sodiumMgPer100g: Value(sodiumMgPer100g),
       sugarPer100g: Value(sugarPer100g),
       saturatedFatPer100g: Value(saturatedFatPer100g),
+      transFatGrams: Value(transFatGrams),
+      cholesterolMg: Value(cholesterolMg),
+      addedSugarGrams: Value(addedSugarGrams),
+      vitaminDMcg: Value(vitaminDMcg),
+      calciumMg: Value(calciumMg),
+      ironMg: Value(ironMg),
+      potassiumMg: Value(potassiumMg),
       rawToCookedRatio: Value(rawToCookedRatio),
       isCustom: Value(isCustom),
     );
@@ -1735,6 +1937,13 @@ class Food extends DataClass implements Insertable<Food> {
       saturatedFatPer100g: serializer.fromJson<double>(
         json['saturatedFatPer100g'],
       ),
+      transFatGrams: serializer.fromJson<double>(json['transFatGrams']),
+      cholesterolMg: serializer.fromJson<double>(json['cholesterolMg']),
+      addedSugarGrams: serializer.fromJson<double>(json['addedSugarGrams']),
+      vitaminDMcg: serializer.fromJson<double>(json['vitaminDMcg']),
+      calciumMg: serializer.fromJson<double>(json['calciumMg']),
+      ironMg: serializer.fromJson<double>(json['ironMg']),
+      potassiumMg: serializer.fromJson<double>(json['potassiumMg']),
       rawToCookedRatio: serializer.fromJson<double>(json['rawToCookedRatio']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
     );
@@ -1757,6 +1966,13 @@ class Food extends DataClass implements Insertable<Food> {
       'sodiumMgPer100g': serializer.toJson<double>(sodiumMgPer100g),
       'sugarPer100g': serializer.toJson<double>(sugarPer100g),
       'saturatedFatPer100g': serializer.toJson<double>(saturatedFatPer100g),
+      'transFatGrams': serializer.toJson<double>(transFatGrams),
+      'cholesterolMg': serializer.toJson<double>(cholesterolMg),
+      'addedSugarGrams': serializer.toJson<double>(addedSugarGrams),
+      'vitaminDMcg': serializer.toJson<double>(vitaminDMcg),
+      'calciumMg': serializer.toJson<double>(calciumMg),
+      'ironMg': serializer.toJson<double>(ironMg),
+      'potassiumMg': serializer.toJson<double>(potassiumMg),
       'rawToCookedRatio': serializer.toJson<double>(rawToCookedRatio),
       'isCustom': serializer.toJson<bool>(isCustom),
     };
@@ -1777,6 +1993,13 @@ class Food extends DataClass implements Insertable<Food> {
     double? sodiumMgPer100g,
     double? sugarPer100g,
     double? saturatedFatPer100g,
+    double? transFatGrams,
+    double? cholesterolMg,
+    double? addedSugarGrams,
+    double? vitaminDMcg,
+    double? calciumMg,
+    double? ironMg,
+    double? potassiumMg,
     double? rawToCookedRatio,
     bool? isCustom,
   }) => Food(
@@ -1794,6 +2017,13 @@ class Food extends DataClass implements Insertable<Food> {
     sodiumMgPer100g: sodiumMgPer100g ?? this.sodiumMgPer100g,
     sugarPer100g: sugarPer100g ?? this.sugarPer100g,
     saturatedFatPer100g: saturatedFatPer100g ?? this.saturatedFatPer100g,
+    transFatGrams: transFatGrams ?? this.transFatGrams,
+    cholesterolMg: cholesterolMg ?? this.cholesterolMg,
+    addedSugarGrams: addedSugarGrams ?? this.addedSugarGrams,
+    vitaminDMcg: vitaminDMcg ?? this.vitaminDMcg,
+    calciumMg: calciumMg ?? this.calciumMg,
+    ironMg: ironMg ?? this.ironMg,
+    potassiumMg: potassiumMg ?? this.potassiumMg,
     rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
     isCustom: isCustom ?? this.isCustom,
   );
@@ -1829,6 +2059,23 @@ class Food extends DataClass implements Insertable<Food> {
       saturatedFatPer100g: data.saturatedFatPer100g.present
           ? data.saturatedFatPer100g.value
           : this.saturatedFatPer100g,
+      transFatGrams: data.transFatGrams.present
+          ? data.transFatGrams.value
+          : this.transFatGrams,
+      cholesterolMg: data.cholesterolMg.present
+          ? data.cholesterolMg.value
+          : this.cholesterolMg,
+      addedSugarGrams: data.addedSugarGrams.present
+          ? data.addedSugarGrams.value
+          : this.addedSugarGrams,
+      vitaminDMcg: data.vitaminDMcg.present
+          ? data.vitaminDMcg.value
+          : this.vitaminDMcg,
+      calciumMg: data.calciumMg.present ? data.calciumMg.value : this.calciumMg,
+      ironMg: data.ironMg.present ? data.ironMg.value : this.ironMg,
+      potassiumMg: data.potassiumMg.present
+          ? data.potassiumMg.value
+          : this.potassiumMg,
       rawToCookedRatio: data.rawToCookedRatio.present
           ? data.rawToCookedRatio.value
           : this.rawToCookedRatio,
@@ -1853,6 +2100,13 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('sodiumMgPer100g: $sodiumMgPer100g, ')
           ..write('sugarPer100g: $sugarPer100g, ')
           ..write('saturatedFatPer100g: $saturatedFatPer100g, ')
+          ..write('transFatGrams: $transFatGrams, ')
+          ..write('cholesterolMg: $cholesterolMg, ')
+          ..write('addedSugarGrams: $addedSugarGrams, ')
+          ..write('vitaminDMcg: $vitaminDMcg, ')
+          ..write('calciumMg: $calciumMg, ')
+          ..write('ironMg: $ironMg, ')
+          ..write('potassiumMg: $potassiumMg, ')
           ..write('rawToCookedRatio: $rawToCookedRatio, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
@@ -1860,7 +2114,7 @@ class Food extends DataClass implements Insertable<Food> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     nameEn,
     nameEs,
@@ -1875,9 +2129,16 @@ class Food extends DataClass implements Insertable<Food> {
     sodiumMgPer100g,
     sugarPer100g,
     saturatedFatPer100g,
+    transFatGrams,
+    cholesterolMg,
+    addedSugarGrams,
+    vitaminDMcg,
+    calciumMg,
+    ironMg,
+    potassiumMg,
     rawToCookedRatio,
     isCustom,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1896,6 +2157,13 @@ class Food extends DataClass implements Insertable<Food> {
           other.sodiumMgPer100g == this.sodiumMgPer100g &&
           other.sugarPer100g == this.sugarPer100g &&
           other.saturatedFatPer100g == this.saturatedFatPer100g &&
+          other.transFatGrams == this.transFatGrams &&
+          other.cholesterolMg == this.cholesterolMg &&
+          other.addedSugarGrams == this.addedSugarGrams &&
+          other.vitaminDMcg == this.vitaminDMcg &&
+          other.calciumMg == this.calciumMg &&
+          other.ironMg == this.ironMg &&
+          other.potassiumMg == this.potassiumMg &&
           other.rawToCookedRatio == this.rawToCookedRatio &&
           other.isCustom == this.isCustom);
 }
@@ -1915,6 +2183,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double> sodiumMgPer100g;
   final Value<double> sugarPer100g;
   final Value<double> saturatedFatPer100g;
+  final Value<double> transFatGrams;
+  final Value<double> cholesterolMg;
+  final Value<double> addedSugarGrams;
+  final Value<double> vitaminDMcg;
+  final Value<double> calciumMg;
+  final Value<double> ironMg;
+  final Value<double> potassiumMg;
   final Value<double> rawToCookedRatio;
   final Value<bool> isCustom;
   const FoodsCompanion({
@@ -1932,6 +2207,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.sodiumMgPer100g = const Value.absent(),
     this.sugarPer100g = const Value.absent(),
     this.saturatedFatPer100g = const Value.absent(),
+    this.transFatGrams = const Value.absent(),
+    this.cholesterolMg = const Value.absent(),
+    this.addedSugarGrams = const Value.absent(),
+    this.vitaminDMcg = const Value.absent(),
+    this.calciumMg = const Value.absent(),
+    this.ironMg = const Value.absent(),
+    this.potassiumMg = const Value.absent(),
     this.rawToCookedRatio = const Value.absent(),
     this.isCustom = const Value.absent(),
   });
@@ -1950,6 +2232,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.sodiumMgPer100g = const Value.absent(),
     this.sugarPer100g = const Value.absent(),
     this.saturatedFatPer100g = const Value.absent(),
+    this.transFatGrams = const Value.absent(),
+    this.cholesterolMg = const Value.absent(),
+    this.addedSugarGrams = const Value.absent(),
+    this.vitaminDMcg = const Value.absent(),
+    this.calciumMg = const Value.absent(),
+    this.ironMg = const Value.absent(),
+    this.potassiumMg = const Value.absent(),
     this.rawToCookedRatio = const Value.absent(),
     this.isCustom = const Value.absent(),
   }) : nameEn = Value(nameEn),
@@ -1974,6 +2263,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<double>? sodiumMgPer100g,
     Expression<double>? sugarPer100g,
     Expression<double>? saturatedFatPer100g,
+    Expression<double>? transFatGrams,
+    Expression<double>? cholesterolMg,
+    Expression<double>? addedSugarGrams,
+    Expression<double>? vitaminDMcg,
+    Expression<double>? calciumMg,
+    Expression<double>? ironMg,
+    Expression<double>? potassiumMg,
     Expression<double>? rawToCookedRatio,
     Expression<bool>? isCustom,
   }) {
@@ -1993,6 +2289,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (sugarPer100g != null) 'sugar_per100g': sugarPer100g,
       if (saturatedFatPer100g != null)
         'saturated_fat_per100g': saturatedFatPer100g,
+      if (transFatGrams != null) 'trans_fat_grams': transFatGrams,
+      if (cholesterolMg != null) 'cholesterol_mg': cholesterolMg,
+      if (addedSugarGrams != null) 'added_sugar_grams': addedSugarGrams,
+      if (vitaminDMcg != null) 'vitamin_d_mcg': vitaminDMcg,
+      if (calciumMg != null) 'calcium_mg': calciumMg,
+      if (ironMg != null) 'iron_mg': ironMg,
+      if (potassiumMg != null) 'potassium_mg': potassiumMg,
       if (rawToCookedRatio != null) 'raw_to_cooked_ratio': rawToCookedRatio,
       if (isCustom != null) 'is_custom': isCustom,
     });
@@ -2013,6 +2316,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double>? sodiumMgPer100g,
     Value<double>? sugarPer100g,
     Value<double>? saturatedFatPer100g,
+    Value<double>? transFatGrams,
+    Value<double>? cholesterolMg,
+    Value<double>? addedSugarGrams,
+    Value<double>? vitaminDMcg,
+    Value<double>? calciumMg,
+    Value<double>? ironMg,
+    Value<double>? potassiumMg,
     Value<double>? rawToCookedRatio,
     Value<bool>? isCustom,
   }) {
@@ -2031,6 +2341,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       sodiumMgPer100g: sodiumMgPer100g ?? this.sodiumMgPer100g,
       sugarPer100g: sugarPer100g ?? this.sugarPer100g,
       saturatedFatPer100g: saturatedFatPer100g ?? this.saturatedFatPer100g,
+      transFatGrams: transFatGrams ?? this.transFatGrams,
+      cholesterolMg: cholesterolMg ?? this.cholesterolMg,
+      addedSugarGrams: addedSugarGrams ?? this.addedSugarGrams,
+      vitaminDMcg: vitaminDMcg ?? this.vitaminDMcg,
+      calciumMg: calciumMg ?? this.calciumMg,
+      ironMg: ironMg ?? this.ironMg,
+      potassiumMg: potassiumMg ?? this.potassiumMg,
       rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
       isCustom: isCustom ?? this.isCustom,
     );
@@ -2083,6 +2400,27 @@ class FoodsCompanion extends UpdateCompanion<Food> {
         saturatedFatPer100g.value,
       );
     }
+    if (transFatGrams.present) {
+      map['trans_fat_grams'] = Variable<double>(transFatGrams.value);
+    }
+    if (cholesterolMg.present) {
+      map['cholesterol_mg'] = Variable<double>(cholesterolMg.value);
+    }
+    if (addedSugarGrams.present) {
+      map['added_sugar_grams'] = Variable<double>(addedSugarGrams.value);
+    }
+    if (vitaminDMcg.present) {
+      map['vitamin_d_mcg'] = Variable<double>(vitaminDMcg.value);
+    }
+    if (calciumMg.present) {
+      map['calcium_mg'] = Variable<double>(calciumMg.value);
+    }
+    if (ironMg.present) {
+      map['iron_mg'] = Variable<double>(ironMg.value);
+    }
+    if (potassiumMg.present) {
+      map['potassium_mg'] = Variable<double>(potassiumMg.value);
+    }
     if (rawToCookedRatio.present) {
       map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio.value);
     }
@@ -2109,6 +2447,13 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('sodiumMgPer100g: $sodiumMgPer100g, ')
           ..write('sugarPer100g: $sugarPer100g, ')
           ..write('saturatedFatPer100g: $saturatedFatPer100g, ')
+          ..write('transFatGrams: $transFatGrams, ')
+          ..write('cholesterolMg: $cholesterolMg, ')
+          ..write('addedSugarGrams: $addedSugarGrams, ')
+          ..write('vitaminDMcg: $vitaminDMcg, ')
+          ..write('calciumMg: $calciumMg, ')
+          ..write('ironMg: $ironMg, ')
+          ..write('potassiumMg: $potassiumMg, ')
           ..write('rawToCookedRatio: $rawToCookedRatio, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
@@ -6460,6 +6805,13 @@ typedef $$FoodsTableCreateCompanionBuilder =
       Value<double> sodiumMgPer100g,
       Value<double> sugarPer100g,
       Value<double> saturatedFatPer100g,
+      Value<double> transFatGrams,
+      Value<double> cholesterolMg,
+      Value<double> addedSugarGrams,
+      Value<double> vitaminDMcg,
+      Value<double> calciumMg,
+      Value<double> ironMg,
+      Value<double> potassiumMg,
       Value<double> rawToCookedRatio,
       Value<bool> isCustom,
     });
@@ -6479,6 +6831,13 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<double> sodiumMgPer100g,
       Value<double> sugarPer100g,
       Value<double> saturatedFatPer100g,
+      Value<double> transFatGrams,
+      Value<double> cholesterolMg,
+      Value<double> addedSugarGrams,
+      Value<double> vitaminDMcg,
+      Value<double> calciumMg,
+      Value<double> ironMg,
+      Value<double> potassiumMg,
       Value<double> rawToCookedRatio,
       Value<bool> isCustom,
     });
@@ -6558,6 +6917,41 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
 
   ColumnFilters<double> get saturatedFatPer100g => $composableBuilder(
     column: $table.saturatedFatPer100g,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get transFatGrams => $composableBuilder(
+    column: $table.transFatGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cholesterolMg => $composableBuilder(
+    column: $table.cholesterolMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get addedSugarGrams => $composableBuilder(
+    column: $table.addedSugarGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminDMcg => $composableBuilder(
+    column: $table.vitaminDMcg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get calciumMg => $composableBuilder(
+    column: $table.calciumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ironMg => $composableBuilder(
+    column: $table.ironMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6651,6 +7045,41 @@ class $$FoodsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get transFatGrams => $composableBuilder(
+    column: $table.transFatGrams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cholesterolMg => $composableBuilder(
+    column: $table.cholesterolMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get addedSugarGrams => $composableBuilder(
+    column: $table.addedSugarGrams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vitaminDMcg => $composableBuilder(
+    column: $table.vitaminDMcg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get calciumMg => $composableBuilder(
+    column: $table.calciumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ironMg => $composableBuilder(
+    column: $table.ironMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get rawToCookedRatio => $composableBuilder(
     column: $table.rawToCookedRatio,
     builder: (column) => ColumnOrderings(column),
@@ -6729,6 +7158,37 @@ class $$FoodsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get transFatGrams => $composableBuilder(
+    column: $table.transFatGrams,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get cholesterolMg => $composableBuilder(
+    column: $table.cholesterolMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get addedSugarGrams => $composableBuilder(
+    column: $table.addedSugarGrams,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vitaminDMcg => $composableBuilder(
+    column: $table.vitaminDMcg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get calciumMg =>
+      $composableBuilder(column: $table.calciumMg, builder: (column) => column);
+
+  GeneratedColumn<double> get ironMg =>
+      $composableBuilder(column: $table.ironMg, builder: (column) => column);
+
+  GeneratedColumn<double> get potassiumMg => $composableBuilder(
+    column: $table.potassiumMg,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<double> get rawToCookedRatio => $composableBuilder(
     column: $table.rawToCookedRatio,
     builder: (column) => column,
@@ -6780,6 +7240,13 @@ class $$FoodsTableTableManager
                 Value<double> sodiumMgPer100g = const Value.absent(),
                 Value<double> sugarPer100g = const Value.absent(),
                 Value<double> saturatedFatPer100g = const Value.absent(),
+                Value<double> transFatGrams = const Value.absent(),
+                Value<double> cholesterolMg = const Value.absent(),
+                Value<double> addedSugarGrams = const Value.absent(),
+                Value<double> vitaminDMcg = const Value.absent(),
+                Value<double> calciumMg = const Value.absent(),
+                Value<double> ironMg = const Value.absent(),
+                Value<double> potassiumMg = const Value.absent(),
                 Value<double> rawToCookedRatio = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion(
@@ -6797,6 +7264,13 @@ class $$FoodsTableTableManager
                 sodiumMgPer100g: sodiumMgPer100g,
                 sugarPer100g: sugarPer100g,
                 saturatedFatPer100g: saturatedFatPer100g,
+                transFatGrams: transFatGrams,
+                cholesterolMg: cholesterolMg,
+                addedSugarGrams: addedSugarGrams,
+                vitaminDMcg: vitaminDMcg,
+                calciumMg: calciumMg,
+                ironMg: ironMg,
+                potassiumMg: potassiumMg,
                 rawToCookedRatio: rawToCookedRatio,
                 isCustom: isCustom,
               ),
@@ -6816,6 +7290,13 @@ class $$FoodsTableTableManager
                 Value<double> sodiumMgPer100g = const Value.absent(),
                 Value<double> sugarPer100g = const Value.absent(),
                 Value<double> saturatedFatPer100g = const Value.absent(),
+                Value<double> transFatGrams = const Value.absent(),
+                Value<double> cholesterolMg = const Value.absent(),
+                Value<double> addedSugarGrams = const Value.absent(),
+                Value<double> vitaminDMcg = const Value.absent(),
+                Value<double> calciumMg = const Value.absent(),
+                Value<double> ironMg = const Value.absent(),
+                Value<double> potassiumMg = const Value.absent(),
                 Value<double> rawToCookedRatio = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion.insert(
@@ -6833,6 +7314,13 @@ class $$FoodsTableTableManager
                 sodiumMgPer100g: sodiumMgPer100g,
                 sugarPer100g: sugarPer100g,
                 saturatedFatPer100g: saturatedFatPer100g,
+                transFatGrams: transFatGrams,
+                cholesterolMg: cholesterolMg,
+                addedSugarGrams: addedSugarGrams,
+                vitaminDMcg: vitaminDMcg,
+                calciumMg: calciumMg,
+                ironMg: ironMg,
+                potassiumMg: potassiumMg,
                 rawToCookedRatio: rawToCookedRatio,
                 isCustom: isCustom,
               ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/widgets/nutrition_facts_table.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
@@ -475,6 +476,31 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                       ],
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                  childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  leading: Icon(
+                    Icons.receipt_long_rounded,
+                    size: 20,
+                    color: colorScheme.primary,
+                  ),
+                  title: Text(
+                    l10n.viewFullNutritionFacts,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  children: <Widget>[
+                    NutritionFactsTable(
+                      food: widget.food,
+                      totalGrams: preview.totalGrams,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),

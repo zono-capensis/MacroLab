@@ -97,6 +97,13 @@ class NormalizedNutrition {
     this.sodiumMgPer100g = 0.0,
     this.sugarPer100g = 0.0,
     this.saturatedFatPer100g = 0.0,
+    this.transFatPer100g = 0.0,
+    this.cholesterolMgPer100g = 0.0,
+    this.addedSugarPer100g = 0.0,
+    this.vitaminDMcgPer100g = 0.0,
+    this.calciumMgPer100g = 0.0,
+    this.ironMgPer100g = 0.0,
+    this.potassiumMgPer100g = 0.0,
   });
 
   final double caloriesPer100g;
@@ -107,6 +114,13 @@ class NormalizedNutrition {
   final double sodiumMgPer100g;
   final double sugarPer100g;
   final double saturatedFatPer100g;
+  final double transFatPer100g;
+  final double cholesterolMgPer100g;
+  final double addedSugarPer100g;
+  final double vitaminDMcgPer100g;
+  final double calciumMgPer100g;
+  final double ironMgPer100g;
+  final double potassiumMgPer100g;
 }
 
 /// Pure Dart helpers for portion scaling, Raw vs. Cooked conversion, and
@@ -235,6 +249,13 @@ abstract final class FoodPortionCalculator {
     double sodiumMg = 0.0,
     double sugarGrams = 0.0,
     double saturatedFatGrams = 0.0,
+    double transFatGrams = 0.0,
+    double cholesterolMg = 0.0,
+    double addedSugarGrams = 0.0,
+    double vitaminDMcg = 0.0,
+    double calciumMg = 0.0,
+    double ironMg = 0.0,
+    double potassiumMg = 0.0,
   }) {
     if (servingGrams <= 0) {
       throw ArgumentError.value(
@@ -254,6 +275,13 @@ abstract final class FoodPortionCalculator {
       sodiumMgPer100g: sodiumMg * factor,
       sugarPer100g: sugarGrams * factor,
       saturatedFatPer100g: saturatedFatGrams * factor,
+      transFatPer100g: transFatGrams * factor,
+      cholesterolMgPer100g: cholesterolMg * factor,
+      addedSugarPer100g: addedSugarGrams * factor,
+      vitaminDMcgPer100g: vitaminDMcg * factor,
+      calciumMgPer100g: calciumMg * factor,
+      ironMgPer100g: ironMg * factor,
+      potassiumMgPer100g: potassiumMg * factor,
     );
   }
 }

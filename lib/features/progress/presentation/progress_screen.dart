@@ -284,6 +284,7 @@ class ProgressScreen extends ConsumerWidget {
                   sliver: SliverToBoxAdapter(
                     child: GoalProjectionCard(
                       projection: projection,
+                      history: history,
                       simulatedDelta: simulatedDelta,
                       onSimulatedDeltaChanged: (int value) {
                         ref.read(simulatedCalorieDeltaProvider.notifier).state =

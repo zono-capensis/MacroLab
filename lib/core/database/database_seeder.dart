@@ -308,6 +308,13 @@ class DatabaseSeeder {
           sodiumMgPer100g: item.sodiumMgPer100g,
           sugarPer100g: item.sugarPer100g,
           saturatedFatPer100g: item.saturatedFatPer100g,
+          transFatGrams: 0.0,
+          cholesterolMg: 0.0,
+          addedSugarGrams: 0.0,
+          vitaminDMcg: 0.0,
+          calciumMg: 0.0,
+          ironMg: 0.0,
+          potassiumMg: 0.0,
           rawToCookedRatio: item.rawToCookedRatio,
           isCustom: false,
         );

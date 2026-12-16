@@ -1372,4 +1372,91 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdfReportError => 'No se pudo generar el reporte PDF';
+
+  @override
+  String get targetWeightProjectionTitle => 'Proyección de Peso Objetivo';
+
+  @override
+  String weeksRemainingLabel(String weeks) {
+    return '$weeks semanas restantes';
+  }
+
+  @override
+  String get kgPerWeekUnit => 'kg/sem';
+
+  @override
+  String get projectedCurveLegend => 'Proyectado';
+
+  @override
+  String get viewFullNutritionFacts => 'Ver tabla nutricional completa';
+
+  @override
+  String get nutritionFactsTitle => 'Información Nutricional';
+
+  @override
+  String amountPerPortion(String grams) {
+    return 'Cantidad por $grams g';
+  }
+
+  @override
+  String get dailyValueHeader => '% Valor Diario*';
+
+  @override
+  String get dailyValueFootnote =>
+      '* Porcentajes basados en una dieta de referencia de 2.000 kcal.';
+
+  @override
+  String get totalFat => 'Grasa Total';
+
+  @override
+  String get transFat => 'Grasa Trans';
+
+  @override
+  String get cholesterol => 'Colesterol';
+
+  @override
+  String get totalCarbohydrate => 'Carbohidratos Totales';
+
+  @override
+  String get addedSugars => 'Azúcares Añadidos';
+
+  @override
+  String get vitaminD => 'Vitamina D';
+
+  @override
+  String get calcium => 'Calcio';
+
+  @override
+  String get iron => 'Hierro';
+
+  @override
+  String get potassium => 'Potasio';
+
+  @override
+  String get mcgUnit => 'mcg';
+
+  @override
+  String get nutritionLabelDetailsOptional =>
+      'Detalles de Tabla Nutricional (opcional)';
+
+  @override
+  String get transFatOptional => 'Grasa trans (g, opcional)';
+
+  @override
+  String get cholesterolMgOptional => 'Colesterol (mg, opcional)';
+
+  @override
+  String get addedSugarOptional => 'Azúcares añadidos (g, opcional)';
+
+  @override
+  String get vitaminDMcgOptional => 'Vitamina D (mcg, opcional)';
+
+  @override
+  String get calciumMgOptional => 'Calcio (mg, opcional)';
+
+  @override
+  String get ironMgOptional => 'Hierro (mg, opcional)';
+
+  @override
+  String get potassiumMgOptional => 'Potasio (mg, opcional)';
 }

@@ -35,6 +35,27 @@ class Foods extends Table {
   RealColumn get saturatedFatPer100g =>
       real().withDefault(const Constant<double>(0.0))();
 
+  RealColumn get transFatGrams =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  RealColumn get cholesterolMg =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  RealColumn get addedSugarGrams =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  RealColumn get vitaminDMcg =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  RealColumn get calciumMg =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  RealColumn get ironMg =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  RealColumn get potassiumMg =>
+      real().withDefault(const Constant<double>(0.0))();
+
   /// Yield ratio `cookedWeight / rawWeight` (e.g., `2.5` for rice, `2.2` for
   /// pasta, `0.75` for chicken breast, `2.4` for lentils; `1.0` when unchanged).
   RealColumn get rawToCookedRatio =>

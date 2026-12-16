@@ -1766,5 +1766,123 @@
   "pdfReportError": "Could not generate the PDF report",
   "@pdfReportError": {
     "description": "Error message if PDF generation fails"
+  },
+  "targetWeightProjectionTitle": "Target Weight Projection",
+  "@targetWeightProjectionTitle": {
+    "description": "Title for the dedicated target weight projection chart card in ProgressScreen"
+  },
+  "weeksRemainingLabel": "{weeks} weeks remaining",
+  "@weeksRemainingLabel": {
+    "description": "Estimated number of weeks remaining to reach target weight",
+    "placeholders": {
+      "weeks": {
+        "type": "String"
+      }
+    }
+  },
+  "kgPerWeekUnit": "kg/wk",
+  "@kgPerWeekUnit": {
+    "description": "Kilograms per week rate unit"
+  },
+  "projectedCurveLegend": "Projected",
+  "@projectedCurveLegend": {
+    "description": "Legend label for the dotted projected weight curve"
+  },
+  "viewFullNutritionFacts": "View full nutrition facts",
+  "@viewFullNutritionFacts": {
+    "description": "Expandable toggle label showing the full NutritionFactsTable"
+  },
+  "nutritionFactsTitle": "Nutrition Facts",
+  "@nutritionFactsTitle": {
+    "description": "Official nutrition label header inside NutritionFactsTable"
+  },
+  "amountPerPortion": "Amount per {grams} g",
+  "@amountPerPortion": {
+    "description": "Subheader indicating the exact scaled gram portion in NutritionFactsTable",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyValueHeader": "% Daily Value*",
+  "@dailyValueHeader": {
+    "description": "Column header for % Daily Value inside NutritionFactsTable"
+  },
+  "dailyValueFootnote": "* Based on a 2,000 kcal reference daily diet.",
+  "@dailyValueFootnote": {
+    "description": "Footer disclaimer for % Daily Value percentages"
+  },
+  "totalFat": "Total Fat",
+  "@totalFat": {
+    "description": "Total fat row label in NutritionFactsTable"
+  },
+  "transFat": "Trans Fat",
+  "@transFat": {
+    "description": "Trans fat sub-row label in NutritionFactsTable"
+  },
+  "cholesterol": "Cholesterol",
+  "@cholesterol": {
+    "description": "Cholesterol row label in NutritionFactsTable"
+  },
+  "totalCarbohydrate": "Total Carbohydrate",
+  "@totalCarbohydrate": {
+    "description": "Total carbohydrate row label in NutritionFactsTable"
+  },
+  "addedSugars": "Added Sugars",
+  "@addedSugars": {
+    "description": "Added sugars sub-row label in NutritionFactsTable"
+  },
+  "vitaminD": "Vitamin D",
+  "@vitaminD": {
+    "description": "Vitamin D row label in NutritionFactsTable"
+  },
+  "calcium": "Calcium",
+  "@calcium": {
+    "description": "Calcium row label in NutritionFactsTable"
+  },
+  "iron": "Iron",
+  "@iron": {
+    "description": "Iron row label in NutritionFactsTable"
+  },
+  "potassium": "Potassium",
+  "@potassium": {
+    "description": "Potassium row label in NutritionFactsTable"
+  },
+  "mcgUnit": "mcg",
+  "@mcgUnit": {
+    "description": "Micrograms unit abbreviation"
+  },
+  "nutritionLabelDetailsOptional": "Detailed Nutrition Facts (optional)",
+  "@nutritionLabelDetailsOptional": {
+    "description": "Section title in CreateFoodScreen for optional fats, cholesterol, sugars, and vitamins/minerals"
+  },
+  "transFatOptional": "Trans fat (g, optional)",
+  "@transFatOptional": {
+    "description": "Optional trans fat input label in CreateFoodScreen"
+  },
+  "cholesterolMgOptional": "Cholesterol (mg, optional)",
+  "@cholesterolMgOptional": {
+    "description": "Optional cholesterol input label in CreateFoodScreen"
+  },
+  "addedSugarOptional": "Added sugars (g, optional)",
+  "@addedSugarOptional": {
+    "description": "Optional added sugars input label in CreateFoodScreen"
+  },
+  "vitaminDMcgOptional": "Vitamin D (mcg, optional)",
+  "@vitaminDMcgOptional": {
+    "description": "Optional vitamin D input label in CreateFoodScreen"
+  },
+  "calciumMgOptional": "Calcium (mg, optional)",
+  "@calciumMgOptional": {
+    "description": "Optional calcium input label in CreateFoodScreen"
+  },
+  "ironMgOptional": "Iron (mg, optional)",
+  "@ironMgOptional": {
+    "description": "Optional iron input label in CreateFoodScreen"
+  },
+  "potassiumMgOptional": "Potassium (mg, optional)",
+  "@potassiumMgOptional": {
+    "description": "Optional potassium input label in CreateFoodScreen"
   }
 }

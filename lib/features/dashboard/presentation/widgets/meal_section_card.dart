@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/widgets/nutrition_facts_table.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -474,103 +475,132 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
         20,
         MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              l10n.editQuantity,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                l10n.editQuantity,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${widget.item.localizedName(languageCode)} · '
-              '${widget.item.localizedUnit(languageCode)}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              const SizedBox(height: 4),
+              Text(
+                '${widget.item.localizedName(languageCode)} · '
+                '${widget.item.localizedUnit(languageCode)}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _controller,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _controller,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(labelText: l10n.quantity),
+                validator: (String? value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return l10n.validationRequired;
+                  }
+                  final double? parsed = _parseQuantity(value);
+                  if (parsed == null) {
+                    return l10n.validationInvalidNumber;
+                  }
+                  if (parsed <= 0) {
+                    return l10n.validationPositiveNumber;
+                  }
+                  return null;
+                },
+                onChanged: (String value) {
+                  setState(() {
+                    _previewQuantity = _parseQuantity(value);
+                  });
+                },
               ),
-              decoration: InputDecoration(labelText: l10n.quantity),
-              validator: (String? value) {
-                if (value == null || value.trim().isEmpty) {
-                  return l10n.validationRequired;
-                }
-                final double? parsed = _parseQuantity(value);
-                if (parsed == null) {
-                  return l10n.validationInvalidNumber;
-                }
-                if (parsed <= 0) {
-                  return l10n.validationPositiveNumber;
-                }
-                return null;
-              },
-              onChanged: (String value) {
-                setState(() {
-                  _previewQuantity = _parseQuantity(value);
-                });
-              },
-            ),
-            if (validQty != null) ...<Widget>[
-              const SizedBox(height: 12),
+              if (validQty != null) ...<Widget>[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      '${previewGrams.round()} ${l10n.gramsShort}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: kTabularFigures,
+                      ),
+                    ),
+                    Text(
+                      '${previewKcal.round()} ${l10n.kcalUnit}',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: macroColors.calories,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: kTabularFigures,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (widget.item.food != null) ...<Widget>[
+                const SizedBox(height: 14),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ExpansionTile(
+                    tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+                    childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
+                    leading: Icon(
+                      Icons.receipt_long_rounded,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(
+                      l10n.viewFullNutritionFacts,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    children: <Widget>[
+                      NutritionFactsTable(
+                        food: widget.item.food!,
+                        totalGrams: previewGrams,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(
-                    '${previewGrams.round()} ${l10n.gramsShort}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: kTabularFigures,
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.cancel),
                     ),
                   ),
-                  Text(
-                    '${previewKcal.round()} ${l10n.kcalUnit}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: macroColors.calories,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: kTabularFigures,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () {
+                        if (!(_formKey.currentState?.validate() ?? false)) {
+                          return;
+                        }
+                        Navigator.of(context).pop(
+                          _parseQuantity(_controller.text),
+                        );
+                      },
+                      child: Text(l10n.save),
                     ),
                   ),
                 ],
               ),
             ],
-            const SizedBox(height: 20),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.cancel),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () {
-                      if (!(_formKey.currentState?.validate() ?? false)) {
-                        return;
-                      }
-                      Navigator.of(context).pop(
-                        _parseQuantity(_controller.text),
-                      );
-                    },
-                    child: Text(l10n.save),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );

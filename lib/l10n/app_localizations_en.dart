@@ -1359,4 +1359,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfReportError => 'Could not generate the PDF report';
+
+  @override
+  String get targetWeightProjectionTitle => 'Target Weight Projection';
+
+  @override
+  String weeksRemainingLabel(String weeks) {
+    return '$weeks weeks remaining';
+  }
+
+  @override
+  String get kgPerWeekUnit => 'kg/wk';
+
+  @override
+  String get projectedCurveLegend => 'Projected';
+
+  @override
+  String get viewFullNutritionFacts => 'View full nutrition facts';
+
+  @override
+  String get nutritionFactsTitle => 'Nutrition Facts';
+
+  @override
+  String amountPerPortion(String grams) {
+    return 'Amount per $grams g';
+  }
+
+  @override
+  String get dailyValueHeader => '% Daily Value*';
+
+  @override
+  String get dailyValueFootnote =>
+      '* Based on a 2,000 kcal reference daily diet.';
+
+  @override
+  String get totalFat => 'Total Fat';
+
+  @override
+  String get transFat => 'Trans Fat';
+
+  @override
+  String get cholesterol => 'Cholesterol';
+
+  @override
+  String get totalCarbohydrate => 'Total Carbohydrate';
+
+  @override
+  String get addedSugars => 'Added Sugars';
+
+  @override
+  String get vitaminD => 'Vitamin D';
+
+  @override
+  String get calcium => 'Calcium';
+
+  @override
+  String get iron => 'Iron';
+
+  @override
+  String get potassium => 'Potassium';
+
+  @override
+  String get mcgUnit => 'mcg';
+
+  @override
+  String get nutritionLabelDetailsOptional =>
+      'Detailed Nutrition Facts (optional)';
+
+  @override
+  String get transFatOptional => 'Trans fat (g, optional)';
+
+  @override
+  String get cholesterolMgOptional => 'Cholesterol (mg, optional)';
+
+  @override
+  String get addedSugarOptional => 'Added sugars (g, optional)';
+
+  @override
+  String get vitaminDMcgOptional => 'Vitamin D (mcg, optional)';
+
+  @override
+  String get calciumMgOptional => 'Calcium (mg, optional)';
+
+  @override
+  String get ironMgOptional => 'Iron (mg, optional)';
+
+  @override
+  String get potassiumMgOptional => 'Potassium (mg, optional)';
 }

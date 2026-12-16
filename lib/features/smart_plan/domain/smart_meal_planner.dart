@@ -69,8 +69,12 @@ class PlannedMealItem {
         sodiumMg: sodiumMg,
       );
 
-  String localizedName(String languageCode) =>
-      languageCode == 'es' ? food.nameEs : food.nameEn;
+  String localizedName(String languageCode) {
+    if (languageCode == 'es') {
+      return food.nameEs.trim().isNotEmpty ? food.nameEs : food.nameEn;
+    }
+    return food.nameEn.trim().isNotEmpty ? food.nameEn : food.nameEs;
+  }
 
   String localizedUnit(String languageCode) =>
       languageCode == 'es' ? unitLabelEs : unitLabelEn;

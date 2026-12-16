@@ -51,6 +51,13 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
   final TextEditingController _sodiumController = TextEditingController();
   final TextEditingController _sugarController = TextEditingController();
   final TextEditingController _saturatedFatController = TextEditingController();
+  final TextEditingController _transFatController = TextEditingController();
+  final TextEditingController _cholesterolController = TextEditingController();
+  final TextEditingController _addedSugarController = TextEditingController();
+  final TextEditingController _vitaminDController = TextEditingController();
+  final TextEditingController _calciumController = TextEditingController();
+  final TextEditingController _ironController = TextEditingController();
+  final TextEditingController _potassiumController = TextEditingController();
   final TextEditingController _unitNameEnController = TextEditingController();
   final TextEditingController _unitNameEsController = TextEditingController();
   final TextEditingController _unitGramsController = TextEditingController();
@@ -91,6 +98,13 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     _sodiumController.dispose();
     _sugarController.dispose();
     _saturatedFatController.dispose();
+    _transFatController.dispose();
+    _cholesterolController.dispose();
+    _addedSugarController.dispose();
+    _vitaminDController.dispose();
+    _calciumController.dispose();
+    _ironController.dispose();
+    _potassiumController.dispose();
     _unitNameEnController.dispose();
     _unitNameEsController.dispose();
     _unitGramsController.dispose();
@@ -292,6 +306,18 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     final double sugarInput = _parseDecimal(_sugarController.text) ?? 0.0;
     final double saturatedFatInput =
         _parseDecimal(_saturatedFatController.text) ?? 0.0;
+    final double transFatInput =
+        _parseDecimal(_transFatController.text) ?? 0.0;
+    final double cholesterolInput =
+        _parseDecimal(_cholesterolController.text) ?? 0.0;
+    final double addedSugarInput =
+        _parseDecimal(_addedSugarController.text) ?? 0.0;
+    final double vitaminDInput =
+        _parseDecimal(_vitaminDController.text) ?? 0.0;
+    final double calciumInput = _parseDecimal(_calciumController.text) ?? 0.0;
+    final double ironInput = _parseDecimal(_ironController.text) ?? 0.0;
+    final double potassiumInput =
+        _parseDecimal(_potassiumController.text) ?? 0.0;
 
     final NormalizedNutrition normalized = _basis == NutritionBasis.per100g
         ? NormalizedNutrition(
@@ -303,6 +329,13 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
             sodiumMgPer100g: sodiumInput,
             sugarPer100g: sugarInput,
             saturatedFatPer100g: saturatedFatInput,
+            transFatPer100g: transFatInput,
+            cholesterolMgPer100g: cholesterolInput,
+            addedSugarPer100g: addedSugarInput,
+            vitaminDMcgPer100g: vitaminDInput,
+            calciumMgPer100g: calciumInput,
+            ironMgPer100g: ironInput,
+            potassiumMgPer100g: potassiumInput,
           )
         : FoodPortionCalculator.normalizeTo100g(
             servingGrams: _parseDecimal(_servingSizeController.text)!,
@@ -314,6 +347,13 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
             sodiumMg: sodiumInput,
             sugarGrams: sugarInput,
             saturatedFatGrams: saturatedFatInput,
+            transFatGrams: transFatInput,
+            cholesterolMg: cholesterolInput,
+            addedSugarGrams: addedSugarInput,
+            vitaminDMcg: vitaminDInput,
+            calciumMg: calciumInput,
+            ironMg: ironInput,
+            potassiumMg: potassiumInput,
           );
 
     final List<FoodUnitsCompanion> units = <FoodUnitsCompanion>[];
@@ -349,6 +389,13 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       sodiumMgPer100g: Value<double>(normalized.sodiumMgPer100g),
       sugarPer100g: Value<double>(normalized.sugarPer100g),
       saturatedFatPer100g: Value<double>(normalized.saturatedFatPer100g),
+      transFatGrams: Value<double>(normalized.transFatPer100g),
+      cholesterolMg: Value<double>(normalized.cholesterolMgPer100g),
+      addedSugarGrams: Value<double>(normalized.addedSugarPer100g),
+      vitaminDMcg: Value<double>(normalized.vitaminDMcgPer100g),
+      calciumMg: Value<double>(normalized.calciumMgPer100g),
+      ironMg: Value<double>(normalized.ironMgPer100g),
+      potassiumMg: Value<double>(normalized.potassiumMgPer100g),
       isCustom: const Value<bool>(true),
     );
 
@@ -596,71 +643,212 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: TextFormField(
-                        controller: _fiberController,
+                const SizedBox(height: 16),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ExpansionTile(
+                    tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    leading: Icon(
+                      Icons.receipt_long_rounded,
+                      size: 20,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(
+                      l10n.nutritionLabelDetailsOptional,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    children: <Widget>[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: TextFormField(
+                              controller: _fiberController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.fiberOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _sodiumController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.sodiumMgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: TextFormField(
+                              controller: _sugarController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.sugarOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _addedSugarController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.addedSugarOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: TextFormField(
+                              controller: _saturatedFatController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.saturatedFatOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _transFatController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.transFatOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: TextFormField(
+                              controller: _cholesterolController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.cholesterolMgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _vitaminDController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.vitaminDMcgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: TextFormField(
+                              controller: _calciumController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.calciumMgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _ironController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.ironMgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _potassiumController,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         decoration: InputDecoration(
-                          labelText: l10n.fiberOptional,
+                          labelText: l10n.potassiumMgOptional,
                         ),
                         validator: (String? v) =>
                             _validateOptionalNonNegative(v, l10n),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _sodiumController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: l10n.sodiumMgOptional,
-                        ),
-                        validator: (String? v) =>
-                            _validateOptionalNonNegative(v, l10n),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: TextFormField(
-                        controller: _sugarController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: l10n.sugarOptional,
-                        ),
-                        validator: (String? v) =>
-                            _validateOptionalNonNegative(v, l10n),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: _saturatedFatController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: l10n.saturatedFatOptional,
-                        ),
-                        validator: (String? v) =>
-                            _validateOptionalNonNegative(v, l10n),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Text(

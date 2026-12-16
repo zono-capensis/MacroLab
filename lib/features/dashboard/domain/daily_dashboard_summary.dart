@@ -125,7 +125,10 @@ class LoggedFoodItem {
 
   String localizedName(String languageCode) {
     if (food != null) {
-      return languageCode == 'es' ? food!.nameEs : food!.nameEn;
+      if (languageCode == 'es') {
+        return food!.nameEs.trim().isNotEmpty ? food!.nameEs : food!.nameEn;
+      }
+      return food!.nameEn.trim().isNotEmpty ? food!.nameEn : food!.nameEs;
     }
     final String? title =
         languageCode == 'es' ? log.customTitleEs : log.customTitleEn;

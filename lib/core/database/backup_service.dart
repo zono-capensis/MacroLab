@@ -60,6 +60,13 @@ class BackupService {
         'sodiumMgPer100g': food.sodiumMgPer100g,
         'sugarPer100g': food.sugarPer100g,
         'saturatedFatPer100g': food.saturatedFatPer100g,
+        'transFatGrams': food.transFatGrams,
+        'cholesterolMg': food.cholesterolMg,
+        'addedSugarGrams': food.addedSugarGrams,
+        'vitaminDMcg': food.vitaminDMcg,
+        'calciumMg': food.calciumMg,
+        'ironMg': food.ironMg,
+        'potassiumMg': food.potassiumMg,
         'units': units
             .map(
               (FoodUnit unit) => <String, dynamic>{
@@ -540,6 +547,15 @@ class BackupService {
             saturatedFatPer100g: Value<double>(
               _optionalDouble(item, 'saturatedFatPer100g'),
             ),
+            transFatGrams: Value<double>(_optionalDouble(item, 'transFatGrams')),
+            cholesterolMg: Value<double>(_optionalDouble(item, 'cholesterolMg')),
+            addedSugarGrams: Value<double>(
+              _optionalDouble(item, 'addedSugarGrams'),
+            ),
+            vitaminDMcg: Value<double>(_optionalDouble(item, 'vitaminDMcg')),
+            calciumMg: Value<double>(_optionalDouble(item, 'calciumMg')),
+            ironMg: Value<double>(_optionalDouble(item, 'ironMg')),
+            potassiumMg: Value<double>(_optionalDouble(item, 'potassiumMg')),
             isCustom: const Value<bool>(true),
           ),
           units: units,

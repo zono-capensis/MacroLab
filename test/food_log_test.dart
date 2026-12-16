@@ -30,6 +30,13 @@ const Food _eggFood = Food(
   sodiumMgPer100g: 142.0,
   sugarPer100g: 0.4,
   saturatedFatPer100g: 3.1,
+  transFatGrams: 0.0,
+  cholesterolMg: 0.0,
+  addedSugarGrams: 0.0,
+  vitaminDMcg: 0.0,
+  calciumMg: 0.0,
+  ironMg: 0.0,
+  potassiumMg: 0.0,
   rawToCookedRatio: 1.0,
   isCustom: false,
 );

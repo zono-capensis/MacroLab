@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 
 /// Single future projected body-weight point used to draw a dotted projection
@@ -191,7 +192,72 @@ abstract final class PredictiveAnalyticsEngine {
       );
     }
 
-    if (smoothed.length < 2) {
+    final DateTime firstDate = smoothed.isNotEmpty ? smoothed.first.date : today;
+    final DateTime lastDate = smoothed.isNotEmpty ? smoothed.last.date : today;
+    final int spanDays =
+        smoothed.length >= 2 ? lastDate.difference(firstDate).inDays : 0;
+
+    double? dailySlopeKg;
+    if (smoothed.length >= 2 && spanDays >= 2) {
+      // Recency-weighted linear regression over smoothed weights.
+      double sumW = 0.0;
+      double sumWX = 0.0;
+      double sumWY = 0.0;
+      for (final ({DateTime date, double rawKg, double smoothedKg}) pt
+          in smoothed) {
+        final double x = pt.date.difference(firstDate).inDays.toDouble();
+        final double daysAgo = math.max(
+          0.0,
+          lastDate.difference(pt.date).inDays.toDouble(),
+        );
+        final double w = math.exp(-0.08 * daysAgo);
+        sumW += w;
+        sumWX += w * x;
+        sumWY += w * pt.smoothedKg;
+      }
+
+      final double meanX = sumWX / sumW;
+      final double meanY = sumWY / sumW;
+
+      double num = 0.0;
+      double den = 0.0;
+      for (final ({DateTime date, double rawKg, double smoothedKg}) pt
+          in smoothed) {
+        final double x = pt.date.difference(firstDate).inDays.toDouble();
+        final double daysAgo = math.max(
+          0.0,
+          lastDate.difference(pt.date).inDays.toDouble(),
+        );
+        final double w = math.exp(-0.08 * daysAgo);
+        final double dx = x - meanX;
+        num += w * dx * (pt.smoothedKg - meanY);
+        den += w * dx * dx;
+      }
+
+      double slope = den > 1e-6 ? (num / den) : 0.0;
+
+      // Gently blend with real logged calorie deviation vs daily target (20% weight)
+      // when at least 5 recent logged days exist.
+      final double? calorieImpliedDeltaPerDay = _calorieDeviationRateKgPerDay(
+        profile: profile,
+        recentLogs: recentLogs,
+        today: today,
+      );
+      if (calorieImpliedDeltaPerDay != null) {
+        slope = (slope * 0.80) + ((slope + calorieImpliedDeltaPerDay) * 0.20);
+      }
+      dailySlopeKg = slope;
+    } else {
+      // Fallback: derive daily slope from real logged calorie balance vs TDEE
+      // when fewer than 2 weigh-ins exist but at least 3 days were logged.
+      dailySlopeKg = _calorieBalanceRateVsTdeeKgPerDay(
+        profile: profile,
+        recentLogs: recentLogs,
+        today: today,
+      );
+    }
+
+    if (dailySlopeKg == null) {
       return GoalProjectionResult(
         status: GoalProjectionStatus.insufficientData,
         smoothedCurrentWeightKg: currentSmoothed,
@@ -199,68 +265,6 @@ abstract final class PredictiveAnalyticsEngine {
         weeklyRateKg: 0.0,
         simulatedCalorieDelta: simulatedCalorieDelta,
       );
-    }
-
-    final DateTime firstDate = smoothed.first.date;
-    final DateTime lastDate = smoothed.last.date;
-    final int spanDays = lastDate.difference(firstDate).inDays;
-    if (spanDays < 2) {
-      return GoalProjectionResult(
-        status: GoalProjectionStatus.insufficientData,
-        smoothedCurrentWeightKg: currentSmoothed,
-        targetWeightKg: targetKg,
-        weeklyRateKg: 0.0,
-        simulatedCalorieDelta: simulatedCalorieDelta,
-      );
-    }
-
-    // Recency-weighted linear regression over smoothed weights.
-    double sumW = 0.0;
-    double sumWX = 0.0;
-    double sumWY = 0.0;
-    for (final ({DateTime date, double rawKg, double smoothedKg}) pt
-        in smoothed) {
-      final double x = pt.date.difference(firstDate).inDays.toDouble();
-      final double daysAgo = math.max(
-        0.0,
-        lastDate.difference(pt.date).inDays.toDouble(),
-      );
-      final double w = math.exp(-0.08 * daysAgo);
-      sumW += w;
-      sumWX += w * x;
-      sumWY += w * pt.smoothedKg;
-    }
-
-    final double meanX = sumWX / sumW;
-    final double meanY = sumWY / sumW;
-
-    double num = 0.0;
-    double den = 0.0;
-    for (final ({DateTime date, double rawKg, double smoothedKg}) pt
-        in smoothed) {
-      final double x = pt.date.difference(firstDate).inDays.toDouble();
-      final double daysAgo = math.max(
-        0.0,
-        lastDate.difference(pt.date).inDays.toDouble(),
-      );
-      final double w = math.exp(-0.08 * daysAgo);
-      final double dx = x - meanX;
-      num += w * dx * (pt.smoothedKg - meanY);
-      den += w * dx * dx;
-    }
-
-    double dailySlopeKg = den > 1e-6 ? (num / den) : 0.0;
-
-    // Gently blend with real logged calorie deviation vs daily target (20% weight)
-    // when at least 5 recent logged days exist.
-    final double? calorieImpliedDeltaPerDay = _calorieDeviationRateKgPerDay(
-      profile: profile,
-      recentLogs: recentLogs,
-      today: today,
-    );
-    if (calorieImpliedDeltaPerDay != null) {
-      dailySlopeKg = (dailySlopeKg * 0.80) +
-          ((dailySlopeKg + calorieImpliedDeltaPerDay) * 0.20);
     }
 
     // Apply "what-if" calorie simulation (`kcal / 7700` kg/day).
@@ -299,12 +303,11 @@ abstract final class PredictiveAnalyticsEngine {
       today.day + clampedDays,
     );
 
-    final int chartHorizon = math.min(clampedDays, 56);
     final List<ProjectedWeightPoint> futurePoints = _buildFuturePoints(
-      startDate: lastDate,
+      startDate: today,
       startWeightKg: currentSmoothed,
       dailySlopeKg: simulatedDailySlopeKg,
-      horizonDays: chartHorizon,
+      horizonDays: clampedDays,
       targetKg: targetKg,
     );
 
@@ -318,6 +321,44 @@ abstract final class PredictiveAnalyticsEngine {
       daysToGoal: clampedDays,
       futurePoints: futurePoints,
     );
+  }
+
+  static double? _calorieBalanceRateVsTdeeKgPerDay({
+    required UserProfile profile,
+    required List<DailyLogWithFood> recentLogs,
+    required DateTime today,
+  }) {
+    if (recentLogs.isEmpty) {
+      return null;
+    }
+    final DateTime windowStart = DateTime(today.year, today.month, today.day - 13);
+    final Map<String, double> kcalByDate = <String, double>{};
+    for (final DailyLogWithFood entry in recentLogs) {
+      final DateTime? parsed = DateTime.tryParse(entry.log.logDate);
+      if (parsed == null) continue;
+      final DateTime norm = normalizeLocalDate(parsed);
+      if (!norm.isBefore(windowStart) && !norm.isAfter(today)) {
+        kcalByDate[entry.log.logDate] =
+            (kcalByDate[entry.log.logDate] ?? 0.0) + entry.calories;
+      }
+    }
+    if (kcalByDate.length < 3) {
+      return null;
+    }
+    final double avgConsumed = kcalByDate.values.fold<double>(
+          0.0,
+          (double sum, double v) => sum + v,
+        ) /
+        kcalByDate.length;
+    final MacroTargets baseline = NutritionCalculator.calculateTargets(
+      sex: Sex.fromStorage(profile.sex),
+      age: profile.age,
+      heightCm: profile.heightCm,
+      weightKg: profile.currentWeightKg,
+      activityLevel: ActivityLevel.fromStorage(profile.activityLevel),
+      goal: FitnessGoal.fromStorage(profile.goal),
+    );
+    return (avgConsumed - baseline.tdee) / _kcalPerKgBodyWeight;
   }
 
   static double? _calorieDeviationRateKgPerDay({

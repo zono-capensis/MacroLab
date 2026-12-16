@@ -55,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -154,6 +154,15 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from >= 3 && from < 6) {
             await m.addColumn(recipes, recipes.totalCookedWeightGrams);
+          }
+          if (from < 7) {
+            await m.addColumn(foods, foods.transFatGrams);
+            await m.addColumn(foods, foods.cholesterolMg);
+            await m.addColumn(foods, foods.addedSugarGrams);
+            await m.addColumn(foods, foods.vitaminDMcg);
+            await m.addColumn(foods, foods.calciumMg);
+            await m.addColumn(foods, foods.ironMg);
+            await m.addColumn(foods, foods.potassiumMg);
           }
         },
         beforeOpen: (OpeningDetails details) async {

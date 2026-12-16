@@ -895,18 +895,13 @@ class _FoodResultCard extends StatelessWidget {
     final MacroColors macroColors = MacroColors.of(context);
     final String languageCode = Localizations.localeOf(context).languageCode;
 
-    final String primaryName =
-        languageCode == 'es' ? food.nameEs : food.nameEn;
-    final String secondaryName =
-        languageCode == 'es' ? food.nameEn : food.nameEs;
-
-    final List<String> subtitleParts = <String>[];
-    if (food.brand != null && food.brand!.trim().isNotEmpty) {
-      subtitleParts.add(food.brand!.trim());
-    }
-    if (secondaryName.toLowerCase() != primaryName.toLowerCase()) {
-      subtitleParts.add(secondaryName);
-    }
+    final String primaryName = languageCode == 'es'
+        ? (food.nameEs.trim().isNotEmpty ? food.nameEs : food.nameEn)
+        : (food.nameEn.trim().isNotEmpty ? food.nameEn : food.nameEs);
+    final String? brandLabel =
+        (food.brand != null && food.brand!.trim().isNotEmpty)
+            ? food.brand!.trim()
+            : null;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -922,16 +917,16 @@ class _FoodResultCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       primaryName,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (subtitleParts.isNotEmpty) ...<Widget>[
+                    if (brandLabel != null) ...<Widget>[
                       const SizedBox(height: 2),
                       Text(
-                        subtitleParts.join(' · '),
+                        brandLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -1371,78 +1366,87 @@ class _OnlineFoodResultCard extends StatelessWidget {
     final MacroColors macroColors = MacroColors.of(context);
     final String languageCode = Localizations.localeOf(context).languageCode;
 
+    final String? brandLabel =
+        (candidate.brand != null && candidate.brand!.trim().isNotEmpty)
+            ? candidate.brand!.trim()
+            : null;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       color: colorScheme.surfaceContainerHigh,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    candidate.localizedName(languageCode),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (candidate.brand != null &&
-                      candidate.brand!.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 2),
-                    Text(
-                      candidate.brand!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 4,
-                    children: <Widget>[
-                      Text(
-                        '${candidate.caloriesPer100g.round()} ${l10n.kcalUnit}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: macroColors.calories,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: kTabularFigures,
-                        ),
-                      ),
-                      _CompactMacroTag(
-                        prefix: l10n.macroProteinShort,
-                        grams: candidate.proteinPer100g,
-                        unit: l10n.gramsShort,
-                        color: macroColors.protein,
-                      ),
-                      _CompactMacroTag(
-                        prefix: l10n.macroCarbsShort,
-                        grams: candidate.carbsPer100g,
-                        unit: l10n.gramsShort,
-                        color: macroColors.carbs,
-                      ),
-                      _CompactMacroTag(
-                        prefix: l10n.macroFatsShort,
-                        grams: candidate.fatsPer100g,
-                        unit: l10n.gramsShort,
-                        color: macroColors.fats,
-                      ),
-                    ],
-                  ),
-                ],
+            Text(
+              candidate.localizedName(languageCode),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(width: 8),
-            FilledButton.tonalIcon(
-              onPressed: onImportAndLog,
-              icon: const Icon(Icons.download_done_rounded, size: 18),
-              label: Text(l10n.importAndLog),
+            if (brandLabel != null) ...<Widget>[
+              const SizedBox(height: 2),
+              Text(
+                brandLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: <Widget>[
+                Text(
+                  '${candidate.caloriesPer100g.round()} ${l10n.kcalUnit}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: macroColors.calories,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: kTabularFigures,
+                  ),
+                ),
+                _CompactMacroTag(
+                  prefix: l10n.macroProteinShort,
+                  grams: candidate.proteinPer100g,
+                  unit: l10n.gramsShort,
+                  color: macroColors.protein,
+                ),
+                _CompactMacroTag(
+                  prefix: l10n.macroCarbsShort,
+                  grams: candidate.carbsPer100g,
+                  unit: l10n.gramsShort,
+                  color: macroColors.carbs,
+                ),
+                _CompactMacroTag(
+                  prefix: l10n.macroFatsShort,
+                  grams: candidate.fatsPer100g,
+                  unit: l10n.gramsShort,
+                  color: macroColors.fats,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                ),
+                onPressed: onImportAndLog,
+                icon: const Icon(Icons.download_done_rounded, size: 16),
+                label: Text(l10n.importAndLog),
+              ),
             ),
           ],
         ),
