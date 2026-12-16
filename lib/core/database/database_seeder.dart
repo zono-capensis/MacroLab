@@ -59,6 +59,7 @@ class CatalogFoodItem {
     this.sodiumMgPer100g = 0.0,
     this.sugarPer100g = 0.0,
     this.saturatedFatPer100g = 0.0,
+    this.rawToCookedRatio = 1.0,
     required this.units,
   });
 
@@ -111,8 +112,24 @@ class CatalogFoodItem {
       sodiumMgPer100g: _optionalNonNegative(json, 'sodiumMgPer100g'),
       sugarPer100g: _optionalNonNegative(json, 'sugarPer100g'),
       saturatedFatPer100g: _optionalNonNegative(json, 'saturatedFatPer100g'),
+      rawToCookedRatio: _optionalPositive(json, 'rawToCookedRatio', 1.0),
       units: parsedUnits,
     );
+  }
+
+  static double _optionalPositive(
+    Map<String, dynamic> map,
+    String key,
+    double fallback,
+  ) {
+    final Object? value = map[key];
+    if (value == null) {
+      return fallback;
+    }
+    if (value is! num || value <= 0) {
+      throw FormatException('Invalid non-positive numeric field "$key".');
+    }
+    return value.toDouble();
   }
 
   static double _requireNonNegative(Map<String, dynamic> map, String key) {
@@ -147,6 +164,7 @@ class CatalogFoodItem {
   final double sodiumMgPer100g;
   final double sugarPer100g;
   final double saturatedFatPer100g;
+  final double rawToCookedRatio;
   final List<CatalogFoodUnit> units;
 }
 
@@ -225,11 +243,18 @@ class DatabaseSeeder {
             existingByNameEs[normalizedNameEs];
 
         if (matched != null) {
-          // Sync nutritional-role category for existing non-custom catalog items.
-          if (!matched.isCustom && matched.category != item.category) {
+          // Sync nutritional-role category and rawToCookedRatio for existing non-custom catalog items.
+          if (!matched.isCustom &&
+              (matched.category != item.category ||
+                  matched.rawToCookedRatio != item.rawToCookedRatio)) {
             await (db.update(db.foods)
                   ..where(($FoodsTable tbl) => tbl.id.equals(matched.id)))
-                .write(FoodsCompanion(category: Value<String>(item.category)));
+                .write(
+              FoodsCompanion(
+                category: Value<String>(item.category),
+                rawToCookedRatio: Value<double>(item.rawToCookedRatio),
+              ),
+            );
           }
           continue;
         }
@@ -253,6 +278,7 @@ class DatabaseSeeder {
                 sodiumMgPer100g: Value<double>(item.sodiumMgPer100g),
                 sugarPer100g: Value<double>(item.sugarPer100g),
                 saturatedFatPer100g: Value<double>(item.saturatedFatPer100g),
+                rawToCookedRatio: Value<double>(item.rawToCookedRatio),
               ),
             );
 
@@ -282,6 +308,7 @@ class DatabaseSeeder {
           sodiumMgPer100g: item.sodiumMgPer100g,
           sugarPer100g: item.sugarPer100g,
           saturatedFatPer100g: item.saturatedFatPer100g,
+          rawToCookedRatio: item.rawToCookedRatio,
           isCustom: false,
         );
         if (item.barcode != null) {

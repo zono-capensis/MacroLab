@@ -4,9 +4,16 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
+enum _MealCardMenuAction {
+  quickAdd,
+  copyYesterday,
+  copyOtherDate,
+}
+
 /// Fitia-inspired meal block card with a distinctive color badge per meal,
-/// tabular kcal subtotal, direct top-right `+` button, and clean food rows
-/// with quick edit and delete actions.
+/// tabular kcal subtotal, contextual quick-actions menu (`Quick Add`,
+/// `Copy from yesterday`, `Copy from another date`), direct top-right `+`
+/// button, and clean food rows with quick edit and delete actions.
 class MealSectionCard extends StatelessWidget {
   const MealSectionCard({
     super.key,
@@ -14,6 +21,9 @@ class MealSectionCard extends StatelessWidget {
     required this.onAddFood,
     required this.onUpdateQuantity,
     required this.onDeleteLog,
+    this.onQuickAdd,
+    this.onCopyFromYesterday,
+    this.onCopyFromAnotherDate,
   });
 
   final MealSectionSummary section;
@@ -24,6 +34,9 @@ class MealSectionCard extends StatelessWidget {
     double newTotalGrams,
   ) onUpdateQuantity;
   final Future<void> Function(int logId) onDeleteLog;
+  final VoidCallback? onQuickAdd;
+  final VoidCallback? onCopyFromYesterday;
+  final VoidCallback? onCopyFromAnotherDate;
 
   String _mealTitle(AppLocalizations l10n) {
     return switch (section.mealType) {
@@ -159,6 +172,63 @@ class MealSectionCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onQuickAdd != null ||
+                    onCopyFromYesterday != null ||
+                    onCopyFromAnotherDate != null)
+                  PopupMenuButton<_MealCardMenuAction>(
+                    tooltip: l10n.mealOptions,
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    onSelected: (_MealCardMenuAction action) {
+                      switch (action) {
+                        case _MealCardMenuAction.quickAdd:
+                          onQuickAdd?.call();
+                        case _MealCardMenuAction.copyYesterday:
+                          onCopyFromYesterday?.call();
+                        case _MealCardMenuAction.copyOtherDate:
+                          onCopyFromAnotherDate?.call();
+                      }
+                    },
+                    itemBuilder: (BuildContext menuContext) =>
+                        <PopupMenuEntry<_MealCardMenuAction>>[
+                      if (onQuickAdd != null)
+                        PopupMenuItem<_MealCardMenuAction>(
+                          value: _MealCardMenuAction.quickAdd,
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.bolt_rounded, size: 18),
+                              const SizedBox(width: 10),
+                              Text(l10n.quickAddMacros),
+                            ],
+                          ),
+                        ),
+                      if (onCopyFromYesterday != null)
+                        PopupMenuItem<_MealCardMenuAction>(
+                          value: _MealCardMenuAction.copyYesterday,
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.history_rounded, size: 18),
+                              const SizedBox(width: 10),
+                              Text(l10n.copyFromYesterday),
+                            ],
+                          ),
+                        ),
+                      if (onCopyFromAnotherDate != null)
+                        PopupMenuItem<_MealCardMenuAction>(
+                          value: _MealCardMenuAction.copyOtherDate,
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.event_repeat_rounded, size: 18),
+                              const SizedBox(width: 10),
+                              Text(l10n.copyFromAnotherDate),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 IconButton.filledTonal(
                   tooltip: l10n.addFood,
                   onPressed: onAddFood,
@@ -198,8 +268,10 @@ class MealSectionCard extends StatelessWidget {
                   _LoggedFoodRow(
                     item: section.items[i],
                     languageCode: languageCode,
-                    onEdit: () =>
-                        _showEditQuantitySheet(context, section.items[i]),
+                    onEdit: section.items[i].isQuickAdd
+                        ? null
+                        : () =>
+                            _showEditQuantitySheet(context, section.items[i]),
                     onConfirmDelete: () => _confirmDelete(context),
                     onDelete: () => onDeleteLog(section.items[i].log.id),
                   ),
@@ -223,7 +295,7 @@ class _LoggedFoodRow extends StatelessWidget {
 
   final LoggedFoodItem item;
   final String languageCode;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
   final Future<bool> Function() onConfirmDelete;
   final Future<void> Function() onDelete;
 
@@ -246,6 +318,11 @@ class _LoggedFoodRow extends StatelessWidget {
     final String sodiumSuffix = item.sodiumMg > 0
         ? ' · ${item.sodiumMg.round()} ${l10n.mgUnit} ${l10n.sodium}'
         : '';
+    final String subtitleText = item.isQuickAdd
+        ? '${l10n.protein[0]} ${item.proteinGrams.round()}${l10n.gramsShort} · '
+            '${l10n.carbs[0]} ${item.carbsGrams.round()}${l10n.gramsShort} · '
+            '${l10n.fats[0]} ${item.fatsGrams.round()}${l10n.gramsShort}$sodiumSuffix'
+        : '$quantityText × $unitLabel · $gramsText$sodiumSuffix';
 
     return Dismissible(
       key: ValueKey<int>(item.log.id),
@@ -281,7 +358,7 @@ class _LoggedFoodRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$quantityText × $unitLabel · $gramsText$sodiumSuffix',
+                      subtitleText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -300,16 +377,17 @@ class _LoggedFoodRow extends StatelessWidget {
                   fontFeatures: kTabularFigures,
                 ),
               ),
-              IconButton(
-                tooltip: l10n.editQuantity,
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  Icons.edit_outlined,
-                  size: 18,
-                  color: colorScheme.onSurfaceVariant,
+              if (onEdit != null)
+                IconButton(
+                  tooltip: l10n.editQuantity,
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    size: 18,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  onPressed: onEdit,
                 ),
-                onPressed: onEdit,
-              ),
               IconButton(
                 tooltip: l10n.delete,
                 visualDensity: VisualDensity.compact,
@@ -387,7 +465,7 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
     final double previewGrams =
         validQty != null ? validQty * widget.item.gramsPerUnit : 0.0;
     final double previewKcal =
-        widget.item.food.caloriesPer100g * (previewGrams / 100.0);
+        (widget.item.food?.caloriesPer100g ?? 0.0) * (previewGrams / 100.0);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(

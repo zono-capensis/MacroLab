@@ -825,4 +825,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryDairyOther => 'Dairy & Other';
+
+  @override
+  String get quickAddMacros => 'Quick Add macros';
+
+  @override
+  String get quickAddSubtitle =>
+      'Log calories and macros directly without creating a catalog item';
+
+  @override
+  String get quickAddTitleOptional => 'Description (optional)';
+
+  @override
+  String get quickAddTitleHint => 'e.g. Restaurant lunch';
+
+  @override
+  String get quickAddDefaultTitle => 'Quick Add';
+
+  @override
+  String get quickAddCaloriesAutoHint =>
+      'Leave empty to auto-calculate (P×4 + C×4 + F×9)';
+
+  @override
+  String get quickAddAutoCaloriesPreview => 'Auto-calculated from macros';
+
+  @override
+  String get quickAddValidationNeedValue =>
+      'Enter calories or at least one macronutrient greater than 0';
+
+  @override
+  String get quickAddAddedMessage => 'Quick macros logged';
+
+  @override
+  String get mealOptions => 'Meal options';
+
+  @override
+  String get dayOptions => 'Day options';
+
+  @override
+  String get copyFromYesterday => 'Copy from yesterday';
+
+  @override
+  String get copyFromAnotherDate => 'Copy from another date...';
+
+  @override
+  String get copyFullDayFromYesterday => 'Copy full day from yesterday';
+
+  @override
+  String get copyFullDayFromDate => 'Copy full day from another date...';
+
+  @override
+  String entriesCopiedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries copied',
+      one: '1 entry copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noEntriesToCopy => 'No food entries found on that date to copy';
+
+  @override
+  String get preparationState => 'Preparation state';
+
+  @override
+  String get rawState => 'Raw';
+
+  @override
+  String get cookedState => 'Cooked';
+
+  @override
+  String get nutritionalEquivalent => 'Nutritional equivalent';
 }

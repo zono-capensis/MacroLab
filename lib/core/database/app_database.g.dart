@@ -1036,6 +1036,18 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         requiredDuringInsert: false,
         defaultValue: const Constant<double>(0.0),
       );
+  static const VerificationMeta _rawToCookedRatioMeta = const VerificationMeta(
+    'rawToCookedRatio',
+  );
+  @override
+  late final GeneratedColumn<double> rawToCookedRatio = GeneratedColumn<double>(
+    'raw_to_cooked_ratio',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<double>(1.0),
+  );
   static const VerificationMeta _isCustomMeta = const VerificationMeta(
     'isCustom',
   );
@@ -1067,6 +1079,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     sodiumMgPer100g,
     sugarPer100g,
     saturatedFatPer100g,
+    rawToCookedRatio,
     isCustom,
   ];
   @override
@@ -1200,6 +1213,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         ),
       );
     }
+    if (data.containsKey('raw_to_cooked_ratio')) {
+      context.handle(
+        _rawToCookedRatioMeta,
+        rawToCookedRatio.isAcceptableOrUnknown(
+          data['raw_to_cooked_ratio']!,
+          _rawToCookedRatioMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_custom')) {
       context.handle(
         _isCustomMeta,
@@ -1271,6 +1293,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.double,
         data['${effectivePrefix}saturated_fat_per100g'],
       )!,
+      rawToCookedRatio: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}raw_to_cooked_ratio'],
+      )!,
       isCustom: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_custom'],
@@ -1301,6 +1327,10 @@ class Food extends DataClass implements Insertable<Food> {
   final double sodiumMgPer100g;
   final double sugarPer100g;
   final double saturatedFatPer100g;
+
+  /// Yield ratio `cookedWeight / rawWeight` (e.g., `2.5` for rice, `2.2` for
+  /// pasta, `0.75` for chicken breast, `2.4` for lentils; `1.0` when unchanged).
+  final double rawToCookedRatio;
   final bool isCustom;
   const Food({
     required this.id,
@@ -1317,6 +1347,7 @@ class Food extends DataClass implements Insertable<Food> {
     required this.sodiumMgPer100g,
     required this.sugarPer100g,
     required this.saturatedFatPer100g,
+    required this.rawToCookedRatio,
     required this.isCustom,
   });
   @override
@@ -1340,6 +1371,7 @@ class Food extends DataClass implements Insertable<Food> {
     map['sodium_mg_per100g'] = Variable<double>(sodiumMgPer100g);
     map['sugar_per100g'] = Variable<double>(sugarPer100g);
     map['saturated_fat_per100g'] = Variable<double>(saturatedFatPer100g);
+    map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio);
     map['is_custom'] = Variable<bool>(isCustom);
     return map;
   }
@@ -1364,6 +1396,7 @@ class Food extends DataClass implements Insertable<Food> {
       sodiumMgPer100g: Value(sodiumMgPer100g),
       sugarPer100g: Value(sugarPer100g),
       saturatedFatPer100g: Value(saturatedFatPer100g),
+      rawToCookedRatio: Value(rawToCookedRatio),
       isCustom: Value(isCustom),
     );
   }
@@ -1390,6 +1423,7 @@ class Food extends DataClass implements Insertable<Food> {
       saturatedFatPer100g: serializer.fromJson<double>(
         json['saturatedFatPer100g'],
       ),
+      rawToCookedRatio: serializer.fromJson<double>(json['rawToCookedRatio']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
     );
   }
@@ -1411,6 +1445,7 @@ class Food extends DataClass implements Insertable<Food> {
       'sodiumMgPer100g': serializer.toJson<double>(sodiumMgPer100g),
       'sugarPer100g': serializer.toJson<double>(sugarPer100g),
       'saturatedFatPer100g': serializer.toJson<double>(saturatedFatPer100g),
+      'rawToCookedRatio': serializer.toJson<double>(rawToCookedRatio),
       'isCustom': serializer.toJson<bool>(isCustom),
     };
   }
@@ -1430,6 +1465,7 @@ class Food extends DataClass implements Insertable<Food> {
     double? sodiumMgPer100g,
     double? sugarPer100g,
     double? saturatedFatPer100g,
+    double? rawToCookedRatio,
     bool? isCustom,
   }) => Food(
     id: id ?? this.id,
@@ -1446,6 +1482,7 @@ class Food extends DataClass implements Insertable<Food> {
     sodiumMgPer100g: sodiumMgPer100g ?? this.sodiumMgPer100g,
     sugarPer100g: sugarPer100g ?? this.sugarPer100g,
     saturatedFatPer100g: saturatedFatPer100g ?? this.saturatedFatPer100g,
+    rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
     isCustom: isCustom ?? this.isCustom,
   );
   Food copyWithCompanion(FoodsCompanion data) {
@@ -1480,6 +1517,9 @@ class Food extends DataClass implements Insertable<Food> {
       saturatedFatPer100g: data.saturatedFatPer100g.present
           ? data.saturatedFatPer100g.value
           : this.saturatedFatPer100g,
+      rawToCookedRatio: data.rawToCookedRatio.present
+          ? data.rawToCookedRatio.value
+          : this.rawToCookedRatio,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
     );
   }
@@ -1501,6 +1541,7 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('sodiumMgPer100g: $sodiumMgPer100g, ')
           ..write('sugarPer100g: $sugarPer100g, ')
           ..write('saturatedFatPer100g: $saturatedFatPer100g, ')
+          ..write('rawToCookedRatio: $rawToCookedRatio, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
         .toString();
@@ -1522,6 +1563,7 @@ class Food extends DataClass implements Insertable<Food> {
     sodiumMgPer100g,
     sugarPer100g,
     saturatedFatPer100g,
+    rawToCookedRatio,
     isCustom,
   );
   @override
@@ -1542,6 +1584,7 @@ class Food extends DataClass implements Insertable<Food> {
           other.sodiumMgPer100g == this.sodiumMgPer100g &&
           other.sugarPer100g == this.sugarPer100g &&
           other.saturatedFatPer100g == this.saturatedFatPer100g &&
+          other.rawToCookedRatio == this.rawToCookedRatio &&
           other.isCustom == this.isCustom);
 }
 
@@ -1560,6 +1603,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double> sodiumMgPer100g;
   final Value<double> sugarPer100g;
   final Value<double> saturatedFatPer100g;
+  final Value<double> rawToCookedRatio;
   final Value<bool> isCustom;
   const FoodsCompanion({
     this.id = const Value.absent(),
@@ -1576,6 +1620,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.sodiumMgPer100g = const Value.absent(),
     this.sugarPer100g = const Value.absent(),
     this.saturatedFatPer100g = const Value.absent(),
+    this.rawToCookedRatio = const Value.absent(),
     this.isCustom = const Value.absent(),
   });
   FoodsCompanion.insert({
@@ -1593,6 +1638,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.sodiumMgPer100g = const Value.absent(),
     this.sugarPer100g = const Value.absent(),
     this.saturatedFatPer100g = const Value.absent(),
+    this.rawToCookedRatio = const Value.absent(),
     this.isCustom = const Value.absent(),
   }) : nameEn = Value(nameEn),
        nameEs = Value(nameEs),
@@ -1616,6 +1662,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<double>? sodiumMgPer100g,
     Expression<double>? sugarPer100g,
     Expression<double>? saturatedFatPer100g,
+    Expression<double>? rawToCookedRatio,
     Expression<bool>? isCustom,
   }) {
     return RawValuesInsertable({
@@ -1634,6 +1681,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (sugarPer100g != null) 'sugar_per100g': sugarPer100g,
       if (saturatedFatPer100g != null)
         'saturated_fat_per100g': saturatedFatPer100g,
+      if (rawToCookedRatio != null) 'raw_to_cooked_ratio': rawToCookedRatio,
       if (isCustom != null) 'is_custom': isCustom,
     });
   }
@@ -1653,6 +1701,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double>? sodiumMgPer100g,
     Value<double>? sugarPer100g,
     Value<double>? saturatedFatPer100g,
+    Value<double>? rawToCookedRatio,
     Value<bool>? isCustom,
   }) {
     return FoodsCompanion(
@@ -1670,6 +1719,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       sodiumMgPer100g: sodiumMgPer100g ?? this.sodiumMgPer100g,
       sugarPer100g: sugarPer100g ?? this.sugarPer100g,
       saturatedFatPer100g: saturatedFatPer100g ?? this.saturatedFatPer100g,
+      rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
       isCustom: isCustom ?? this.isCustom,
     );
   }
@@ -1721,6 +1771,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
         saturatedFatPer100g.value,
       );
     }
+    if (rawToCookedRatio.present) {
+      map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio.value);
+    }
     if (isCustom.present) {
       map['is_custom'] = Variable<bool>(isCustom.value);
     }
@@ -1744,6 +1797,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('sodiumMgPer100g: $sodiumMgPer100g, ')
           ..write('sugarPer100g: $sugarPer100g, ')
           ..write('saturatedFatPer100g: $saturatedFatPer100g, ')
+          ..write('rawToCookedRatio: $rawToCookedRatio, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
         .toString();
@@ -2164,9 +2218,9 @@ class $DailyLogsTable extends DailyLogs
   late final GeneratedColumn<int> foodId = GeneratedColumn<int>(
     'food_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _quantityMeta = const VerificationMeta(
     'quantity',
@@ -2212,6 +2266,83 @@ class $DailyLogsTable extends DailyLogs
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _customTitleEnMeta = const VerificationMeta(
+    'customTitleEn',
+  );
+  @override
+  late final GeneratedColumn<String> customTitleEn = GeneratedColumn<String>(
+    'custom_title_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customTitleEsMeta = const VerificationMeta(
+    'customTitleEs',
+  );
+  @override
+  late final GeneratedColumn<String> customTitleEs = GeneratedColumn<String>(
+    'custom_title_es',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quickCaloriesMeta = const VerificationMeta(
+    'quickCalories',
+  );
+  @override
+  late final GeneratedColumn<double> quickCalories = GeneratedColumn<double>(
+    'quick_calories',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quickProteinMeta = const VerificationMeta(
+    'quickProtein',
+  );
+  @override
+  late final GeneratedColumn<double> quickProtein = GeneratedColumn<double>(
+    'quick_protein',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quickCarbsMeta = const VerificationMeta(
+    'quickCarbs',
+  );
+  @override
+  late final GeneratedColumn<double> quickCarbs = GeneratedColumn<double>(
+    'quick_carbs',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quickFatsMeta = const VerificationMeta(
+    'quickFats',
+  );
+  @override
+  late final GeneratedColumn<double> quickFats = GeneratedColumn<double>(
+    'quick_fats',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quickSodiumMgMeta = const VerificationMeta(
+    'quickSodiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> quickSodiumMg = GeneratedColumn<double>(
+    'quick_sodium_mg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2234,6 +2365,13 @@ class $DailyLogsTable extends DailyLogs
     unitLabelEn,
     unitLabelEs,
     totalGrams,
+    customTitleEn,
+    customTitleEs,
+    quickCalories,
+    quickProtein,
+    quickCarbs,
+    quickFats,
+    quickSodiumMg,
     createdAt,
   ];
   @override
@@ -2272,8 +2410,6 @@ class $DailyLogsTable extends DailyLogs
         _foodIdMeta,
         foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_foodIdMeta);
     }
     if (data.containsKey('quantity')) {
       context.handle(
@@ -2313,6 +2449,63 @@ class $DailyLogsTable extends DailyLogs
     } else if (isInserting) {
       context.missing(_totalGramsMeta);
     }
+    if (data.containsKey('custom_title_en')) {
+      context.handle(
+        _customTitleEnMeta,
+        customTitleEn.isAcceptableOrUnknown(
+          data['custom_title_en']!,
+          _customTitleEnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('custom_title_es')) {
+      context.handle(
+        _customTitleEsMeta,
+        customTitleEs.isAcceptableOrUnknown(
+          data['custom_title_es']!,
+          _customTitleEsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quick_calories')) {
+      context.handle(
+        _quickCaloriesMeta,
+        quickCalories.isAcceptableOrUnknown(
+          data['quick_calories']!,
+          _quickCaloriesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quick_protein')) {
+      context.handle(
+        _quickProteinMeta,
+        quickProtein.isAcceptableOrUnknown(
+          data['quick_protein']!,
+          _quickProteinMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quick_carbs')) {
+      context.handle(
+        _quickCarbsMeta,
+        quickCarbs.isAcceptableOrUnknown(data['quick_carbs']!, _quickCarbsMeta),
+      );
+    }
+    if (data.containsKey('quick_fats')) {
+      context.handle(
+        _quickFatsMeta,
+        quickFats.isAcceptableOrUnknown(data['quick_fats']!, _quickFatsMeta),
+      );
+    }
+    if (data.containsKey('quick_sodium_mg')) {
+      context.handle(
+        _quickSodiumMgMeta,
+        quickSodiumMg.isAcceptableOrUnknown(
+          data['quick_sodium_mg']!,
+          _quickSodiumMgMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2343,7 +2536,7 @@ class $DailyLogsTable extends DailyLogs
       foodId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}food_id'],
-      )!,
+      ),
       quantity: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}quantity'],
@@ -2360,6 +2553,34 @@ class $DailyLogsTable extends DailyLogs
         DriftSqlType.double,
         data['${effectivePrefix}total_grams'],
       )!,
+      customTitleEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_title_en'],
+      ),
+      customTitleEs: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_title_es'],
+      ),
+      quickCalories: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quick_calories'],
+      ),
+      quickProtein: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quick_protein'],
+      ),
+      quickCarbs: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quick_carbs'],
+      ),
+      quickFats: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quick_fats'],
+      ),
+      quickSodiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quick_sodium_mg'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2382,22 +2603,40 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   /// Expected values: `'breakfast'`, `'lunch'`, `'dinner'`, or `'snack'`.
   final String mealType;
 
-  /// References [Foods.id] with `ON DELETE CASCADE`.
-  final int foodId;
+  /// References [Foods.id] with `ON DELETE CASCADE`; `null` for Quick Add entries.
+  final int? foodId;
   final double quantity;
   final String unitLabelEn;
   final String unitLabelEs;
   final double totalGrams;
+
+  /// Optional localized titles for Quick Add entries (`foodId == null`).
+  final String? customTitleEn;
+  final String? customTitleEs;
+
+  /// Direct nutritional fields for Quick Add entries (`foodId == null`).
+  final double? quickCalories;
+  final double? quickProtein;
+  final double? quickCarbs;
+  final double? quickFats;
+  final double? quickSodiumMg;
   final DateTime createdAt;
   const DailyLog({
     required this.id,
     required this.logDate,
     required this.mealType,
-    required this.foodId,
+    this.foodId,
     required this.quantity,
     required this.unitLabelEn,
     required this.unitLabelEs,
     required this.totalGrams,
+    this.customTitleEn,
+    this.customTitleEs,
+    this.quickCalories,
+    this.quickProtein,
+    this.quickCarbs,
+    this.quickFats,
+    this.quickSodiumMg,
     required this.createdAt,
   });
   @override
@@ -2406,11 +2645,34 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     map['id'] = Variable<int>(id);
     map['log_date'] = Variable<String>(logDate);
     map['meal_type'] = Variable<String>(mealType);
-    map['food_id'] = Variable<int>(foodId);
+    if (!nullToAbsent || foodId != null) {
+      map['food_id'] = Variable<int>(foodId);
+    }
     map['quantity'] = Variable<double>(quantity);
     map['unit_label_en'] = Variable<String>(unitLabelEn);
     map['unit_label_es'] = Variable<String>(unitLabelEs);
     map['total_grams'] = Variable<double>(totalGrams);
+    if (!nullToAbsent || customTitleEn != null) {
+      map['custom_title_en'] = Variable<String>(customTitleEn);
+    }
+    if (!nullToAbsent || customTitleEs != null) {
+      map['custom_title_es'] = Variable<String>(customTitleEs);
+    }
+    if (!nullToAbsent || quickCalories != null) {
+      map['quick_calories'] = Variable<double>(quickCalories);
+    }
+    if (!nullToAbsent || quickProtein != null) {
+      map['quick_protein'] = Variable<double>(quickProtein);
+    }
+    if (!nullToAbsent || quickCarbs != null) {
+      map['quick_carbs'] = Variable<double>(quickCarbs);
+    }
+    if (!nullToAbsent || quickFats != null) {
+      map['quick_fats'] = Variable<double>(quickFats);
+    }
+    if (!nullToAbsent || quickSodiumMg != null) {
+      map['quick_sodium_mg'] = Variable<double>(quickSodiumMg);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -2420,11 +2682,34 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       id: Value(id),
       logDate: Value(logDate),
       mealType: Value(mealType),
-      foodId: Value(foodId),
+      foodId: foodId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(foodId),
       quantity: Value(quantity),
       unitLabelEn: Value(unitLabelEn),
       unitLabelEs: Value(unitLabelEs),
       totalGrams: Value(totalGrams),
+      customTitleEn: customTitleEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customTitleEn),
+      customTitleEs: customTitleEs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customTitleEs),
+      quickCalories: quickCalories == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quickCalories),
+      quickProtein: quickProtein == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quickProtein),
+      quickCarbs: quickCarbs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quickCarbs),
+      quickFats: quickFats == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quickFats),
+      quickSodiumMg: quickSodiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quickSodiumMg),
       createdAt: Value(createdAt),
     );
   }
@@ -2438,11 +2723,18 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       id: serializer.fromJson<int>(json['id']),
       logDate: serializer.fromJson<String>(json['logDate']),
       mealType: serializer.fromJson<String>(json['mealType']),
-      foodId: serializer.fromJson<int>(json['foodId']),
+      foodId: serializer.fromJson<int?>(json['foodId']),
       quantity: serializer.fromJson<double>(json['quantity']),
       unitLabelEn: serializer.fromJson<String>(json['unitLabelEn']),
       unitLabelEs: serializer.fromJson<String>(json['unitLabelEs']),
       totalGrams: serializer.fromJson<double>(json['totalGrams']),
+      customTitleEn: serializer.fromJson<String?>(json['customTitleEn']),
+      customTitleEs: serializer.fromJson<String?>(json['customTitleEs']),
+      quickCalories: serializer.fromJson<double?>(json['quickCalories']),
+      quickProtein: serializer.fromJson<double?>(json['quickProtein']),
+      quickCarbs: serializer.fromJson<double?>(json['quickCarbs']),
+      quickFats: serializer.fromJson<double?>(json['quickFats']),
+      quickSodiumMg: serializer.fromJson<double?>(json['quickSodiumMg']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2453,11 +2745,18 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       'id': serializer.toJson<int>(id),
       'logDate': serializer.toJson<String>(logDate),
       'mealType': serializer.toJson<String>(mealType),
-      'foodId': serializer.toJson<int>(foodId),
+      'foodId': serializer.toJson<int?>(foodId),
       'quantity': serializer.toJson<double>(quantity),
       'unitLabelEn': serializer.toJson<String>(unitLabelEn),
       'unitLabelEs': serializer.toJson<String>(unitLabelEs),
       'totalGrams': serializer.toJson<double>(totalGrams),
+      'customTitleEn': serializer.toJson<String?>(customTitleEn),
+      'customTitleEs': serializer.toJson<String?>(customTitleEs),
+      'quickCalories': serializer.toJson<double?>(quickCalories),
+      'quickProtein': serializer.toJson<double?>(quickProtein),
+      'quickCarbs': serializer.toJson<double?>(quickCarbs),
+      'quickFats': serializer.toJson<double?>(quickFats),
+      'quickSodiumMg': serializer.toJson<double?>(quickSodiumMg),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -2466,21 +2765,43 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     int? id,
     String? logDate,
     String? mealType,
-    int? foodId,
+    Value<int?> foodId = const Value.absent(),
     double? quantity,
     String? unitLabelEn,
     String? unitLabelEs,
     double? totalGrams,
+    Value<String?> customTitleEn = const Value.absent(),
+    Value<String?> customTitleEs = const Value.absent(),
+    Value<double?> quickCalories = const Value.absent(),
+    Value<double?> quickProtein = const Value.absent(),
+    Value<double?> quickCarbs = const Value.absent(),
+    Value<double?> quickFats = const Value.absent(),
+    Value<double?> quickSodiumMg = const Value.absent(),
     DateTime? createdAt,
   }) => DailyLog(
     id: id ?? this.id,
     logDate: logDate ?? this.logDate,
     mealType: mealType ?? this.mealType,
-    foodId: foodId ?? this.foodId,
+    foodId: foodId.present ? foodId.value : this.foodId,
     quantity: quantity ?? this.quantity,
     unitLabelEn: unitLabelEn ?? this.unitLabelEn,
     unitLabelEs: unitLabelEs ?? this.unitLabelEs,
     totalGrams: totalGrams ?? this.totalGrams,
+    customTitleEn: customTitleEn.present
+        ? customTitleEn.value
+        : this.customTitleEn,
+    customTitleEs: customTitleEs.present
+        ? customTitleEs.value
+        : this.customTitleEs,
+    quickCalories: quickCalories.present
+        ? quickCalories.value
+        : this.quickCalories,
+    quickProtein: quickProtein.present ? quickProtein.value : this.quickProtein,
+    quickCarbs: quickCarbs.present ? quickCarbs.value : this.quickCarbs,
+    quickFats: quickFats.present ? quickFats.value : this.quickFats,
+    quickSodiumMg: quickSodiumMg.present
+        ? quickSodiumMg.value
+        : this.quickSodiumMg,
     createdAt: createdAt ?? this.createdAt,
   );
   DailyLog copyWithCompanion(DailyLogsCompanion data) {
@@ -2499,6 +2820,25 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       totalGrams: data.totalGrams.present
           ? data.totalGrams.value
           : this.totalGrams,
+      customTitleEn: data.customTitleEn.present
+          ? data.customTitleEn.value
+          : this.customTitleEn,
+      customTitleEs: data.customTitleEs.present
+          ? data.customTitleEs.value
+          : this.customTitleEs,
+      quickCalories: data.quickCalories.present
+          ? data.quickCalories.value
+          : this.quickCalories,
+      quickProtein: data.quickProtein.present
+          ? data.quickProtein.value
+          : this.quickProtein,
+      quickCarbs: data.quickCarbs.present
+          ? data.quickCarbs.value
+          : this.quickCarbs,
+      quickFats: data.quickFats.present ? data.quickFats.value : this.quickFats,
+      quickSodiumMg: data.quickSodiumMg.present
+          ? data.quickSodiumMg.value
+          : this.quickSodiumMg,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2514,6 +2854,13 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
           ..write('unitLabelEn: $unitLabelEn, ')
           ..write('unitLabelEs: $unitLabelEs, ')
           ..write('totalGrams: $totalGrams, ')
+          ..write('customTitleEn: $customTitleEn, ')
+          ..write('customTitleEs: $customTitleEs, ')
+          ..write('quickCalories: $quickCalories, ')
+          ..write('quickProtein: $quickProtein, ')
+          ..write('quickCarbs: $quickCarbs, ')
+          ..write('quickFats: $quickFats, ')
+          ..write('quickSodiumMg: $quickSodiumMg, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -2529,6 +2876,13 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     unitLabelEn,
     unitLabelEs,
     totalGrams,
+    customTitleEn,
+    customTitleEs,
+    quickCalories,
+    quickProtein,
+    quickCarbs,
+    quickFats,
+    quickSodiumMg,
     createdAt,
   );
   @override
@@ -2543,6 +2897,13 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
           other.unitLabelEn == this.unitLabelEn &&
           other.unitLabelEs == this.unitLabelEs &&
           other.totalGrams == this.totalGrams &&
+          other.customTitleEn == this.customTitleEn &&
+          other.customTitleEs == this.customTitleEs &&
+          other.quickCalories == this.quickCalories &&
+          other.quickProtein == this.quickProtein &&
+          other.quickCarbs == this.quickCarbs &&
+          other.quickFats == this.quickFats &&
+          other.quickSodiumMg == this.quickSodiumMg &&
           other.createdAt == this.createdAt);
 }
 
@@ -2550,11 +2911,18 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   final Value<int> id;
   final Value<String> logDate;
   final Value<String> mealType;
-  final Value<int> foodId;
+  final Value<int?> foodId;
   final Value<double> quantity;
   final Value<String> unitLabelEn;
   final Value<String> unitLabelEs;
   final Value<double> totalGrams;
+  final Value<String?> customTitleEn;
+  final Value<String?> customTitleEs;
+  final Value<double?> quickCalories;
+  final Value<double?> quickProtein;
+  final Value<double?> quickCarbs;
+  final Value<double?> quickFats;
+  final Value<double?> quickSodiumMg;
   final Value<DateTime> createdAt;
   const DailyLogsCompanion({
     this.id = const Value.absent(),
@@ -2565,21 +2933,34 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     this.unitLabelEn = const Value.absent(),
     this.unitLabelEs = const Value.absent(),
     this.totalGrams = const Value.absent(),
+    this.customTitleEn = const Value.absent(),
+    this.customTitleEs = const Value.absent(),
+    this.quickCalories = const Value.absent(),
+    this.quickProtein = const Value.absent(),
+    this.quickCarbs = const Value.absent(),
+    this.quickFats = const Value.absent(),
+    this.quickSodiumMg = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   DailyLogsCompanion.insert({
     this.id = const Value.absent(),
     required String logDate,
     required String mealType,
-    required int foodId,
+    this.foodId = const Value.absent(),
     required double quantity,
     required String unitLabelEn,
     required String unitLabelEs,
     required double totalGrams,
+    this.customTitleEn = const Value.absent(),
+    this.customTitleEs = const Value.absent(),
+    this.quickCalories = const Value.absent(),
+    this.quickProtein = const Value.absent(),
+    this.quickCarbs = const Value.absent(),
+    this.quickFats = const Value.absent(),
+    this.quickSodiumMg = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : logDate = Value(logDate),
        mealType = Value(mealType),
-       foodId = Value(foodId),
        quantity = Value(quantity),
        unitLabelEn = Value(unitLabelEn),
        unitLabelEs = Value(unitLabelEs),
@@ -2593,6 +2974,13 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     Expression<String>? unitLabelEn,
     Expression<String>? unitLabelEs,
     Expression<double>? totalGrams,
+    Expression<String>? customTitleEn,
+    Expression<String>? customTitleEs,
+    Expression<double>? quickCalories,
+    Expression<double>? quickProtein,
+    Expression<double>? quickCarbs,
+    Expression<double>? quickFats,
+    Expression<double>? quickSodiumMg,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -2604,6 +2992,13 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
       if (unitLabelEn != null) 'unit_label_en': unitLabelEn,
       if (unitLabelEs != null) 'unit_label_es': unitLabelEs,
       if (totalGrams != null) 'total_grams': totalGrams,
+      if (customTitleEn != null) 'custom_title_en': customTitleEn,
+      if (customTitleEs != null) 'custom_title_es': customTitleEs,
+      if (quickCalories != null) 'quick_calories': quickCalories,
+      if (quickProtein != null) 'quick_protein': quickProtein,
+      if (quickCarbs != null) 'quick_carbs': quickCarbs,
+      if (quickFats != null) 'quick_fats': quickFats,
+      if (quickSodiumMg != null) 'quick_sodium_mg': quickSodiumMg,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -2612,11 +3007,18 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     Value<int>? id,
     Value<String>? logDate,
     Value<String>? mealType,
-    Value<int>? foodId,
+    Value<int?>? foodId,
     Value<double>? quantity,
     Value<String>? unitLabelEn,
     Value<String>? unitLabelEs,
     Value<double>? totalGrams,
+    Value<String?>? customTitleEn,
+    Value<String?>? customTitleEs,
+    Value<double?>? quickCalories,
+    Value<double?>? quickProtein,
+    Value<double?>? quickCarbs,
+    Value<double?>? quickFats,
+    Value<double?>? quickSodiumMg,
     Value<DateTime>? createdAt,
   }) {
     return DailyLogsCompanion(
@@ -2628,6 +3030,13 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
       unitLabelEn: unitLabelEn ?? this.unitLabelEn,
       unitLabelEs: unitLabelEs ?? this.unitLabelEs,
       totalGrams: totalGrams ?? this.totalGrams,
+      customTitleEn: customTitleEn ?? this.customTitleEn,
+      customTitleEs: customTitleEs ?? this.customTitleEs,
+      quickCalories: quickCalories ?? this.quickCalories,
+      quickProtein: quickProtein ?? this.quickProtein,
+      quickCarbs: quickCarbs ?? this.quickCarbs,
+      quickFats: quickFats ?? this.quickFats,
+      quickSodiumMg: quickSodiumMg ?? this.quickSodiumMg,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -2659,6 +3068,27 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     if (totalGrams.present) {
       map['total_grams'] = Variable<double>(totalGrams.value);
     }
+    if (customTitleEn.present) {
+      map['custom_title_en'] = Variable<String>(customTitleEn.value);
+    }
+    if (customTitleEs.present) {
+      map['custom_title_es'] = Variable<String>(customTitleEs.value);
+    }
+    if (quickCalories.present) {
+      map['quick_calories'] = Variable<double>(quickCalories.value);
+    }
+    if (quickProtein.present) {
+      map['quick_protein'] = Variable<double>(quickProtein.value);
+    }
+    if (quickCarbs.present) {
+      map['quick_carbs'] = Variable<double>(quickCarbs.value);
+    }
+    if (quickFats.present) {
+      map['quick_fats'] = Variable<double>(quickFats.value);
+    }
+    if (quickSodiumMg.present) {
+      map['quick_sodium_mg'] = Variable<double>(quickSodiumMg.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2676,6 +3106,13 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
           ..write('unitLabelEn: $unitLabelEn, ')
           ..write('unitLabelEs: $unitLabelEs, ')
           ..write('totalGrams: $totalGrams, ')
+          ..write('customTitleEn: $customTitleEn, ')
+          ..write('customTitleEs: $customTitleEs, ')
+          ..write('quickCalories: $quickCalories, ')
+          ..write('quickProtein: $quickProtein, ')
+          ..write('quickCarbs: $quickCarbs, ')
+          ..write('quickFats: $quickFats, ')
+          ..write('quickSodiumMg: $quickSodiumMg, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4545,6 +4982,7 @@ typedef $$FoodsTableCreateCompanionBuilder =
       Value<double> sodiumMgPer100g,
       Value<double> sugarPer100g,
       Value<double> saturatedFatPer100g,
+      Value<double> rawToCookedRatio,
       Value<bool> isCustom,
     });
 typedef $$FoodsTableUpdateCompanionBuilder =
@@ -4563,6 +5001,7 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<double> sodiumMgPer100g,
       Value<double> sugarPer100g,
       Value<double> saturatedFatPer100g,
+      Value<double> rawToCookedRatio,
       Value<bool> isCustom,
     });
 
@@ -4641,6 +5080,11 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
 
   ColumnFilters<double> get saturatedFatPer100g => $composableBuilder(
     column: $table.saturatedFatPer100g,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get rawToCookedRatio => $composableBuilder(
+    column: $table.rawToCookedRatio,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4729,6 +5173,11 @@ class $$FoodsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get rawToCookedRatio => $composableBuilder(
+    column: $table.rawToCookedRatio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isCustom => $composableBuilder(
     column: $table.isCustom,
     builder: (column) => ColumnOrderings(column),
@@ -4802,6 +5251,11 @@ class $$FoodsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get rawToCookedRatio => $composableBuilder(
+    column: $table.rawToCookedRatio,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isCustom =>
       $composableBuilder(column: $table.isCustom, builder: (column) => column);
 }
@@ -4848,6 +5302,7 @@ class $$FoodsTableTableManager
                 Value<double> sodiumMgPer100g = const Value.absent(),
                 Value<double> sugarPer100g = const Value.absent(),
                 Value<double> saturatedFatPer100g = const Value.absent(),
+                Value<double> rawToCookedRatio = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion(
                 id: id,
@@ -4864,6 +5319,7 @@ class $$FoodsTableTableManager
                 sodiumMgPer100g: sodiumMgPer100g,
                 sugarPer100g: sugarPer100g,
                 saturatedFatPer100g: saturatedFatPer100g,
+                rawToCookedRatio: rawToCookedRatio,
                 isCustom: isCustom,
               ),
           createCompanionCallback:
@@ -4882,6 +5338,7 @@ class $$FoodsTableTableManager
                 Value<double> sodiumMgPer100g = const Value.absent(),
                 Value<double> sugarPer100g = const Value.absent(),
                 Value<double> saturatedFatPer100g = const Value.absent(),
+                Value<double> rawToCookedRatio = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion.insert(
                 id: id,
@@ -4898,6 +5355,7 @@ class $$FoodsTableTableManager
                 sodiumMgPer100g: sodiumMgPer100g,
                 sugarPer100g: sugarPer100g,
                 saturatedFatPer100g: saturatedFatPer100g,
+                rawToCookedRatio: rawToCookedRatio,
                 isCustom: isCustom,
               ),
           withReferenceMapper: (p0) => p0
@@ -5121,11 +5579,18 @@ typedef $$DailyLogsTableCreateCompanionBuilder =
       Value<int> id,
       required String logDate,
       required String mealType,
-      required int foodId,
+      Value<int?> foodId,
       required double quantity,
       required String unitLabelEn,
       required String unitLabelEs,
       required double totalGrams,
+      Value<String?> customTitleEn,
+      Value<String?> customTitleEs,
+      Value<double?> quickCalories,
+      Value<double?> quickProtein,
+      Value<double?> quickCarbs,
+      Value<double?> quickFats,
+      Value<double?> quickSodiumMg,
       Value<DateTime> createdAt,
     });
 typedef $$DailyLogsTableUpdateCompanionBuilder =
@@ -5133,11 +5598,18 @@ typedef $$DailyLogsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<String> logDate,
       Value<String> mealType,
-      Value<int> foodId,
+      Value<int?> foodId,
       Value<double> quantity,
       Value<String> unitLabelEn,
       Value<String> unitLabelEs,
       Value<double> totalGrams,
+      Value<String?> customTitleEn,
+      Value<String?> customTitleEs,
+      Value<double?> quickCalories,
+      Value<double?> quickProtein,
+      Value<double?> quickCarbs,
+      Value<double?> quickFats,
+      Value<double?> quickSodiumMg,
       Value<DateTime> createdAt,
     });
 
@@ -5187,6 +5659,41 @@ class $$DailyLogsTableFilterComposer
 
   ColumnFilters<double> get totalGrams => $composableBuilder(
     column: $table.totalGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customTitleEn => $composableBuilder(
+    column: $table.customTitleEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customTitleEs => $composableBuilder(
+    column: $table.customTitleEs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quickCalories => $composableBuilder(
+    column: $table.quickCalories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quickProtein => $composableBuilder(
+    column: $table.quickProtein,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quickCarbs => $composableBuilder(
+    column: $table.quickCarbs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quickFats => $composableBuilder(
+    column: $table.quickFats,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quickSodiumMg => $composableBuilder(
+    column: $table.quickSodiumMg,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5245,6 +5752,41 @@ class $$DailyLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get customTitleEn => $composableBuilder(
+    column: $table.customTitleEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customTitleEs => $composableBuilder(
+    column: $table.customTitleEs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quickCalories => $composableBuilder(
+    column: $table.quickCalories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quickProtein => $composableBuilder(
+    column: $table.quickProtein,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quickCarbs => $composableBuilder(
+    column: $table.quickCarbs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quickFats => $composableBuilder(
+    column: $table.quickFats,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get quickSodiumMg => $composableBuilder(
+    column: $table.quickSodiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5290,6 +5832,39 @@ class $$DailyLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get customTitleEn => $composableBuilder(
+    column: $table.customTitleEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customTitleEs => $composableBuilder(
+    column: $table.customTitleEs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get quickCalories => $composableBuilder(
+    column: $table.quickCalories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get quickProtein => $composableBuilder(
+    column: $table.quickProtein,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get quickCarbs => $composableBuilder(
+    column: $table.quickCarbs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get quickFats =>
+      $composableBuilder(column: $table.quickFats, builder: (column) => column);
+
+  GeneratedColumn<double> get quickSodiumMg => $composableBuilder(
+    column: $table.quickSodiumMg,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -5325,11 +5900,18 @@ class $$DailyLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> logDate = const Value.absent(),
                 Value<String> mealType = const Value.absent(),
-                Value<int> foodId = const Value.absent(),
+                Value<int?> foodId = const Value.absent(),
                 Value<double> quantity = const Value.absent(),
                 Value<String> unitLabelEn = const Value.absent(),
                 Value<String> unitLabelEs = const Value.absent(),
                 Value<double> totalGrams = const Value.absent(),
+                Value<String?> customTitleEn = const Value.absent(),
+                Value<String?> customTitleEs = const Value.absent(),
+                Value<double?> quickCalories = const Value.absent(),
+                Value<double?> quickProtein = const Value.absent(),
+                Value<double?> quickCarbs = const Value.absent(),
+                Value<double?> quickFats = const Value.absent(),
+                Value<double?> quickSodiumMg = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => DailyLogsCompanion(
                 id: id,
@@ -5340,6 +5922,13 @@ class $$DailyLogsTableTableManager
                 unitLabelEn: unitLabelEn,
                 unitLabelEs: unitLabelEs,
                 totalGrams: totalGrams,
+                customTitleEn: customTitleEn,
+                customTitleEs: customTitleEs,
+                quickCalories: quickCalories,
+                quickProtein: quickProtein,
+                quickCarbs: quickCarbs,
+                quickFats: quickFats,
+                quickSodiumMg: quickSodiumMg,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -5347,11 +5936,18 @@ class $$DailyLogsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String logDate,
                 required String mealType,
-                required int foodId,
+                Value<int?> foodId = const Value.absent(),
                 required double quantity,
                 required String unitLabelEn,
                 required String unitLabelEs,
                 required double totalGrams,
+                Value<String?> customTitleEn = const Value.absent(),
+                Value<String?> customTitleEs = const Value.absent(),
+                Value<double?> quickCalories = const Value.absent(),
+                Value<double?> quickProtein = const Value.absent(),
+                Value<double?> quickCarbs = const Value.absent(),
+                Value<double?> quickFats = const Value.absent(),
+                Value<double?> quickSodiumMg = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => DailyLogsCompanion.insert(
                 id: id,
@@ -5362,6 +5958,13 @@ class $$DailyLogsTableTableManager
                 unitLabelEn: unitLabelEn,
                 unitLabelEs: unitLabelEs,
                 totalGrams: totalGrams,
+                customTitleEn: customTitleEn,
+                customTitleEs: customTitleEs,
+                quickCalories: quickCalories,
+                quickProtein: quickProtein,
+                quickCarbs: quickCarbs,
+                quickFats: quickFats,
+                quickSodiumMg: quickSodiumMg,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

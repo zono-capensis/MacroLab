@@ -1,5 +1,12 @@
 import 'package:macrolab/core/database/app_database.dart';
 
+/// Preparation state toggled in [PortionSelectorSheet] for foods whose weight
+/// changes significantly during cooking (e.g. rice, pasta, legumes, meats).
+enum PreparationState {
+  raw,
+  cooked,
+}
+
 /// Represents a selectable portion unit in the live portion selector.
 class PortionOption {
   const PortionOption({
@@ -55,12 +62,18 @@ class PortionNutritionPreview {
     required this.carbsGrams,
     required this.fatsGrams,
     required this.fiberGrams,
+    double? enteredGrams,
     this.sodiumMg = 0.0,
     this.sugarGrams = 0.0,
     this.saturatedFatGrams = 0.0,
-  });
+  }) : enteredGrams = enteredGrams ?? totalGrams;
 
+  /// Nutritional equivalent grams matching the food's stored 100 g reference.
   final double totalGrams;
+
+  /// Raw/cooked weight actually weighed by the user before ratio conversion.
+  final double enteredGrams;
+
   final double calories;
   final double proteinGrams;
   final double carbsGrams;
@@ -69,6 +82,8 @@ class PortionNutritionPreview {
   final double sodiumMg;
   final double sugarGrams;
   final double saturatedFatGrams;
+
+  bool get wasConverted => (enteredGrams - totalGrams).abs() > 0.05;
 }
 
 /// Nutritional values normalized strictly per 100 g for Drift storage.
@@ -94,20 +109,109 @@ class NormalizedNutrition {
   final double saturatedFatPer100g;
 }
 
-/// Pure Dart helpers for portion scaling and serving-to-100g normalization.
+/// Pure Dart helpers for portion scaling, Raw vs. Cooked conversion, and
+/// serving-to-100g normalization.
 abstract final class FoodPortionCalculator {
-  /// Calculates total grams and scaled macros/micronutrients for [quantity]
-  /// units of [gramsEquivalent] grams each.
+  /// Returns `true` when [food] defines a meaningful `rawToCookedRatio != 1.0`.
+  static bool supportsPreparationToggle(Food food) {
+    return food.rawToCookedRatio > 0 &&
+        (food.rawToCookedRatio - 1.0).abs() > 0.001;
+  }
+
+  /// Infers whether [food]'s stored per-100 g nutrition represents the cooked
+  /// (`true`) or raw/uncooked (`false`) state based on its bilingual names.
+  static bool isFoodStoredCooked(Food food) {
+    final String combined = '${food.nameEn} ${food.nameEs}'.toLowerCase();
+    const List<String> rawKeywords = <String>[
+      'uncooked',
+      'raw',
+      'crudo',
+      'cruda',
+      'dry',
+    ];
+    for (final String keyword in rawKeywords) {
+      if (combined.contains(keyword)) {
+        return false;
+      }
+    }
+
+    const List<String> cookedKeywords = <String>[
+      'cooked',
+      'boiled',
+      'baked',
+      'steamed',
+      'grilled',
+      'roasted',
+      'cocid',
+      'hervid',
+      'hornead',
+      'al vapor',
+      'asad',
+    ];
+    for (final String keyword in cookedKeywords) {
+      if (combined.contains(keyword)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Returns the default [PreparationState] matching [food]'s stored values.
+  static PreparationState defaultPreparationState(Food food) {
+    return isFoodStoredCooked(food)
+        ? PreparationState.cooked
+        : PreparationState.raw;
+  }
+
+  /// Converts [enteredGrams] weighed in [selectedState] into the equivalent
+  /// grams in [food]'s stored reference state using `food.rawToCookedRatio`
+  /// (`cookedWeight / rawWeight`).
+  static double convertToStoredGrams({
+    required Food food,
+    required double enteredGrams,
+    required PreparationState selectedState,
+  }) {
+    if (!supportsPreparationToggle(food) || enteredGrams <= 0) {
+      return enteredGrams;
+    }
+
+    final PreparationState storedState = defaultPreparationState(food);
+    if (selectedState == storedState) {
+      return enteredGrams;
+    }
+
+    // Stored as cooked, user weighed raw -> cooked equivalent = raw * ratio.
+    if (storedState == PreparationState.cooked &&
+        selectedState == PreparationState.raw) {
+      return enteredGrams * food.rawToCookedRatio;
+    }
+
+    // Stored as raw, user weighed cooked -> raw equivalent = cooked / ratio.
+    return enteredGrams / food.rawToCookedRatio;
+  }
+
+  /// Calculates total grams (converted to the food's stored reference state
+  /// when [preparationState] is provided) and scaled macros/micronutrients for
+  /// [quantity] units of [gramsEquivalent] grams each.
   static PortionNutritionPreview calculatePortion({
     required Food food,
     required double quantity,
     required double gramsEquivalent,
+    PreparationState? preparationState,
   }) {
-    final double totalGrams = quantity * gramsEquivalent;
+    final double enteredGrams = quantity * gramsEquivalent;
+    final double totalGrams = preparationState == null
+        ? enteredGrams
+        : convertToStoredGrams(
+            food: food,
+            enteredGrams: enteredGrams,
+            selectedState: preparationState,
+          );
     final double factor = totalGrams / 100.0;
 
     return PortionNutritionPreview(
       totalGrams: totalGrams,
+      enteredGrams: enteredGrams,
       calories: food.caloriesPer100g * factor,
       proteinGrams: food.proteinPer100g * factor,
       carbsGrams: food.carbsPer100g * factor,

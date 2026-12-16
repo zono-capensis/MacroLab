@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_macros_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/hydration_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/weekly_calendar_strip.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Main daily dashboard displaying the 7-day Fitia-style adherence carousel,
@@ -32,10 +34,91 @@ class DashboardScreen extends ConsumerWidget {
     context.go(uri.toString());
   }
 
+  void _showCopyResultSnackBar(BuildContext context, int copiedCount) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String message = copiedCount > 0
+        ? l10n.entriesCopiedMessage(copiedCount)
+        : l10n.noEntriesToCopy;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _copyMealFromDate(
+    BuildContext context,
+    WidgetRef ref, {
+    required String sourceDateIso,
+    required String targetDateIso,
+    required MealType mealType,
+  }) async {
+    final int copied = await ref.read(dailyLogDaoProvider).copyMealFromDate(
+          sourceDateIso,
+          targetDateIso,
+          mealType.storageValue,
+        );
+    if (context.mounted) {
+      _showCopyResultSnackBar(context, copied);
+    }
+  }
+
+  Future<void> _copyFullDayFromDate(
+    BuildContext context,
+    WidgetRef ref, {
+    required String sourceDateIso,
+    required String targetDateIso,
+  }) async {
+    final int copied = await ref.read(dailyLogDaoProvider).copyFullDayFromDate(
+          sourceDateIso,
+          targetDateIso,
+        );
+    if (context.mounted) {
+      _showCopyResultSnackBar(context, copied);
+    }
+  }
+
+  Future<DateTime?> _pickSourceDate(
+    BuildContext context,
+    DateTime selectedDate,
+  ) {
+    final DateTime initial = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day - 1,
+    );
+    return showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+  }
+
+  Future<void> _openQuickAddSheet(
+    BuildContext context, {
+    required MealType mealType,
+    required String dateIso,
+  }) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool saved = await showQuickAddMacrosSheet(
+      context,
+      mealType: mealType,
+      dateIso: dateIso,
+    );
+    if (saved && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.quickAddAddedMessage)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final DateTime selectedDate = ref.watch(selectedDateProvider);
+    final String selectedDateIso = formatIsoDate(selectedDate);
+    final String previousDayIso = formatIsoDate(
+      DateTime(selectedDate.year, selectedDate.month, selectedDate.day - 1),
+    );
     final List<DayAdherenceSummary> weekDays =
         ref.watch(weeklyAdherenceProvider).valueOrNull ??
             const <DayAdherenceSummary>[];
@@ -63,6 +146,24 @@ class DashboardScreen extends ConsumerWidget {
                 weekDays: weekDays,
                 onDateSelected: (DateTime date) {
                   ref.read(selectedDateProvider.notifier).state = date;
+                },
+                onCopyFullDayFromYesterday: () => _copyFullDayFromDate(
+                  context,
+                  ref,
+                  sourceDateIso: previousDayIso,
+                  targetDateIso: selectedDateIso,
+                ),
+                onCopyFullDayFromAnotherDate: () async {
+                  final DateTime? picked =
+                      await _pickSourceDate(context, selectedDate);
+                  if (picked != null && context.mounted) {
+                    await _copyFullDayFromDate(
+                      context,
+                      ref,
+                      sourceDateIso: formatIsoDate(picked),
+                      targetDateIso: selectedDateIso,
+                    );
+                  }
                 },
               ),
             ),
@@ -140,6 +241,31 @@ class DashboardScreen extends ConsumerWidget {
                         mealType: mealType,
                         dateIso: summary.dateIso,
                       ),
+                      onQuickAdd: () => _openQuickAddSheet(
+                        context,
+                        mealType: mealType,
+                        dateIso: summary.dateIso,
+                      ),
+                      onCopyFromYesterday: () => _copyMealFromDate(
+                        context,
+                        ref,
+                        sourceDateIso: previousDayIso,
+                        targetDateIso: summary.dateIso,
+                        mealType: mealType,
+                      ),
+                      onCopyFromAnotherDate: () async {
+                        final DateTime? picked =
+                            await _pickSourceDate(context, selectedDate);
+                        if (picked != null && context.mounted) {
+                          await _copyMealFromDate(
+                            context,
+                            ref,
+                            sourceDateIso: formatIsoDate(picked),
+                            targetDateIso: summary.dateIso,
+                            mealType: mealType,
+                          );
+                        }
+                      },
                       onUpdateQuantity: (
                         LoggedFoodItem item,
                         double newQuantity,

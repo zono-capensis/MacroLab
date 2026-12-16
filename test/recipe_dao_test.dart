@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -195,7 +196,7 @@ void main() {
           DailyLogsCompanion.insert(
             logDate: '2026-12-1${i + 1}',
             mealType: 'lunch',
-            foodId: rice.id,
+            foodId: Value<int?>(rice.id),
             quantity: 1.0,
             unitLabelEn: '1 cup',
             unitLabelEs: '1 taza',
@@ -207,7 +208,7 @@ void main() {
         DailyLogsCompanion.insert(
           logDate: '2026-12-16',
           mealType: 'breakfast',
-          foodId: egg.id,
+          foodId: Value<int?>(egg.id),
           quantity: 2.0,
           unitLabelEn: '1 large egg',
           unitLabelEs: '1 huevo grande',

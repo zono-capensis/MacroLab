@@ -215,7 +215,7 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
           DailyLogsCompanion.insert(
             logDate: dateIso,
             mealType: mealType,
-            foodId: ingredient.foodId,
+            foodId: Value<int?>(ingredient.foodId),
             quantity: ingredient.quantity * scale,
             unitLabelEn: ingredient.unitLabelEn,
             unitLabelEs: ingredient.unitLabelEs,

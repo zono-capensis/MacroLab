@@ -88,7 +88,7 @@ void main() {
           DailyLogsCompanion.insert(
             logDate: '2026-12-15',
             mealType: 'breakfast',
-            foodId: egg.id,
+            foodId: Value<int?>(egg.id),
             quantity: 2.0,
             unitLabelEn: '1 large egg',
             unitLabelEs: '1 huevo grande',
@@ -99,7 +99,7 @@ void main() {
           DailyLogsCompanion.insert(
             logDate: '2026-12-15',
             mealType: 'snack',
-            foodId: customFoodId,
+            foodId: Value<int?>(customFoodId),
             quantity: 2.0,
             unitLabelEn: '1 pancake',
             unitLabelEs: '1 panqueque',
@@ -169,14 +169,14 @@ void main() {
         expect(
           restoredLogs.any(
             (DailyLogWithFood e) =>
-                e.food.nameEn == 'Whole Egg' && e.log.totalGrams == 120.0,
+                e.food?.nameEn == 'Whole Egg' && e.log.totalGrams == 120.0,
           ),
           isTrue,
         );
         expect(
           restoredLogs.any(
             (DailyLogWithFood e) =>
-                e.food.nameEn == 'Artisan Protein Pancake' &&
+                e.food?.nameEn == 'Artisan Protein Pancake' &&
                 e.log.totalGrams == 150.0,
           ),
           isTrue,

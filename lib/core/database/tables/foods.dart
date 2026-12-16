@@ -35,6 +35,11 @@ class Foods extends Table {
   RealColumn get saturatedFatPer100g =>
       real().withDefault(const Constant<double>(0.0))();
 
+  /// Yield ratio `cookedWeight / rawWeight` (e.g., `2.5` for rice, `2.2` for
+  /// pasta, `0.75` for chicken breast, `2.4` for lentils; `1.0` when unchanged).
+  RealColumn get rawToCookedRatio =>
+      real().withDefault(const Constant<double>(1.0))();
+
   BoolColumn get isCustom =>
       boolean().withDefault(const Constant<bool>(false))();
 }

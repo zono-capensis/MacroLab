@@ -8,9 +8,14 @@ import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
+enum _DayStripMenuAction {
+  copyFullDayYesterday,
+  copyFullDayOtherDate,
+}
+
 /// Fitia-inspired 7-day horizontal weekly calendar strip (Monday–Sunday)
 /// displaying per-day calorie adherence mini-rings, week navigation arrows,
-/// a quick "Today" return pill, and a calendar picker trigger.
+/// a quick "Today" return pill, day actions menu, and a calendar picker trigger.
 class WeeklyCalendarStrip extends StatelessWidget {
   const WeeklyCalendarStrip({
     super.key,
@@ -18,12 +23,16 @@ class WeeklyCalendarStrip extends StatelessWidget {
     required this.weekDays,
     required this.onDateSelected,
     this.referenceToday,
+    this.onCopyFullDayFromYesterday,
+    this.onCopyFullDayFromAnotherDate,
   });
 
   final DateTime selectedDate;
   final List<DayAdherenceSummary> weekDays;
   final ValueChanged<DateTime> onDateSelected;
   final DateTime? referenceToday;
+  final VoidCallback? onCopyFullDayFromYesterday;
+  final VoidCallback? onCopyFullDayFromAnotherDate;
 
   void _shiftWeeks(int deltaWeeks) {
     onDateSelected(
@@ -197,6 +206,50 @@ class WeeklyCalendarStrip extends StatelessWidget {
                   icon: const Icon(Icons.chevron_right_rounded),
                   onPressed: () => _shiftWeeks(1),
                 ),
+                if (onCopyFullDayFromYesterday != null ||
+                    onCopyFullDayFromAnotherDate != null)
+                  PopupMenuButton<_DayStripMenuAction>(
+                    tooltip: l10n.dayOptions,
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    onSelected: (_DayStripMenuAction action) {
+                      switch (action) {
+                        case _DayStripMenuAction.copyFullDayYesterday:
+                          onCopyFullDayFromYesterday?.call();
+                        case _DayStripMenuAction.copyFullDayOtherDate:
+                          onCopyFullDayFromAnotherDate?.call();
+                      }
+                    },
+                    itemBuilder: (BuildContext menuContext) =>
+                        <PopupMenuEntry<_DayStripMenuAction>>[
+                      if (onCopyFullDayFromYesterday != null)
+                        PopupMenuItem<_DayStripMenuAction>(
+                          value: _DayStripMenuAction.copyFullDayYesterday,
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.history_rounded, size: 18),
+                              const SizedBox(width: 10),
+                              Text(l10n.copyFullDayFromYesterday),
+                            ],
+                          ),
+                        ),
+                      if (onCopyFullDayFromAnotherDate != null)
+                        PopupMenuItem<_DayStripMenuAction>(
+                          value: _DayStripMenuAction.copyFullDayOtherDate,
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.event_repeat_rounded, size: 18),
+                              const SizedBox(width: 10),
+                              Text(l10n.copyFullDayFromDate),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
               ],
             ),
             const SizedBox(height: 8),

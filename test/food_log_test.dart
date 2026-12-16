@@ -30,6 +30,7 @@ const Food _eggFood = Food(
   sodiumMgPer100g: 142.0,
   sugarPer100g: 0.4,
   saturatedFatPer100g: 3.1,
+  rawToCookedRatio: 1.0,
   isCustom: false,
 );
 
@@ -136,7 +137,7 @@ void main() {
         DailyLogsCompanion.insert(
           logDate: '2026-12-15',
           mealType: 'breakfast',
-          foodId: egg.id,
+          foodId: Value<int?>(egg.id),
           quantity: 2.0,
           unitLabelEn: '1 large egg',
           unitLabelEs: '1 huevo grande',
@@ -148,7 +149,7 @@ void main() {
         DailyLogsCompanion.insert(
           logDate: '2026-12-15',
           mealType: 'lunch',
-          foodId: rice.id,
+          foodId: Value<int?>(rice.id),
           quantity: 1.0,
           unitLabelEn: '1 cup',
           unitLabelEs: '1 taza',

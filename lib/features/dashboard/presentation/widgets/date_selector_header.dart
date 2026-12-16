@@ -4,18 +4,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
-/// Top date navigation bar with previous/next day arrows and calendar picker.
+enum _DateHeaderMenuAction {
+  copyFullDayYesterday,
+  copyFullDayOtherDate,
+}
+
+/// Top date navigation bar with previous/next day arrows, calendar picker,
+/// and optional full-day copy menu.
 class DateSelectorHeader extends StatelessWidget {
   const DateSelectorHeader({
     super.key,
     required this.selectedDate,
     required this.onDateChanged,
     this.referenceToday,
+    this.onCopyFullDayFromYesterday,
+    this.onCopyFullDayFromAnotherDate,
   });
 
   final DateTime selectedDate;
   final ValueChanged<DateTime> onDateChanged;
   final DateTime? referenceToday;
+  final VoidCallback? onCopyFullDayFromYesterday;
+  final VoidCallback? onCopyFullDayFromAnotherDate;
 
   void _shiftDays(int delta) {
     onDateChanged(
@@ -142,6 +152,49 @@ class DateSelectorHeader extends StatelessWidget {
               tooltip: l10n.nextDay,
               icon: const Icon(Icons.chevron_right_rounded),
             ),
+            if (onCopyFullDayFromYesterday != null ||
+                onCopyFullDayFromAnotherDate != null)
+              PopupMenuButton<_DateHeaderMenuAction>(
+                tooltip: l10n.dayOptions,
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  size: 20,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                onSelected: (_DateHeaderMenuAction action) {
+                  switch (action) {
+                    case _DateHeaderMenuAction.copyFullDayYesterday:
+                      onCopyFullDayFromYesterday?.call();
+                    case _DateHeaderMenuAction.copyFullDayOtherDate:
+                      onCopyFullDayFromAnotherDate?.call();
+                  }
+                },
+                itemBuilder: (BuildContext menuContext) =>
+                    <PopupMenuEntry<_DateHeaderMenuAction>>[
+                  if (onCopyFullDayFromYesterday != null)
+                    PopupMenuItem<_DateHeaderMenuAction>(
+                      value: _DateHeaderMenuAction.copyFullDayYesterday,
+                      child: Row(
+                        children: <Widget>[
+                          const Icon(Icons.history_rounded, size: 18),
+                          const SizedBox(width: 10),
+                          Text(l10n.copyFullDayFromYesterday),
+                        ],
+                      ),
+                    ),
+                  if (onCopyFullDayFromAnotherDate != null)
+                    PopupMenuItem<_DateHeaderMenuAction>(
+                      value: _DateHeaderMenuAction.copyFullDayOtherDate,
+                      child: Row(
+                        children: <Widget>[
+                          const Icon(Icons.event_repeat_rounded, size: 18),
+                          const SizedBox(width: 10),
+                          Text(l10n.copyFullDayFromDate),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
           ],
         ),
       ),

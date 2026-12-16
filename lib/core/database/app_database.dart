@@ -45,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +76,49 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.createTable(recipes);
             await m.createTable(recipeItems);
+          }
+          if (from < 4) {
+            await m.addColumn(foods, foods.rawToCookedRatio);
+            await customStatement('PRAGMA foreign_keys = OFF');
+            try {
+              await customStatement('''
+                CREATE TABLE daily_logs_v4 (
+                  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                  log_date TEXT NOT NULL,
+                  meal_type TEXT NOT NULL,
+                  food_id INTEGER NULL,
+                  quantity REAL NOT NULL,
+                  unit_label_en TEXT NOT NULL,
+                  unit_label_es TEXT NOT NULL,
+                  total_grams REAL NOT NULL,
+                  custom_title_en TEXT NULL,
+                  custom_title_es TEXT NULL,
+                  quick_calories REAL NULL,
+                  quick_protein REAL NULL,
+                  quick_carbs REAL NULL,
+                  quick_fats REAL NULL,
+                  quick_sodium_mg REAL NULL,
+                  created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+                  FOREIGN KEY (food_id) REFERENCES foods (id) ON DELETE CASCADE
+                )
+              ''');
+              await customStatement('''
+                INSERT INTO daily_logs_v4 (
+                  id, log_date, meal_type, food_id, quantity,
+                  unit_label_en, unit_label_es, total_grams, created_at
+                )
+                SELECT
+                  id, log_date, meal_type, food_id, quantity,
+                  unit_label_en, unit_label_es, total_grams, created_at
+                FROM daily_logs
+              ''');
+              await customStatement('DROP TABLE daily_logs');
+              await customStatement(
+                'ALTER TABLE daily_logs_v4 RENAME TO daily_logs',
+              );
+            } finally {
+              await customStatement('PRAGMA foreign_keys = ON');
+            }
           }
         },
         beforeOpen: (OpeningDetails details) async {

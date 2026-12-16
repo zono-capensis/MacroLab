@@ -95,7 +95,7 @@ void main() {
         DailyLogsCompanion.insert(
           logDate: '2026-12-15',
           mealType: 'snack',
-          foodId: customId,
+          foodId: Value<int?>(customId),
           quantity: 1.0,
           unitLabelEn: '1 glass',
           unitLabelEs: '1 vaso',
@@ -127,7 +127,7 @@ void main() {
         DailyLogsCompanion.insert(
           logDate: '2026-12-15',
           mealType: 'breakfast',
-          foodId: egg.id,
+          foodId: Value<int?>(egg.id),
           quantity: 2.0,
           unitLabelEn: largeEgg.unitNameEn,
           unitLabelEs: largeEgg.unitNameEs,
@@ -140,7 +140,7 @@ void main() {
         DailyLogsCompanion.insert(
           logDate: '2026-12-16',
           mealType: 'lunch',
-          foodId: egg.id,
+          foodId: Value<int?>(egg.id),
           quantity: 1.0,
           unitLabelEn: largeEgg.unitNameEn,
           unitLabelEs: largeEgg.unitNameEs,
@@ -152,7 +152,7 @@ void main() {
           await db.dailyLogDao.watchLogsForDate('2026-12-15').first;
       expect(dec15Logs, hasLength(1));
       expect(dec15Logs.first.log.id, equals(logId));
-      expect(dec15Logs.first.food.nameEn, equals('Whole Egg'));
+      expect(dec15Logs.first.food!.nameEn, equals('Whole Egg'));
       expect(dec15Logs.first.log.totalGrams, equals(120.0));
       expect(
         dec15Logs.first.calories,

@@ -24,7 +24,8 @@
         "unitNameEs": "1 huevo mediano",
         "gramsEquivalent": 50.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Egg White",
@@ -51,7 +52,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 243.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Chicken Breast (cooked)",
@@ -78,7 +80,8 @@
         "unitNameEs": "1 taza picada",
         "gramsEquivalent": 140.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Chicken Thigh (skinless, cooked)",
@@ -100,7 +103,8 @@
         "unitNameEs": "1 contramuslo",
         "gramsEquivalent": 110.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Lean Beef Sirloin (cooked)",
@@ -127,7 +131,8 @@
         "unitNameEs": "1 porción",
         "gramsEquivalent": 120.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Lean Ground Beef (cooked)",
@@ -154,7 +159,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 135.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Flank Steak / Sobrebarriga (cooked)",
@@ -176,7 +182,8 @@
         "unitNameEs": "1 porción",
         "gramsEquivalent": 140.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Pork Tenderloin (cooked)",
@@ -198,7 +205,8 @@
         "unitNameEs": "1 medallón",
         "gramsEquivalent": 120.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Pork Chop (lean, cooked)",
@@ -220,7 +228,8 @@
         "unitNameEs": "1 chuleta",
         "gramsEquivalent": 140.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Turkey Breast (cooked)",
@@ -242,7 +251,8 @@
         "unitNameEs": "1 porción",
         "gramsEquivalent": 120.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "Tilapia / Mojarra Fillet (cooked)",
@@ -264,7 +274,8 @@
         "unitNameEs": "1 filete",
         "gramsEquivalent": 140.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.8
   },
   {
     "nameEn": "Rainbow Trout (cooked)",
@@ -286,7 +297,8 @@
         "unitNameEs": "1 filete",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.8
   },
   {
     "nameEn": "Salmon Fillet (cooked)",
@@ -308,7 +320,8 @@
         "unitNameEs": "1 filete",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.8
   },
   {
     "nameEn": "Catfish / Bagre (cooked)",
@@ -330,7 +343,8 @@
         "unitNameEs": "1 posta",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.8
   },
   {
     "nameEn": "Shrimp (cooked)",
@@ -357,7 +371,8 @@
         "unitNameEs": "10 camarones medianos",
         "gramsEquivalent": 60.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.8
   },
   {
     "nameEn": "Canned Tuna in Water",
@@ -384,7 +399,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 15.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Sardines in Tomato Sauce",
@@ -406,7 +422,8 @@
         "unitNameEs": "1 porción",
         "gramsEquivalent": 85.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Beef Liver (cooked)",
@@ -428,7 +445,8 @@
         "unitNameEs": "1 filete",
         "gramsEquivalent": 100.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 0.75
   },
   {
     "nameEn": "White Rice (cooked)",
@@ -455,7 +473,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 15.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.5
   },
   {
     "nameEn": "Brown Rice (cooked)",
@@ -477,7 +496,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 195.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.4
   },
   {
     "nameEn": "Rolled Oats",
@@ -504,7 +524,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 10.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.5
   },
   {
     "nameEn": "White Corn Arepa",
@@ -531,7 +552,8 @@
         "unitNameEs": "1 arepa pequeña",
         "gramsEquivalent": 70.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Yellow Corn Arepa",
@@ -553,7 +575,8 @@
         "unitNameEs": "1 arepa mediana",
         "gramsEquivalent": 100.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Sweet Corn Arepa (Choclo)",
@@ -575,7 +598,8 @@
         "unitNameEs": "1 arepa mediana",
         "gramsEquivalent": 110.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Cheese Arepa",
@@ -597,7 +621,8 @@
         "unitNameEs": "1 arepa mediana",
         "gramsEquivalent": 120.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Boiled Potato (Sabanera)",
@@ -624,7 +649,8 @@
         "unitNameEs": "1 taza picada",
         "gramsEquivalent": 156.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colombian Yellow Potato (Criolla, cooked)",
@@ -651,7 +677,8 @@
         "unitNameEs": "1 papa criolla",
         "gramsEquivalent": 35.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Boiled Cassava / Yuca",
@@ -678,7 +705,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Ripe Plantain (cooked)",
@@ -700,7 +728,8 @@
         "unitNameEs": "1/2 plátano mediano",
         "gramsEquivalent": 100.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Green Plantain (boiled)",
@@ -722,7 +751,8 @@
         "unitNameEs": "1/2 plátano verde",
         "gramsEquivalent": 100.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Fried Plantain Patty (Patacón)",
@@ -744,7 +774,8 @@
         "unitNameEs": "1 patacón mediano",
         "gramsEquivalent": 60.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Boiled Yam / Ñame",
@@ -766,7 +797,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 136.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Boiled Arracacha",
@@ -788,7 +820,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 140.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Sweet Potato (baked)",
@@ -810,7 +843,8 @@
         "unitNameEs": "1 batata mediana",
         "gramsEquivalent": 130.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Boiled Corn on the Cob (Mazorca)",
@@ -837,7 +871,8 @@
         "unitNameEs": "1 taza desgranada",
         "gramsEquivalent": 154.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Corn Tamale / Envuelto de Mazorca",
@@ -859,7 +894,8 @@
         "unitNameEs": "1 envuelto",
         "gramsEquivalent": 120.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Almojábana (Colombian Cheese Bread)",
@@ -881,7 +917,8 @@
         "unitNameEs": "1 unidad",
         "gramsEquivalent": 65.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Pandebono (Colombian Cheese Roll)",
@@ -903,7 +940,8 @@
         "unitNameEs": "1 unidad",
         "gramsEquivalent": 60.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colombian Cheese Fritter (Buñuelo)",
@@ -925,7 +963,8 @@
         "unitNameEs": "1 buñuelo mediano",
         "gramsEquivalent": 65.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Beef Corn Empanada",
@@ -947,7 +986,8 @@
         "unitNameEs": "1 empanada",
         "gramsEquivalent": 75.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Pasta (cooked)",
@@ -969,7 +1009,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 140.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.2
   },
   {
     "nameEn": "Quinoa (cooked)",
@@ -991,7 +1032,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 185.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.6
   },
   {
     "nameEn": "Whole Wheat Bread",
@@ -1013,7 +1055,8 @@
         "unitNameEs": "1 tajada",
         "gramsEquivalent": 32.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Red Kidney / Cargamanto Beans (cooked)",
@@ -1040,7 +1083,8 @@
         "unitNameEs": "1 cucharón",
         "gramsEquivalent": 100.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.3
   },
   {
     "nameEn": "Black Beans (cooked)",
@@ -1067,7 +1111,8 @@
         "unitNameEs": "1 cucharón",
         "gramsEquivalent": 100.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.3
   },
   {
     "nameEn": "Lentils (cooked)",
@@ -1094,7 +1139,8 @@
         "unitNameEs": "1 cucharón",
         "gramsEquivalent": 100.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.4
   },
   {
     "nameEn": "Chickpeas (cooked)",
@@ -1116,7 +1162,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 164.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.2
   },
   {
     "nameEn": "Green Peas (cooked)",
@@ -1138,7 +1185,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 160.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Banana",
@@ -1165,7 +1213,8 @@
         "unitNameEs": "1 banano grande",
         "gramsEquivalent": 136.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Apple",
@@ -1187,7 +1236,8 @@
         "unitNameEs": "1 manzana mediana",
         "gramsEquivalent": 182.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Pear",
@@ -1209,7 +1259,8 @@
         "unitNameEs": "1 pera mediana",
         "gramsEquivalent": 178.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Orange",
@@ -1231,7 +1282,8 @@
         "unitNameEs": "1 naranja mediana",
         "gramsEquivalent": 131.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Tangerine / Mandarina",
@@ -1253,7 +1305,8 @@
         "unitNameEs": "1 mandarina mediana",
         "gramsEquivalent": 88.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Mango (Tommy)",
@@ -1280,7 +1333,8 @@
         "unitNameEs": "1/2 mango",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Papaya",
@@ -1302,7 +1356,8 @@
         "unitNameEs": "1 taza picada",
         "gramsEquivalent": 145.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Pineapple",
@@ -1329,7 +1384,8 @@
         "unitNameEs": "1 rodaja",
         "gramsEquivalent": 84.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Watermelon",
@@ -1351,7 +1407,8 @@
         "unitNameEs": "1 taza picada",
         "gramsEquivalent": 152.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Cantaloupe / Melon",
@@ -1373,7 +1430,8 @@
         "unitNameEs": "1 taza picado",
         "gramsEquivalent": 156.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Strawberries",
@@ -1395,7 +1453,8 @@
         "unitNameEs": "1 taza enteras",
         "gramsEquivalent": 144.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Andean Blackberry (Mora)",
@@ -1417,7 +1476,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 144.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Lulo (Naranjilla)",
@@ -1439,7 +1499,8 @@
         "unitNameEs": "1 lulo mediano",
         "gramsEquivalent": 75.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Passion Fruit (Maracuyá pulp)",
@@ -1461,7 +1522,8 @@
         "unitNameEs": "1/2 taza de pulpa",
         "gramsEquivalent": 118.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Soursop (Guanábana pulp)",
@@ -1483,7 +1545,8 @@
         "unitNameEs": "1 taza de pulpa",
         "gramsEquivalent": 225.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Guava",
@@ -1505,7 +1568,8 @@
         "unitNameEs": "1 guayaba mediana",
         "gramsEquivalent": 90.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Goldenberry (Uchuva)",
@@ -1527,7 +1591,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 140.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Sweet Granadilla",
@@ -1549,7 +1614,8 @@
         "unitNameEs": "1 unidad (pulpa)",
         "gramsEquivalent": 50.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Tree Tomato (Tomate de árbol)",
@@ -1571,7 +1637,8 @@
         "unitNameEs": "1 unidad mediana",
         "gramsEquivalent": 70.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Grapes",
@@ -1593,7 +1660,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 151.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Broccoli (steamed)",
@@ -1615,7 +1683,8 @@
         "unitNameEs": "1 taza de arbolitos",
         "gramsEquivalent": 91.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Cauliflower (cooked)",
@@ -1637,7 +1706,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 124.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Spinach (raw)",
@@ -1659,7 +1729,8 @@
         "unitNameEs": "1 taza cruda",
         "gramsEquivalent": 30.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Tomato (Chonto)",
@@ -1681,7 +1752,8 @@
         "unitNameEs": "1 tomate mediano",
         "gramsEquivalent": 123.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Carrot",
@@ -1708,7 +1780,8 @@
         "unitNameEs": "1 taza picada",
         "gramsEquivalent": 128.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Onion",
@@ -1730,7 +1803,8 @@
         "unitNameEs": "1/2 cebolla mediana",
         "gramsEquivalent": 55.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Green Onion (Cebolla larga)",
@@ -1752,7 +1826,8 @@
         "unitNameEs": "1 tallo",
         "gramsEquivalent": 25.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Batavia Lettuce",
@@ -1774,7 +1849,8 @@
         "unitNameEs": "1 taza picada",
         "gramsEquivalent": 55.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Cucumber",
@@ -1796,7 +1872,8 @@
         "unitNameEs": "1 taza en rodajas",
         "gramsEquivalent": 104.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Red Bell Pepper",
@@ -1818,7 +1895,8 @@
         "unitNameEs": "1/2 pimentón mediano",
         "gramsEquivalent": 60.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Zucchini",
@@ -1840,7 +1918,8 @@
         "unitNameEs": "1 taza en rodajas",
         "gramsEquivalent": 113.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Green Beans (Habichuela)",
@@ -1862,7 +1941,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 125.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Cooked Pumpkin / Ahuyama",
@@ -1884,7 +1964,8 @@
         "unitNameEs": "1 taza",
         "gramsEquivalent": 245.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Mushrooms",
@@ -1906,7 +1987,8 @@
         "unitNameEs": "1 taza tajados",
         "gramsEquivalent": 70.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Whole Milk",
@@ -1933,7 +2015,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 206.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Fresh White Cheese",
@@ -1960,7 +2043,8 @@
         "unitNameEs": "1 taza rallado",
         "gramsEquivalent": 115.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Plain Greek Yogurt",
@@ -1987,7 +2071,8 @@
         "unitNameEs": "1 envase",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Avocado (Hass)",
@@ -2014,7 +2099,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 15.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Olive Oil",
@@ -2041,7 +2127,8 @@
         "unitNameEs": "1 cucharadita",
         "gramsEquivalent": 4.5
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Sunflower Oil",
@@ -2068,7 +2155,8 @@
         "unitNameEs": "1 cucharadita",
         "gramsEquivalent": 4.5
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Unsalted Butter",
@@ -2095,7 +2183,8 @@
         "unitNameEs": "1 cucharadita",
         "gramsEquivalent": 5.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Almonds",
@@ -2122,7 +2211,8 @@
         "unitNameEs": "10 almendras",
         "gramsEquivalent": 12.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Roasted Unsalted Peanuts",
@@ -2144,7 +2234,8 @@
         "unitNameEs": "1 puñado",
         "gramsEquivalent": 28.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Peanut Butter",
@@ -2171,7 +2262,8 @@
         "unitNameEs": "1 cucharadita",
         "gramsEquivalent": 5.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Walnuts",
@@ -2193,7 +2285,8 @@
         "unitNameEs": "1 puñado",
         "gramsEquivalent": 28.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Chia Seeds",
@@ -2215,7 +2308,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 12.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Flaxseeds",
@@ -2237,7 +2331,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 10.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Unrefined Cane Sugar (Panela)",
@@ -2264,7 +2359,8 @@
         "unitNameEs": "1 trozo",
         "gramsEquivalent": 25.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Honey",
@@ -2291,7 +2387,8 @@
         "unitNameEs": "1 cucharadita",
         "gramsEquivalent": 7.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Whey Protein Powder",
@@ -2313,7 +2410,8 @@
         "unitNameEs": "1 medida (scoop)",
         "gramsEquivalent": 30.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Plain Greek Yogurt",
@@ -2335,7 +2433,8 @@
         "unitNameEs": "1 vaso (150 g)",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Zero Sugar Greek Yogurt",
@@ -2357,7 +2456,8 @@
         "unitNameEs": "1 vaso (150 g)",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Kumis Original",
@@ -2379,7 +2479,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 200.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Lactose-Free Milk",
@@ -2401,7 +2502,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 206.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Skim Milk",
@@ -2423,7 +2525,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 206.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Finesse Cheese",
@@ -2445,7 +2548,8 @@
         "unitNameEs": "1 tajada (25 g)",
         "gramsEquivalent": 25.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Sliced Mozzarella Cheese",
@@ -2467,7 +2571,8 @@
         "unitNameEs": "1 tajada (25 g)",
         "gramsEquivalent": 25.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Original Oat Drink",
@@ -2489,7 +2594,8 @@
         "unitNameEs": "1 vaso / botella (250 g)",
         "gramsEquivalent": 250.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Bon Yurt Zucaritas",
@@ -2511,7 +2617,8 @@
         "unitNameEs": "1 vaso (170 g)",
         "gramsEquivalent": 170.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alpina Arequipe (Dulce de Leche)",
@@ -2533,7 +2640,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 20.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colanta Whole Milk",
@@ -2560,7 +2668,8 @@
         "unitNameEs": "1 bolsa (1 L)",
         "gramsEquivalent": 1030.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colanta Lactose-Free Milk",
@@ -2582,7 +2691,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 206.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colanta Semi-Skimmed Milk",
@@ -2604,7 +2714,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 206.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colanta Fresh White Cheese",
@@ -2626,7 +2737,8 @@
         "unitNameEs": "1 porción (30 g)",
         "gramsEquivalent": 30.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colanta Cuajada Fresh Curd",
@@ -2648,7 +2760,8 @@
         "unitNameEs": "1 porción (30 g)",
         "gramsEquivalent": 30.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colanta Quesito Antioqueño",
@@ -2670,7 +2783,8 @@
         "unitNameEs": "1 porción (30 g)",
         "gramsEquivalent": 30.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Colanta Plain Greek Yogurt",
@@ -2692,7 +2806,8 @@
         "unitNameEs": "1 vaso (150 g)",
         "gramsEquivalent": 150.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alquería Whole Milk",
@@ -2719,7 +2834,8 @@
         "unitNameEs": "1 bolsa (900 ml)",
         "gramsEquivalent": 927.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alquería Lactose-Free Milk",
@@ -2741,7 +2857,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 206.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alquería Semi-Skimmed Milk",
@@ -2763,7 +2880,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 206.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alquería Oat Drink",
@@ -2785,7 +2903,8 @@
         "unitNameEs": "1 vaso (200 ml)",
         "gramsEquivalent": 200.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Alquería Heavy Cream",
@@ -2807,7 +2926,8 @@
         "unitNameEs": "1 cucharada",
         "gramsEquivalent": 15.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Bimbo Whole Wheat Sliced Bread",
@@ -2829,7 +2949,8 @@
         "unitNameEs": "1 tajada (26 g)",
         "gramsEquivalent": 26.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Bimbo Artesano Bread",
@@ -2851,7 +2972,8 @@
         "unitNameEs": "1 tajada (35 g)",
         "gramsEquivalent": 35.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Bimbo White Sliced Bread",
@@ -2873,7 +2995,8 @@
         "unitNameEs": "1 tajada (25 g)",
         "gramsEquivalent": 25.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Bimbo Cero Cero Whole Wheat Bread",
@@ -2895,7 +3018,8 @@
         "unitNameEs": "1 tajada (26 g)",
         "gramsEquivalent": 26.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Bimbo Rapiditas Flour Tortillas",
@@ -2917,7 +3041,8 @@
         "unitNameEs": "1 tortilla (28 g)",
         "gramsEquivalent": 28.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Noel Saltín Tradicional Crackers",
@@ -2939,7 +3064,8 @@
         "unitNameEs": "1 taco (3 galletas, 27 g)",
         "gramsEquivalent": 27.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Noel Saltín Integral Crackers",
@@ -2961,7 +3087,8 @@
         "unitNameEs": "1 taco (3 galletas, 27 g)",
         "gramsEquivalent": 27.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Tosh Honey & Oats Crackers",
@@ -2983,7 +3110,8 @@
         "unitNameEs": "1 paquete (27 g)",
         "gramsEquivalent": 27.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Tosh Fiber & Honey Crackers",
@@ -3005,7 +3133,8 @@
         "unitNameEs": "1 paquete (27 g)",
         "gramsEquivalent": 27.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Noel Ducales Crackers",
@@ -3027,7 +3156,8 @@
         "unitNameEs": "3 galletas (24 g)",
         "gramsEquivalent": 24.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Pietrán Turkey Ham",
@@ -3049,7 +3179,8 @@
         "unitNameEs": "1 tajada (22 g)",
         "gramsEquivalent": 22.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Pietrán Turkey Breast Slices",
@@ -3071,7 +3202,8 @@
         "unitNameEs": "1 tajada (22 g)",
         "gramsEquivalent": 22.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Pietrán Chicken Sausage",
@@ -3093,7 +3225,8 @@
         "unitNameEs": "1 salchicha (40 g)",
         "gramsEquivalent": 40.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Zenú Pork Ham",
@@ -3115,7 +3248,8 @@
         "unitNameEs": "1 tajada (23 g)",
         "gramsEquivalent": 23.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Zenú Traditional Sausage",
@@ -3137,7 +3271,8 @@
         "unitNameEs": "1 salchicha (45 g)",
         "gramsEquivalent": 45.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Zenú Tuna in Water",
@@ -3159,7 +3294,8 @@
         "unitNameEs": "1 lata escurrida (112 g)",
         "gramsEquivalent": 112.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Van Camp's Tuna in Water",
@@ -3181,7 +3317,8 @@
         "unitNameEs": "1 lata escurrida (112 g)",
         "gramsEquivalent": 112.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Van Camp's Tuna in Oil",
@@ -3203,7 +3340,8 @@
         "unitNameEs": "1 lata escurrida (112 g)",
         "gramsEquivalent": 112.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Diana White Rice (uncooked)",
@@ -3230,7 +3368,8 @@
         "unitNameEs": "1 libra / bolsa (500 g)",
         "gramsEquivalent": 500.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.5
   },
   {
     "nameEn": "Diana Brown Rice (uncooked)",
@@ -3252,7 +3391,8 @@
         "unitNameEs": "1/4 taza crudo (50 g)",
         "gramsEquivalent": 50.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.4
   },
   {
     "nameEn": "Roa White Rice (uncooked)",
@@ -3279,7 +3419,8 @@
         "unitNameEs": "1 libra / bolsa (500 g)",
         "gramsEquivalent": 500.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.5
   },
   {
     "nameEn": "Quaker Rolled Oats",
@@ -3306,7 +3447,8 @@
         "unitNameEs": "1 taza (81 g)",
         "gramsEquivalent": 81.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.5
   },
   {
     "nameEn": "Harina P.A.N. White Corn Flour",
@@ -3333,7 +3475,8 @@
         "unitNameEs": "1 taza (120 g)",
         "gramsEquivalent": 120.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "Doria Spaghetti Pasta (uncooked)",
@@ -3355,7 +3498,8 @@
         "unitNameEs": "1 porción cruda (80 g)",
         "gramsEquivalent": 80.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 2.2
   },
   {
     "nameEn": "Corona Traditional Hot Chocolate",
@@ -3377,7 +3521,8 @@
         "unitNameEs": "1 pastilla (25 g)",
         "gramsEquivalent": 25.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   },
   {
     "nameEn": "La Especial Roasted Peanuts (Maní Moto)",
@@ -3399,6 +3544,7 @@
         "unitNameEs": "1 bolsa personal (40 g)",
         "gramsEquivalent": 40.0
       }
-    ]
+    ],
+    "rawToCookedRatio": 1.0
   }
 ]

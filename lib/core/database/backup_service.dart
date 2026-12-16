@@ -82,7 +82,8 @@ class BackupService {
     final List<Map<String, dynamic>> serializedDailyLogs = dailyLogs.map((
       DailyLog log,
     ) {
-      final Food? referencedFood = foodById[log.foodId];
+      final Food? referencedFood =
+          log.foodId != null ? foodById[log.foodId!] : null;
       return <String, dynamic>{
         'logDate': log.logDate,
         'mealType': log.mealType,
@@ -93,6 +94,13 @@ class BackupService {
         'unitLabelEn': log.unitLabelEn,
         'unitLabelEs': log.unitLabelEs,
         'totalGrams': log.totalGrams,
+        'customTitleEn': log.customTitleEn,
+        'customTitleEs': log.customTitleEs,
+        'quickCalories': log.quickCalories,
+        'quickProtein': log.quickProtein,
+        'quickCarbs': log.quickCarbs,
+        'quickFats': log.quickFats,
+        'quickSodiumMg': log.quickSodiumMg,
         'createdAt': log.createdAt.toIso8601String(),
       };
     }).toList();
@@ -182,15 +190,22 @@ class BackupService {
       };
 
       for (final _ParsedDailyLog log in parsed.dailyLogs) {
+        if (log.foodId == null) {
+          await db.into(db.dailyLogs).insert(
+                log.companion.copyWith(foodId: const Value<int?>(null)),
+              );
+          continue;
+        }
+
         int? resolvedFoodId;
         if (log.foodIsCustom) {
-          resolvedFoodId = customFoodIdMap[log.foodId];
+          resolvedFoodId = customFoodIdMap[log.foodId!];
         } else {
           if (log.foodNameEn != null) {
             resolvedFoodId =
                 baseFoodByNameEn[log.foodNameEn!.toLowerCase()]?.id;
           }
-          resolvedFoodId ??= foodById[log.foodId]?.id;
+          resolvedFoodId ??= foodById[log.foodId!]?.id;
         }
 
         if (resolvedFoodId == null) {
@@ -200,7 +215,7 @@ class BackupService {
         }
 
         await db.into(db.dailyLogs).insert(
-              log.companion.copyWith(foodId: Value<int>(resolvedFoodId)),
+              log.companion.copyWith(foodId: Value<int?>(resolvedFoodId)),
             );
       }
 
@@ -385,19 +400,44 @@ class BackupService {
       if (item is! Map<String, dynamic>) {
         throw const BackupFormatException('Invalid dailyLog item.');
       }
+      final Object? rawFoodId = item['foodId'];
+      if (rawFoodId != null && rawFoodId is! int) {
+        throw const BackupFormatException('dailyLog foodId must be an int or null.');
+      }
       dailyLogs.add(
         _ParsedDailyLog(
-          foodId: _requireInt(item, 'foodId'),
+          foodId: rawFoodId as int?,
           foodNameEn: item['foodNameEn'] as String?,
           foodIsCustom: item['foodIsCustom'] == true,
           companion: DailyLogsCompanion.insert(
             logDate: _requireString(item, 'logDate'),
             mealType: _requireString(item, 'mealType'),
-            foodId: 0,
+            foodId: const Value<int?>(null),
             quantity: _requireDouble(item, 'quantity'),
             unitLabelEn: _requireString(item, 'unitLabelEn'),
             unitLabelEs: _requireString(item, 'unitLabelEs'),
             totalGrams: _requireDouble(item, 'totalGrams'),
+            customTitleEn: item['customTitleEn'] is String
+                ? Value<String?>(item['customTitleEn'] as String)
+                : const Value<String?>.absent(),
+            customTitleEs: item['customTitleEs'] is String
+                ? Value<String?>(item['customTitleEs'] as String)
+                : const Value<String?>.absent(),
+            quickCalories: item['quickCalories'] is num
+                ? Value<double?>((item['quickCalories'] as num).toDouble())
+                : const Value<double?>.absent(),
+            quickProtein: item['quickProtein'] is num
+                ? Value<double?>((item['quickProtein'] as num).toDouble())
+                : const Value<double?>.absent(),
+            quickCarbs: item['quickCarbs'] is num
+                ? Value<double?>((item['quickCarbs'] as num).toDouble())
+                : const Value<double?>.absent(),
+            quickFats: item['quickFats'] is num
+                ? Value<double?>((item['quickFats'] as num).toDouble())
+                : const Value<double?>.absent(),
+            quickSodiumMg: item['quickSodiumMg'] is num
+                ? Value<double?>((item['quickSodiumMg'] as num).toDouble())
+                : const Value<double?>.absent(),
             createdAt: item['createdAt'] is String
                 ? Value<DateTime>(
                     DateTime.tryParse(item['createdAt'] as String) ??
@@ -499,7 +539,7 @@ class _ParsedDailyLog {
     required this.companion,
   });
 
-  final int foodId;
+  final int? foodId;
   final String? foodNameEn;
   final bool foodIsCustom;
   final DailyLogsCompanion companion;

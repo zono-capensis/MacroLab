@@ -832,4 +832,80 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoryDairyOther => 'Lácteos y otros';
+
+  @override
+  String get quickAddMacros => 'Entrada rápida de macros';
+
+  @override
+  String get quickAddSubtitle =>
+      'Registra calorías y macros al instante sin crear un alimento en el catálogo';
+
+  @override
+  String get quickAddTitleOptional => 'Nombre o descripción (opcional)';
+
+  @override
+  String get quickAddTitleHint => 'ej. Almuerzo restaurante';
+
+  @override
+  String get quickAddDefaultTitle => 'Entrada rápida';
+
+  @override
+  String get quickAddCaloriesAutoHint =>
+      'Déjalo vacío para calcular automáticamente (P×4 + C×4 + G×9)';
+
+  @override
+  String get quickAddAutoCaloriesPreview =>
+      'Calculado automáticamente según tus macros';
+
+  @override
+  String get quickAddValidationNeedValue =>
+      'Ingresa calorías o al menos un macronutriente mayor a 0';
+
+  @override
+  String get quickAddAddedMessage => 'Macros rápidos registrados';
+
+  @override
+  String get mealOptions => 'Opciones de comida';
+
+  @override
+  String get dayOptions => 'Opciones del día';
+
+  @override
+  String get copyFromYesterday => 'Copiar de ayer';
+
+  @override
+  String get copyFromAnotherDate => 'Copiar de otra fecha...';
+
+  @override
+  String get copyFullDayFromYesterday => 'Copiar día completo de ayer';
+
+  @override
+  String get copyFullDayFromDate => 'Copiar día completo de otra fecha...';
+
+  @override
+  String entriesCopiedMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros copiados',
+      one: '1 registro copiado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noEntriesToCopy =>
+      'No se encontraron registros en esa fecha para copiar';
+
+  @override
+  String get preparationState => 'Estado de preparación';
+
+  @override
+  String get rawState => 'Crudo';
+
+  @override
+  String get cookedState => 'Cocido';
+
+  @override
+  String get nutritionalEquivalent => 'Equivalente nutricional';
 }

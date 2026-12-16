@@ -1052,5 +1052,94 @@
   "categoryDairyOther": "Dairy & Other",
   "@categoryDairyOther": {
     "description": "Dairy and other food role category label"
+  },
+  "quickAddMacros": "Quick Add macros",
+  "@quickAddMacros": {
+    "description": "Action label and sheet title for logging calories and macros directly"
+  },
+  "quickAddSubtitle": "Log calories and macros directly without creating a catalog item",
+  "@quickAddSubtitle": {
+    "description": "Helper subtitle inside the Quick Add macros sheet"
+  },
+  "quickAddTitleOptional": "Description (optional)",
+  "@quickAddTitleOptional": {
+    "description": "Optional description field label in Quick Add macros sheet"
+  },
+  "quickAddTitleHint": "e.g. Restaurant lunch",
+  "@quickAddTitleHint": {
+    "description": "Placeholder hint for Quick Add description input"
+  },
+  "quickAddDefaultTitle": "Quick Add",
+  "@quickAddDefaultTitle": {
+    "description": "Default title when user saves a Quick Add without typing a name"
+  },
+  "quickAddCaloriesAutoHint": "Leave empty to auto-calculate (P×4 + C×4 + F×9)",
+  "@quickAddCaloriesAutoHint": {
+    "description": "Helper text explaining automatic calorie computation in Quick Add"
+  },
+  "quickAddAutoCaloriesPreview": "Auto-calculated from macros",
+  "@quickAddAutoCaloriesPreview": {
+    "description": "Badge label when Quick Add calories are computed automatically"
+  },
+  "quickAddValidationNeedValue": "Enter calories or at least one macronutrient greater than 0",
+  "@quickAddValidationNeedValue": {
+    "description": "Validation error when all Quick Add numeric inputs are empty or zero"
+  },
+  "quickAddAddedMessage": "Quick macros logged",
+  "@quickAddAddedMessage": {
+    "description": "Snackbar confirmation after logging a Quick Add entry"
+  },
+  "mealOptions": "Meal options",
+  "@mealOptions": {
+    "description": "Tooltip for contextual menu button on a meal card"
+  },
+  "dayOptions": "Day options",
+  "@dayOptions": {
+    "description": "Tooltip for contextual menu button on the daily date header"
+  },
+  "copyFromYesterday": "Copy from yesterday",
+  "@copyFromYesterday": {
+    "description": "Menu action to copy a meal's entries from yesterday"
+  },
+  "copyFromAnotherDate": "Copy from another date...",
+  "@copyFromAnotherDate": {
+    "description": "Menu action to pick a date and copy a meal's entries"
+  },
+  "copyFullDayFromYesterday": "Copy full day from yesterday",
+  "@copyFullDayFromYesterday": {
+    "description": "Menu action to duplicate all meals from yesterday"
+  },
+  "copyFullDayFromDate": "Copy full day from another date...",
+  "@copyFullDayFromDate": {
+    "description": "Menu action to duplicate all meals from a chosen date"
+  },
+  "entriesCopiedMessage": "{count, plural, =1{1 entry copied} other{{count} entries copied}}",
+  "@entriesCopiedMessage": {
+    "description": "Snackbar confirmation showing how many meal entries were copied",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noEntriesToCopy": "No food entries found on that date to copy",
+  "@noEntriesToCopy": {
+    "description": "Snackbar message when the source date has no entries to copy"
+  },
+  "preparationState": "Preparation state",
+  "@preparationState": {
+    "description": "Section title for Raw vs Cooked toggle in PortionSelectorSheet"
+  },
+  "rawState": "Raw",
+  "@rawState": {
+    "description": "Raw food preparation state label"
+  },
+  "cookedState": "Cooked",
+  "@cookedState": {
+    "description": "Cooked food preparation state label"
+  },
+  "nutritionalEquivalent": "Nutritional equivalent",
+  "@nutritionalEquivalent": {
+    "description": "Label showing converted grams equivalent when toggling Raw vs Cooked"
   }
 }

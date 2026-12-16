@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,6 +68,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
     PortionOption.standard1g,
   ];
   PortionOption _selectedOption = PortionOption.standard100g;
+  late PreparationState _preparationState;
   double? _quantity = 1.0;
   bool _isLoadingUnits = false;
   bool _isSaving = false;
@@ -74,9 +76,15 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
   static const List<double> _unitQuickQuantities = <double>[0.5, 1, 1.5, 2];
   static const List<double> _gramQuickQuantities = <double>[50, 100, 150, 200];
 
+  bool get _supportsPreparationToggle =>
+      FoodPortionCalculator.supportsPreparationToggle(widget.food);
+
   @override
   void initState() {
     super.initState();
+    _preparationState = FoodPortionCalculator.defaultPreparationState(
+      widget.food,
+    );
     _quantityController = TextEditingController(text: '1');
 
     if (widget.initialUnits != null) {
@@ -170,15 +178,35 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
 
     setState(() => _isSaving = true);
     try {
-      final double totalGrams = qty * _selectedOption.gramsEquivalent;
+      final double enteredGrams = qty * _selectedOption.gramsEquivalent;
+      final double effectiveGrams = _supportsPreparationToggle
+          ? FoodPortionCalculator.convertToStoredGrams(
+              food: widget.food,
+              enteredGrams: enteredGrams,
+              selectedState: _preparationState,
+            )
+          : enteredGrams;
+
+      final bool showStateSuffix = _supportsPreparationToggle &&
+          _preparationState !=
+              FoodPortionCalculator.defaultPreparationState(widget.food);
+      final String unitLabelEn = showStateSuffix
+          ? '${_selectedOption.labelEn} '
+              '(${_preparationState == PreparationState.raw ? 'Raw' : 'Cooked'})'
+          : _selectedOption.labelEn;
+      final String unitLabelEs = showStateSuffix
+          ? '${_selectedOption.labelEs} '
+              '(${_preparationState == PreparationState.raw ? 'Crudo' : 'Cocido'})'
+          : _selectedOption.labelEs;
+
       final DailyLogsCompanion entry = DailyLogsCompanion.insert(
         logDate: widget.dateIso,
         mealType: widget.mealType.storageValue,
-        foodId: widget.food.id,
+        foodId: Value<int?>(widget.food.id),
         quantity: qty,
-        unitLabelEn: _selectedOption.labelEn,
-        unitLabelEs: _selectedOption.labelEs,
-        totalGrams: totalGrams,
+        unitLabelEn: unitLabelEn,
+        unitLabelEs: unitLabelEs,
+        totalGrams: effectiveGrams,
       );
 
       if (widget.onConfirmLog != null) {
@@ -213,6 +241,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
       food: widget.food,
       quantity: safeQty,
       gramsEquivalent: _selectedOption.gramsEquivalent,
+      preparationState: _supportsPreparationToggle ? _preparationState : null,
     );
     final List<double> quickValues = _selectedOption.isGramUnit
         ? _gramQuickQuantities
@@ -246,6 +275,40 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
+                ),
+              ],
+              if (_supportsPreparationToggle) ...<Widget>[
+                const SizedBox(height: 14),
+                Text(
+                  l10n.preparationState,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<PreparationState>(
+                  showSelectedIcon: false,
+                  segments: <ButtonSegment<PreparationState>>[
+                    ButtonSegment<PreparationState>(
+                      value: PreparationState.raw,
+                      label: Text(l10n.rawState),
+                      icon: const Icon(Icons.grass_rounded, size: 18),
+                    ),
+                    ButtonSegment<PreparationState>(
+                      value: PreparationState.cooked,
+                      label: Text(l10n.cookedState),
+                      icon: const Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 18,
+                      ),
+                    ),
+                  ],
+                  selected: <PreparationState>{_preparationState},
+                  onSelectionChanged: (Set<PreparationState> selection) {
+                    if (selection.isNotEmpty) {
+                      setState(() => _preparationState = selection.first);
+                    }
+                  },
                 ),
               ],
               const SizedBox(height: 16),
@@ -331,12 +394,32 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          Text(
-                            '${l10n.totalWeight}: '
-                            '${preview.totalGrams.round()} ${l10n.gramsShort}',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  '${l10n.totalWeight}: '
+                                  '${preview.enteredGrams.round()} ${l10n.gramsShort}',
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: kTabularFigures,
+                                  ),
+                                ),
+                                if (preview.wasConverted) ...<Widget>[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${l10n.nutritionalEquivalent}: '
+                                    '${preview.totalGrams.round()} ${l10n.gramsShort}',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colorScheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                      fontFeatures: kTabularFigures,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                           Text(
@@ -344,6 +427,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: macroColors.calories,
                               fontWeight: FontWeight.w700,
+                              fontFeatures: kTabularFigures,
                             ),
                           ),
                         ],

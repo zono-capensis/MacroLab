@@ -1666,6 +1666,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dairy & Other'**
   String get categoryDairyOther;
+
+  /// Action label and sheet title for logging calories and macros directly
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Add macros'**
+  String get quickAddMacros;
+
+  /// Helper subtitle inside the Quick Add macros sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Log calories and macros directly without creating a catalog item'**
+  String get quickAddSubtitle;
+
+  /// Optional description field label in Quick Add macros sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get quickAddTitleOptional;
+
+  /// Placeholder hint for Quick Add description input
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Restaurant lunch'**
+  String get quickAddTitleHint;
+
+  /// Default title when user saves a Quick Add without typing a name
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Add'**
+  String get quickAddDefaultTitle;
+
+  /// Helper text explaining automatic calorie computation in Quick Add
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to auto-calculate (P×4 + C×4 + F×9)'**
+  String get quickAddCaloriesAutoHint;
+
+  /// Badge label when Quick Add calories are computed automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-calculated from macros'**
+  String get quickAddAutoCaloriesPreview;
+
+  /// Validation error when all Quick Add numeric inputs are empty or zero
+  ///
+  /// In en, this message translates to:
+  /// **'Enter calories or at least one macronutrient greater than 0'**
+  String get quickAddValidationNeedValue;
+
+  /// Snackbar confirmation after logging a Quick Add entry
+  ///
+  /// In en, this message translates to:
+  /// **'Quick macros logged'**
+  String get quickAddAddedMessage;
+
+  /// Tooltip for contextual menu button on a meal card
+  ///
+  /// In en, this message translates to:
+  /// **'Meal options'**
+  String get mealOptions;
+
+  /// Tooltip for contextual menu button on the daily date header
+  ///
+  /// In en, this message translates to:
+  /// **'Day options'**
+  String get dayOptions;
+
+  /// Menu action to copy a meal's entries from yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Copy from yesterday'**
+  String get copyFromYesterday;
+
+  /// Menu action to pick a date and copy a meal's entries
+  ///
+  /// In en, this message translates to:
+  /// **'Copy from another date...'**
+  String get copyFromAnotherDate;
+
+  /// Menu action to duplicate all meals from yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Copy full day from yesterday'**
+  String get copyFullDayFromYesterday;
+
+  /// Menu action to duplicate all meals from a chosen date
+  ///
+  /// In en, this message translates to:
+  /// **'Copy full day from another date...'**
+  String get copyFullDayFromDate;
+
+  /// Snackbar confirmation showing how many meal entries were copied
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry copied} other{{count} entries copied}}'**
+  String entriesCopiedMessage(int count);
+
+  /// Snackbar message when the source date has no entries to copy
+  ///
+  /// In en, this message translates to:
+  /// **'No food entries found on that date to copy'**
+  String get noEntriesToCopy;
+
+  /// Section title for Raw vs Cooked toggle in PortionSelectorSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation state'**
+  String get preparationState;
+
+  /// Raw food preparation state label
+  ///
+  /// In en, this message translates to:
+  /// **'Raw'**
+  String get rawState;
+
+  /// Cooked food preparation state label
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked'**
+  String get cookedState;
+
+  /// Label showing converted grams equivalent when toggling Raw vs Cooked
+  ///
+  /// In en, this message translates to:
+  /// **'Nutritional equivalent'**
+  String get nutritionalEquivalent;
 }
 
 class _AppLocalizationsDelegate

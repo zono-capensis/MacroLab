@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -175,7 +176,7 @@ class _SmartPlanScreenState extends ConsumerState<SmartPlanScreen> {
             DailyLogsCompanion.insert(
               logDate: dateIso,
               mealType: item.mealType.storageValue,
-              foodId: item.food.id,
+              foodId: Value<int?>(item.food.id),
               quantity: item.quantity,
               unitLabelEn: item.unitLabelEn,
               unitLabelEs: item.unitLabelEs,

@@ -68,7 +68,7 @@ class MacroTotals {
 class LoggedFoodItem {
   const LoggedFoodItem({
     required this.log,
-    required this.food,
+    this.food,
     required this.calories,
     required this.proteinGrams,
     required this.carbsGrams,
@@ -80,23 +80,22 @@ class LoggedFoodItem {
   });
 
   factory LoggedFoodItem.fromJoin(DailyLogWithFood entry) {
-    final double factor = entry.log.totalGrams / 100.0;
     return LoggedFoodItem(
       log: entry.log,
       food: entry.food,
-      calories: entry.food.caloriesPer100g * factor,
-      proteinGrams: entry.food.proteinPer100g * factor,
-      carbsGrams: entry.food.carbsPer100g * factor,
-      fatsGrams: entry.food.fatsPer100g * factor,
-      fiberGrams: entry.food.fiberPer100g * factor,
-      sodiumMg: entry.food.sodiumMgPer100g * factor,
-      sugarGrams: entry.food.sugarPer100g * factor,
-      saturatedFatGrams: entry.food.saturatedFatPer100g * factor,
+      calories: entry.calories,
+      proteinGrams: entry.protein,
+      carbsGrams: entry.carbs,
+      fatsGrams: entry.fats,
+      fiberGrams: entry.fiber,
+      sodiumMg: entry.sodiumMg,
+      sugarGrams: entry.sugar,
+      saturatedFatGrams: entry.saturatedFat,
     );
   }
 
   final DailyLog log;
-  final Food food;
+  final Food? food;
   final double calories;
   final double proteinGrams;
   final double carbsGrams;
@@ -105,6 +104,8 @@ class LoggedFoodItem {
   final double sodiumMg;
   final double sugarGrams;
   final double saturatedFatGrams;
+
+  bool get isQuickAdd => log.foodId == null || food == null;
 
   MacroTotals get totals => MacroTotals(
         calories: calories,
@@ -121,8 +122,17 @@ class LoggedFoodItem {
   double get gramsPerUnit =>
       log.quantity > 0 ? log.totalGrams / log.quantity : log.totalGrams;
 
-  String localizedName(String languageCode) =>
-      languageCode == 'es' ? food.nameEs : food.nameEn;
+  String localizedName(String languageCode) {
+    if (food != null) {
+      return languageCode == 'es' ? food!.nameEs : food!.nameEn;
+    }
+    final String? title =
+        languageCode == 'es' ? log.customTitleEs : log.customTitleEn;
+    if (title != null && title.trim().isNotEmpty) {
+      return title.trim();
+    }
+    return languageCode == 'es' ? log.unitLabelEs : log.unitLabelEn;
+  }
 
   String localizedUnit(String languageCode) =>
       languageCode == 'es' ? log.unitLabelEs : log.unitLabelEn;
@@ -329,10 +339,8 @@ List<DayAdherenceSummary> buildWeeklyAdherence({
 
   final Map<String, double> caloriesByDate = <String, double>{};
   for (final DailyLogWithFood entry in logs) {
-    final double kcal =
-        entry.food.caloriesPer100g * (entry.log.totalGrams / 100.0);
     caloriesByDate[entry.log.logDate] =
-        (caloriesByDate[entry.log.logDate] ?? 0.0) + kcal;
+        (caloriesByDate[entry.log.logDate] ?? 0.0) + entry.calories;
   }
 
   return List<DayAdherenceSummary>.unmodifiable(

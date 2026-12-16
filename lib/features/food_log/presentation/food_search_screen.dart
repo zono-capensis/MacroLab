@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dar
 import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
 import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/portion_selector_sheet.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Fitia-inspired fast food search screen featuring a top meal selector,
@@ -132,7 +134,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
           DailyLogsCompanion.insert(
             logDate: targetDateIso,
             mealType: _selectedMealType.storageValue,
-            foodId: food.id,
+            foodId: Value<int?>(food.id),
             quantity: 1.0,
             unitLabelEn: unitEn,
             unitLabelEs: unitEs,
@@ -269,6 +271,26 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
     }
   }
 
+  Future<void> _onQuickAddMacrosPressed(String targetDateIso) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool saved = await showQuickAddMacrosSheet(
+      context,
+      mealType: _selectedMealType,
+      dateIso: targetDateIso,
+    );
+    if (!mounted || !saved) {
+      return;
+    }
+
+    if (_openedFromDashboardMeal) {
+      context.go(AppRoutes.dashboard);
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.quickAddAddedMessage)));
+    }
+  }
+
   Future<void> _onScanBarcodePressed(String targetDateIso) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final BarcodeLookupResult? result =
@@ -355,6 +377,11 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
       appBar: AppBar(
         title: Text(l10n.foodSearch),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.quickAddMacros,
+            icon: const Icon(Icons.bolt_rounded),
+            onPressed: () => _onQuickAddMacrosPressed(targetDateIso),
+          ),
           IconButton(
             tooltip: l10n.scanBarcode,
             icon: const Icon(Icons.qr_code_scanner_rounded),

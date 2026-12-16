@@ -45,6 +45,7 @@ Food _eggFood() {
     sodiumMgPer100g: 142.0,
     sugarPer100g: 0.4,
     saturatedFatPer100g: 3.1,
+    rawToCookedRatio: 1.0,
     isCustom: false,
   );
 }
@@ -63,6 +64,7 @@ Food _chickenFood() {
     sodiumMgPer100g: 74.0,
     sugarPer100g: 0.0,
     saturatedFatPer100g: 1.0,
+    rawToCookedRatio: 0.75,
     isCustom: false,
   );
 }
@@ -81,6 +83,7 @@ Food _riceFood() {
     sodiumMgPer100g: 1.0,
     sugarPer100g: 0.1,
     saturatedFatPer100g: 0.1,
+    rawToCookedRatio: 2.5,
     isCustom: false,
   );
 }
