@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
@@ -50,6 +51,14 @@ final StreamProvider<List<WaterLog>> waterLogsForDateProvider =
     StreamProvider<List<WaterLog>>((Ref ref) {
   final String dateIso = ref.watch(selectedDateIsoProvider);
   return ref.watch(waterLogDaoProvider).watchWaterForDate(dateIso);
+});
+
+/// Reactively observes daily active supplements and completion status for
+/// [selectedDateIsoProvider].
+final StreamProvider<List<SupplementDailyStatus>> supplementsForDateProvider =
+    StreamProvider<List<SupplementDailyStatus>>((Ref ref) {
+  final String dateIso = ref.watch(selectedDateIsoProvider);
+  return ref.watch(supplementDaoProvider).watchActiveSupplementsForDate(dateIso);
 });
 
 /// Reactively combines [userProfileProvider], [waterLogsForDateProvider], and

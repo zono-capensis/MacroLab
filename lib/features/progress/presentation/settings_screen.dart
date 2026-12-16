@@ -15,6 +15,7 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/notification_service.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
+import 'package:macrolab/features/progress/presentation/widgets/calorie_cycling_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Settings screen providing profile/goal recalculation, manual macro editing,
@@ -71,6 +72,53 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     await ref.read(userProfileDaoProvider).upsertProfile(updated);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.goalsUpdatedMessage)));
+    }
+  }
+
+  Future<void> _openCalorieCyclingSheet(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile profile,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final UserProfilesCompanion? updated =
+        await showModalBottomSheet<UserProfilesCompanion>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return CalorieCyclingSheet(profile: profile);
+      },
+    );
+
+    if (updated == null) {
+      return;
+    }
+
+    await ref.read(userProfileDaoProvider).upsertProfile(updated);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.cyclingSavedMessage)));
+    }
+  }
+
+  Future<void> _resetAdaptiveAdjustment(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile profile,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    await ref.read(userProfileDaoProvider).upsertProfile(
+          UserProfilesCompanion(
+            id: Value<int>(profile.id),
+            adaptiveCalorieAdjustment: const Value<double>(0.0),
+          ),
+        );
     if (context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -427,6 +475,45 @@ class SettingsScreen extends ConsumerWidget {
                       ? null
                       : () => _openEditGoalsSheet(context, ref, profile),
                 ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.fitness_center_rounded),
+                  title: Text(l10n.calorieCycling),
+                  subtitle: Text(l10n.calorieCyclingDesc),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: profile == null
+                      ? null
+                      : () => _openCalorieCyclingSheet(context, ref, profile),
+                ),
+                if (profile != null &&
+                    profile.adaptiveCalorieAdjustment.abs() >= 1.0) ...<Widget>[
+                  Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: colorScheme.outlineVariant,
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.insights_rounded),
+                    title: Text(
+                      l10n.adaptiveAdjustmentActive(
+                        profile.adaptiveCalorieAdjustment > 0
+                            ? '+${profile.adaptiveCalorieAdjustment.round()}'
+                            : '${profile.adaptiveCalorieAdjustment.round()}',
+                      ),
+                    ),
+                    trailing: TextButton(
+                      onPressed: () =>
+                          _resetAdaptiveAdjustment(context, ref, profile),
+                      child: Text(l10n.resetAdaptiveAdjustment),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

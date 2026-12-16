@@ -161,6 +161,65 @@ class $UserProfilesTable extends UserProfiles
         requiredDuringInsert: false,
         defaultValue: const Constant<double>(2300.0),
       );
+  static const VerificationMeta _trainingDaysMaskMeta = const VerificationMeta(
+    'trainingDaysMask',
+  );
+  @override
+  late final GeneratedColumn<String> trainingDaysMask = GeneratedColumn<String>(
+    'training_days_mask',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('1,3,5'),
+  );
+  static const VerificationMeta _trainingDayCalorieBonusMeta =
+      const VerificationMeta('trainingDayCalorieBonus');
+  @override
+  late final GeneratedColumn<double> trainingDayCalorieBonus =
+      GeneratedColumn<double>(
+        'training_day_calorie_bonus',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant<double>(0.0),
+      );
+  static const VerificationMeta _trainingDayCarbBonusGramsMeta =
+      const VerificationMeta('trainingDayCarbBonusGrams');
+  @override
+  late final GeneratedColumn<double> trainingDayCarbBonusGrams =
+      GeneratedColumn<double>(
+        'training_day_carb_bonus_grams',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant<double>(0.0),
+      );
+  static const VerificationMeta _lastCoachingCheckDateMeta =
+      const VerificationMeta('lastCoachingCheckDate');
+  @override
+  late final GeneratedColumn<String> lastCoachingCheckDate =
+      GeneratedColumn<String>(
+        'last_coaching_check_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _adaptiveCalorieAdjustmentMeta =
+      const VerificationMeta('adaptiveCalorieAdjustment');
+  @override
+  late final GeneratedColumn<double> adaptiveCalorieAdjustment =
+      GeneratedColumn<double>(
+        'adaptive_calorie_adjustment',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant<double>(0.0),
+      );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -189,6 +248,11 @@ class $UserProfilesTable extends UserProfiles
     fatsGrams,
     dailyWaterGoalMl,
     dailySodiumLimitMg,
+    trainingDaysMask,
+    trainingDayCalorieBonus,
+    trainingDayCarbBonusGrams,
+    lastCoachingCheckDate,
+    adaptiveCalorieAdjustment,
     updatedAt,
   ];
   @override
@@ -327,6 +391,51 @@ class $UserProfilesTable extends UserProfiles
         ),
       );
     }
+    if (data.containsKey('training_days_mask')) {
+      context.handle(
+        _trainingDaysMaskMeta,
+        trainingDaysMask.isAcceptableOrUnknown(
+          data['training_days_mask']!,
+          _trainingDaysMaskMeta,
+        ),
+      );
+    }
+    if (data.containsKey('training_day_calorie_bonus')) {
+      context.handle(
+        _trainingDayCalorieBonusMeta,
+        trainingDayCalorieBonus.isAcceptableOrUnknown(
+          data['training_day_calorie_bonus']!,
+          _trainingDayCalorieBonusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('training_day_carb_bonus_grams')) {
+      context.handle(
+        _trainingDayCarbBonusGramsMeta,
+        trainingDayCarbBonusGrams.isAcceptableOrUnknown(
+          data['training_day_carb_bonus_grams']!,
+          _trainingDayCarbBonusGramsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_coaching_check_date')) {
+      context.handle(
+        _lastCoachingCheckDateMeta,
+        lastCoachingCheckDate.isAcceptableOrUnknown(
+          data['last_coaching_check_date']!,
+          _lastCoachingCheckDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('adaptive_calorie_adjustment')) {
+      context.handle(
+        _adaptiveCalorieAdjustmentMeta,
+        adaptiveCalorieAdjustment.isAcceptableOrUnknown(
+          data['adaptive_calorie_adjustment']!,
+          _adaptiveCalorieAdjustmentMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -398,6 +507,26 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.double,
         data['${effectivePrefix}daily_sodium_limit_mg'],
       )!,
+      trainingDaysMask: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}training_days_mask'],
+      )!,
+      trainingDayCalorieBonus: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}training_day_calorie_bonus'],
+      )!,
+      trainingDayCarbBonusGrams: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}training_day_carb_bonus_grams'],
+      )!,
+      lastCoachingCheckDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_coaching_check_date'],
+      ),
+      adaptiveCalorieAdjustment: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}adaptive_calorie_adjustment'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -434,6 +563,22 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
 
   /// Daily sodium ceiling in milligrams (WHO/FDA guideline default: 2300 mg).
   final double dailySodiumLimitMg;
+
+  /// Comma-separated ISO weekdays (`1`=Mon..`7`=Sun) marked as training days.
+  final String trainingDaysMask;
+
+  /// Extra calorie allowance applied automatically on training days.
+  final double trainingDayCalorieBonus;
+
+  /// Extra carbohydrate grams applied automatically on training days.
+  final double trainingDayCarbBonusGrams;
+
+  /// Local ISO date (`YYYY-MM-DD`) when weekly adaptive coaching was last
+  /// accepted or dismissed.
+  final String? lastCoachingCheckDate;
+
+  /// Cumulative adaptive calorie adjustment applied by weekly coaching.
+  final double adaptiveCalorieAdjustment;
   final DateTime updatedAt;
   const UserProfile({
     required this.id,
@@ -450,6 +595,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     required this.fatsGrams,
     required this.dailyWaterGoalMl,
     required this.dailySodiumLimitMg,
+    required this.trainingDaysMask,
+    required this.trainingDayCalorieBonus,
+    required this.trainingDayCarbBonusGrams,
+    this.lastCoachingCheckDate,
+    required this.adaptiveCalorieAdjustment,
     required this.updatedAt,
   });
   @override
@@ -469,6 +619,19 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     map['fats_grams'] = Variable<double>(fatsGrams);
     map['daily_water_goal_ml'] = Variable<int>(dailyWaterGoalMl);
     map['daily_sodium_limit_mg'] = Variable<double>(dailySodiumLimitMg);
+    map['training_days_mask'] = Variable<String>(trainingDaysMask);
+    map['training_day_calorie_bonus'] = Variable<double>(
+      trainingDayCalorieBonus,
+    );
+    map['training_day_carb_bonus_grams'] = Variable<double>(
+      trainingDayCarbBonusGrams,
+    );
+    if (!nullToAbsent || lastCoachingCheckDate != null) {
+      map['last_coaching_check_date'] = Variable<String>(lastCoachingCheckDate);
+    }
+    map['adaptive_calorie_adjustment'] = Variable<double>(
+      adaptiveCalorieAdjustment,
+    );
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -489,6 +652,13 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       fatsGrams: Value(fatsGrams),
       dailyWaterGoalMl: Value(dailyWaterGoalMl),
       dailySodiumLimitMg: Value(dailySodiumLimitMg),
+      trainingDaysMask: Value(trainingDaysMask),
+      trainingDayCalorieBonus: Value(trainingDayCalorieBonus),
+      trainingDayCarbBonusGrams: Value(trainingDayCarbBonusGrams),
+      lastCoachingCheckDate: lastCoachingCheckDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastCoachingCheckDate),
+      adaptiveCalorieAdjustment: Value(adaptiveCalorieAdjustment),
       updatedAt: Value(updatedAt),
     );
   }
@@ -515,6 +685,19 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       dailySodiumLimitMg: serializer.fromJson<double>(
         json['dailySodiumLimitMg'],
       ),
+      trainingDaysMask: serializer.fromJson<String>(json['trainingDaysMask']),
+      trainingDayCalorieBonus: serializer.fromJson<double>(
+        json['trainingDayCalorieBonus'],
+      ),
+      trainingDayCarbBonusGrams: serializer.fromJson<double>(
+        json['trainingDayCarbBonusGrams'],
+      ),
+      lastCoachingCheckDate: serializer.fromJson<String?>(
+        json['lastCoachingCheckDate'],
+      ),
+      adaptiveCalorieAdjustment: serializer.fromJson<double>(
+        json['adaptiveCalorieAdjustment'],
+      ),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -536,6 +719,19 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'fatsGrams': serializer.toJson<double>(fatsGrams),
       'dailyWaterGoalMl': serializer.toJson<int>(dailyWaterGoalMl),
       'dailySodiumLimitMg': serializer.toJson<double>(dailySodiumLimitMg),
+      'trainingDaysMask': serializer.toJson<String>(trainingDaysMask),
+      'trainingDayCalorieBonus': serializer.toJson<double>(
+        trainingDayCalorieBonus,
+      ),
+      'trainingDayCarbBonusGrams': serializer.toJson<double>(
+        trainingDayCarbBonusGrams,
+      ),
+      'lastCoachingCheckDate': serializer.toJson<String?>(
+        lastCoachingCheckDate,
+      ),
+      'adaptiveCalorieAdjustment': serializer.toJson<double>(
+        adaptiveCalorieAdjustment,
+      ),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -555,6 +751,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     double? fatsGrams,
     int? dailyWaterGoalMl,
     double? dailySodiumLimitMg,
+    String? trainingDaysMask,
+    double? trainingDayCalorieBonus,
+    double? trainingDayCarbBonusGrams,
+    Value<String?> lastCoachingCheckDate = const Value.absent(),
+    double? adaptiveCalorieAdjustment,
     DateTime? updatedAt,
   }) => UserProfile(
     id: id ?? this.id,
@@ -571,6 +772,16 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     fatsGrams: fatsGrams ?? this.fatsGrams,
     dailyWaterGoalMl: dailyWaterGoalMl ?? this.dailyWaterGoalMl,
     dailySodiumLimitMg: dailySodiumLimitMg ?? this.dailySodiumLimitMg,
+    trainingDaysMask: trainingDaysMask ?? this.trainingDaysMask,
+    trainingDayCalorieBonus:
+        trainingDayCalorieBonus ?? this.trainingDayCalorieBonus,
+    trainingDayCarbBonusGrams:
+        trainingDayCarbBonusGrams ?? this.trainingDayCarbBonusGrams,
+    lastCoachingCheckDate: lastCoachingCheckDate.present
+        ? lastCoachingCheckDate.value
+        : this.lastCoachingCheckDate,
+    adaptiveCalorieAdjustment:
+        adaptiveCalorieAdjustment ?? this.adaptiveCalorieAdjustment,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   UserProfile copyWithCompanion(UserProfilesCompanion data) {
@@ -605,6 +816,21 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       dailySodiumLimitMg: data.dailySodiumLimitMg.present
           ? data.dailySodiumLimitMg.value
           : this.dailySodiumLimitMg,
+      trainingDaysMask: data.trainingDaysMask.present
+          ? data.trainingDaysMask.value
+          : this.trainingDaysMask,
+      trainingDayCalorieBonus: data.trainingDayCalorieBonus.present
+          ? data.trainingDayCalorieBonus.value
+          : this.trainingDayCalorieBonus,
+      trainingDayCarbBonusGrams: data.trainingDayCarbBonusGrams.present
+          ? data.trainingDayCarbBonusGrams.value
+          : this.trainingDayCarbBonusGrams,
+      lastCoachingCheckDate: data.lastCoachingCheckDate.present
+          ? data.lastCoachingCheckDate.value
+          : this.lastCoachingCheckDate,
+      adaptiveCalorieAdjustment: data.adaptiveCalorieAdjustment.present
+          ? data.adaptiveCalorieAdjustment.value
+          : this.adaptiveCalorieAdjustment,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -626,6 +852,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('fatsGrams: $fatsGrams, ')
           ..write('dailyWaterGoalMl: $dailyWaterGoalMl, ')
           ..write('dailySodiumLimitMg: $dailySodiumLimitMg, ')
+          ..write('trainingDaysMask: $trainingDaysMask, ')
+          ..write('trainingDayCalorieBonus: $trainingDayCalorieBonus, ')
+          ..write('trainingDayCarbBonusGrams: $trainingDayCarbBonusGrams, ')
+          ..write('lastCoachingCheckDate: $lastCoachingCheckDate, ')
+          ..write('adaptiveCalorieAdjustment: $adaptiveCalorieAdjustment, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -647,6 +878,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     fatsGrams,
     dailyWaterGoalMl,
     dailySodiumLimitMg,
+    trainingDaysMask,
+    trainingDayCalorieBonus,
+    trainingDayCarbBonusGrams,
+    lastCoachingCheckDate,
+    adaptiveCalorieAdjustment,
     updatedAt,
   );
   @override
@@ -667,6 +903,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.fatsGrams == this.fatsGrams &&
           other.dailyWaterGoalMl == this.dailyWaterGoalMl &&
           other.dailySodiumLimitMg == this.dailySodiumLimitMg &&
+          other.trainingDaysMask == this.trainingDaysMask &&
+          other.trainingDayCalorieBonus == this.trainingDayCalorieBonus &&
+          other.trainingDayCarbBonusGrams == this.trainingDayCarbBonusGrams &&
+          other.lastCoachingCheckDate == this.lastCoachingCheckDate &&
+          other.adaptiveCalorieAdjustment == this.adaptiveCalorieAdjustment &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -685,6 +926,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<double> fatsGrams;
   final Value<int> dailyWaterGoalMl;
   final Value<double> dailySodiumLimitMg;
+  final Value<String> trainingDaysMask;
+  final Value<double> trainingDayCalorieBonus;
+  final Value<double> trainingDayCarbBonusGrams;
+  final Value<String?> lastCoachingCheckDate;
+  final Value<double> adaptiveCalorieAdjustment;
   final Value<DateTime> updatedAt;
   const UserProfilesCompanion({
     this.id = const Value.absent(),
@@ -701,6 +947,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.fatsGrams = const Value.absent(),
     this.dailyWaterGoalMl = const Value.absent(),
     this.dailySodiumLimitMg = const Value.absent(),
+    this.trainingDaysMask = const Value.absent(),
+    this.trainingDayCalorieBonus = const Value.absent(),
+    this.trainingDayCarbBonusGrams = const Value.absent(),
+    this.lastCoachingCheckDate = const Value.absent(),
+    this.adaptiveCalorieAdjustment = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   UserProfilesCompanion.insert({
@@ -718,6 +969,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     required double fatsGrams,
     this.dailyWaterGoalMl = const Value.absent(),
     this.dailySodiumLimitMg = const Value.absent(),
+    this.trainingDaysMask = const Value.absent(),
+    this.trainingDayCalorieBonus = const Value.absent(),
+    this.trainingDayCarbBonusGrams = const Value.absent(),
+    this.lastCoachingCheckDate = const Value.absent(),
+    this.adaptiveCalorieAdjustment = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : age = Value(age),
        sex = Value(sex),
@@ -745,6 +1001,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<double>? fatsGrams,
     Expression<int>? dailyWaterGoalMl,
     Expression<double>? dailySodiumLimitMg,
+    Expression<String>? trainingDaysMask,
+    Expression<double>? trainingDayCalorieBonus,
+    Expression<double>? trainingDayCarbBonusGrams,
+    Expression<String>? lastCoachingCheckDate,
+    Expression<double>? adaptiveCalorieAdjustment,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -763,6 +1024,15 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (dailyWaterGoalMl != null) 'daily_water_goal_ml': dailyWaterGoalMl,
       if (dailySodiumLimitMg != null)
         'daily_sodium_limit_mg': dailySodiumLimitMg,
+      if (trainingDaysMask != null) 'training_days_mask': trainingDaysMask,
+      if (trainingDayCalorieBonus != null)
+        'training_day_calorie_bonus': trainingDayCalorieBonus,
+      if (trainingDayCarbBonusGrams != null)
+        'training_day_carb_bonus_grams': trainingDayCarbBonusGrams,
+      if (lastCoachingCheckDate != null)
+        'last_coaching_check_date': lastCoachingCheckDate,
+      if (adaptiveCalorieAdjustment != null)
+        'adaptive_calorie_adjustment': adaptiveCalorieAdjustment,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -782,6 +1052,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<double>? fatsGrams,
     Value<int>? dailyWaterGoalMl,
     Value<double>? dailySodiumLimitMg,
+    Value<String>? trainingDaysMask,
+    Value<double>? trainingDayCalorieBonus,
+    Value<double>? trainingDayCarbBonusGrams,
+    Value<String?>? lastCoachingCheckDate,
+    Value<double>? adaptiveCalorieAdjustment,
     Value<DateTime>? updatedAt,
   }) {
     return UserProfilesCompanion(
@@ -799,6 +1074,15 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       fatsGrams: fatsGrams ?? this.fatsGrams,
       dailyWaterGoalMl: dailyWaterGoalMl ?? this.dailyWaterGoalMl,
       dailySodiumLimitMg: dailySodiumLimitMg ?? this.dailySodiumLimitMg,
+      trainingDaysMask: trainingDaysMask ?? this.trainingDaysMask,
+      trainingDayCalorieBonus:
+          trainingDayCalorieBonus ?? this.trainingDayCalorieBonus,
+      trainingDayCarbBonusGrams:
+          trainingDayCarbBonusGrams ?? this.trainingDayCarbBonusGrams,
+      lastCoachingCheckDate:
+          lastCoachingCheckDate ?? this.lastCoachingCheckDate,
+      adaptiveCalorieAdjustment:
+          adaptiveCalorieAdjustment ?? this.adaptiveCalorieAdjustment,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -848,6 +1132,29 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     if (dailySodiumLimitMg.present) {
       map['daily_sodium_limit_mg'] = Variable<double>(dailySodiumLimitMg.value);
     }
+    if (trainingDaysMask.present) {
+      map['training_days_mask'] = Variable<String>(trainingDaysMask.value);
+    }
+    if (trainingDayCalorieBonus.present) {
+      map['training_day_calorie_bonus'] = Variable<double>(
+        trainingDayCalorieBonus.value,
+      );
+    }
+    if (trainingDayCarbBonusGrams.present) {
+      map['training_day_carb_bonus_grams'] = Variable<double>(
+        trainingDayCarbBonusGrams.value,
+      );
+    }
+    if (lastCoachingCheckDate.present) {
+      map['last_coaching_check_date'] = Variable<String>(
+        lastCoachingCheckDate.value,
+      );
+    }
+    if (adaptiveCalorieAdjustment.present) {
+      map['adaptive_calorie_adjustment'] = Variable<double>(
+        adaptiveCalorieAdjustment.value,
+      );
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -871,6 +1178,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('fatsGrams: $fatsGrams, ')
           ..write('dailyWaterGoalMl: $dailyWaterGoalMl, ')
           ..write('dailySodiumLimitMg: $dailySodiumLimitMg, ')
+          ..write('trainingDaysMask: $trainingDaysMask, ')
+          ..write('trainingDayCalorieBonus: $trainingDayCalorieBonus, ')
+          ..write('trainingDayCarbBonusGrams: $trainingDayCarbBonusGrams, ')
+          ..write('lastCoachingCheckDate: $lastCoachingCheckDate, ')
+          ..write('adaptiveCalorieAdjustment: $adaptiveCalorieAdjustment, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -4531,6 +4843,980 @@ class RecipeItemsCompanion extends UpdateCompanion<RecipeItem> {
   }
 }
 
+class $BodyMeasurementsTable extends BodyMeasurements
+    with TableInfo<$BodyMeasurementsTable, BodyMeasurement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BodyMeasurementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<String> logDate = GeneratedColumn<String>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _waistCmMeta = const VerificationMeta(
+    'waistCm',
+  );
+  @override
+  late final GeneratedColumn<double> waistCm = GeneratedColumn<double>(
+    'waist_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _neckCmMeta = const VerificationMeta('neckCm');
+  @override
+  late final GeneratedColumn<double> neckCm = GeneratedColumn<double>(
+    'neck_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hipCmMeta = const VerificationMeta('hipCm');
+  @override
+  late final GeneratedColumn<double> hipCm = GeneratedColumn<double>(
+    'hip_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _estimatedBodyFatPctMeta =
+      const VerificationMeta('estimatedBodyFatPct');
+  @override
+  late final GeneratedColumn<double> estimatedBodyFatPct =
+      GeneratedColumn<double>(
+        'estimated_body_fat_pct',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    logDate,
+    waistCm,
+    neckCm,
+    hipCm,
+    estimatedBodyFatPct,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'body_measurements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BodyMeasurement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('waist_cm')) {
+      context.handle(
+        _waistCmMeta,
+        waistCm.isAcceptableOrUnknown(data['waist_cm']!, _waistCmMeta),
+      );
+    }
+    if (data.containsKey('neck_cm')) {
+      context.handle(
+        _neckCmMeta,
+        neckCm.isAcceptableOrUnknown(data['neck_cm']!, _neckCmMeta),
+      );
+    }
+    if (data.containsKey('hip_cm')) {
+      context.handle(
+        _hipCmMeta,
+        hipCm.isAcceptableOrUnknown(data['hip_cm']!, _hipCmMeta),
+      );
+    }
+    if (data.containsKey('estimated_body_fat_pct')) {
+      context.handle(
+        _estimatedBodyFatPctMeta,
+        estimatedBodyFatPct.isAcceptableOrUnknown(
+          data['estimated_body_fat_pct']!,
+          _estimatedBodyFatPctMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BodyMeasurement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BodyMeasurement(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}log_date'],
+      )!,
+      waistCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}waist_cm'],
+      ),
+      neckCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}neck_cm'],
+      ),
+      hipCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}hip_cm'],
+      ),
+      estimatedBodyFatPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}estimated_body_fat_pct'],
+      ),
+    );
+  }
+
+  @override
+  $BodyMeasurementsTable createAlias(String alias) {
+    return $BodyMeasurementsTable(attachedDatabase, alias);
+  }
+}
+
+class BodyMeasurement extends DataClass implements Insertable<BodyMeasurement> {
+  final int id;
+
+  /// Local ISO-8601 date string (`YYYY-MM-DD`).
+  final String logDate;
+  final double? waistCm;
+  final double? neckCm;
+  final double? hipCm;
+  final double? estimatedBodyFatPct;
+  const BodyMeasurement({
+    required this.id,
+    required this.logDate,
+    this.waistCm,
+    this.neckCm,
+    this.hipCm,
+    this.estimatedBodyFatPct,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['log_date'] = Variable<String>(logDate);
+    if (!nullToAbsent || waistCm != null) {
+      map['waist_cm'] = Variable<double>(waistCm);
+    }
+    if (!nullToAbsent || neckCm != null) {
+      map['neck_cm'] = Variable<double>(neckCm);
+    }
+    if (!nullToAbsent || hipCm != null) {
+      map['hip_cm'] = Variable<double>(hipCm);
+    }
+    if (!nullToAbsent || estimatedBodyFatPct != null) {
+      map['estimated_body_fat_pct'] = Variable<double>(estimatedBodyFatPct);
+    }
+    return map;
+  }
+
+  BodyMeasurementsCompanion toCompanion(bool nullToAbsent) {
+    return BodyMeasurementsCompanion(
+      id: Value(id),
+      logDate: Value(logDate),
+      waistCm: waistCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waistCm),
+      neckCm: neckCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(neckCm),
+      hipCm: hipCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hipCm),
+      estimatedBodyFatPct: estimatedBodyFatPct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(estimatedBodyFatPct),
+    );
+  }
+
+  factory BodyMeasurement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BodyMeasurement(
+      id: serializer.fromJson<int>(json['id']),
+      logDate: serializer.fromJson<String>(json['logDate']),
+      waistCm: serializer.fromJson<double?>(json['waistCm']),
+      neckCm: serializer.fromJson<double?>(json['neckCm']),
+      hipCm: serializer.fromJson<double?>(json['hipCm']),
+      estimatedBodyFatPct: serializer.fromJson<double?>(
+        json['estimatedBodyFatPct'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'logDate': serializer.toJson<String>(logDate),
+      'waistCm': serializer.toJson<double?>(waistCm),
+      'neckCm': serializer.toJson<double?>(neckCm),
+      'hipCm': serializer.toJson<double?>(hipCm),
+      'estimatedBodyFatPct': serializer.toJson<double?>(estimatedBodyFatPct),
+    };
+  }
+
+  BodyMeasurement copyWith({
+    int? id,
+    String? logDate,
+    Value<double?> waistCm = const Value.absent(),
+    Value<double?> neckCm = const Value.absent(),
+    Value<double?> hipCm = const Value.absent(),
+    Value<double?> estimatedBodyFatPct = const Value.absent(),
+  }) => BodyMeasurement(
+    id: id ?? this.id,
+    logDate: logDate ?? this.logDate,
+    waistCm: waistCm.present ? waistCm.value : this.waistCm,
+    neckCm: neckCm.present ? neckCm.value : this.neckCm,
+    hipCm: hipCm.present ? hipCm.value : this.hipCm,
+    estimatedBodyFatPct: estimatedBodyFatPct.present
+        ? estimatedBodyFatPct.value
+        : this.estimatedBodyFatPct,
+  );
+  BodyMeasurement copyWithCompanion(BodyMeasurementsCompanion data) {
+    return BodyMeasurement(
+      id: data.id.present ? data.id.value : this.id,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      waistCm: data.waistCm.present ? data.waistCm.value : this.waistCm,
+      neckCm: data.neckCm.present ? data.neckCm.value : this.neckCm,
+      hipCm: data.hipCm.present ? data.hipCm.value : this.hipCm,
+      estimatedBodyFatPct: data.estimatedBodyFatPct.present
+          ? data.estimatedBodyFatPct.value
+          : this.estimatedBodyFatPct,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyMeasurement(')
+          ..write('id: $id, ')
+          ..write('logDate: $logDate, ')
+          ..write('waistCm: $waistCm, ')
+          ..write('neckCm: $neckCm, ')
+          ..write('hipCm: $hipCm, ')
+          ..write('estimatedBodyFatPct: $estimatedBodyFatPct')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, logDate, waistCm, neckCm, hipCm, estimatedBodyFatPct);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BodyMeasurement &&
+          other.id == this.id &&
+          other.logDate == this.logDate &&
+          other.waistCm == this.waistCm &&
+          other.neckCm == this.neckCm &&
+          other.hipCm == this.hipCm &&
+          other.estimatedBodyFatPct == this.estimatedBodyFatPct);
+}
+
+class BodyMeasurementsCompanion extends UpdateCompanion<BodyMeasurement> {
+  final Value<int> id;
+  final Value<String> logDate;
+  final Value<double?> waistCm;
+  final Value<double?> neckCm;
+  final Value<double?> hipCm;
+  final Value<double?> estimatedBodyFatPct;
+  const BodyMeasurementsCompanion({
+    this.id = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.waistCm = const Value.absent(),
+    this.neckCm = const Value.absent(),
+    this.hipCm = const Value.absent(),
+    this.estimatedBodyFatPct = const Value.absent(),
+  });
+  BodyMeasurementsCompanion.insert({
+    this.id = const Value.absent(),
+    required String logDate,
+    this.waistCm = const Value.absent(),
+    this.neckCm = const Value.absent(),
+    this.hipCm = const Value.absent(),
+    this.estimatedBodyFatPct = const Value.absent(),
+  }) : logDate = Value(logDate);
+  static Insertable<BodyMeasurement> custom({
+    Expression<int>? id,
+    Expression<String>? logDate,
+    Expression<double>? waistCm,
+    Expression<double>? neckCm,
+    Expression<double>? hipCm,
+    Expression<double>? estimatedBodyFatPct,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (logDate != null) 'log_date': logDate,
+      if (waistCm != null) 'waist_cm': waistCm,
+      if (neckCm != null) 'neck_cm': neckCm,
+      if (hipCm != null) 'hip_cm': hipCm,
+      if (estimatedBodyFatPct != null)
+        'estimated_body_fat_pct': estimatedBodyFatPct,
+    });
+  }
+
+  BodyMeasurementsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? logDate,
+    Value<double?>? waistCm,
+    Value<double?>? neckCm,
+    Value<double?>? hipCm,
+    Value<double?>? estimatedBodyFatPct,
+  }) {
+    return BodyMeasurementsCompanion(
+      id: id ?? this.id,
+      logDate: logDate ?? this.logDate,
+      waistCm: waistCm ?? this.waistCm,
+      neckCm: neckCm ?? this.neckCm,
+      hipCm: hipCm ?? this.hipCm,
+      estimatedBodyFatPct: estimatedBodyFatPct ?? this.estimatedBodyFatPct,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<String>(logDate.value);
+    }
+    if (waistCm.present) {
+      map['waist_cm'] = Variable<double>(waistCm.value);
+    }
+    if (neckCm.present) {
+      map['neck_cm'] = Variable<double>(neckCm.value);
+    }
+    if (hipCm.present) {
+      map['hip_cm'] = Variable<double>(hipCm.value);
+    }
+    if (estimatedBodyFatPct.present) {
+      map['estimated_body_fat_pct'] = Variable<double>(
+        estimatedBodyFatPct.value,
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyMeasurementsCompanion(')
+          ..write('id: $id, ')
+          ..write('logDate: $logDate, ')
+          ..write('waistCm: $waistCm, ')
+          ..write('neckCm: $neckCm, ')
+          ..write('hipCm: $hipCm, ')
+          ..write('estimatedBodyFatPct: $estimatedBodyFatPct')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SupplementsTable extends Supplements
+    with TableInfo<$SupplementsTable, Supplement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SupplementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _doseLabelMeta = const VerificationMeta(
+    'doseLabel',
+  );
+  @override
+  late final GeneratedColumn<String> doseLabel = GeneratedColumn<String>(
+    'dose_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant<bool>(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, doseLabel, isActive];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'supplements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Supplement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('dose_label')) {
+      context.handle(
+        _doseLabelMeta,
+        doseLabel.isAcceptableOrUnknown(data['dose_label']!, _doseLabelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_doseLabelMeta);
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Supplement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Supplement(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      doseLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dose_label'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+    );
+  }
+
+  @override
+  $SupplementsTable createAlias(String alias) {
+    return $SupplementsTable(attachedDatabase, alias);
+  }
+}
+
+class Supplement extends DataClass implements Insertable<Supplement> {
+  final int id;
+  final String name;
+  final String doseLabel;
+  final bool isActive;
+  const Supplement({
+    required this.id,
+    required this.name,
+    required this.doseLabel,
+    required this.isActive,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['dose_label'] = Variable<String>(doseLabel);
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  SupplementsCompanion toCompanion(bool nullToAbsent) {
+    return SupplementsCompanion(
+      id: Value(id),
+      name: Value(name),
+      doseLabel: Value(doseLabel),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory Supplement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Supplement(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      doseLabel: serializer.fromJson<String>(json['doseLabel']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'doseLabel': serializer.toJson<String>(doseLabel),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  Supplement copyWith({
+    int? id,
+    String? name,
+    String? doseLabel,
+    bool? isActive,
+  }) => Supplement(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    doseLabel: doseLabel ?? this.doseLabel,
+    isActive: isActive ?? this.isActive,
+  );
+  Supplement copyWithCompanion(SupplementsCompanion data) {
+    return Supplement(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      doseLabel: data.doseLabel.present ? data.doseLabel.value : this.doseLabel,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Supplement(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('doseLabel: $doseLabel, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, doseLabel, isActive);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Supplement &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.doseLabel == this.doseLabel &&
+          other.isActive == this.isActive);
+}
+
+class SupplementsCompanion extends UpdateCompanion<Supplement> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> doseLabel;
+  final Value<bool> isActive;
+  const SupplementsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.doseLabel = const Value.absent(),
+    this.isActive = const Value.absent(),
+  });
+  SupplementsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String doseLabel,
+    this.isActive = const Value.absent(),
+  }) : name = Value(name),
+       doseLabel = Value(doseLabel);
+  static Insertable<Supplement> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? doseLabel,
+    Expression<bool>? isActive,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (doseLabel != null) 'dose_label': doseLabel,
+      if (isActive != null) 'is_active': isActive,
+    });
+  }
+
+  SupplementsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? doseLabel,
+    Value<bool>? isActive,
+  }) {
+    return SupplementsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      doseLabel: doseLabel ?? this.doseLabel,
+      isActive: isActive ?? this.isActive,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (doseLabel.present) {
+      map['dose_label'] = Variable<String>(doseLabel.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('doseLabel: $doseLabel, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SupplementLogsTable extends SupplementLogs
+    with TableInfo<$SupplementLogsTable, SupplementLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SupplementLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _supplementIdMeta = const VerificationMeta(
+    'supplementId',
+  );
+  @override
+  late final GeneratedColumn<int> supplementId = GeneratedColumn<int>(
+    'supplement_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<String> logDate = GeneratedColumn<String>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, supplementId, logDate];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'supplement_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SupplementLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('supplement_id')) {
+      context.handle(
+        _supplementIdMeta,
+        supplementId.isAcceptableOrUnknown(
+          data['supplement_id']!,
+          _supplementIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_supplementIdMeta);
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SupplementLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SupplementLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      supplementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}supplement_id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}log_date'],
+      )!,
+    );
+  }
+
+  @override
+  $SupplementLogsTable createAlias(String alias) {
+    return $SupplementLogsTable(attachedDatabase, alias);
+  }
+}
+
+class SupplementLog extends DataClass implements Insertable<SupplementLog> {
+  final int id;
+
+  /// Foreign key referencing [Supplements.id] (enforced via table-level
+  /// `ON DELETE CASCADE` constraint in [customConstraints]).
+  final int supplementId;
+
+  /// Local ISO-8601 date string (`YYYY-MM-DD`).
+  final String logDate;
+  const SupplementLog({
+    required this.id,
+    required this.supplementId,
+    required this.logDate,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['supplement_id'] = Variable<int>(supplementId);
+    map['log_date'] = Variable<String>(logDate);
+    return map;
+  }
+
+  SupplementLogsCompanion toCompanion(bool nullToAbsent) {
+    return SupplementLogsCompanion(
+      id: Value(id),
+      supplementId: Value(supplementId),
+      logDate: Value(logDate),
+    );
+  }
+
+  factory SupplementLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SupplementLog(
+      id: serializer.fromJson<int>(json['id']),
+      supplementId: serializer.fromJson<int>(json['supplementId']),
+      logDate: serializer.fromJson<String>(json['logDate']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'supplementId': serializer.toJson<int>(supplementId),
+      'logDate': serializer.toJson<String>(logDate),
+    };
+  }
+
+  SupplementLog copyWith({int? id, int? supplementId, String? logDate}) =>
+      SupplementLog(
+        id: id ?? this.id,
+        supplementId: supplementId ?? this.supplementId,
+        logDate: logDate ?? this.logDate,
+      );
+  SupplementLog copyWithCompanion(SupplementLogsCompanion data) {
+    return SupplementLog(
+      id: data.id.present ? data.id.value : this.id,
+      supplementId: data.supplementId.present
+          ? data.supplementId.value
+          : this.supplementId,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementLog(')
+          ..write('id: $id, ')
+          ..write('supplementId: $supplementId, ')
+          ..write('logDate: $logDate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, supplementId, logDate);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SupplementLog &&
+          other.id == this.id &&
+          other.supplementId == this.supplementId &&
+          other.logDate == this.logDate);
+}
+
+class SupplementLogsCompanion extends UpdateCompanion<SupplementLog> {
+  final Value<int> id;
+  final Value<int> supplementId;
+  final Value<String> logDate;
+  const SupplementLogsCompanion({
+    this.id = const Value.absent(),
+    this.supplementId = const Value.absent(),
+    this.logDate = const Value.absent(),
+  });
+  SupplementLogsCompanion.insert({
+    this.id = const Value.absent(),
+    required int supplementId,
+    required String logDate,
+  }) : supplementId = Value(supplementId),
+       logDate = Value(logDate);
+  static Insertable<SupplementLog> custom({
+    Expression<int>? id,
+    Expression<int>? supplementId,
+    Expression<String>? logDate,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (supplementId != null) 'supplement_id': supplementId,
+      if (logDate != null) 'log_date': logDate,
+    });
+  }
+
+  SupplementLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? supplementId,
+    Value<String>? logDate,
+  }) {
+    return SupplementLogsCompanion(
+      id: id ?? this.id,
+      supplementId: supplementId ?? this.supplementId,
+      logDate: logDate ?? this.logDate,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (supplementId.present) {
+      map['supplement_id'] = Variable<int>(supplementId.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<String>(logDate.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('supplementId: $supplementId, ')
+          ..write('logDate: $logDate')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4542,6 +5828,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WaterLogsTable waterLogs = $WaterLogsTable(this);
   late final $RecipesTable recipes = $RecipesTable(this);
   late final $RecipeItemsTable recipeItems = $RecipeItemsTable(this);
+  late final $BodyMeasurementsTable bodyMeasurements = $BodyMeasurementsTable(
+    this,
+  );
+  late final $SupplementsTable supplements = $SupplementsTable(this);
+  late final $SupplementLogsTable supplementLogs = $SupplementLogsTable(this);
   late final UserProfileDao userProfileDao = UserProfileDao(
     this as AppDatabase,
   );
@@ -4550,6 +5841,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final WeightLogDao weightLogDao = WeightLogDao(this as AppDatabase);
   late final WaterLogDao waterLogDao = WaterLogDao(this as AppDatabase);
   late final RecipeDao recipeDao = RecipeDao(this as AppDatabase);
+  late final BodyMeasurementDao bodyMeasurementDao = BodyMeasurementDao(
+    this as AppDatabase,
+  );
+  late final SupplementDao supplementDao = SupplementDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4563,6 +5858,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     waterLogs,
     recipes,
     recipeItems,
+    bodyMeasurements,
+    supplements,
+    supplementLogs,
   ];
 }
 
@@ -4582,6 +5880,11 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       required double fatsGrams,
       Value<int> dailyWaterGoalMl,
       Value<double> dailySodiumLimitMg,
+      Value<String> trainingDaysMask,
+      Value<double> trainingDayCalorieBonus,
+      Value<double> trainingDayCarbBonusGrams,
+      Value<String?> lastCoachingCheckDate,
+      Value<double> adaptiveCalorieAdjustment,
       Value<DateTime> updatedAt,
     });
 typedef $$UserProfilesTableUpdateCompanionBuilder =
@@ -4600,6 +5903,11 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<double> fatsGrams,
       Value<int> dailyWaterGoalMl,
       Value<double> dailySodiumLimitMg,
+      Value<String> trainingDaysMask,
+      Value<double> trainingDayCalorieBonus,
+      Value<double> trainingDayCarbBonusGrams,
+      Value<String?> lastCoachingCheckDate,
+      Value<double> adaptiveCalorieAdjustment,
       Value<DateTime> updatedAt,
     });
 
@@ -4679,6 +5987,31 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<double> get dailySodiumLimitMg => $composableBuilder(
     column: $table.dailySodiumLimitMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trainingDaysMask => $composableBuilder(
+    column: $table.trainingDaysMask,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get trainingDayCalorieBonus => $composableBuilder(
+    column: $table.trainingDayCalorieBonus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get trainingDayCarbBonusGrams => $composableBuilder(
+    column: $table.trainingDayCarbBonusGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastCoachingCheckDate => $composableBuilder(
+    column: $table.lastCoachingCheckDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get adaptiveCalorieAdjustment => $composableBuilder(
+    column: $table.adaptiveCalorieAdjustment,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4767,6 +6100,31 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get trainingDaysMask => $composableBuilder(
+    column: $table.trainingDaysMask,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get trainingDayCalorieBonus => $composableBuilder(
+    column: $table.trainingDayCalorieBonus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get trainingDayCarbBonusGrams => $composableBuilder(
+    column: $table.trainingDayCarbBonusGrams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastCoachingCheckDate => $composableBuilder(
+    column: $table.lastCoachingCheckDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get adaptiveCalorieAdjustment => $composableBuilder(
+    column: $table.adaptiveCalorieAdjustment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -4840,6 +6198,31 @@ class $$UserProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get trainingDaysMask => $composableBuilder(
+    column: $table.trainingDaysMask,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get trainingDayCalorieBonus => $composableBuilder(
+    column: $table.trainingDayCalorieBonus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get trainingDayCarbBonusGrams => $composableBuilder(
+    column: $table.trainingDayCarbBonusGrams,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastCoachingCheckDate => $composableBuilder(
+    column: $table.lastCoachingCheckDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get adaptiveCalorieAdjustment => $composableBuilder(
+    column: $table.adaptiveCalorieAdjustment,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -4889,6 +6272,11 @@ class $$UserProfilesTableTableManager
                 Value<double> fatsGrams = const Value.absent(),
                 Value<int> dailyWaterGoalMl = const Value.absent(),
                 Value<double> dailySodiumLimitMg = const Value.absent(),
+                Value<String> trainingDaysMask = const Value.absent(),
+                Value<double> trainingDayCalorieBonus = const Value.absent(),
+                Value<double> trainingDayCarbBonusGrams = const Value.absent(),
+                Value<String?> lastCoachingCheckDate = const Value.absent(),
+                Value<double> adaptiveCalorieAdjustment = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UserProfilesCompanion(
                 id: id,
@@ -4905,6 +6293,11 @@ class $$UserProfilesTableTableManager
                 fatsGrams: fatsGrams,
                 dailyWaterGoalMl: dailyWaterGoalMl,
                 dailySodiumLimitMg: dailySodiumLimitMg,
+                trainingDaysMask: trainingDaysMask,
+                trainingDayCalorieBonus: trainingDayCalorieBonus,
+                trainingDayCarbBonusGrams: trainingDayCarbBonusGrams,
+                lastCoachingCheckDate: lastCoachingCheckDate,
+                adaptiveCalorieAdjustment: adaptiveCalorieAdjustment,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -4923,6 +6316,11 @@ class $$UserProfilesTableTableManager
                 required double fatsGrams,
                 Value<int> dailyWaterGoalMl = const Value.absent(),
                 Value<double> dailySodiumLimitMg = const Value.absent(),
+                Value<String> trainingDaysMask = const Value.absent(),
+                Value<double> trainingDayCalorieBonus = const Value.absent(),
+                Value<double> trainingDayCarbBonusGrams = const Value.absent(),
+                Value<String?> lastCoachingCheckDate = const Value.absent(),
+                Value<double> adaptiveCalorieAdjustment = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UserProfilesCompanion.insert(
                 id: id,
@@ -4939,6 +6337,11 @@ class $$UserProfilesTableTableManager
                 fatsGrams: fatsGrams,
                 dailyWaterGoalMl: dailyWaterGoalMl,
                 dailySodiumLimitMg: dailySodiumLimitMg,
+                trainingDaysMask: trainingDaysMask,
+                trainingDayCalorieBonus: trainingDayCalorieBonus,
+                trainingDayCarbBonusGrams: trainingDayCarbBonusGrams,
+                lastCoachingCheckDate: lastCoachingCheckDate,
+                adaptiveCalorieAdjustment: adaptiveCalorieAdjustment,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -6756,6 +8159,562 @@ typedef $$RecipeItemsTableProcessedTableManager =
       RecipeItem,
       PrefetchHooks Function()
     >;
+typedef $$BodyMeasurementsTableCreateCompanionBuilder =
+    BodyMeasurementsCompanion Function({
+      Value<int> id,
+      required String logDate,
+      Value<double?> waistCm,
+      Value<double?> neckCm,
+      Value<double?> hipCm,
+      Value<double?> estimatedBodyFatPct,
+    });
+typedef $$BodyMeasurementsTableUpdateCompanionBuilder =
+    BodyMeasurementsCompanion Function({
+      Value<int> id,
+      Value<String> logDate,
+      Value<double?> waistCm,
+      Value<double?> neckCm,
+      Value<double?> hipCm,
+      Value<double?> estimatedBodyFatPct,
+    });
+
+class $$BodyMeasurementsTableFilterComposer
+    extends Composer<_$AppDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get waistCm => $composableBuilder(
+    column: $table.waistCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get neckCm => $composableBuilder(
+    column: $table.neckCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hipCm => $composableBuilder(
+    column: $table.hipCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get estimatedBodyFatPct => $composableBuilder(
+    column: $table.estimatedBodyFatPct,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BodyMeasurementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get waistCm => $composableBuilder(
+    column: $table.waistCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get neckCm => $composableBuilder(
+    column: $table.neckCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hipCm => $composableBuilder(
+    column: $table.hipCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get estimatedBodyFatPct => $composableBuilder(
+    column: $table.estimatedBodyFatPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BodyMeasurementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<double> get waistCm =>
+      $composableBuilder(column: $table.waistCm, builder: (column) => column);
+
+  GeneratedColumn<double> get neckCm =>
+      $composableBuilder(column: $table.neckCm, builder: (column) => column);
+
+  GeneratedColumn<double> get hipCm =>
+      $composableBuilder(column: $table.hipCm, builder: (column) => column);
+
+  GeneratedColumn<double> get estimatedBodyFatPct => $composableBuilder(
+    column: $table.estimatedBodyFatPct,
+    builder: (column) => column,
+  );
+}
+
+class $$BodyMeasurementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BodyMeasurementsTable,
+          BodyMeasurement,
+          $$BodyMeasurementsTableFilterComposer,
+          $$BodyMeasurementsTableOrderingComposer,
+          $$BodyMeasurementsTableAnnotationComposer,
+          $$BodyMeasurementsTableCreateCompanionBuilder,
+          $$BodyMeasurementsTableUpdateCompanionBuilder,
+          (
+            BodyMeasurement,
+            BaseReferences<
+              _$AppDatabase,
+              $BodyMeasurementsTable,
+              BodyMeasurement
+            >,
+          ),
+          BodyMeasurement,
+          PrefetchHooks Function()
+        > {
+  $$BodyMeasurementsTableTableManager(
+    _$AppDatabase db,
+    $BodyMeasurementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BodyMeasurementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BodyMeasurementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BodyMeasurementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> logDate = const Value.absent(),
+                Value<double?> waistCm = const Value.absent(),
+                Value<double?> neckCm = const Value.absent(),
+                Value<double?> hipCm = const Value.absent(),
+                Value<double?> estimatedBodyFatPct = const Value.absent(),
+              }) => BodyMeasurementsCompanion(
+                id: id,
+                logDate: logDate,
+                waistCm: waistCm,
+                neckCm: neckCm,
+                hipCm: hipCm,
+                estimatedBodyFatPct: estimatedBodyFatPct,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String logDate,
+                Value<double?> waistCm = const Value.absent(),
+                Value<double?> neckCm = const Value.absent(),
+                Value<double?> hipCm = const Value.absent(),
+                Value<double?> estimatedBodyFatPct = const Value.absent(),
+              }) => BodyMeasurementsCompanion.insert(
+                id: id,
+                logDate: logDate,
+                waistCm: waistCm,
+                neckCm: neckCm,
+                hipCm: hipCm,
+                estimatedBodyFatPct: estimatedBodyFatPct,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BodyMeasurementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BodyMeasurementsTable,
+      BodyMeasurement,
+      $$BodyMeasurementsTableFilterComposer,
+      $$BodyMeasurementsTableOrderingComposer,
+      $$BodyMeasurementsTableAnnotationComposer,
+      $$BodyMeasurementsTableCreateCompanionBuilder,
+      $$BodyMeasurementsTableUpdateCompanionBuilder,
+      (
+        BodyMeasurement,
+        BaseReferences<_$AppDatabase, $BodyMeasurementsTable, BodyMeasurement>,
+      ),
+      BodyMeasurement,
+      PrefetchHooks Function()
+    >;
+typedef $$SupplementsTableCreateCompanionBuilder =
+    SupplementsCompanion Function({
+      Value<int> id,
+      required String name,
+      required String doseLabel,
+      Value<bool> isActive,
+    });
+typedef $$SupplementsTableUpdateCompanionBuilder =
+    SupplementsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> doseLabel,
+      Value<bool> isActive,
+    });
+
+class $$SupplementsTableFilterComposer
+    extends Composer<_$AppDatabase, $SupplementsTable> {
+  $$SupplementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doseLabel => $composableBuilder(
+    column: $table.doseLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SupplementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SupplementsTable> {
+  $$SupplementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doseLabel => $composableBuilder(
+    column: $table.doseLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SupplementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SupplementsTable> {
+  $$SupplementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get doseLabel =>
+      $composableBuilder(column: $table.doseLabel, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+}
+
+class $$SupplementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SupplementsTable,
+          Supplement,
+          $$SupplementsTableFilterComposer,
+          $$SupplementsTableOrderingComposer,
+          $$SupplementsTableAnnotationComposer,
+          $$SupplementsTableCreateCompanionBuilder,
+          $$SupplementsTableUpdateCompanionBuilder,
+          (
+            Supplement,
+            BaseReferences<_$AppDatabase, $SupplementsTable, Supplement>,
+          ),
+          Supplement,
+          PrefetchHooks Function()
+        > {
+  $$SupplementsTableTableManager(_$AppDatabase db, $SupplementsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SupplementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SupplementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SupplementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> doseLabel = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+              }) => SupplementsCompanion(
+                id: id,
+                name: name,
+                doseLabel: doseLabel,
+                isActive: isActive,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String doseLabel,
+                Value<bool> isActive = const Value.absent(),
+              }) => SupplementsCompanion.insert(
+                id: id,
+                name: name,
+                doseLabel: doseLabel,
+                isActive: isActive,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SupplementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SupplementsTable,
+      Supplement,
+      $$SupplementsTableFilterComposer,
+      $$SupplementsTableOrderingComposer,
+      $$SupplementsTableAnnotationComposer,
+      $$SupplementsTableCreateCompanionBuilder,
+      $$SupplementsTableUpdateCompanionBuilder,
+      (
+        Supplement,
+        BaseReferences<_$AppDatabase, $SupplementsTable, Supplement>,
+      ),
+      Supplement,
+      PrefetchHooks Function()
+    >;
+typedef $$SupplementLogsTableCreateCompanionBuilder =
+    SupplementLogsCompanion Function({
+      Value<int> id,
+      required int supplementId,
+      required String logDate,
+    });
+typedef $$SupplementLogsTableUpdateCompanionBuilder =
+    SupplementLogsCompanion Function({
+      Value<int> id,
+      Value<int> supplementId,
+      Value<String> logDate,
+    });
+
+class $$SupplementLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $SupplementLogsTable> {
+  $$SupplementLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get supplementId => $composableBuilder(
+    column: $table.supplementId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SupplementLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SupplementLogsTable> {
+  $$SupplementLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get supplementId => $composableBuilder(
+    column: $table.supplementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SupplementLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SupplementLogsTable> {
+  $$SupplementLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get supplementId => $composableBuilder(
+    column: $table.supplementId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+}
+
+class $$SupplementLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SupplementLogsTable,
+          SupplementLog,
+          $$SupplementLogsTableFilterComposer,
+          $$SupplementLogsTableOrderingComposer,
+          $$SupplementLogsTableAnnotationComposer,
+          $$SupplementLogsTableCreateCompanionBuilder,
+          $$SupplementLogsTableUpdateCompanionBuilder,
+          (
+            SupplementLog,
+            BaseReferences<_$AppDatabase, $SupplementLogsTable, SupplementLog>,
+          ),
+          SupplementLog,
+          PrefetchHooks Function()
+        > {
+  $$SupplementLogsTableTableManager(
+    _$AppDatabase db,
+    $SupplementLogsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SupplementLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SupplementLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SupplementLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> supplementId = const Value.absent(),
+                Value<String> logDate = const Value.absent(),
+              }) => SupplementLogsCompanion(
+                id: id,
+                supplementId: supplementId,
+                logDate: logDate,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int supplementId,
+                required String logDate,
+              }) => SupplementLogsCompanion.insert(
+                id: id,
+                supplementId: supplementId,
+                logDate: logDate,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SupplementLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SupplementLogsTable,
+      SupplementLog,
+      $$SupplementLogsTableFilterComposer,
+      $$SupplementLogsTableOrderingComposer,
+      $$SupplementLogsTableAnnotationComposer,
+      $$SupplementLogsTableCreateCompanionBuilder,
+      $$SupplementLogsTableUpdateCompanionBuilder,
+      (
+        SupplementLog,
+        BaseReferences<_$AppDatabase, $SupplementLogsTable, SupplementLog>,
+      ),
+      SupplementLog,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6776,4 +8735,10 @@ class $AppDatabaseManager {
       $$RecipesTableTableManager(_db, _db.recipes);
   $$RecipeItemsTableTableManager get recipeItems =>
       $$RecipeItemsTableTableManager(_db, _db.recipeItems);
+  $$BodyMeasurementsTableTableManager get bodyMeasurements =>
+      $$BodyMeasurementsTableTableManager(_db, _db.bodyMeasurements);
+  $$SupplementsTableTableManager get supplements =>
+      $$SupplementsTableTableManager(_db, _db.supplements);
+  $$SupplementLogsTableTableManager get supplementLogs =>
+      $$SupplementLogsTableTableManager(_db, _db.supplementLogs);
 }

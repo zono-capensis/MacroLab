@@ -2,16 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_macros_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/hydration_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_card.dart';
+import 'package:macrolab/features/dashboard/presentation/widgets/supplements_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/weekly_calendar_strip.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros_sheet.dart';
+import 'package:macrolab/features/progress/presentation/progress_providers.dart';
+import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Main daily dashboard displaying the 7-day Fitia-style adherence carousel,
@@ -124,6 +130,12 @@ class DashboardScreen extends ConsumerWidget {
             const <DayAdherenceSummary>[];
     final AsyncValue<DailyDashboardSummary> dashboardAsync =
         ref.watch(dailyDashboardProvider);
+    final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+    final List<SupplementDailyStatus> supplements =
+        ref.watch(supplementsForDateProvider).valueOrNull ??
+            const <SupplementDailyStatus>[];
+    final AdaptiveCoachingRecommendation? coaching =
+        ref.watch(adaptiveCoachingProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -199,6 +211,16 @@ class DashboardScreen extends ConsumerWidget {
                   child: CalorieAndMacrosCard(summary: summary),
                 ),
               ),
+              if (profile != null && coaching != null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: AdaptiveCoachingCard(
+                      profile: profile,
+                      recommendation: coaching,
+                    ),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 sliver: SliverToBoxAdapter(
@@ -211,6 +233,33 @@ class DashboardScreen extends ConsumerWidget {
                             date: summary.dateIso,
                             amountMl: amountMl,
                           );
+                    },
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                sliver: SliverToBoxAdapter(
+                  child: SupplementsCard(
+                    items: supplements,
+                    onToggle: (int supplementId) async {
+                      await ref
+                          .read(supplementDaoProvider)
+                          .toggleSupplementForDate(
+                            supplementId: supplementId,
+                            dateIso: summary.dateIso,
+                          );
+                    },
+                    onAddSupplement: (String name, String doseLabel) async {
+                      await ref.read(supplementDaoProvider).addSupplement(
+                            name: name,
+                            doseLabel: doseLabel,
+                          );
+                    },
+                    onDeleteSupplement: (int supplementId) async {
+                      await ref
+                          .read(supplementDaoProvider)
+                          .deleteSupplement(supplementId);
                     },
                   ),
                 ),

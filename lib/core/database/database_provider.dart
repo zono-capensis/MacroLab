@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/body_measurement_dao.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
+import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/daos/user_profile_dao.dart';
 import 'package:macrolab/core/database/daos/water_log_dao.dart';
 import 'package:macrolab/core/database/daos/weight_log_dao.dart';
@@ -47,4 +49,15 @@ final Provider<WaterLogDao> waterLogDaoProvider = Provider<WaterLogDao>(
 /// Provider exposing [RecipeDao].
 final Provider<RecipeDao> recipeDaoProvider = Provider<RecipeDao>(
   (Ref ref) => ref.watch(appDatabaseProvider).recipeDao,
+);
+
+/// Provider exposing [BodyMeasurementDao].
+final Provider<BodyMeasurementDao> bodyMeasurementDaoProvider =
+    Provider<BodyMeasurementDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).bodyMeasurementDao,
+);
+
+/// Provider exposing [SupplementDao].
+final Provider<SupplementDao> supplementDaoProvider = Provider<SupplementDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).supplementDao,
 );

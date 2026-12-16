@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
+import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
@@ -30,6 +31,10 @@ UserProfile _sampleProfile() {
     fatsGrams: 62.75,
     dailyWaterGoalMl: 2800,
     dailySodiumLimitMg: 2300.0,
+    trainingDaysMask: '1,3,5',
+    trainingDayCalorieBonus: 0.0,
+    trainingDayCarbBonusGrams: 0.0,
+    adaptiveCalorieAdjustment: 0.0,
     updatedAt: DateTime(2026, 12, 15),
   );
 }
@@ -66,6 +71,21 @@ List<Override> _authenticatedOverrides(UserProfile profile) {
     ),
     waterLogsForDateProvider.overrideWith(
       (Ref ref) => Stream<List<WaterLog>>.value(const <WaterLog>[]),
+    ),
+    supplementsForDateProvider.overrideWith(
+      (Ref ref) => Stream<List<SupplementDailyStatus>>.value(
+        const <SupplementDailyStatus>[],
+      ),
+    ),
+    bodyMeasurementsProvider.overrideWith(
+      (Ref ref) => Stream<List<BodyMeasurement>>.value(
+        const <BodyMeasurement>[],
+      ),
+    ),
+    last30DaysLogsProvider.overrideWith(
+      (Ref ref) => Stream<List<DailyLogWithFood>>.value(
+        const <DailyLogWithFood>[],
+      ),
     ),
     weeklyAdherenceProvider.overrideWith(
       (Ref ref) => Stream<List<DayAdherenceSummary>>.value(

@@ -36,5 +36,25 @@ class UserProfiles extends Table {
   RealColumn get dailySodiumLimitMg =>
       real().withDefault(const Constant<double>(2300.0))();
 
+  /// Comma-separated ISO weekdays (`1`=Mon..`7`=Sun) marked as training days.
+  TextColumn get trainingDaysMask =>
+      text().withDefault(const Constant<String>('1,3,5'))();
+
+  /// Extra calorie allowance applied automatically on training days.
+  RealColumn get trainingDayCalorieBonus =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  /// Extra carbohydrate grams applied automatically on training days.
+  RealColumn get trainingDayCarbBonusGrams =>
+      real().withDefault(const Constant<double>(0.0))();
+
+  /// Local ISO date (`YYYY-MM-DD`) when weekly adaptive coaching was last
+  /// accepted or dismissed.
+  TextColumn get lastCoachingCheckDate => text().nullable()();
+
+  /// Cumulative adaptive calorie adjustment applied by weekly coaching.
+  RealColumn get adaptiveCalorieAdjustment =>
+      real().withDefault(const Constant<double>(0.0))();
+
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

@@ -27,6 +27,10 @@ UserProfile _testProfile({double dailyCalories = 2000.0}) {
     fatsGrams: 55.0,
     dailyWaterGoalMl: 2625,
     dailySodiumLimitMg: 2300.0,
+    trainingDaysMask: '1,3,5',
+    trainingDayCalorieBonus: 0.0,
+    trainingDayCarbBonusGrams: 0.0,
+    adaptiveCalorieAdjustment: 0.0,
     updatedAt: DateTime(2026, 12, 15),
   );
 }

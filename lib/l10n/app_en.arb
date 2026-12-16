@@ -1214,5 +1214,195 @@
   "shoppingListAllChecked": "All ingredients checked off!",
   "@shoppingListAllChecked": {
     "description": "Message when all items in the shopping list are marked complete"
+  },
+  "calorieCycling": "Calorie & Carb Cycling",
+  "@calorieCycling": {
+    "description": "Settings section title for training vs rest day macro cycling"
+  },
+  "calorieCyclingDesc": "Boost calories and carbs automatically on training days",
+  "@calorieCyclingDesc": {
+    "description": "Subtitle explaining calorie/carb cycling in Settings"
+  },
+  "trainingDays": "Training days",
+  "@trainingDays": {
+    "description": "Label above weekday selector for training days"
+  },
+  "trainingDayBadge": "Training day",
+  "@trainingDayBadge": {
+    "description": "Badge label when the selected day is a configured training day"
+  },
+  "restDayBadge": "Rest day",
+  "@restDayBadge": {
+    "description": "Badge label when the selected day is a rest day"
+  },
+  "trainingCalorieBonusLabel": "Training day calorie bonus (kcal)",
+  "@trainingCalorieBonusLabel": {
+    "description": "Input label for extra calories on training days"
+  },
+  "trainingCarbBonusLabel": "Training day extra carbs (g)",
+  "@trainingCarbBonusLabel": {
+    "description": "Input label for extra carbohydrate grams on training days"
+  },
+  "cyclingSavedMessage": "Cycling settings updated",
+  "@cyclingSavedMessage": {
+    "description": "Snackbar confirmation after saving calorie cycling config"
+  },
+  "adaptiveAdjustmentActive": "Active adaptive adjustment: {delta} kcal",
+  "@adaptiveAdjustmentActive": {
+    "description": "Label showing cumulative adaptive calorie adjustment in Settings",
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "resetAdaptiveAdjustment": "Reset",
+  "@resetAdaptiveAdjustment": {
+    "description": "Button to reset cumulative adaptive calorie adjustment to 0"
+  },
+  "supplementsTitle": "Daily Supplements",
+  "@supplementsTitle": {
+    "description": "Card title for the daily supplements checklist on Dashboard"
+  },
+  "addSupplement": "Add supplement",
+  "@addSupplement": {
+    "description": "Button and dialog title for creating a new tracked supplement"
+  },
+  "supplementName": "Supplement name",
+  "@supplementName": {
+    "description": "Input label for supplement name"
+  },
+  "supplementNameHint": "e.g. Creatine monohydrate",
+  "@supplementNameHint": {
+    "description": "Placeholder hint for supplement name"
+  },
+  "supplementDose": "Dose",
+  "@supplementDose": {
+    "description": "Input label for supplement dose"
+  },
+  "supplementDoseHint": "e.g. 5 g",
+  "@supplementDoseHint": {
+    "description": "Placeholder hint for supplement dose"
+  },
+  "noSupplementsYet": "Track daily creatine, whey, or vitamins in one tap.",
+  "@noSupplementsYet": {
+    "description": "Empty state copy inside Daily Supplements card"
+  },
+  "deleteSupplementTitle": "Delete supplement?",
+  "@deleteSupplementTitle": {
+    "description": "Dialog title confirming supplement deletion"
+  },
+  "deleteSupplementConfirm": "Remove this supplement and its daily check-off history?",
+  "@deleteSupplementConfirm": {
+    "description": "Dialog body confirming supplement deletion"
+  },
+  "bodyMeasurements": "Body Measurements",
+  "@bodyMeasurements": {
+    "description": "Section title for anthropometric tape measurements on ProgressScreen"
+  },
+  "logMeasurement": "Log measurement",
+  "@logMeasurement": {
+    "description": "Button and modal title for logging waist, neck, and hip measurements"
+  },
+  "waistCm": "Waist (cm)",
+  "@waistCm": {
+    "description": "Waist circumference input label in centimeters"
+  },
+  "neckCm": "Neck (cm)",
+  "@neckCm": {
+    "description": "Neck circumference input label in centimeters"
+  },
+  "hipCm": "Hip (cm)",
+  "@hipCm": {
+    "description": "Hip circumference input label in centimeters (used for women)"
+  },
+  "estimatedBodyFat": "Est. Body Fat",
+  "@estimatedBodyFat": {
+    "description": "Metric label for U.S. Navy estimated body fat percentage"
+  },
+  "leanBodyMass": "Lean Mass",
+  "@leanBodyMass": {
+    "description": "Metric label for estimated lean body mass in kg"
+  },
+  "noMeasurementsYet": "Log waist and neck measurements to estimate body fat % (U.S. Navy formula).",
+  "@noMeasurementsYet": {
+    "description": "Empty state hint inside Body Measurements section"
+  },
+  "measurementSavedMessage": "Body measurement saved",
+  "@measurementSavedMessage": {
+    "description": "Snackbar confirmation after saving body measurement"
+  },
+  "deleteMeasurementTitle": "Delete measurement?",
+  "@deleteMeasurementTitle": {
+    "description": "Dialog title confirming body measurement deletion"
+  },
+  "deleteMeasurementConfirm": "Remove this body measurement from your history?",
+  "@deleteMeasurementConfirm": {
+    "description": "Dialog body confirming body measurement deletion"
+  },
+  "adaptiveCoachingTitle": "Weekly Adaptive Coach",
+  "@adaptiveCoachingTitle": {
+    "description": "Title of the weekly adaptive calorie recommendation card"
+  },
+  "acceptAdjustment": "Apply {delta} kcal",
+  "@acceptAdjustment": {
+    "description": "Primary button to accept a suggested calorie delta",
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "dismissAdjustment": "Dismiss",
+  "@dismissAdjustment": {
+    "description": "Secondary button to dismiss the current weekly coaching suggestion"
+  },
+  "coachingAppliedMessage": "Daily calorie target adjusted",
+  "@coachingAppliedMessage": {
+    "description": "Snackbar confirmation after applying adaptive coaching adjustment"
+  },
+  "coachingAdherenceSummary": "14-day adherence: {pct}% · Trend: {trend} kg/wk",
+  "@coachingAdherenceSummary": {
+    "description": "Compact summary line showing adherence percentage and weekly weight trend",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "trend": {
+        "type": "String"
+      }
+    }
+  },
+  "coachingReasonLoseTooSlow": "Your weight trend is slower than expected for fat loss. A modest reduction helps restore steady progress.",
+  "@coachingReasonLoseTooSlow": {
+    "description": "Adaptive coaching explanation when fat loss stalls"
+  },
+  "coachingReasonLoseTooFast": "You are losing weight faster than recommended. Adding calories protects lean muscle mass.",
+  "@coachingReasonLoseTooFast": {
+    "description": "Adaptive coaching explanation when weight loss is too rapid"
+  },
+  "coachingReasonRecompGaining": "Weight is trending up during recomposition. Trimming a few calories keeps fat gain in check.",
+  "@coachingReasonRecompGaining": {
+    "description": "Adaptive coaching explanation when gaining weight during recomposition"
+  },
+  "coachingReasonRecompLosingTooFast": "Weight is dropping faster than ideal for recomposition. Slightly higher calories support muscle retention.",
+  "@coachingReasonRecompLosingTooFast": {
+    "description": "Adaptive coaching explanation when losing too quickly during recomposition"
+  },
+  "coachingReasonGainTooSlow": "Weight gain is below target pace. A small calorie bump supports lean muscle growth.",
+  "@coachingReasonGainTooSlow": {
+    "description": "Adaptive coaching explanation when bulking pace is too slow"
+  },
+  "coachingReasonGainTooFast": "Weight is increasing faster than planned. Dialing calories back slightly minimizes excess fat gain.",
+  "@coachingReasonGainTooFast": {
+    "description": "Adaptive coaching explanation when bulking pace is too fast"
+  },
+  "coachingReasonMaintainUp": "Weight is drifting upward from maintenance. A light reduction helps stabilize your weight.",
+  "@coachingReasonMaintainUp": {
+    "description": "Adaptive coaching explanation when weight drifts up during maintenance"
+  },
+  "coachingReasonMaintainDown": "Weight is drifting downward from maintenance. A small increase helps keep your weight steady.",
+  "@coachingReasonMaintainDown": {
+    "description": "Adaptive coaching explanation when weight drifts down during maintenance"
   }
 }

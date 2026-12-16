@@ -966,4 +966,154 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shoppingListAllChecked => '¡Todos los ingredientes listos!';
+
+  @override
+  String get calorieCycling => 'Ciclado de calorías y carbos';
+
+  @override
+  String get calorieCyclingDesc =>
+      'Aumenta calorías y carbohidratos automáticamente en días de entreno';
+
+  @override
+  String get trainingDays => 'Días de entreno';
+
+  @override
+  String get trainingDayBadge => 'Día de entreno';
+
+  @override
+  String get restDayBadge => 'Día de descanso';
+
+  @override
+  String get trainingCalorieBonusLabel =>
+      'Bono calórico en día de entreno (kcal)';
+
+  @override
+  String get trainingCarbBonusLabel =>
+      'Carbohidratos extra en día de entreno (g)';
+
+  @override
+  String get cyclingSavedMessage => 'Configuración de ciclado actualizada';
+
+  @override
+  String adaptiveAdjustmentActive(String delta) {
+    return 'Ajuste adaptativo activo: $delta kcal';
+  }
+
+  @override
+  String get resetAdaptiveAdjustment => 'Restablecer';
+
+  @override
+  String get supplementsTitle => 'Suplementos diarios';
+
+  @override
+  String get addSupplement => 'Agregar suplemento';
+
+  @override
+  String get supplementName => 'Nombre del suplemento';
+
+  @override
+  String get supplementNameHint => 'ej. Creatina monohidrato';
+
+  @override
+  String get supplementDose => 'Dosis';
+
+  @override
+  String get supplementDoseHint => 'ej. 5 g';
+
+  @override
+  String get noSupplementsYet =>
+      'Lleva el control diario de creatina, proteína o vitaminas en un toque.';
+
+  @override
+  String get deleteSupplementTitle => '¿Eliminar suplemento?';
+
+  @override
+  String get deleteSupplementConfirm =>
+      '¿Deseas eliminar este suplemento y su historial diario?';
+
+  @override
+  String get bodyMeasurements => 'Medidas corporales';
+
+  @override
+  String get logMeasurement => 'Registrar medida';
+
+  @override
+  String get waistCm => 'Cintura (cm)';
+
+  @override
+  String get neckCm => 'Cuello (cm)';
+
+  @override
+  String get hipCm => 'Cadera (cm)';
+
+  @override
+  String get estimatedBodyFat => '% Grasa est.';
+
+  @override
+  String get leanBodyMass => 'Masa magra';
+
+  @override
+  String get noMeasurementsYet =>
+      'Registra cintura y cuello para estimar tu % de grasa (fórmula Marina EE. UU.).';
+
+  @override
+  String get measurementSavedMessage => 'Medida corporal guardada';
+
+  @override
+  String get deleteMeasurementTitle => '¿Eliminar medida?';
+
+  @override
+  String get deleteMeasurementConfirm =>
+      '¿Deseas eliminar esta medida corporal del historial?';
+
+  @override
+  String get adaptiveCoachingTitle => 'Coach Adaptativo Semanal';
+
+  @override
+  String acceptAdjustment(String delta) {
+    return 'Aplicar $delta kcal';
+  }
+
+  @override
+  String get dismissAdjustment => 'Descartar';
+
+  @override
+  String get coachingAppliedMessage => 'Meta calórica diaria ajustada';
+
+  @override
+  String coachingAdherenceSummary(int pct, String trend) {
+    return 'Adherencia 14 días: $pct% · Tendencia: $trend kg/sem';
+  }
+
+  @override
+  String get coachingReasonLoseTooSlow =>
+      'Tu pérdida de peso va más lenta de lo esperado. Un ajuste moderado te ayudará a retomar el ritmo.';
+
+  @override
+  String get coachingReasonLoseTooFast =>
+      'Estás perdiendo peso más rápido de lo recomendado. Subir un poco las calorías protege tu masa muscular.';
+
+  @override
+  String get coachingReasonRecompGaining =>
+      'Tu peso está subiendo en recomposición. Reducir ligeramente las calorías ayuda a controlar la grasa.';
+
+  @override
+  String get coachingReasonRecompLosingTooFast =>
+      'Estás bajando más rápido de lo ideal para recomposición. Subir un poco las calorías favorece mantener músculo.';
+
+  @override
+  String get coachingReasonGainTooSlow =>
+      'Tu ganancia de peso está por debajo del ritmo objetivo. Un pequeño aumento apoya el crecimiento muscular.';
+
+  @override
+  String get coachingReasonGainTooFast =>
+      'Tu peso está subiendo más rápido de lo planeado. Moderar ligeramente las calorías reduce grasa innecesaria.';
+
+  @override
+  String get coachingReasonMaintainUp =>
+      'Tu peso está subiendo por encima del mantenimiento. Una ligera reducción ayuda a estabilizarlo.';
+
+  @override
+  String get coachingReasonMaintainDown =>
+      'Tu peso está bajando respecto al mantenimiento. Un pequeño aumento ayuda a estabilizarlo.';
 }

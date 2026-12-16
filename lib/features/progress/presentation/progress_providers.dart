@@ -1,10 +1,60 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/physiology_engine.dart';
 
 /// Reactively streams chronological body weight logs from Drift.
 final StreamProvider<List<WeightLog>> weightHistoryProvider =
     StreamProvider<List<WeightLog>>((Ref ref) {
   return ref.watch(weightLogDaoProvider).watchWeightHistory();
+});
+
+/// Reactively streams chronological anthropometric body measurements from Drift.
+final StreamProvider<List<BodyMeasurement>> bodyMeasurementsProvider =
+    StreamProvider<List<BodyMeasurement>>((Ref ref) {
+  return ref.watch(bodyMeasurementDaoProvider).watchMeasurements();
+});
+
+/// Reactively streams the last 30 days of food logs for adaptive coaching and
+/// adherence analytics.
+final StreamProvider<List<DailyLogWithFood>> last30DaysLogsProvider =
+    StreamProvider<List<DailyLogWithFood>>((Ref ref) {
+  final DateTime today = normalizeLocalDate(DateTime.now());
+  final DateTime start = DateTime(today.year, today.month, today.day - 29);
+  return ref
+      .watch(dailyLogDaoProvider)
+      .watchLogsForDateRange(formatIsoDate(start), formatIsoDate(today));
+});
+
+/// Evaluates weekly adaptive coaching recommendation from the active profile,
+/// weight history, and last 14 days of calorie logs.
+final Provider<AdaptiveCoachingRecommendation?> adaptiveCoachingProvider =
+    Provider<AdaptiveCoachingRecommendation?>((Ref ref) {
+  final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+  if (profile == null) {
+    return null;
+  }
+
+  final List<WeightLog> weights =
+      ref.watch(weightHistoryProvider).valueOrNull ?? const <WeightLog>[];
+  final List<DailyLogWithFood> logs =
+      ref.watch(last30DaysLogsProvider).valueOrNull ??
+          const <DailyLogWithFood>[];
+
+  final Map<String, double> caloriesByDate = <String, double>{};
+  for (final DailyLogWithFood entry in logs) {
+    caloriesByDate[entry.log.logDate] =
+        (caloriesByDate[entry.log.logDate] ?? 0.0) + entry.calories;
+  }
+
+  return PhysiologyEngine.evaluateAdaptiveCoaching(
+    profile: profile,
+    weightLogs: weights,
+    dailyCaloriesByDate: caloriesByDate,
+    referenceToday: DateTime.now(),
+  );
 });

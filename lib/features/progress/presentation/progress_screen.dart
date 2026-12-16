@@ -12,8 +12,11 @@ import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
+import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
+import 'package:macrolab/features/progress/presentation/widgets/body_measurements_section.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Progress tracking screen with weight summary, interactive `fl_chart` trend,
@@ -117,6 +120,11 @@ class ProgressScreen extends ConsumerWidget {
     final AsyncValue<UserProfile?> profileAsync = ref.watch(userProfileProvider);
     final AsyncValue<List<WeightLog>> historyAsync =
         ref.watch(weightHistoryProvider);
+    final List<BodyMeasurement> measurements =
+        ref.watch(bodyMeasurementsProvider).valueOrNull ??
+            const <BodyMeasurement>[];
+    final AdaptiveCoachingRecommendation? coaching =
+        ref.watch(adaptiveCoachingProvider);
     final UserProfile? profile = profileAsync.valueOrNull;
 
     final List<WeightLog> currentList =
@@ -163,12 +171,31 @@ class ProgressScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (profile != null && coaching != null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: AdaptiveCoachingCard(
+                      profile: profile,
+                      recommendation: coaching,
+                    ),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 sliver: SliverToBoxAdapter(
                   child: _WeightTrendChartCard(
                     history: history,
                     targetWeightKg: profile?.targetWeightKg,
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(
+                  child: BodyMeasurementsSection(
+                    profile: profile,
+                    measurements: measurements,
                   ),
                 ),
               ),

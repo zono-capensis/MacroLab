@@ -956,4 +956,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shoppingListAllChecked => 'All ingredients checked off!';
+
+  @override
+  String get calorieCycling => 'Calorie & Carb Cycling';
+
+  @override
+  String get calorieCyclingDesc =>
+      'Boost calories and carbs automatically on training days';
+
+  @override
+  String get trainingDays => 'Training days';
+
+  @override
+  String get trainingDayBadge => 'Training day';
+
+  @override
+  String get restDayBadge => 'Rest day';
+
+  @override
+  String get trainingCalorieBonusLabel => 'Training day calorie bonus (kcal)';
+
+  @override
+  String get trainingCarbBonusLabel => 'Training day extra carbs (g)';
+
+  @override
+  String get cyclingSavedMessage => 'Cycling settings updated';
+
+  @override
+  String adaptiveAdjustmentActive(String delta) {
+    return 'Active adaptive adjustment: $delta kcal';
+  }
+
+  @override
+  String get resetAdaptiveAdjustment => 'Reset';
+
+  @override
+  String get supplementsTitle => 'Daily Supplements';
+
+  @override
+  String get addSupplement => 'Add supplement';
+
+  @override
+  String get supplementName => 'Supplement name';
+
+  @override
+  String get supplementNameHint => 'e.g. Creatine monohydrate';
+
+  @override
+  String get supplementDose => 'Dose';
+
+  @override
+  String get supplementDoseHint => 'e.g. 5 g';
+
+  @override
+  String get noSupplementsYet =>
+      'Track daily creatine, whey, or vitamins in one tap.';
+
+  @override
+  String get deleteSupplementTitle => 'Delete supplement?';
+
+  @override
+  String get deleteSupplementConfirm =>
+      'Remove this supplement and its daily check-off history?';
+
+  @override
+  String get bodyMeasurements => 'Body Measurements';
+
+  @override
+  String get logMeasurement => 'Log measurement';
+
+  @override
+  String get waistCm => 'Waist (cm)';
+
+  @override
+  String get neckCm => 'Neck (cm)';
+
+  @override
+  String get hipCm => 'Hip (cm)';
+
+  @override
+  String get estimatedBodyFat => 'Est. Body Fat';
+
+  @override
+  String get leanBodyMass => 'Lean Mass';
+
+  @override
+  String get noMeasurementsYet =>
+      'Log waist and neck measurements to estimate body fat % (U.S. Navy formula).';
+
+  @override
+  String get measurementSavedMessage => 'Body measurement saved';
+
+  @override
+  String get deleteMeasurementTitle => 'Delete measurement?';
+
+  @override
+  String get deleteMeasurementConfirm =>
+      'Remove this body measurement from your history?';
+
+  @override
+  String get adaptiveCoachingTitle => 'Weekly Adaptive Coach';
+
+  @override
+  String acceptAdjustment(String delta) {
+    return 'Apply $delta kcal';
+  }
+
+  @override
+  String get dismissAdjustment => 'Dismiss';
+
+  @override
+  String get coachingAppliedMessage => 'Daily calorie target adjusted';
+
+  @override
+  String coachingAdherenceSummary(int pct, String trend) {
+    return '14-day adherence: $pct% · Trend: $trend kg/wk';
+  }
+
+  @override
+  String get coachingReasonLoseTooSlow =>
+      'Your weight trend is slower than expected for fat loss. A modest reduction helps restore steady progress.';
+
+  @override
+  String get coachingReasonLoseTooFast =>
+      'You are losing weight faster than recommended. Adding calories protects lean muscle mass.';
+
+  @override
+  String get coachingReasonRecompGaining =>
+      'Weight is trending up during recomposition. Trimming a few calories keeps fat gain in check.';
+
+  @override
+  String get coachingReasonRecompLosingTooFast =>
+      'Weight is dropping faster than ideal for recomposition. Slightly higher calories support muscle retention.';
+
+  @override
+  String get coachingReasonGainTooSlow =>
+      'Weight gain is below target pace. A small calorie bump supports lean muscle growth.';
+
+  @override
+  String get coachingReasonGainTooFast =>
+      'Weight is increasing faster than planned. Dialing calories back slightly minimizes excess fat gain.';
+
+  @override
+  String get coachingReasonMaintainUp =>
+      'Weight is drifting upward from maintenance. A light reduction helps stabilize your weight.';
+
+  @override
+  String get coachingReasonMaintainDown =>
+      'Weight is drifting downward from maintenance. A small increase helps keep your weight steady.';
 }

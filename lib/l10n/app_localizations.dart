@@ -1882,6 +1882,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All ingredients checked off!'**
   String get shoppingListAllChecked;
+
+  /// Settings section title for training vs rest day macro cycling
+  ///
+  /// In en, this message translates to:
+  /// **'Calorie & Carb Cycling'**
+  String get calorieCycling;
+
+  /// Subtitle explaining calorie/carb cycling in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Boost calories and carbs automatically on training days'**
+  String get calorieCyclingDesc;
+
+  /// Label above weekday selector for training days
+  ///
+  /// In en, this message translates to:
+  /// **'Training days'**
+  String get trainingDays;
+
+  /// Badge label when the selected day is a configured training day
+  ///
+  /// In en, this message translates to:
+  /// **'Training day'**
+  String get trainingDayBadge;
+
+  /// Badge label when the selected day is a rest day
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get restDayBadge;
+
+  /// Input label for extra calories on training days
+  ///
+  /// In en, this message translates to:
+  /// **'Training day calorie bonus (kcal)'**
+  String get trainingCalorieBonusLabel;
+
+  /// Input label for extra carbohydrate grams on training days
+  ///
+  /// In en, this message translates to:
+  /// **'Training day extra carbs (g)'**
+  String get trainingCarbBonusLabel;
+
+  /// Snackbar confirmation after saving calorie cycling config
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling settings updated'**
+  String get cyclingSavedMessage;
+
+  /// Label showing cumulative adaptive calorie adjustment in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Active adaptive adjustment: {delta} kcal'**
+  String adaptiveAdjustmentActive(String delta);
+
+  /// Button to reset cumulative adaptive calorie adjustment to 0
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetAdaptiveAdjustment;
+
+  /// Card title for the daily supplements checklist on Dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Supplements'**
+  String get supplementsTitle;
+
+  /// Button and dialog title for creating a new tracked supplement
+  ///
+  /// In en, this message translates to:
+  /// **'Add supplement'**
+  String get addSupplement;
+
+  /// Input label for supplement name
+  ///
+  /// In en, this message translates to:
+  /// **'Supplement name'**
+  String get supplementName;
+
+  /// Placeholder hint for supplement name
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Creatine monohydrate'**
+  String get supplementNameHint;
+
+  /// Input label for supplement dose
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get supplementDose;
+
+  /// Placeholder hint for supplement dose
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 5 g'**
+  String get supplementDoseHint;
+
+  /// Empty state copy inside Daily Supplements card
+  ///
+  /// In en, this message translates to:
+  /// **'Track daily creatine, whey, or vitamins in one tap.'**
+  String get noSupplementsYet;
+
+  /// Dialog title confirming supplement deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete supplement?'**
+  String get deleteSupplementTitle;
+
+  /// Dialog body confirming supplement deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this supplement and its daily check-off history?'**
+  String get deleteSupplementConfirm;
+
+  /// Section title for anthropometric tape measurements on ProgressScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Body Measurements'**
+  String get bodyMeasurements;
+
+  /// Button and modal title for logging waist, neck, and hip measurements
+  ///
+  /// In en, this message translates to:
+  /// **'Log measurement'**
+  String get logMeasurement;
+
+  /// Waist circumference input label in centimeters
+  ///
+  /// In en, this message translates to:
+  /// **'Waist (cm)'**
+  String get waistCm;
+
+  /// Neck circumference input label in centimeters
+  ///
+  /// In en, this message translates to:
+  /// **'Neck (cm)'**
+  String get neckCm;
+
+  /// Hip circumference input label in centimeters (used for women)
+  ///
+  /// In en, this message translates to:
+  /// **'Hip (cm)'**
+  String get hipCm;
+
+  /// Metric label for U.S. Navy estimated body fat percentage
+  ///
+  /// In en, this message translates to:
+  /// **'Est. Body Fat'**
+  String get estimatedBodyFat;
+
+  /// Metric label for estimated lean body mass in kg
+  ///
+  /// In en, this message translates to:
+  /// **'Lean Mass'**
+  String get leanBodyMass;
+
+  /// Empty state hint inside Body Measurements section
+  ///
+  /// In en, this message translates to:
+  /// **'Log waist and neck measurements to estimate body fat % (U.S. Navy formula).'**
+  String get noMeasurementsYet;
+
+  /// Snackbar confirmation after saving body measurement
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurement saved'**
+  String get measurementSavedMessage;
+
+  /// Dialog title confirming body measurement deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete measurement?'**
+  String get deleteMeasurementTitle;
+
+  /// Dialog body confirming body measurement deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this body measurement from your history?'**
+  String get deleteMeasurementConfirm;
+
+  /// Title of the weekly adaptive calorie recommendation card
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Adaptive Coach'**
+  String get adaptiveCoachingTitle;
+
+  /// Primary button to accept a suggested calorie delta
+  ///
+  /// In en, this message translates to:
+  /// **'Apply {delta} kcal'**
+  String acceptAdjustment(String delta);
+
+  /// Secondary button to dismiss the current weekly coaching suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismissAdjustment;
+
+  /// Snackbar confirmation after applying adaptive coaching adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Daily calorie target adjusted'**
+  String get coachingAppliedMessage;
+
+  /// Compact summary line showing adherence percentage and weekly weight trend
+  ///
+  /// In en, this message translates to:
+  /// **'14-day adherence: {pct}% · Trend: {trend} kg/wk'**
+  String coachingAdherenceSummary(int pct, String trend);
+
+  /// Adaptive coaching explanation when fat loss stalls
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight trend is slower than expected for fat loss. A modest reduction helps restore steady progress.'**
+  String get coachingReasonLoseTooSlow;
+
+  /// Adaptive coaching explanation when weight loss is too rapid
+  ///
+  /// In en, this message translates to:
+  /// **'You are losing weight faster than recommended. Adding calories protects lean muscle mass.'**
+  String get coachingReasonLoseTooFast;
+
+  /// Adaptive coaching explanation when gaining weight during recomposition
+  ///
+  /// In en, this message translates to:
+  /// **'Weight is trending up during recomposition. Trimming a few calories keeps fat gain in check.'**
+  String get coachingReasonRecompGaining;
+
+  /// Adaptive coaching explanation when losing too quickly during recomposition
+  ///
+  /// In en, this message translates to:
+  /// **'Weight is dropping faster than ideal for recomposition. Slightly higher calories support muscle retention.'**
+  String get coachingReasonRecompLosingTooFast;
+
+  /// Adaptive coaching explanation when bulking pace is too slow
+  ///
+  /// In en, this message translates to:
+  /// **'Weight gain is below target pace. A small calorie bump supports lean muscle growth.'**
+  String get coachingReasonGainTooSlow;
+
+  /// Adaptive coaching explanation when bulking pace is too fast
+  ///
+  /// In en, this message translates to:
+  /// **'Weight is increasing faster than planned. Dialing calories back slightly minimizes excess fat gain.'**
+  String get coachingReasonGainTooFast;
+
+  /// Adaptive coaching explanation when weight drifts up during maintenance
+  ///
+  /// In en, this message translates to:
+  /// **'Weight is drifting upward from maintenance. A light reduction helps stabilize your weight.'**
+  String get coachingReasonMaintainUp;
+
+  /// Adaptive coaching explanation when weight drifts down during maintenance
+  ///
+  /// In en, this message translates to:
+  /// **'Weight is drifting downward from maintenance. A small increase helps keep your weight steady.'**
+  String get coachingReasonMaintainDown;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/physiology_engine.dart';
 
 /// Meal sections displayed in fixed chronological order on the daily dashboard.
 enum MealType {
@@ -161,6 +162,7 @@ class DailyDashboardSummary {
     this.waterConsumedMl = 0,
     this.waterGoalMl = 2500,
     this.sodiumLimitMg = 2300.0,
+    this.isTrainingDay = false,
   });
 
   final String dateIso;
@@ -170,6 +172,7 @@ class DailyDashboardSummary {
   final int waterConsumedMl;
   final int waterGoalMl;
   final double sodiumLimitMg;
+  final bool isTrainingDay;
 
   double get remainingCalories => target.calories - consumed.calories;
 
@@ -246,13 +249,22 @@ DailyDashboardSummary buildDailyDashboardSummary({
     (int sum, WaterLog entry) => sum + entry.amountMl,
   );
 
-  final MacroTotals target = profile == null
+  final DateTime parsedDate =
+      DateTime.tryParse(dateIso) ?? normalizeLocalDate(DateTime.now());
+  final EffectiveDailyTargets? effective = profile == null
+      ? null
+      : PhysiologyEngine.calculateEffectiveTargetsForDate(
+          profile: profile,
+          date: parsedDate,
+        );
+
+  final MacroTotals target = effective == null
       ? MacroTotals.zero
       : MacroTotals(
-          calories: profile.dailyCalories,
-          proteinGrams: profile.proteinGrams,
-          carbsGrams: profile.carbsGrams,
-          fatsGrams: profile.fatsGrams,
+          calories: effective.calories,
+          proteinGrams: effective.proteinGrams,
+          carbsGrams: effective.carbsGrams,
+          fatsGrams: effective.fatsGrams,
         );
 
   return DailyDashboardSummary(
@@ -263,6 +275,7 @@ DailyDashboardSummary buildDailyDashboardSummary({
     waterConsumedMl: waterConsumedMl,
     waterGoalMl: profile?.dailyWaterGoalMl ?? 2500,
     sodiumLimitMg: profile?.dailySodiumLimitMg ?? 2300.0,
+    isTrainingDay: effective?.isTrainingDay ?? false,
   );
 }
 
@@ -335,7 +348,6 @@ List<DayAdherenceSummary> buildWeeklyAdherence({
   required List<DailyLogWithFood> logs,
 }) {
   final DateTime monday = startOfWeekMonday(weekStartMonday);
-  final double targetCalories = profile?.dailyCalories ?? 0.0;
 
   final Map<String, double> caloriesByDate = <String, double>{};
   for (final DailyLogWithFood entry in logs) {
@@ -347,11 +359,17 @@ List<DayAdherenceSummary> buildWeeklyAdherence({
     List<DayAdherenceSummary>.generate(7, (int index) {
       final DateTime day = DateTime(monday.year, monday.month, monday.day + index);
       final String iso = formatIsoDate(day);
+      final double dayTarget = profile == null
+          ? 0.0
+          : PhysiologyEngine.calculateEffectiveTargetsForDate(
+              profile: profile,
+              date: day,
+            ).calories;
       return DayAdherenceSummary(
         date: day,
         dateIso: iso,
         consumedCalories: caloriesByDate[iso] ?? 0.0,
-        targetCalories: targetCalories,
+        targetCalories: dayTarget,
       );
     }),
   );

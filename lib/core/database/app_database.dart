@@ -1,18 +1,23 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'package:macrolab/core/database/daos/body_measurement_dao.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
+import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/daos/user_profile_dao.dart';
 import 'package:macrolab/core/database/daos/water_log_dao.dart';
 import 'package:macrolab/core/database/daos/weight_log_dao.dart';
 import 'package:macrolab/core/database/database_seeder.dart';
+import 'package:macrolab/core/database/tables/body_measurements.dart';
 import 'package:macrolab/core/database/tables/daily_logs.dart';
 import 'package:macrolab/core/database/tables/food_units.dart';
 import 'package:macrolab/core/database/tables/foods.dart';
 import 'package:macrolab/core/database/tables/recipe_items.dart';
 import 'package:macrolab/core/database/tables/recipes.dart';
+import 'package:macrolab/core/database/tables/supplement_logs.dart';
+import 'package:macrolab/core/database/tables/supplements.dart';
 import 'package:macrolab/core/database/tables/user_profiles.dart';
 import 'package:macrolab/core/database/tables/water_logs.dart';
 import 'package:macrolab/core/database/tables/weight_logs.dart';
@@ -30,6 +35,9 @@ part 'app_database.g.dart';
     WaterLogs,
     Recipes,
     RecipeItems,
+    BodyMeasurements,
+    Supplements,
+    SupplementLogs,
   ],
   daos: <Type>[
     UserProfileDao,
@@ -38,6 +46,8 @@ part 'app_database.g.dart';
     WeightLogDao,
     WaterLogDao,
     RecipeDao,
+    BodyMeasurementDao,
+    SupplementDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -45,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -119,6 +129,28 @@ class AppDatabase extends _$AppDatabase {
             } finally {
               await customStatement('PRAGMA foreign_keys = ON');
             }
+          }
+          if (from < 5) {
+            await m.addColumn(userProfiles, userProfiles.trainingDaysMask);
+            await m.addColumn(
+              userProfiles,
+              userProfiles.trainingDayCalorieBonus,
+            );
+            await m.addColumn(
+              userProfiles,
+              userProfiles.trainingDayCarbBonusGrams,
+            );
+            await m.addColumn(
+              userProfiles,
+              userProfiles.lastCoachingCheckDate,
+            );
+            await m.addColumn(
+              userProfiles,
+              userProfiles.adaptiveCalorieAdjustment,
+            );
+            await m.createTable(bodyMeasurements);
+            await m.createTable(supplements);
+            await m.createTable(supplementLogs);
           }
         },
         beforeOpen: (OpeningDetails details) async {
