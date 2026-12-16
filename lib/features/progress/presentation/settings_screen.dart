@@ -1,0 +1,1064 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+
+import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/backup_service.dart';
+import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/theme/app_preferences_provider.dart';
+import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/nutrition_calculator.dart';
+import 'package:macrolab/features/onboarding/onboarding_controller.dart';
+import 'package:macrolab/l10n/app_localizations.dart';
+
+/// Settings screen providing profile/goal recalculation, manual macro editing,
+/// instant theme & language switching, and offline JSON backup/restore.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  Future<void> _openRecalculateSheet(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile profile,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final UserProfilesCompanion? updated =
+        await showModalBottomSheet<UserProfilesCompanion>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return _RecalculateProfileSheet(profile: profile);
+      },
+    );
+
+    if (updated == null) {
+      return;
+    }
+
+    await ref.read(userProfileDaoProvider).upsertProfile(updated);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.goalsUpdatedMessage)));
+    }
+  }
+
+  Future<void> _openEditGoalsSheet(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile profile,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final UserProfilesCompanion? updated =
+        await showModalBottomSheet<UserProfilesCompanion>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return _EditManualGoalsSheet(profile: profile);
+      },
+    );
+
+    if (updated == null) {
+      return;
+    }
+
+    await ref.read(userProfileDaoProvider).upsertProfile(updated);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.goalsUpdatedMessage)));
+    }
+  }
+
+  Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    try {
+      final File file = await ref.read(backupServiceProvider).exportToFile();
+      if (!context.mounted) {
+        return;
+      }
+
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: Text(l10n.backupExportedSuccess),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  l10n.backupSavedPathLabel,
+                  style: Theme.of(dialogContext).textTheme.labelMedium,
+                ),
+                const SizedBox(height: 6),
+                SelectableText(
+                  file.path,
+                  style: Theme.of(dialogContext).textTheme.bodySmall,
+                ),
+              ],
+            ),
+            actions: <Widget>[
+              TextButton.icon(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: file.path));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(content: Text(l10n.pathCopiedMessage)),
+                      );
+                  }
+                },
+                icon: const Icon(Icons.copy_rounded, size: 18),
+                label: Text(l10n.copyPath),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                ),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.close),
+              ),
+            ],
+          );
+        },
+      );
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+      }
+    }
+  }
+
+  Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final BackupService backupService = ref.read(backupServiceProvider);
+    final List<File> discoveredFiles = await backupService.listBackupFiles();
+
+    if (!context.mounted) {
+      return;
+    }
+
+    final String? selectedPath = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return _SelectBackupDialog(discoveredFiles: discoveredFiles);
+      },
+    );
+
+    if (selectedPath == null || selectedPath.trim().isEmpty || !context.mounted) {
+      return;
+    }
+
+    final File file = File(selectedPath.trim());
+    if (!await file.exists()) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.fileNotFound)));
+      }
+      return;
+    }
+
+    if (!context.mounted) {
+      return;
+    }
+
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.confirmRestoreTitle),
+          content: Text(l10n.confirmRestoreMessage),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.restore),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true) {
+      return;
+    }
+
+    try {
+      await backupService.importFromFile(file);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.backupImportedSuccess)));
+      }
+    } on BackupFormatException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final MacroColors macroColors = MacroColors.of(context);
+
+    final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+    final AppPreferences preferences = ref.watch(appPreferencesProvider);
+    final AppPreferencesNotifier prefsNotifier =
+        ref.read(appPreferencesProvider.notifier);
+
+    final String localeKey = preferences.locale?.languageCode ?? 'system';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.settings),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: <Widget>[
+          _SettingsSectionTitle(title: l10n.profileAndGoals),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: <Widget>[
+                if (profile != null) ...<Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        _GoalChip(
+                          label:
+                              '${profile.dailyCalories.round()} ${l10n.kcalUnit}',
+                          color: macroColors.calories,
+                        ),
+                        _GoalChip(
+                          label:
+                              '${l10n.macroProteinShort} ${profile.proteinGrams.round()}${l10n.gramsShort}',
+                          color: macroColors.protein,
+                        ),
+                        _GoalChip(
+                          label:
+                              '${l10n.macroCarbsShort} ${profile.carbsGrams.round()}${l10n.gramsShort}',
+                          color: macroColors.carbs,
+                        ),
+                        _GoalChip(
+                          label:
+                              '${l10n.macroFatsShort} ${profile.fatsGrams.round()}${l10n.gramsShort}',
+                          color: macroColors.fats,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 1, color: colorScheme.outlineVariant),
+                ],
+                ListTile(
+                  leading: const Icon(Icons.calculate_outlined),
+                  title: Text(l10n.recalculateTargets),
+                  subtitle: Text(l10n.recalculateTargetsDesc),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: profile == null
+                      ? null
+                      : () => _openRecalculateSheet(context, ref, profile),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.tune_rounded),
+                  title: Text(l10n.editGoals),
+                  subtitle: Text(l10n.editGoalsDesc),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: profile == null
+                      ? null
+                      : () => _openEditGoalsSheet(context, ref, profile),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _SettingsSectionTitle(title: l10n.appearanceAndLanguage),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    l10n.theme,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
+                    segments: <ButtonSegment<ThemeMode>>[
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.system,
+                        label: Text(l10n.systemDefault),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.light,
+                        label: Text(l10n.lightMode),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.dark,
+                        label: Text(l10n.darkMode),
+                      ),
+                    ],
+                    selected: <ThemeMode>{preferences.themeMode},
+                    onSelectionChanged: (Set<ThemeMode> selection) {
+                      prefsNotifier.setThemeMode(selection.first);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.language,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: <ButtonSegment<String>>[
+                      ButtonSegment<String>(
+                        value: 'system',
+                        label: Text(l10n.systemDefault),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'es',
+                        label: Text(l10n.spanish),
+                      ),
+                      ButtonSegment<String>(
+                        value: 'en',
+                        label: Text(l10n.english),
+                      ),
+                    ],
+                    selected: <String>{localeKey},
+                    onSelectionChanged: (Set<String> selection) {
+                      final String selected = selection.first;
+                      prefsNotifier.setLocale(
+                        selected == 'system' ? null : Locale(selected),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          _SettingsSectionTitle(title: l10n.backupAndRestore),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    l10n.backupSubtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () => _exportBackup(context, ref),
+                    icon: const Icon(Icons.upload_file_rounded),
+                    label: Text(l10n.exportBackupJson),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                    ),
+                    onPressed: () => _importBackup(context, ref),
+                    icon: const Icon(Icons.download_rounded),
+                    label: Text(l10n.importBackupJson),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsSectionTitle extends StatelessWidget {
+  const _SettingsSectionTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.w700,
+          ),
+    );
+  }
+}
+
+class _GoalChip extends StatelessWidget {
+  const _GoalChip({
+    required this.label,
+    required this.color,
+  });
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+      ),
+    );
+  }
+}
+
+class _RecalculateProfileSheet extends StatefulWidget {
+  const _RecalculateProfileSheet({required this.profile});
+
+  final UserProfile profile;
+
+  @override
+  State<_RecalculateProfileSheet> createState() =>
+      _RecalculateProfileSheetState();
+}
+
+class _RecalculateProfileSheetState extends State<_RecalculateProfileSheet> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  late Sex _sex;
+  late ActivityLevel _activityLevel;
+  late FitnessGoal _goal;
+  late final TextEditingController _ageController;
+  late final TextEditingController _heightController;
+  late final TextEditingController _weightController;
+  late final TextEditingController _targetWeightController;
+
+  @override
+  void initState() {
+    super.initState();
+    _sex = Sex.fromStorage(widget.profile.sex);
+    _activityLevel = ActivityLevel.fromStorage(widget.profile.activityLevel);
+    _goal = FitnessGoal.fromStorage(widget.profile.goal);
+    _ageController = TextEditingController(text: '${widget.profile.age}');
+    _heightController = TextEditingController(
+      text: widget.profile.heightCm.toStringAsFixed(0),
+    );
+    _weightController = TextEditingController(
+      text: widget.profile.currentWeightKg.toStringAsFixed(1),
+    );
+    _targetWeightController = TextEditingController(
+      text: widget.profile.targetWeightKg.toStringAsFixed(1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ageController.dispose();
+    _heightController.dispose();
+    _weightController.dispose();
+    _targetWeightController.dispose();
+    super.dispose();
+  }
+
+  double? _parseDecimal(String raw) =>
+      double.tryParse(raw.trim().replaceAll(',', '.'));
+
+  MacroTargets? _computeLiveTargets() {
+    final int? age = int.tryParse(_ageController.text.trim());
+    final double? height = _parseDecimal(_heightController.text);
+    final double? weight = _parseDecimal(_weightController.text);
+
+    if (!OnboardingState.isValidAge(age) ||
+        !OnboardingState.isValidHeight(height) ||
+        !OnboardingState.isValidWeight(weight)) {
+      return null;
+    }
+
+    return NutritionCalculator.calculateTargets(
+      sex: _sex,
+      age: age!,
+      heightCm: height!,
+      weightKg: weight!,
+      activityLevel: _activityLevel,
+      goal: _goal,
+    );
+  }
+
+  String _activityLabel(ActivityLevel level, AppLocalizations l10n) {
+    return switch (level) {
+      ActivityLevel.sedentary => l10n.sedentary,
+      ActivityLevel.light => l10n.lightActivity,
+      ActivityLevel.moderate => l10n.moderateActivity,
+      ActivityLevel.active => l10n.active,
+      ActivityLevel.veryActive => l10n.veryActive,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final MacroColors macroColors = MacroColors.of(context);
+    final MacroTargets? preview = _computeLiveTargets();
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                l10n.recalculateTargets,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 16),
+              SegmentedButton<Sex>(
+                showSelectedIcon: false,
+                segments: <ButtonSegment<Sex>>[
+                  ButtonSegment<Sex>(value: Sex.male, label: Text(l10n.male)),
+                  ButtonSegment<Sex>(
+                    value: Sex.female,
+                    label: Text(l10n.female),
+                  ),
+                ],
+                selected: <Sex>{_sex},
+                onSelectionChanged: (Set<Sex> selection) {
+                  setState(() => _sex = selection.first);
+                },
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      controller: _ageController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: l10n.age),
+                      onChanged: (_) => setState(() {}),
+                      validator: (String? v) {
+                        final int? parsed = int.tryParse((v ?? '').trim());
+                        if (parsed == null) {
+                          return l10n.validationInvalidNumber;
+                        }
+                        if (!OnboardingState.isValidAge(parsed)) {
+                          return l10n.validationAgeRange;
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _heightController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(labelText: l10n.heightCm),
+                      onChanged: (_) => setState(() {}),
+                      validator: (String? v) {
+                        final double? parsed = _parseDecimal(v ?? '');
+                        if (parsed == null) {
+                          return l10n.validationInvalidNumber;
+                        }
+                        if (!OnboardingState.isValidHeight(parsed)) {
+                          return l10n.validationHeightRange;
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      controller: _weightController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: l10n.currentWeightKg,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (String? v) {
+                        final double? parsed = _parseDecimal(v ?? '');
+                        if (parsed == null) {
+                          return l10n.validationInvalidNumber;
+                        }
+                        if (!OnboardingState.isValidWeight(parsed)) {
+                          return l10n.validationWeightRange;
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _targetWeightController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: l10n.targetWeightKg,
+                      ),
+                      validator: (String? v) {
+                        final double? parsed = _parseDecimal(v ?? '');
+                        if (parsed == null) {
+                          return l10n.validationInvalidNumber;
+                        }
+                        if (!OnboardingState.isValidWeight(parsed)) {
+                          return l10n.validationWeightRange;
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<ActivityLevel>(
+                initialValue: _activityLevel,
+                decoration: InputDecoration(labelText: l10n.activityLevel),
+                items: ActivityLevel.values.map((ActivityLevel level) {
+                  return DropdownMenuItem<ActivityLevel>(
+                    value: level,
+                    child: Text(_activityLabel(level, l10n)),
+                  );
+                }).toList(),
+                onChanged: (ActivityLevel? value) {
+                  if (value != null) {
+                    setState(() => _activityLevel = value);
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              SegmentedButton<FitnessGoal>(
+                showSelectedIcon: false,
+                segments: <ButtonSegment<FitnessGoal>>[
+                  ButtonSegment<FitnessGoal>(
+                    value: FitnessGoal.lose,
+                    label: Text(l10n.loseWeight),
+                  ),
+                  ButtonSegment<FitnessGoal>(
+                    value: FitnessGoal.maintain,
+                    label: Text(l10n.maintainWeight),
+                  ),
+                  ButtonSegment<FitnessGoal>(
+                    value: FitnessGoal.gain,
+                    label: Text(l10n.gainMuscle),
+                  ),
+                ],
+                selected: <FitnessGoal>{_goal},
+                onSelectionChanged: (Set<FitnessGoal> selection) {
+                  setState(() => _goal = selection.first);
+                },
+              ),
+              if (preview != null) ...<Widget>[
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    _GoalChip(
+                      label: '${preview.calories.round()} ${l10n.kcalUnit}',
+                      color: macroColors.calories,
+                    ),
+                    _GoalChip(
+                      label:
+                          '${l10n.macroProteinShort} ${preview.proteinGrams.round()}${l10n.gramsShort}',
+                      color: macroColors.protein,
+                    ),
+                    _GoalChip(
+                      label:
+                          '${l10n.macroCarbsShort} ${preview.carbsGrams.round()}${l10n.gramsShort}',
+                      color: macroColors.carbs,
+                    ),
+                    _GoalChip(
+                      label:
+                          '${l10n.macroFatsShort} ${preview.fatsGrams.round()}${l10n.gramsShort}',
+                      color: macroColors.fats,
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () {
+                  if (!(_formKey.currentState?.validate() ?? false)) {
+                    return;
+                  }
+                  final MacroTargets? computed = _computeLiveTargets();
+                  if (computed == null) {
+                    return;
+                  }
+                  Navigator.of(context).pop(
+                    UserProfilesCompanion(
+                      id: Value<int>(widget.profile.id),
+                      age: Value<int>(int.parse(_ageController.text.trim())),
+                      sex: Value<String>(_sex.storageValue),
+                      heightCm:
+                          Value<double>(_parseDecimal(_heightController.text)!),
+                      currentWeightKg:
+                          Value<double>(_parseDecimal(_weightController.text)!),
+                      targetWeightKg: Value<double>(
+                        _parseDecimal(_targetWeightController.text)!,
+                      ),
+                      activityLevel: Value<String>(_activityLevel.storageValue),
+                      goal: Value<String>(_goal.storageValue),
+                      dailyCalories: Value<double>(computed.calories),
+                      proteinGrams: Value<double>(computed.proteinGrams),
+                      carbsGrams: Value<double>(computed.carbsGrams),
+                      fatsGrams: Value<double>(computed.fatsGrams),
+                    ),
+                  );
+                },
+                child: Text(l10n.save),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EditManualGoalsSheet extends StatefulWidget {
+  const _EditManualGoalsSheet({required this.profile});
+
+  final UserProfile profile;
+
+  @override
+  State<_EditManualGoalsSheet> createState() => _EditManualGoalsSheetState();
+}
+
+class _EditManualGoalsSheetState extends State<_EditManualGoalsSheet> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  late final TextEditingController _caloriesController;
+  late final TextEditingController _proteinController;
+  late final TextEditingController _carbsController;
+  late final TextEditingController _fatsController;
+
+  @override
+  void initState() {
+    super.initState();
+    _caloriesController = TextEditingController(
+      text: widget.profile.dailyCalories.round().toString(),
+    );
+    _proteinController = TextEditingController(
+      text: widget.profile.proteinGrams.round().toString(),
+    );
+    _carbsController = TextEditingController(
+      text: widget.profile.carbsGrams.round().toString(),
+    );
+    _fatsController = TextEditingController(
+      text: widget.profile.fatsGrams.round().toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _caloriesController.dispose();
+    _proteinController.dispose();
+    _carbsController.dispose();
+    _fatsController.dispose();
+    super.dispose();
+  }
+
+  double? _parseDecimal(String raw) =>
+      double.tryParse(raw.trim().replaceAll(',', '.'));
+
+  String? _validatePositive(String? raw, AppLocalizations l10n) {
+    if (raw == null || raw.trim().isEmpty) {
+      return l10n.validationRequired;
+    }
+    final double? parsed = _parseDecimal(raw);
+    if (parsed == null) {
+      return l10n.validationInvalidNumber;
+    }
+    if (parsed <= 0) {
+      return l10n.validationPositiveNumber;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              l10n.editGoals,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _caloriesController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: '${l10n.calories} (${l10n.kcalUnit})',
+              ),
+              validator: (String? v) => _validatePositive(v, l10n),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextFormField(
+                    controller: _proteinController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: '${l10n.protein} (${l10n.gramsShort})',
+                    ),
+                    validator: (String? v) => _validatePositive(v, l10n),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextFormField(
+                    controller: _carbsController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: '${l10n.carbs} (${l10n.gramsShort})',
+                    ),
+                    validator: (String? v) => _validatePositive(v, l10n),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextFormField(
+                    controller: _fatsController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: '${l10n.fats} (${l10n.gramsShort})',
+                    ),
+                    validator: (String? v) => _validatePositive(v, l10n),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () {
+                if (!(_formKey.currentState?.validate() ?? false)) {
+                  return;
+                }
+                Navigator.of(context).pop(
+                  UserProfilesCompanion(
+                    id: Value<int>(widget.profile.id),
+                    dailyCalories: Value<double>(
+                      _parseDecimal(_caloriesController.text)!,
+                    ),
+                    proteinGrams: Value<double>(
+                      _parseDecimal(_proteinController.text)!,
+                    ),
+                    carbsGrams: Value<double>(
+                      _parseDecimal(_carbsController.text)!,
+                    ),
+                    fatsGrams: Value<double>(
+                      _parseDecimal(_fatsController.text)!,
+                    ),
+                  ),
+                );
+              },
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectBackupDialog extends StatefulWidget {
+  const _SelectBackupDialog({required this.discoveredFiles});
+
+  final List<File> discoveredFiles;
+
+  @override
+  State<_SelectBackupDialog> createState() => _SelectBackupDialogState();
+}
+
+class _SelectBackupDialogState extends State<_SelectBackupDialog> {
+  late final TextEditingController _pathController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pathController = TextEditingController(
+      text: widget.discoveredFiles.isNotEmpty
+          ? widget.discoveredFiles.first.path
+          : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _pathController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+
+    return AlertDialog(
+      title: Text(l10n.selectBackupFile),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (widget.discoveredFiles.isEmpty)
+                Text(
+                  l10n.noBackupsFound,
+                  style: Theme.of(context).textTheme.bodySmall,
+                )
+              else
+                Column(
+                  children: widget.discoveredFiles.take(5).map((File file) {
+                    return ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.description_outlined),
+                      title: Text(
+                        p.basename(file.path),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onTap: () {
+                        setState(() => _pathController.text = file.path);
+                      },
+                    );
+                  }).toList(),
+                ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _pathController,
+                decoration: InputDecoration(
+                  labelText: l10n.backupFilePath,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: Size.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          ),
+          onPressed: () => Navigator.of(context).pop(_pathController.text),
+          child: Text(l10n.restore),
+        ),
+      ],
+    );
+  }
+}

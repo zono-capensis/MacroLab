@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
+import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/main.dart';
 
 UserProfile _sampleProfile() {
@@ -29,6 +31,30 @@ UserProfile _sampleProfile() {
   );
 }
 
+List<Override> _authenticatedOverrides(UserProfile profile) {
+  return <Override>[
+    preferencesStoreProvider.overrideWithValue(InMemoryPreferencesStore()),
+    userProfileProvider.overrideWith(
+      (Ref ref) => Stream<UserProfile?>.value(profile),
+    ),
+    dailyDashboardProvider.overrideWith(
+      (Ref ref) => Stream<DailyDashboardSummary>.value(
+        buildDailyDashboardSummary(
+          dateIso: '2026-12-15',
+          profile: profile,
+          logs: const <DailyLogWithFood>[],
+        ),
+      ),
+    ),
+    recentFoodsProvider.overrideWith(
+      (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
+    ),
+    weightHistoryProvider.overrideWith(
+      (Ref ref) => Stream<List<WeightLog>>.value(const <WeightLog>[]),
+    ),
+  ];
+}
+
 void main() {
   testWidgets(
     'Shows localized onboarding with live target updates when profile is null (EN)',
@@ -36,6 +62,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: <Override>[
+            preferencesStoreProvider.overrideWithValue(
+              InMemoryPreferencesStore(),
+            ),
             userProfileProvider.overrideWith(
               (Ref ref) => Stream<UserProfile?>.value(null),
             ),
@@ -51,7 +80,6 @@ void main() {
       expect(find.text('Save & Continue'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
 
-      // Switching goal updates the live calculated calorie preview.
       await tester.ensureVisible(find.text('Lose weight'));
       await tester.tap(find.text('Lose weight'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -66,6 +94,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: <Override>[
+            preferencesStoreProvider.overrideWithValue(
+              InMemoryPreferencesStore(),
+            ),
             userProfileProvider.overrideWith(
               (Ref ref) => Stream<UserProfile?>.value(null),
             ),
@@ -83,27 +114,11 @@ void main() {
   );
 
   testWidgets(
-    'Redirects to dashboard and switches navigation shell tabs when profile exists (EN)',
+    'Redirects to dashboard and switches all four navigation shell tabs (EN)',
     (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: <Override>[
-            userProfileProvider.overrideWith(
-              (Ref ref) => Stream<UserProfile?>.value(_sampleProfile()),
-            ),
-            dailyDashboardProvider.overrideWith(
-              (Ref ref) => Stream<DailyDashboardSummary>.value(
-                buildDailyDashboardSummary(
-                  dateIso: '2026-12-15',
-                  profile: _sampleProfile(),
-                  logs: const <DailyLogWithFood>[],
-                ),
-              ),
-            ),
-            recentFoodsProvider.overrideWith(
-              (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
-            ),
-          ],
+          overrides: _authenticatedOverrides(_sampleProfile()),
           child: const MacroLabApp(locale: Locale('en')),
         ),
       );
@@ -115,17 +130,39 @@ void main() {
       expect(find.text('Dashboard'), findsAtLeastNWidgets(1));
       expect(find.text('Diary'), findsOneWidget);
       expect(find.text('Progress'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
 
       await tester.tap(find.text('Diary'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Food Search'), findsOneWidget);
 
-      await tester.tap(find.text('Progress'));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(
-        find.text('Your weight history and progress charts will appear here.'),
-        findsOneWidget,
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Progress'),
+        ),
       );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Weight history'), findsOneWidget);
+      expect(find.text('Log weight'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Settings'),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Profile & Goals'), findsOneWidget);
+      expect(find.text('Appearance & Language'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Backup & Restore'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Backup & Restore'), findsOneWidget);
     },
   );
 
@@ -134,23 +171,7 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: <Override>[
-            userProfileProvider.overrideWith(
-              (Ref ref) => Stream<UserProfile?>.value(_sampleProfile()),
-            ),
-            dailyDashboardProvider.overrideWith(
-              (Ref ref) => Stream<DailyDashboardSummary>.value(
-                buildDailyDashboardSummary(
-                  dateIso: '2026-12-15',
-                  profile: _sampleProfile(),
-                  logs: const <DailyLogWithFood>[],
-                ),
-              ),
-            ),
-            recentFoodsProvider.overrideWith(
-              (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
-            ),
-          ],
+          overrides: _authenticatedOverrides(_sampleProfile()),
           child: const MacroLabApp(locale: Locale('es')),
         ),
       );
@@ -161,6 +182,7 @@ void main() {
       expect(find.text('Resumen'), findsAtLeastNWidgets(1));
       expect(find.text('Diario'), findsOneWidget);
       expect(find.text('Progreso'), findsOneWidget);
+      expect(find.text('Ajustes'), findsOneWidget);
     },
   );
 

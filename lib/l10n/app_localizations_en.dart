@@ -371,4 +371,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryOther => 'Other';
+
+  @override
+  String get logWeight => 'Log weight';
+
+  @override
+  String get weightHistory => 'Weight history';
+
+  @override
+  String get startingWeight => 'Starting';
+
+  @override
+  String get currentWeight => 'Current';
+
+  @override
+  String get targetWeight => 'Target';
+
+  @override
+  String get weightChange => 'Change';
+
+  @override
+  String get recalculateTargets => 'Recalculate targets';
+
+  @override
+  String get editGoals => 'Edit daily goals';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get systemDefault => 'System';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get spanish => 'Español';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get lightMode => 'Light';
+
+  @override
+  String get darkMode => 'Dark';
+
+  @override
+  String get backupAndRestore => 'Backup & Restore';
+
+  @override
+  String get exportBackupJson => 'Export JSON backup';
+
+  @override
+  String get importBackupJson => 'Import JSON backup';
+
+  @override
+  String get backupExportedSuccess => 'Backup exported successfully';
+
+  @override
+  String get backupImportedSuccess => 'Backup restored successfully';
+
+  @override
+  String get invalidBackupFile => 'Invalid backup file format';
+
+  @override
+  String get confirmRestoreTitle => 'Restore backup?';
+
+  @override
+  String get confirmRestoreMessage =>
+      'This will replace your current profile, custom foods, diary logs, and weight history with the selected backup.';
+
+  @override
+  String get kgUnit => 'kg';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get noWeightLogsYet => 'Log your weight to see your progress trend.';
+
+  @override
+  String get weightTrend => 'Weight trend';
+
+  @override
+  String get deleteWeightTitle => 'Delete weight entry?';
+
+  @override
+  String get deleteWeightConfirm =>
+      'Remove this weight entry from your history?';
+
+  @override
+  String get profileAndGoals => 'Profile & Goals';
+
+  @override
+  String get appearanceAndLanguage => 'Appearance & Language';
+
+  @override
+  String get goalsUpdatedMessage => 'Daily goals updated';
+
+  @override
+  String get weightLoggedMessage => 'Weight logged';
+
+  @override
+  String get backupSavedPathLabel => 'Saved to:';
+
+  @override
+  String get copyPath => 'Copy path';
+
+  @override
+  String get pathCopiedMessage => 'Path copied to clipboard';
+
+  @override
+  String get selectBackupFile => 'Select backup file';
+
+  @override
+  String get backupFilePath => 'Backup file path';
+
+  @override
+  String get noBackupsFound =>
+      'No backup files found in the default folder. Enter a file path below.';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get fileNotFound => 'File not found';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get weightProgressLabel => 'Goal progress';
+
+  @override
+  String get recalculateTargetsDesc =>
+      'Update biometrics, activity, or goal with Mifflin-St Jeor';
+
+  @override
+  String get editGoalsDesc => 'Manually adjust daily calories and macro grams';
+
+  @override
+  String get backupSubtitle =>
+      'Export or restore your offline data as a portable JSON file';
 }

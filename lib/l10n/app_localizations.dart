@@ -808,6 +808,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get categoryOther;
+
+  /// Button and modal title to log a new body weight entry
+  ///
+  /// In en, this message translates to:
+  /// **'Log weight'**
+  String get logWeight;
+
+  /// Section title for logged weight entries
+  ///
+  /// In en, this message translates to:
+  /// **'Weight history'**
+  String get weightHistory;
+
+  /// Label for initial logged weight
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get startingWeight;
+
+  /// Label for current weight
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get currentWeight;
+
+  /// Label for target weight
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get targetWeight;
+
+  /// Label for cumulative weight change
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get weightChange;
+
+  /// Action to recalculate calorie and macro targets from biometrics
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate targets'**
+  String get recalculateTargets;
+
+  /// Action to manually edit daily calorie and macro targets
+  ///
+  /// In en, this message translates to:
+  /// **'Edit daily goals'**
+  String get editGoals;
+
+  /// Settings label for app language
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// Option to follow device system default
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get systemDefault;
+
+  /// English language option
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// Spanish language option
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get spanish;
+
+  /// Settings label for app color theme
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// Light theme mode option
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lightMode;
+
+  /// Dark theme mode option
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get darkMode;
+
+  /// Settings section title for offline JSON backup and restore
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Restore'**
+  String get backupAndRestore;
+
+  /// Button label to export local database to JSON
+  ///
+  /// In en, this message translates to:
+  /// **'Export JSON backup'**
+  String get exportBackupJson;
+
+  /// Button label to import local database from JSON
+  ///
+  /// In en, this message translates to:
+  /// **'Import JSON backup'**
+  String get importBackupJson;
+
+  /// Success message after exporting a JSON backup file
+  ///
+  /// In en, this message translates to:
+  /// **'Backup exported successfully'**
+  String get backupExportedSuccess;
+
+  /// Success message after restoring a JSON backup
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored successfully'**
+  String get backupImportedSuccess;
+
+  /// Error message when selected JSON backup is invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid backup file format'**
+  String get invalidBackupFile;
+
+  /// Dialog title confirming database overwrite during restore
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get confirmRestoreTitle;
+
+  /// Dialog warning message before restoring backup data
+  ///
+  /// In en, this message translates to:
+  /// **'This will replace your current profile, custom foods, diary logs, and weight history with the selected backup.'**
+  String get confirmRestoreMessage;
+
+  /// Kilograms unit abbreviation
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get kgUnit;
+
+  /// Optional note input label for weight log
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get noteOptional;
+
+  /// Empty state copy when no weight entries exist
+  ///
+  /// In en, this message translates to:
+  /// **'Log your weight to see your progress trend.'**
+  String get noWeightLogsYet;
+
+  /// Title for the weight trend line chart card
+  ///
+  /// In en, this message translates to:
+  /// **'Weight trend'**
+  String get weightTrend;
+
+  /// Confirmation dialog title for deleting a weight log
+  ///
+  /// In en, this message translates to:
+  /// **'Delete weight entry?'**
+  String get deleteWeightTitle;
+
+  /// Confirmation dialog message for deleting a weight log
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this weight entry from your history?'**
+  String get deleteWeightConfirm;
+
+  /// Settings section title for user profile and nutrition targets
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & Goals'**
+  String get profileAndGoals;
+
+  /// Settings section title for theme and locale preferences
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Language'**
+  String get appearanceAndLanguage;
+
+  /// Confirmation snackbar message after updating targets
+  ///
+  /// In en, this message translates to:
+  /// **'Daily goals updated'**
+  String get goalsUpdatedMessage;
+
+  /// Confirmation snackbar message after logging body weight
+  ///
+  /// In en, this message translates to:
+  /// **'Weight logged'**
+  String get weightLoggedMessage;
+
+  /// Label preceding exported backup file path
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to:'**
+  String get backupSavedPathLabel;
+
+  /// Action button to copy exported file path to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy path'**
+  String get copyPath;
+
+  /// Snackbar confirmation after copying file path
+  ///
+  /// In en, this message translates to:
+  /// **'Path copied to clipboard'**
+  String get pathCopiedMessage;
+
+  /// Dialog title for choosing a JSON backup file to import
+  ///
+  /// In en, this message translates to:
+  /// **'Select backup file'**
+  String get selectBackupFile;
+
+  /// Text field label for entering a custom JSON backup path
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file path'**
+  String get backupFilePath;
+
+  /// Helper message when default backup folder has no exported files
+  ///
+  /// In en, this message translates to:
+  /// **'No backup files found in the default folder. Enter a file path below.'**
+  String get noBackupsFound;
+
+  /// Confirm button label to execute backup restore
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// Error message when the entered backup file path does not exist
+  ///
+  /// In en, this message translates to:
+  /// **'File not found'**
+  String get fileNotFound;
+
+  /// Close dialog button label
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// Label for progress bar toward target weight
+  ///
+  /// In en, this message translates to:
+  /// **'Goal progress'**
+  String get weightProgressLabel;
+
+  /// Subtitle for recalculate targets tile in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Update biometrics, activity, or goal with Mifflin-St Jeor'**
+  String get recalculateTargetsDesc;
+
+  /// Subtitle for manual goals editor tile in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Manually adjust daily calories and macro grams'**
+  String get editGoalsDesc;
+
+  /// Subtitle describing offline JSON backup in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Export or restore your offline data as a portable JSON file'**
+  String get backupSubtitle;
 }
 
 class _AppLocalizationsDelegate

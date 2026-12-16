@@ -8,7 +8,8 @@ import 'package:macrolab/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:macrolab/features/food_log/presentation/create_food_screen.dart';
 import 'package:macrolab/features/food_log/presentation/food_search_screen.dart';
 import 'package:macrolab/features/onboarding/presentation/onboarding_screen.dart';
-import 'package:macrolab/features/progress/progress_screen.dart';
+import 'package:macrolab/features/progress/presentation/progress_screen.dart';
+import 'package:macrolab/features/progress/presentation/settings_screen.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Route path constants for MacroLab navigation.
@@ -18,6 +19,7 @@ abstract final class AppRoutes {
   static const String foodSearch = '/food-search';
   static const String createFood = '/create-food';
   static const String progress = '/progress';
+  static const String settings = '/settings';
 }
 
 /// Reactively streams the active [UserProfile] from local Drift storage.
@@ -121,6 +123,16 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (BuildContext context, GoRouterState state) {
+                  return const SettingsScreen();
+                },
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -170,6 +182,11 @@ class _MainNavigationShell extends StatelessWidget {
             icon: const Icon(Icons.show_chart_outlined),
             selectedIcon: const Icon(Icons.show_chart),
             label: l10n.progress,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: l10n.settings,
           ),
         ],
       ),

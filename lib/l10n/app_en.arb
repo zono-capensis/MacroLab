@@ -475,5 +475,189 @@
   "categoryOther": "Other",
   "@categoryOther": {
     "description": "Other food category label"
+  },
+  "logWeight": "Log weight",
+  "@logWeight": {
+    "description": "Button and modal title to log a new body weight entry"
+  },
+  "weightHistory": "Weight history",
+  "@weightHistory": {
+    "description": "Section title for logged weight entries"
+  },
+  "startingWeight": "Starting",
+  "@startingWeight": {
+    "description": "Label for initial logged weight"
+  },
+  "currentWeight": "Current",
+  "@currentWeight": {
+    "description": "Label for current weight"
+  },
+  "targetWeight": "Target",
+  "@targetWeight": {
+    "description": "Label for target weight"
+  },
+  "weightChange": "Change",
+  "@weightChange": {
+    "description": "Label for cumulative weight change"
+  },
+  "recalculateTargets": "Recalculate targets",
+  "@recalculateTargets": {
+    "description": "Action to recalculate calorie and macro targets from biometrics"
+  },
+  "editGoals": "Edit daily goals",
+  "@editGoals": {
+    "description": "Action to manually edit daily calorie and macro targets"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Settings label for app language"
+  },
+  "systemDefault": "System",
+  "@systemDefault": {
+    "description": "Option to follow device system default"
+  },
+  "english": "English",
+  "@english": {
+    "description": "English language option"
+  },
+  "spanish": "Español",
+  "@spanish": {
+    "description": "Spanish language option"
+  },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Settings label for app color theme"
+  },
+  "lightMode": "Light",
+  "@lightMode": {
+    "description": "Light theme mode option"
+  },
+  "darkMode": "Dark",
+  "@darkMode": {
+    "description": "Dark theme mode option"
+  },
+  "backupAndRestore": "Backup & Restore",
+  "@backupAndRestore": {
+    "description": "Settings section title for offline JSON backup and restore"
+  },
+  "exportBackupJson": "Export JSON backup",
+  "@exportBackupJson": {
+    "description": "Button label to export local database to JSON"
+  },
+  "importBackupJson": "Import JSON backup",
+  "@importBackupJson": {
+    "description": "Button label to import local database from JSON"
+  },
+  "backupExportedSuccess": "Backup exported successfully",
+  "@backupExportedSuccess": {
+    "description": "Success message after exporting a JSON backup file"
+  },
+  "backupImportedSuccess": "Backup restored successfully",
+  "@backupImportedSuccess": {
+    "description": "Success message after restoring a JSON backup"
+  },
+  "invalidBackupFile": "Invalid backup file format",
+  "@invalidBackupFile": {
+    "description": "Error message when selected JSON backup is invalid"
+  },
+  "confirmRestoreTitle": "Restore backup?",
+  "@confirmRestoreTitle": {
+    "description": "Dialog title confirming database overwrite during restore"
+  },
+  "confirmRestoreMessage": "This will replace your current profile, custom foods, diary logs, and weight history with the selected backup.",
+  "@confirmRestoreMessage": {
+    "description": "Dialog warning message before restoring backup data"
+  },
+  "kgUnit": "kg",
+  "@kgUnit": {
+    "description": "Kilograms unit abbreviation"
+  },
+  "noteOptional": "Note (optional)",
+  "@noteOptional": {
+    "description": "Optional note input label for weight log"
+  },
+  "noWeightLogsYet": "Log your weight to see your progress trend.",
+  "@noWeightLogsYet": {
+    "description": "Empty state copy when no weight entries exist"
+  },
+  "weightTrend": "Weight trend",
+  "@weightTrend": {
+    "description": "Title for the weight trend line chart card"
+  },
+  "deleteWeightTitle": "Delete weight entry?",
+  "@deleteWeightTitle": {
+    "description": "Confirmation dialog title for deleting a weight log"
+  },
+  "deleteWeightConfirm": "Remove this weight entry from your history?",
+  "@deleteWeightConfirm": {
+    "description": "Confirmation dialog message for deleting a weight log"
+  },
+  "profileAndGoals": "Profile & Goals",
+  "@profileAndGoals": {
+    "description": "Settings section title for user profile and nutrition targets"
+  },
+  "appearanceAndLanguage": "Appearance & Language",
+  "@appearanceAndLanguage": {
+    "description": "Settings section title for theme and locale preferences"
+  },
+  "goalsUpdatedMessage": "Daily goals updated",
+  "@goalsUpdatedMessage": {
+    "description": "Confirmation snackbar message after updating targets"
+  },
+  "weightLoggedMessage": "Weight logged",
+  "@weightLoggedMessage": {
+    "description": "Confirmation snackbar message after logging body weight"
+  },
+  "backupSavedPathLabel": "Saved to:",
+  "@backupSavedPathLabel": {
+    "description": "Label preceding exported backup file path"
+  },
+  "copyPath": "Copy path",
+  "@copyPath": {
+    "description": "Action button to copy exported file path to clipboard"
+  },
+  "pathCopiedMessage": "Path copied to clipboard",
+  "@pathCopiedMessage": {
+    "description": "Snackbar confirmation after copying file path"
+  },
+  "selectBackupFile": "Select backup file",
+  "@selectBackupFile": {
+    "description": "Dialog title for choosing a JSON backup file to import"
+  },
+  "backupFilePath": "Backup file path",
+  "@backupFilePath": {
+    "description": "Text field label for entering a custom JSON backup path"
+  },
+  "noBackupsFound": "No backup files found in the default folder. Enter a file path below.",
+  "@noBackupsFound": {
+    "description": "Helper message when default backup folder has no exported files"
+  },
+  "restore": "Restore",
+  "@restore": {
+    "description": "Confirm button label to execute backup restore"
+  },
+  "fileNotFound": "File not found",
+  "@fileNotFound": {
+    "description": "Error message when the entered backup file path does not exist"
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Close dialog button label"
+  },
+  "weightProgressLabel": "Goal progress",
+  "@weightProgressLabel": {
+    "description": "Label for progress bar toward target weight"
+  },
+  "recalculateTargetsDesc": "Update biometrics, activity, or goal with Mifflin-St Jeor",
+  "@recalculateTargetsDesc": {
+    "description": "Subtitle for recalculate targets tile in settings"
+  },
+  "editGoalsDesc": "Manually adjust daily calories and macro grams",
+  "@editGoalsDesc": {
+    "description": "Subtitle for manual goals editor tile in settings"
+  },
+  "backupSubtitle": "Export or restore your offline data as a portable JSON file",
+  "@backupSubtitle": {
+    "description": "Subtitle describing offline JSON backup in settings"
   }
 }

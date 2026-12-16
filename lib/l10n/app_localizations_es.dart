@@ -372,4 +372,149 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get categoryOther => 'Otros';
+
+  @override
+  String get logWeight => 'Registrar peso';
+
+  @override
+  String get weightHistory => 'Historial de peso';
+
+  @override
+  String get startingWeight => 'Inicial';
+
+  @override
+  String get currentWeight => 'Actual';
+
+  @override
+  String get targetWeight => 'Objetivo';
+
+  @override
+  String get weightChange => 'Cambio';
+
+  @override
+  String get recalculateTargets => 'Recalcular objetivos';
+
+  @override
+  String get editGoals => 'Editar metas diarias';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get systemDefault => 'Sistema';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get spanish => 'Español';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get lightMode => 'Claro';
+
+  @override
+  String get darkMode => 'Oscuro';
+
+  @override
+  String get backupAndRestore => 'Respaldo y restauración';
+
+  @override
+  String get exportBackupJson => 'Exportar respaldo JSON';
+
+  @override
+  String get importBackupJson => 'Importar respaldo JSON';
+
+  @override
+  String get backupExportedSuccess => 'Respaldo exportado correctamente';
+
+  @override
+  String get backupImportedSuccess => 'Respaldo restaurado correctamente';
+
+  @override
+  String get invalidBackupFile => 'Formato de archivo de respaldo inválido';
+
+  @override
+  String get confirmRestoreTitle => '¿Restaurar respaldo?';
+
+  @override
+  String get confirmRestoreMessage =>
+      'Esto reemplazará tu perfil actual, alimentos personalizados, registros diarios e historial de peso con el respaldo seleccionado.';
+
+  @override
+  String get kgUnit => 'kg';
+
+  @override
+  String get noteOptional => 'Nota (opcional)';
+
+  @override
+  String get noWeightLogsYet =>
+      'Registra tu peso para ver tu tendencia de progreso.';
+
+  @override
+  String get weightTrend => 'Tendencia de peso';
+
+  @override
+  String get deleteWeightTitle => '¿Eliminar registro de peso?';
+
+  @override
+  String get deleteWeightConfirm =>
+      '¿Deseas eliminar este registro de peso de tu historial?';
+
+  @override
+  String get profileAndGoals => 'Perfil y metas';
+
+  @override
+  String get appearanceAndLanguage => 'Apariencia e idioma';
+
+  @override
+  String get goalsUpdatedMessage => 'Metas diarias actualizadas';
+
+  @override
+  String get weightLoggedMessage => 'Peso registrado';
+
+  @override
+  String get backupSavedPathLabel => 'Guardado en:';
+
+  @override
+  String get copyPath => 'Copiar ruta';
+
+  @override
+  String get pathCopiedMessage => 'Ruta copiada al portapapeles';
+
+  @override
+  String get selectBackupFile => 'Seleccionar respaldo';
+
+  @override
+  String get backupFilePath => 'Ruta del archivo de respaldo';
+
+  @override
+  String get noBackupsFound =>
+      'No se encontraron respaldos en la carpeta predeterminada. Ingresa una ruta abajo.';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get fileNotFound => 'Archivo no encontrado';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get weightProgressLabel => 'Progreso hacia la meta';
+
+  @override
+  String get recalculateTargetsDesc =>
+      'Actualiza biometría, actividad u objetivo con Mifflin-St Jeor';
+
+  @override
+  String get editGoalsDesc =>
+      'Ajusta manualmente calorías y gramos de macros diarios';
+
+  @override
+  String get backupSubtitle =>
+      'Exporta o restaura tus datos locales en un archivo JSON portable';
 }
