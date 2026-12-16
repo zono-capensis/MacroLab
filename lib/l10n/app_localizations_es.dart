@@ -187,4 +187,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get validationWeightRange => 'Ingresa un peso entre 30 y 300 kg';
+
+  @override
+  String get today => 'Hoy';
+
+  @override
+  String get yesterday => 'Ayer';
+
+  @override
+  String get tomorrow => 'Mañana';
+
+  @override
+  String get kcalRemaining => 'kcal restantes';
+
+  @override
+  String get kcalOver => 'kcal excedidas';
+
+  @override
+  String get addFood => 'Agregar alimento';
+
+  @override
+  String get noFoodsLogged => 'Sin alimentos registrados';
+
+  @override
+  String get deleteLogTitle => '¿Eliminar registro?';
+
+  @override
+  String get deleteLogConfirm => '¿Deseas eliminar este alimento de tu diario?';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get editQuantity => 'Editar cantidad';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get gramsShort => 'g';
+
+  @override
+  String get previousDay => 'Día anterior';
+
+  @override
+  String get nextDay => 'Día siguiente';
+
+  @override
+  String get selectDate => 'Seleccionar fecha';
+
+  @override
+  String get quantity => 'Cantidad';
+
+  @override
+  String get validationPositiveNumber => 'Ingresa un valor mayor que 0';
+
+  @override
+  String get dashboardError => 'No se pudo cargar tu resumen diario.';
 }

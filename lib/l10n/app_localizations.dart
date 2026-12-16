@@ -442,6 +442,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a weight between 30 and 300 kg'**
   String get validationWeightRange;
+
+  /// Label representing the current calendar date
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// Label representing the previous calendar date
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// Label representing the next calendar date
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// Subtitle inside calorie ring when under daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'kcal remaining'**
+  String get kcalRemaining;
+
+  /// Subtitle inside calorie ring when over daily goal
+  ///
+  /// In en, this message translates to:
+  /// **'kcal over'**
+  String get kcalOver;
+
+  /// Button label to add a food entry to a meal
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get addFood;
+
+  /// Empty state text for a meal section with no logged foods
+  ///
+  /// In en, this message translates to:
+  /// **'No foods logged yet'**
+  String get noFoodsLogged;
+
+  /// Confirmation dialog title when deleting a logged food
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry?'**
+  String get deleteLogTitle;
+
+  /// Confirmation dialog message when deleting a logged food
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this food from your daily diary?'**
+  String get deleteLogConfirm;
+
+  /// Cancel action button label
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Delete action button label and tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// Title of bottom sheet for editing logged food quantity
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quantity'**
+  String get editQuantity;
+
+  /// Save action button label
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// Short unit suffix for grams
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get gramsShort;
+
+  /// Tooltip for navigating to the previous calendar day
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// Tooltip for navigating to the next calendar day
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
+
+  /// Tooltip for opening the calendar date picker
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get selectDate;
+
+  /// Label for portion quantity input field
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// Validation error when quantity must be strictly positive
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value greater than 0'**
+  String get validationPositiveNumber;
+
+  /// Error message shown if the daily dashboard stream fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your daily summary.'**
+  String get dashboardError;
 }
 
 class _AppLocalizationsDelegate

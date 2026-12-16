@@ -4,7 +4,14 @@ import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Placeholder screen for offline food search and diary logging.
 class FoodSearchScreen extends StatelessWidget {
-  const FoodSearchScreen({super.key});
+  const FoodSearchScreen({
+    super.key,
+    this.initialMealType,
+    this.initialDateIso,
+  });
+
+  final String? initialMealType;
+  final String? initialDateIso;
 
   @override
   Widget build(BuildContext context) {

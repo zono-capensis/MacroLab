@@ -231,5 +231,85 @@
   "validationWeightRange": "Enter a weight between 30 and 300 kg",
   "@validationWeightRange": {
     "description": "Validation error when weight is outside acceptable bounds"
+  },
+  "today": "Today",
+  "@today": {
+    "description": "Label representing the current calendar date"
+  },
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "Label representing the previous calendar date"
+  },
+  "tomorrow": "Tomorrow",
+  "@tomorrow": {
+    "description": "Label representing the next calendar date"
+  },
+  "kcalRemaining": "kcal remaining",
+  "@kcalRemaining": {
+    "description": "Subtitle inside calorie ring when under daily goal"
+  },
+  "kcalOver": "kcal over",
+  "@kcalOver": {
+    "description": "Subtitle inside calorie ring when over daily goal"
+  },
+  "addFood": "Add food",
+  "@addFood": {
+    "description": "Button label to add a food entry to a meal"
+  },
+  "noFoodsLogged": "No foods logged yet",
+  "@noFoodsLogged": {
+    "description": "Empty state text for a meal section with no logged foods"
+  },
+  "deleteLogTitle": "Delete entry?",
+  "@deleteLogTitle": {
+    "description": "Confirmation dialog title when deleting a logged food"
+  },
+  "deleteLogConfirm": "Remove this food from your daily diary?",
+  "@deleteLogConfirm": {
+    "description": "Confirmation dialog message when deleting a logged food"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel action button label"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete action button label and tooltip"
+  },
+  "editQuantity": "Edit quantity",
+  "@editQuantity": {
+    "description": "Title of bottom sheet for editing logged food quantity"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Save action button label"
+  },
+  "gramsShort": "g",
+  "@gramsShort": {
+    "description": "Short unit suffix for grams"
+  },
+  "previousDay": "Previous day",
+  "@previousDay": {
+    "description": "Tooltip for navigating to the previous calendar day"
+  },
+  "nextDay": "Next day",
+  "@nextDay": {
+    "description": "Tooltip for navigating to the next calendar day"
+  },
+  "selectDate": "Select date",
+  "@selectDate": {
+    "description": "Tooltip for opening the calendar date picker"
+  },
+  "quantity": "Quantity",
+  "@quantity": {
+    "description": "Label for portion quantity input field"
+  },
+  "validationPositiveNumber": "Enter a value greater than 0",
+  "@validationPositiveNumber": {
+    "description": "Validation error when quantity must be strictly positive"
+  },
+  "dashboardError": "Could not load your daily summary.",
+  "@dashboardError": {
+    "description": "Error message shown if the daily dashboard stream fails"
   }
 }

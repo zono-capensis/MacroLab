@@ -1,3 +1,8 @@
+/// Strips time-of-day components to keep date comparisons purely local by day.
+DateTime normalizeLocalDate(DateTime date) {
+  return DateTime(date.year, date.month, date.day);
+}
+
 /// Formats a local [DateTime] as an ISO-8601 date string (`YYYY-MM-DD`)
 /// without UTC conversion to prevent timezone drift across calendar days.
 String formatIsoDate(DateTime date) {

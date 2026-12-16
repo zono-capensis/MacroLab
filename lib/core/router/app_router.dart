@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
-import 'package:macrolab/features/dashboard/dashboard_screen.dart';
+import 'package:macrolab/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:macrolab/features/food_log/food_search_screen.dart';
 import 'package:macrolab/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:macrolab/features/progress/progress_screen.dart';
@@ -95,7 +95,10 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
               GoRoute(
                 path: AppRoutes.foodSearch,
                 builder: (BuildContext context, GoRouterState state) {
-                  return const FoodSearchScreen();
+                  return FoodSearchScreen(
+                    initialMealType: state.uri.queryParameters['mealType'],
+                    initialDateIso: state.uri.queryParameters['date'],
+                  );
                 },
               ),
             ],

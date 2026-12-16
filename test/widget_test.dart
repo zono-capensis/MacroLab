@@ -3,8 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/main.dart';
 
 UserProfile _sampleProfile() {
@@ -87,6 +90,15 @@ void main() {
             userProfileProvider.overrideWith(
               (Ref ref) => Stream<UserProfile?>.value(_sampleProfile()),
             ),
+            dailyDashboardProvider.overrideWith(
+              (Ref ref) => Stream<DailyDashboardSummary>.value(
+                buildDailyDashboardSummary(
+                  dateIso: '2026-12-15',
+                  profile: _sampleProfile(),
+                  logs: const <DailyLogWithFood>[],
+                ),
+              ),
+            ),
           ],
           child: const MacroLabApp(locale: Locale('en')),
         ),
@@ -121,6 +133,15 @@ void main() {
           overrides: <Override>[
             userProfileProvider.overrideWith(
               (Ref ref) => Stream<UserProfile?>.value(_sampleProfile()),
+            ),
+            dailyDashboardProvider.overrideWith(
+              (Ref ref) => Stream<DailyDashboardSummary>.value(
+                buildDailyDashboardSummary(
+                  dateIso: '2026-12-15',
+                  profile: _sampleProfile(),
+                  logs: const <DailyLogWithFood>[],
+                ),
+              ),
             ),
           ],
           child: const MacroLabApp(locale: Locale('es')),

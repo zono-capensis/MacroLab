@@ -187,4 +187,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationWeightRange => 'Enter a weight between 30 and 300 kg';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get kcalRemaining => 'kcal remaining';
+
+  @override
+  String get kcalOver => 'kcal over';
+
+  @override
+  String get addFood => 'Add food';
+
+  @override
+  String get noFoodsLogged => 'No foods logged yet';
+
+  @override
+  String get deleteLogTitle => 'Delete entry?';
+
+  @override
+  String get deleteLogConfirm => 'Remove this food from your daily diary?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get editQuantity => 'Edit quantity';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get gramsShort => 'g';
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get validationPositiveNumber => 'Enter a value greater than 0';
+
+  @override
+  String get dashboardError => 'Could not load your daily summary.';
 }
