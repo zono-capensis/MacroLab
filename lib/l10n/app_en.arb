@@ -91,5 +91,145 @@
   "progressPlaceholder": "Your weight history and progress charts will appear here.",
   "@progressPlaceholder": {
     "description": "Placeholder description on progress screen"
+  },
+  "sex": "Sex",
+  "@sex": {
+    "description": "Section label for biological sex selector"
+  },
+  "male": "Male",
+  "@male": {
+    "description": "Male biological sex option"
+  },
+  "female": "Female",
+  "@female": {
+    "description": "Female biological sex option"
+  },
+  "age": "Age",
+  "@age": {
+    "description": "Age input label"
+  },
+  "heightCm": "Height (cm)",
+  "@heightCm": {
+    "description": "Height in centimeters input label"
+  },
+  "currentWeightKg": "Current weight (kg)",
+  "@currentWeightKg": {
+    "description": "Current weight in kilograms input label"
+  },
+  "targetWeightKg": "Target weight (kg)",
+  "@targetWeightKg": {
+    "description": "Target weight in kilograms input label"
+  },
+  "activityLevel": "Activity level",
+  "@activityLevel": {
+    "description": "Section label for physical activity level"
+  },
+  "sedentary": "Sedentary",
+  "@sedentary": {
+    "description": "Sedentary activity level title"
+  },
+  "sedentaryDesc": "Little or no exercise, desk job",
+  "@sedentaryDesc": {
+    "description": "Sedentary activity level brief description"
+  },
+  "lightActivity": "Light activity",
+  "@lightActivity": {
+    "description": "Light activity level title"
+  },
+  "lightActivityDesc": "Light exercise 1–3 days per week",
+  "@lightActivityDesc": {
+    "description": "Light activity level brief description"
+  },
+  "moderateActivity": "Moderate activity",
+  "@moderateActivity": {
+    "description": "Moderate activity level title"
+  },
+  "moderateActivityDesc": "Moderate exercise 3–5 days per week",
+  "@moderateActivityDesc": {
+    "description": "Moderate activity level brief description"
+  },
+  "active": "Active",
+  "@active": {
+    "description": "Active level title"
+  },
+  "activeDesc": "Hard exercise 6–7 days per week",
+  "@activeDesc": {
+    "description": "Active level brief description"
+  },
+  "veryActive": "Very active",
+  "@veryActive": {
+    "description": "Very active level title"
+  },
+  "veryActiveDesc": "Intense daily training or physical job",
+  "@veryActiveDesc": {
+    "description": "Very active level brief description"
+  },
+  "fitnessGoal": "Your goal",
+  "@fitnessGoal": {
+    "description": "Section label for fitness goal selector"
+  },
+  "loseWeight": "Lose weight",
+  "@loseWeight": {
+    "description": "Weight loss goal option"
+  },
+  "maintainWeight": "Maintain",
+  "@maintainWeight": {
+    "description": "Weight maintenance goal option"
+  },
+  "gainMuscle": "Gain muscle",
+  "@gainMuscle": {
+    "description": "Muscle gain goal option"
+  },
+  "dailyCalorieTarget": "Daily calorie target",
+  "@dailyCalorieTarget": {
+    "description": "Title for calculated daily calories preview"
+  },
+  "recommendedMacros": "Recommended macros",
+  "@recommendedMacros": {
+    "description": "Title for recommended daily macronutrients preview"
+  },
+  "bmrLabel": "BMR",
+  "@bmrLabel": {
+    "description": "Basal metabolic rate short label"
+  },
+  "tdeeLabel": "TDEE",
+  "@tdeeLabel": {
+    "description": "Total daily energy expenditure short label"
+  },
+  "kcalUnit": "kcal",
+  "@kcalUnit": {
+    "description": "Kilocalories unit abbreviation"
+  },
+  "gramsUnit": "g",
+  "@gramsUnit": {
+    "description": "Grams unit abbreviation"
+  },
+  "saveAndContinue": "Save & Continue",
+  "@saveAndContinue": {
+    "description": "Primary action button to save onboarding profile and proceed"
+  },
+  "previewIncompleteHint": "Enter valid age, height, and weight to preview your daily targets.",
+  "@previewIncompleteHint": {
+    "description": "Message shown in live preview card when required numeric fields are invalid"
+  },
+  "validationRequired": "This field is required",
+  "@validationRequired": {
+    "description": "Validation error when a required field is empty"
+  },
+  "validationInvalidNumber": "Enter a valid number",
+  "@validationInvalidNumber": {
+    "description": "Validation error when numeric input cannot be parsed"
+  },
+  "validationAgeRange": "Enter an age between 13 and 100",
+  "@validationAgeRange": {
+    "description": "Validation error when age is outside acceptable bounds"
+  },
+  "validationHeightRange": "Enter a height between 100 and 250 cm",
+  "@validationHeightRange": {
+    "description": "Validation error when height is outside acceptable bounds"
+  },
+  "validationWeightRange": "Enter a weight between 30 and 300 kg",
+  "@validationWeightRange": {
+    "description": "Validation error when weight is outside acceptable bounds"
   }
 }

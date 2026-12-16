@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/features/dashboard/dashboard_screen.dart';
 import 'package:macrolab/features/food_log/food_search_screen.dart';
-import 'package:macrolab/features/onboarding/onboarding_screen.dart';
+import 'package:macrolab/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:macrolab/features/progress/progress_screen.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -16,16 +18,52 @@ abstract final class AppRoutes {
   static const String progress = '/progress';
 }
 
-/// Riverpod provider exposing the application's [GoRouter] instance.
-final Provider<GoRouter> appRouterProvider = Provider<GoRouter>(
-  (Ref ref) => createAppRouter(),
-);
+/// Reactively streams the active [UserProfile] from local Drift storage.
+final StreamProvider<UserProfile?> userProfileProvider =
+    StreamProvider<UserProfile?>((Ref ref) {
+  return ref.watch(userProfileDaoProvider).watchProfile();
+});
 
-/// Builds the [GoRouter] configuration with standalone onboarding and a
-/// stateful bottom-navigation shell for primary app views.
-GoRouter createAppRouter({String initialLocation = AppRoutes.onboarding}) {
-  return GoRouter(
-    initialLocation: initialLocation,
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void refresh() => notifyListeners();
+}
+
+/// Riverpod provider exposing the application's [GoRouter] instance wired to
+/// [userProfileProvider] so missing/present profiles automatically redirect.
+final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
+  final _RouterRefreshNotifier refreshNotifier = _RouterRefreshNotifier();
+
+  ref.listen<AsyncValue<UserProfile?>>(
+    userProfileProvider,
+    (AsyncValue<UserProfile?>? previous, AsyncValue<UserProfile?> next) {
+      refreshNotifier.refresh();
+    },
+  );
+
+  final GoRouter router = GoRouter(
+    initialLocation: AppRoutes.onboarding,
+    refreshListenable: refreshNotifier,
+    redirect: (BuildContext context, GoRouterState state) {
+      final AsyncValue<UserProfile?> profileState =
+          ref.read(userProfileProvider);
+
+      if (profileState.isLoading && !profileState.hasValue) {
+        return null;
+      }
+
+      final UserProfile? profile = profileState.valueOrNull;
+      final bool isOnOnboarding = state.matchedLocation == AppRoutes.onboarding;
+
+      if (profile == null) {
+        return isOnOnboarding ? null : AppRoutes.onboarding;
+      }
+
+      if (isOnOnboarding) {
+        return AppRoutes.dashboard;
+      }
+
+      return null;
+    },
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.onboarding,
@@ -76,7 +114,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.onboarding}) {
       ),
     ],
   );
-}
+
+  ref.onDispose(() {
+    refreshNotifier.dispose();
+    router.dispose();
+  });
+
+  return router;
+});
 
 class _MainNavigationShell extends StatelessWidget {
   const _MainNavigationShell({required this.navigationShell});

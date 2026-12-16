@@ -232,6 +232,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your weight history and progress charts will appear here.'**
   String get progressPlaceholder;
+
+  /// Section label for biological sex selector
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get sex;
+
+  /// Male biological sex option
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get male;
+
+  /// Female biological sex option
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get female;
+
+  /// Age input label
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get age;
+
+  /// Height in centimeters input label
+  ///
+  /// In en, this message translates to:
+  /// **'Height (cm)'**
+  String get heightCm;
+
+  /// Current weight in kilograms input label
+  ///
+  /// In en, this message translates to:
+  /// **'Current weight (kg)'**
+  String get currentWeightKg;
+
+  /// Target weight in kilograms input label
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight (kg)'**
+  String get targetWeightKg;
+
+  /// Section label for physical activity level
+  ///
+  /// In en, this message translates to:
+  /// **'Activity level'**
+  String get activityLevel;
+
+  /// Sedentary activity level title
+  ///
+  /// In en, this message translates to:
+  /// **'Sedentary'**
+  String get sedentary;
+
+  /// Sedentary activity level brief description
+  ///
+  /// In en, this message translates to:
+  /// **'Little or no exercise, desk job'**
+  String get sedentaryDesc;
+
+  /// Light activity level title
+  ///
+  /// In en, this message translates to:
+  /// **'Light activity'**
+  String get lightActivity;
+
+  /// Light activity level brief description
+  ///
+  /// In en, this message translates to:
+  /// **'Light exercise 1–3 days per week'**
+  String get lightActivityDesc;
+
+  /// Moderate activity level title
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate activity'**
+  String get moderateActivity;
+
+  /// Moderate activity level brief description
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate exercise 3–5 days per week'**
+  String get moderateActivityDesc;
+
+  /// Active level title
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// Active level brief description
+  ///
+  /// In en, this message translates to:
+  /// **'Hard exercise 6–7 days per week'**
+  String get activeDesc;
+
+  /// Very active level title
+  ///
+  /// In en, this message translates to:
+  /// **'Very active'**
+  String get veryActive;
+
+  /// Very active level brief description
+  ///
+  /// In en, this message translates to:
+  /// **'Intense daily training or physical job'**
+  String get veryActiveDesc;
+
+  /// Section label for fitness goal selector
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal'**
+  String get fitnessGoal;
+
+  /// Weight loss goal option
+  ///
+  /// In en, this message translates to:
+  /// **'Lose weight'**
+  String get loseWeight;
+
+  /// Weight maintenance goal option
+  ///
+  /// In en, this message translates to:
+  /// **'Maintain'**
+  String get maintainWeight;
+
+  /// Muscle gain goal option
+  ///
+  /// In en, this message translates to:
+  /// **'Gain muscle'**
+  String get gainMuscle;
+
+  /// Title for calculated daily calories preview
+  ///
+  /// In en, this message translates to:
+  /// **'Daily calorie target'**
+  String get dailyCalorieTarget;
+
+  /// Title for recommended daily macronutrients preview
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended macros'**
+  String get recommendedMacros;
+
+  /// Basal metabolic rate short label
+  ///
+  /// In en, this message translates to:
+  /// **'BMR'**
+  String get bmrLabel;
+
+  /// Total daily energy expenditure short label
+  ///
+  /// In en, this message translates to:
+  /// **'TDEE'**
+  String get tdeeLabel;
+
+  /// Kilocalories unit abbreviation
+  ///
+  /// In en, this message translates to:
+  /// **'kcal'**
+  String get kcalUnit;
+
+  /// Grams unit abbreviation
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get gramsUnit;
+
+  /// Primary action button to save onboarding profile and proceed
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Continue'**
+  String get saveAndContinue;
+
+  /// Message shown in live preview card when required numeric fields are invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid age, height, and weight to preview your daily targets.'**
+  String get previewIncompleteHint;
+
+  /// Validation error when a required field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get validationRequired;
+
+  /// Validation error when numeric input cannot be parsed
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get validationInvalidNumber;
+
+  /// Validation error when age is outside acceptable bounds
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an age between 13 and 100'**
+  String get validationAgeRange;
+
+  /// Validation error when height is outside acceptable bounds
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a height between 100 and 250 cm'**
+  String get validationHeightRange;
+
+  /// Validation error when weight is outside acceptable bounds
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight between 30 and 300 kg'**
+  String get validationWeightRange;
 }
 
 class _AppLocalizationsDelegate

@@ -81,4 +81,110 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get progressPlaceholder =>
       'Tu historial de peso y gráficos de progreso aparecerán aquí.';
+
+  @override
+  String get sex => 'Sexo';
+
+  @override
+  String get male => 'Hombre';
+
+  @override
+  String get female => 'Mujer';
+
+  @override
+  String get age => 'Edad';
+
+  @override
+  String get heightCm => 'Altura (cm)';
+
+  @override
+  String get currentWeightKg => 'Peso actual (kg)';
+
+  @override
+  String get targetWeightKg => 'Peso objetivo (kg)';
+
+  @override
+  String get activityLevel => 'Nivel de actividad';
+
+  @override
+  String get sedentary => 'Sedentario';
+
+  @override
+  String get sedentaryDesc => 'Poco o ningún ejercicio, trabajo de oficina';
+
+  @override
+  String get lightActivity => 'Actividad ligera';
+
+  @override
+  String get lightActivityDesc => 'Ejercicio ligero 1–3 días por semana';
+
+  @override
+  String get moderateActivity => 'Actividad moderada';
+
+  @override
+  String get moderateActivityDesc => 'Ejercicio moderado 3–5 días por semana';
+
+  @override
+  String get active => 'Activo';
+
+  @override
+  String get activeDesc => 'Ejercicio intenso 6–7 días por semana';
+
+  @override
+  String get veryActive => 'Muy activo';
+
+  @override
+  String get veryActiveDesc => 'Entrenamiento intenso diario o trabajo físico';
+
+  @override
+  String get fitnessGoal => 'Tu objetivo';
+
+  @override
+  String get loseWeight => 'Perder peso';
+
+  @override
+  String get maintainWeight => 'Mantener';
+
+  @override
+  String get gainMuscle => 'Ganar músculo';
+
+  @override
+  String get dailyCalorieTarget => 'Objetivo calórico diario';
+
+  @override
+  String get recommendedMacros => 'Macros recomendados';
+
+  @override
+  String get bmrLabel => 'TMB';
+
+  @override
+  String get tdeeLabel => 'GET';
+
+  @override
+  String get kcalUnit => 'kcal';
+
+  @override
+  String get gramsUnit => 'g';
+
+  @override
+  String get saveAndContinue => 'Guardar y continuar';
+
+  @override
+  String get previewIncompleteHint =>
+      'Ingresa edad, altura y peso válidos para ver tus objetivos diarios.';
+
+  @override
+  String get validationRequired => 'Este campo es obligatorio';
+
+  @override
+  String get validationInvalidNumber => 'Ingresa un número válido';
+
+  @override
+  String get validationAgeRange => 'Ingresa una edad entre 13 y 100 años';
+
+  @override
+  String get validationHeightRange => 'Ingresa una altura entre 100 y 250 cm';
+
+  @override
+  String get validationWeightRange => 'Ingresa un peso entre 30 y 300 kg';
 }

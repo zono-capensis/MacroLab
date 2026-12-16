@@ -1,9 +1,14 @@
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/nutrition_calculator.dart';
+import 'package:macrolab/features/onboarding/onboarding_controller.dart';
 
 void main() {
   late AppDatabase db;
@@ -244,6 +249,42 @@ void main() {
       expect(history.first.logDate, equals('2026-12-10'));
       expect(history.last.logDate, equals('2026-12-15'));
       expect(history.last.note, equals('Morning weigh-in'));
+    });
+
+    test('OnboardingController saves calculated profile and initial weight log',
+        () async {
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          appDatabaseProvider.overrideWithValue(db),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final OnboardingController controller =
+          container.read(onboardingControllerProvider.notifier);
+      controller
+        ..setSex(Sex.female)
+        ..setAge(25)
+        ..setHeightCm(165.0)
+        ..setCurrentWeightKg(60.0)
+        ..setTargetWeightKg(56.0)
+        ..setActivityLevel(ActivityLevel.light)
+        ..setGoal(FitnessGoal.lose);
+
+      final bool saved = await controller.saveProfile();
+      expect(saved, isTrue);
+
+      final UserProfile? profile = await db.userProfileDao.getProfile();
+      expect(profile, isNotNull);
+      expect(profile!.sex, equals('female'));
+      expect(profile.goal, equals('lose'));
+      expect(profile.dailyCalories, closeTo(1349.71875, 0.01));
+
+      final List<WeightLog> weights =
+          await db.weightLogDao.watchWeightHistory().first;
+      expect(weights, hasLength(1));
+      expect(weights.first.logDate, equals(formatIsoDate(DateTime.now())));
+      expect(weights.first.weightKg, equals(60.0));
     });
   });
 }
