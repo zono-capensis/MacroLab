@@ -1,1 +1,26 @@
-{"@@locale": "es", "appTitle": "MacroLab"}
+{
+  "@@locale": "es",
+  "appTitle": "MacroLab",
+  "dashboard": "Resumen",
+  "diary": "Diario",
+  "progress": "Progreso",
+  "settings": "Ajustes",
+  "breakfast": "Desayuno",
+  "lunch": "Almuerzo",
+  "dinner": "Cena",
+  "snack": "Merienda",
+  "calories": "Calorías",
+  "protein": "Proteína",
+  "carbs": "Carbohidratos",
+  "fats": "Grasas",
+  "remaining": "Restantes",
+  "consumed": "Consumidas",
+  "goal": "Objetivo",
+  "welcomeTitle": "Bienvenido a MacroLab",
+  "welcomeSubtitle": "Registra tus calorías y macronutrientes diarios completamente sin conexión.",
+  "getStarted": "Comenzar",
+  "foodSearch": "Buscar alimentos",
+  "dashboardPlaceholder": "Tu anillo diario de calorías y resumen de macros aparecerán aquí.",
+  "foodSearchPlaceholder": "Busca y registra alimentos completamente sin conexión.",
+  "progressPlaceholder": "Tu historial de peso y gráficos de progreso aparecerán aquí."
+}

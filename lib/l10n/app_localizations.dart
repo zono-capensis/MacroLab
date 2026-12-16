@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -95,11 +95,143 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
-  /// No description provided for @appTitle.
+  /// Application display name
   ///
   /// In en, this message translates to:
   /// **'MacroLab'**
   String get appTitle;
+
+  /// Main dashboard navigation destination label
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// Food diary and search navigation destination label
+  ///
+  /// In en, this message translates to:
+  /// **'Diary'**
+  String get diary;
+
+  /// Weight and progress navigation destination label
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progress;
+
+  /// Settings navigation label
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// Breakfast meal category label
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get breakfast;
+
+  /// Lunch meal category label
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get lunch;
+
+  /// Dinner meal category label
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get dinner;
+
+  /// Snack meal category label
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get snack;
+
+  /// Calories energy label
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get calories;
+
+  /// Protein macronutrient label
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get protein;
+
+  /// Carbohydrates macronutrient label
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get carbs;
+
+  /// Fats macronutrient label
+  ///
+  /// In en, this message translates to:
+  /// **'Fats'**
+  String get fats;
+
+  /// Remaining daily intake label
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get remaining;
+
+  /// Consumed daily intake label
+  ///
+  /// In en, this message translates to:
+  /// **'Consumed'**
+  String get consumed;
+
+  /// Daily target goal label
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goal;
+
+  /// Onboarding welcome headline
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to MacroLab'**
+  String get welcomeTitle;
+
+  /// Onboarding welcome supporting copy
+  ///
+  /// In en, this message translates to:
+  /// **'Track your daily calories and macronutrients completely offline.'**
+  String get welcomeSubtitle;
+
+  /// Primary call-to-action button on onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get getStarted;
+
+  /// Food search screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Food Search'**
+  String get foodSearch;
+
+  /// Placeholder description on dashboard screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily calorie ring and macro summary will appear here.'**
+  String get dashboardPlaceholder;
+
+  /// Placeholder description on food search screen
+  ///
+  /// In en, this message translates to:
+  /// **'Search and log foods completely offline.'**
+  String get foodSearchPlaceholder;
+
+  /// Placeholder description on progress screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight history and progress charts will appear here.'**
+  String get progressPlaceholder;
 }
 
 class _AppLocalizationsDelegate

@@ -1,1 +1,95 @@
-{"@@locale": "en", "appTitle": "MacroLab"}
+{
+  "@@locale": "en",
+  "appTitle": "MacroLab",
+  "@appTitle": {
+    "description": "Application display name"
+  },
+  "dashboard": "Dashboard",
+  "@dashboard": {
+    "description": "Main dashboard navigation destination label"
+  },
+  "diary": "Diary",
+  "@diary": {
+    "description": "Food diary and search navigation destination label"
+  },
+  "progress": "Progress",
+  "@progress": {
+    "description": "Weight and progress navigation destination label"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings navigation label"
+  },
+  "breakfast": "Breakfast",
+  "@breakfast": {
+    "description": "Breakfast meal category label"
+  },
+  "lunch": "Lunch",
+  "@lunch": {
+    "description": "Lunch meal category label"
+  },
+  "dinner": "Dinner",
+  "@dinner": {
+    "description": "Dinner meal category label"
+  },
+  "snack": "Snack",
+  "@snack": {
+    "description": "Snack meal category label"
+  },
+  "calories": "Calories",
+  "@calories": {
+    "description": "Calories energy label"
+  },
+  "protein": "Protein",
+  "@protein": {
+    "description": "Protein macronutrient label"
+  },
+  "carbs": "Carbs",
+  "@carbs": {
+    "description": "Carbohydrates macronutrient label"
+  },
+  "fats": "Fats",
+  "@fats": {
+    "description": "Fats macronutrient label"
+  },
+  "remaining": "Remaining",
+  "@remaining": {
+    "description": "Remaining daily intake label"
+  },
+  "consumed": "Consumed",
+  "@consumed": {
+    "description": "Consumed daily intake label"
+  },
+  "goal": "Goal",
+  "@goal": {
+    "description": "Daily target goal label"
+  },
+  "welcomeTitle": "Welcome to MacroLab",
+  "@welcomeTitle": {
+    "description": "Onboarding welcome headline"
+  },
+  "welcomeSubtitle": "Track your daily calories and macronutrients completely offline.",
+  "@welcomeSubtitle": {
+    "description": "Onboarding welcome supporting copy"
+  },
+  "getStarted": "Get Started",
+  "@getStarted": {
+    "description": "Primary call-to-action button on onboarding screen"
+  },
+  "foodSearch": "Food Search",
+  "@foodSearch": {
+    "description": "Food search screen title"
+  },
+  "dashboardPlaceholder": "Your daily calorie ring and macro summary will appear here.",
+  "@dashboardPlaceholder": {
+    "description": "Placeholder description on dashboard screen"
+  },
+  "foodSearchPlaceholder": "Search and log foods completely offline.",
+  "@foodSearchPlaceholder": {
+    "description": "Placeholder description on food search screen"
+  },
+  "progressPlaceholder": "Your weight history and progress charts will appear here.",
+  "@progressPlaceholder": {
+    "description": "Placeholder description on progress screen"
+  }
+}
