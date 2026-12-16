@@ -1,17 +1,187 @@
-# macrolab
+# MacroLab
 
-A new Flutter project.
+**Offline-first nutrition, body recomposition, and metabolic tracking app built with Flutter.**
 
-## Getting Started
+[![Flutter](https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-%5E3.14.3-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![SQLite / Drift](https://img.shields.io/badge/SQLite-Drift%20v6-003B57?logo=sqlite&logoColor=white)](https://drift.simonbinder.eu)
+[![Riverpod](https://img.shields.io/badge/State-Riverpod-00B4AB)](https://riverpod.dev)
+[![Offline-First](https://img.shields.io/badge/Architecture-Offline--First-10B981)](#architecture--tech-stack)
+[![Bilingual](https://img.shields.io/badge/i18n-EN%20%7C%20ES-6366F1)](#ecosystem-privacy--portability)
 
-This project is a starting point for a Flutter application.
+MacroLab keeps all user biometrics, food catalogs, daily diaries, recipes, hydration, supplements, and anthropometric records locally in SQLite using [Drift](https://drift.simonbinder.eu) — zero cloud accounts, zero telemetry, and instant responsiveness on both Android and Linux desktop.
 
-A few resources to get you started if this is your first Flutter project:
+---
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Core Features
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Offline-First Colombian & International Food Catalog
+- **Pre-seeded Local SQLite Database:** Ships with **146 bilingual (EN/ES) foods** in [`assets/data/colombia_foods.json`](assets/data/colombia_foods.json) — including **48 Colombian EAN-13 commercial products** (Alpina, Alquería, Colanta, Bimbo, Noel, Zenú, Diana, Roa, Quaker, Doria, Van Camp's) with household units, micronutrients (fiber, sodium, sugar, saturated fat), nutritional roles, and cooking yield ratios.
+- **Instant Diacritic-Insensitive Search:** Searches across English names, Spanish names, and brands with prefix-priority ranking and zero network dependency.
+- **Cascading Barcode Scanner (`mobile_scanner`):** Resolves scanned EAN/UPC barcodes in priority order: **Local SQLite (`FoodDao`) → Open Food Facts Colombia → Open Food Facts World → USDA FoodData Central (Branded Foods)**, automatically converting `kJ → kcal` and `g → mg` sodium and caching remote hits locally for permanent offline reuse.
+- **Offline Nutrition Label OCR (`google_mlkit_text_recognition`):** Captures or imports a photo of a printed nutrition facts table (Colombian INVIMA or US FDA formats), extracts serving size, calories, macros, fiber, sugars, saturated fat, and sodium with a pure-Dart bilingual regex parser, and autofills `CreateFoodScreen` with automatic per-serving-to-100g normalization.
+
+### High-Speed Logging & Kitchen Ergonomics
+- **4-Tab Fast Diary Search:** Dedicated **Recent**, **Frequent**, **My Foods**, and **My Meals** tabs with one-tap `+` logging (1 default serving) and instant **Undo** SnackBars.
+- **Quick Add Macros:** Log standalone calories, protein, carbs, fats, and sodium directly into any meal (with automatic `P×4 + C×4 + F×9` calorie calculation when calories are left blank) without polluting the main food catalog.
+- **Copy Meals & Full Days:** Duplicate any single meal from yesterday or any past date, or copy an entire day's diary inside a single Drift transaction.
+- **Composite Recipes & Batch Meal Prep:** Create multi-ingredient recipes (*My Meals*) with live per-serving macro previews and optional **final cooked batch weight (`totalCookedWeightGrams`)** so you can weigh out cooked portions in grams (`servedGrams / totalCookedWeightGrams`) and log exact raw-ingredient fractions automatically.
+- **Raw vs. Cooked Converter:** Foods with significant cooking weight change (`rawToCookedRatio != 1.0`, e.g., rice `2.5`, pasta `2.2`, lentils `2.4`, chicken breast `0.75`) display a live **Raw / Cooked** toggle in `PortionSelectorSheet` that converts weighed grams to their exact nutritional equivalent.
+- **Offline Voice Meal Logging (`speech_to_text`):** Dictate (Android/iOS) or type natural phrases in Spanish or English (e.g., *"2 huevos, 1 arepa y 150 gramos de pollo"*), parse quantities/units offline via `VoiceMealParser`, review matches, and log them in one transaction.
+- **Reverse Macro Gap Matcher (*"What can I eat?"*):** Ranks catalog foods and saved recipes by how closely an automatically calculated gram/serving portion fills remaining daily protein, carb, and fat deficits without exceeding remaining calories.
+
+### Smart Meal Planner & Shopping List
+- **Offline 4-Meal Optimizer:** Deterministic pure-Dart planner (`SmartMealPlanner`) that builds a 4-meal daily plan (Breakfast 25%, Lunch 35%, Dinner 25%, Snacks 15%) within **±5%** of daily calorie and macro targets using practical portion rounding.
+- **Per-Item Lock & Swap:** Pin favorite foods with **Lock** or replace individual items with **Swap** while recalculating remaining portions, then apply the full day's plan to `DailyLogs` in one tap.
+- **Multi-Day Shopping List:** Aggregates a generated plan across **1 to 7 days** by `foodId`, summing total weights (`g` / `kg`) and household unit equivalents into an interactive checklist with one-tap clipboard export.
+
+### Adaptive Physiology & Predictive Analytics
+- **Mifflin-St Jeor Energy Engine:** Supports **Lose**, **Maintain**, **Gain**, and **Body Recomposition** (`TDEE × 0.88`, `2.2 g/kg` protein, `35 ml/kg` hydration) with safe minimum calorie and carbohydrate floors.
+- **Weekly Calorie & Carb Cycling:** Configure training weekdays (`trainingDaysMask`) with automatic calorie and carbohydrate bonuses reflected across both the daily dashboard and the 7-day adherence calendar strip.
+- **Adaptive Weekly Coaching:** Evaluates 14-day smoothed weight trends and calorie logging adherence (`≥80%` required) to suggest safe `-150` to `+150 kcal/day` adjustments with one-tap **Apply** or **Dismiss**.
+- **Predictive Goal Projection & What-If Simulator:** Combines exponential moving average smoothing, recency-weighted linear regression, and real energy balance to project an estimated goal weight date, render a dotted future projection curve in `fl_chart`, and simulate `±200 kcal/day` adjustments live.
+- **Nutrition Quality Index (0–100) & Local Pattern Insights:** Scores each day on protein density (`g / 100 kcal`), fiber adequacy, and sodium/sugar control; analyzes 30-day local history to surface correlations (high-sodium water retention, late-dinner scale fluctuations, and protein-to-adherence lift).
+- **Intermittent Fasting, Body Composition, Hydration & Supplements:** Optional `14:10` / `16:8` / `18:6` fasting timer card, U.S. Navy body fat % and lean mass tracking (`BodyMeasurements`), quick-tap hydration tracker (`+250 ml` / `+500 ml`), daily supplement checklist (`Supplements`), and 7/30-day adherence analytics with logging streaks and Top food/calorie/sodium rankings.
+
+### Ecosystem, Privacy & Portability
+- **Full Offline JSON Backup & Restore:** Atomically exports and restores user profile (including cycling & coaching settings), custom foods with household units, daily logs (including Quick Adds), weight history, recipes, body measurements, and supplements via versioned JSON files.
+- **1-Page Clinical & Athletic PDF Report (`pdf`, `printing`):** Generates a clean A4 summary PDF with biometrics, 30-day adherence averages, weight trajectory, and anthropometric measurements for saving or sharing.
+- **Android Health Connect Sync (`health`):** Optional Android-only integration to read daily steps and active calories into the dashboard and write logged weight, hydration (`ml → L`), and nutrition entries to Health Connect.
+- **Android Home Screen Widget (`home_widget`):** Native Kotlin `AppWidgetProvider` (`MacroLabWidgetProvider.kt`) showing remaining daily calories and live P / C / G progress bars directly on the Android launcher.
+- **Biometric App Lock & Offline Reminders:** Optional fingerprint/biometric gate (`local_auth` + `FlutterFragmentActivity`) and local offline meal, hydration, and weekly weigh-in notifications (`flutter_local_notifications`).
+- **Bilingual & Fitia-Inspired Material 3 UI:** Zero hardcoded UI strings (`lib/l10n/app_en.arb` & `lib/l10n/app_es.arb`), instant language switching, high-contrast Light/Dark palettes with semantic `MacroColors`, and tabular numeric figures (`FontFeature.tabularFigures()`).
+
+---
+
+## Architecture & Tech Stack
+
+MacroLab follows a **Feature-First** layered architecture with strict domain purity:
+
+```text
+Presentation (Flutter Material 3 + Riverpod Providers + GoRouter)
+        │
+        ▼
+Domain (Pure Dart engines — zero Flutter UI imports)
+  • NutritionCalculator      • PhysiologyEngine
+  • SmartMealPlanner         • ShoppingListGenerator
+  • FoodPortionCalculator    • MacroGapMatcher
+  • VoiceMealParser          • AdherenceAnalyticsEngine
+  • PredictiveAnalyticsEngine
+        │
+        ▼
+Data (Drift SQLite v6 + Reactive DAOs + Offline Services)
+  • 11 Tables, 8 DAOs        • BackupService (JSON)
+  • BarcodeLookupService     • NutritionLabelOcrService
+  • PdfReportGenerator       • HealthConnectService / HomeWidgetService
+```
+
+### Directory Layout
+
+```text
+lib/
+├── core/
+│   ├── database/
+│   │   ├── tables/          # 11 Drift tables (UserProfiles, Foods, FoodUnits, DailyLogs,
+│   │   │                    # WeightLogs, WaterLogs, Recipes, RecipeItems,
+│   │   │                    # BodyMeasurements, Supplements, SupplementLogs)
+│   │   ├── daos/            # 8 reactive Drift DAOs
+│   │   ├── app_database.dart
+│   │   ├── backup_service.dart
+│   │   ├── database_provider.dart
+│   │   └── database_seeder.dart
+│   ├── router/              # GoRouter StatefulShellRoute & onboarding guard
+│   ├── services/            # HealthConnectService, BiometricLockService
+│   ├── theme/               # AppTheme, MacroColors ThemeExtension, AppPreferencesNotifier
+│   └── utils/               # NutritionCalculator, PhysiologyEngine, NotificationService,
+│                            # HomeWidgetService, date & string helpers
+├── features/
+│   ├── onboarding/          # Biometrics form & live Mifflin-St Jeor target preview
+│   ├── dashboard/           # 7-day weekly strip, hero ring, hydration, supplements,
+│   │                        # fasting timer, nutrition quality card, meal sections
+│   ├── food_log/            # 4-tab search, portion selector, custom food + OCR,
+│   │                        # recipes + batch meal prep, barcode scanner, voice & gap matcher
+│   ├── smart_plan/          # Offline 4-meal optimizer & multi-day shopping list
+│   └── progress/            # Weight chart + projection, adaptive coaching, body measurements,
+│                            # 7/30d analytics, pattern insights, PDF export, settings & backup
+├── l10n/                    # app_en.arb (template), app_es.arb, generated AppLocalizations
+└── main.dart
+```
+
+### Key Dependencies (`pubspec.yaml`)
+
+| Category | Packages |
+| --- | --- |
+| **UI & Charts** | `material_ui`, `fl_chart`, `intl`, `flutter_localizations` |
+| **State & Routing** | `flutter_riverpod`, `go_router` |
+| **Local Database & Storage** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider`, `path` |
+| **Scanning, OCR & Voice** | `mobile_scanner`, `google_mlkit_text_recognition`, `image_picker`, `speech_to_text`, `http` |
+| **Android Ecosystem & Export** | `health`, `home_widget`, `local_auth`, `flutter_local_notifications`, `timezone`, `pdf`, `printing` |
+| **Codegen & Linting** | `build_runner`, `drift_dev`, `flutter_lints` |
+
+---
+
+## Getting Started (Linux & Android)
+
+### Prerequisites
+- **Flutter SDK** with **Dart `^3.14.3`**
+- **Linux Desktop:** GTK 3 / CMake / Ninja toolchain (`flutter doctor` passing for Linux)
+- **Android:** Android SDK (API 34+), JDK 17, and an Android device or emulator for native camera, ML Kit OCR, speech recognition, Health Connect, biometrics, and home screen widget features.
+
+### Setup & Code Generation
+
+```bash
+git clone https://github.com/zono-capensis/macrolab.git
+cd macrolab
+
+# 1. Install Dart & Flutter dependencies
+flutter pub get
+
+# 2. Generate Drift database & DAO code
+dart run build_runner build --delete-conflicting-outputs
+
+# 3. Generate EN/ES localization classes from lib/l10n/*.arb
+flutter gen-l10n
+```
+
+### Running on Linux Desktop
+
+```bash
+flutter run -d linux
+```
+
+> Desktop-unsupported mobile hardware APIs (camera barcode scanner, ML Kit OCR, microphone speech capture, Health Connect, biometric lock, and Android home widget) automatically degrade to clean manual fallbacks or no-ops on Linux.
+
+### Building for Android
+
+```bash
+# Run on a connected Android device/emulator
+flutter run -d android
+
+# Build ABI-split release APKs
+flutter build apk --split-per-abi
+```
+
+Generated APKs are written to `build/app/outputs/flutter-apk/`.
+
+---
+
+## Testing & Quality
+
+All domain engines, Drift v1→v6 schema migrations, DAOs, JSON backup/restore round-trips, OCR/voice parsers, PDF generation, and widget flows are covered by **16 test files (95 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
+
+```bash
+# Static analysis (must report zero issues)
+flutter analyze
+
+# Full unit & widget test suite
+flutter test
+
+# Verbose expanded test output
+flutter test --reporter expanded
+```
+
+### Engineering Conventions
+- **Normalized Nutrition Storage:** All `Foods` rows store nutritional values strictly per **100 g** (or 100 ml).
+- **Timezone-Safe Local Dates:** Daily diary, weight, water, measurement, and supplement logs store local ISO-8601 date strings (`YYYY-MM-DD`).
+- **Zero Hardcoded Strings:** Every UI label, button, tooltip, and validation message lives in `lib/l10n/app_en.arb` and `lib/l10n/app_es.arb`.
+- **Database Schema Safety:** Always run `dart run build_runner build --delete-conflicting-outputs` after modifying Drift tables or DAOs.
