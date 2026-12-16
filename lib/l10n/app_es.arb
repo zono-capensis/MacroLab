@@ -282,5 +282,20 @@
   "preparationState": "Estado de preparación",
   "rawState": "Crudo",
   "cookedState": "Cocido",
-  "nutritionalEquivalent": "Equivalente nutricional"
+  "nutritionalEquivalent": "Equivalente nutricional",
+  "scanNutritionLabel": "Escanear tabla nutricional (Offline)",
+  "scanFromCamera": "Tomar foto",
+  "scanFromGallery": "Elegir de galería",
+  "ocrScanning": "Leyendo tabla nutricional...",
+  "ocrDesktopUnsupported": "El escáner OCR offline está disponible en Android e iOS. Ingresa los valores manualmente.",
+  "ocrNoValuesFound": "No se detectaron valores nutricionales. Intenta una foto más nítida o ingrésalos manualmente.",
+  "ocrFieldsAutofilled": "Valores nutricionales completados desde la etiqueta",
+  "generateShoppingList": "Generar lista de mercado",
+  "shoppingListTitle": "Lista de mercado",
+  "shoppingListDaysLabel": "Días de compra",
+  "daysCountLabel": "{count, plural, =1{1 día} other{{count} días}}",
+  "copyShoppingList": "Copiar lista",
+  "shoppingListCopied": "Lista de mercado copiada al portapapeles",
+  "itemsRemainingLabel": "{remaining} de {total} artículos pendientes",
+  "shoppingListAllChecked": "¡Todos los ingredientes listos!"
 }

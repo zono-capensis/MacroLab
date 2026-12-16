@@ -1792,6 +1792,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nutritional equivalent'**
   String get nutritionalEquivalent;
+
+  /// Button label on CreateFoodScreen to scan a printed nutrition table offline via ML Kit OCR
+  ///
+  /// In en, this message translates to:
+  /// **'Scan nutrition label (Offline)'**
+  String get scanNutritionLabel;
+
+  /// Option to capture a nutrition label photo using the camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get scanFromCamera;
+
+  /// Option to pick a nutrition label photo from device gallery
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get scanFromGallery;
+
+  /// Progress text while ML Kit OCR analyzes the photo
+  ///
+  /// In en, this message translates to:
+  /// **'Reading nutrition label...'**
+  String get ocrScanning;
+
+  /// Notice shown on desktop/web platforms where ML Kit OCR is unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Offline OCR scanning is available on Android and iOS. Enter the nutrition values manually below.'**
+  String get ocrDesktopUnsupported;
+
+  /// Message when OCR completes without finding recognizable nutrition numbers
+  ///
+  /// In en, this message translates to:
+  /// **'Could not detect nutrition values. Try a clearer photo or enter them manually.'**
+  String get ocrNoValuesFound;
+
+  /// Snackbar confirmation after autofilling CreateFoodScreen fields via OCR
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition fields autofilled from label'**
+  String get ocrFieldsAutofilled;
+
+  /// Button label in SmartPlanScreen to generate a multi-day grocery checklist
+  ///
+  /// In en, this message translates to:
+  /// **'Generate shopping list'**
+  String get generateShoppingList;
+
+  /// Title of the shopping list sheet generated from SmartMealPlan
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping List'**
+  String get shoppingListTitle;
+
+  /// Label for selecting 1 to 7 days multiplier in shopping list
+  ///
+  /// In en, this message translates to:
+  /// **'Days to shop for'**
+  String get shoppingListDaysLabel;
+
+  /// Pluralized day count chip label
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCountLabel(int count);
+
+  /// Button to copy the formatted shopping list to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy list'**
+  String get copyShoppingList;
+
+  /// Snackbar confirmation after copying shopping list
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list copied to clipboard'**
+  String get shoppingListCopied;
+
+  /// Progress counter showing unchecked vs total items in shopping list
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {total} items remaining'**
+  String itemsRemainingLabel(int remaining, int total);
+
+  /// Message when all items in the shopping list are marked complete
+  ///
+  /// In en, this message translates to:
+  /// **'All ingredients checked off!'**
+  String get shoppingListAllChecked;
 }
 
 class _AppLocalizationsDelegate

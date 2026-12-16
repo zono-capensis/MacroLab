@@ -899,4 +899,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutritionalEquivalent => 'Nutritional equivalent';
+
+  @override
+  String get scanNutritionLabel => 'Scan nutrition label (Offline)';
+
+  @override
+  String get scanFromCamera => 'Take photo';
+
+  @override
+  String get scanFromGallery => 'Choose from gallery';
+
+  @override
+  String get ocrScanning => 'Reading nutrition label...';
+
+  @override
+  String get ocrDesktopUnsupported =>
+      'Offline OCR scanning is available on Android and iOS. Enter the nutrition values manually below.';
+
+  @override
+  String get ocrNoValuesFound =>
+      'Could not detect nutrition values. Try a clearer photo or enter them manually.';
+
+  @override
+  String get ocrFieldsAutofilled => 'Nutrition fields autofilled from label';
+
+  @override
+  String get generateShoppingList => 'Generate shopping list';
+
+  @override
+  String get shoppingListTitle => 'Shopping List';
+
+  @override
+  String get shoppingListDaysLabel => 'Days to shop for';
+
+  @override
+  String daysCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get copyShoppingList => 'Copy list';
+
+  @override
+  String get shoppingListCopied => 'Shopping list copied to clipboard';
+
+  @override
+  String itemsRemainingLabel(int remaining, int total) {
+    return '$remaining of $total items remaining';
+  }
+
+  @override
+  String get shoppingListAllChecked => 'All ingredients checked off!';
 }

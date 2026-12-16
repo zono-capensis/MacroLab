@@ -1141,5 +1141,78 @@
   "nutritionalEquivalent": "Nutritional equivalent",
   "@nutritionalEquivalent": {
     "description": "Label showing converted grams equivalent when toggling Raw vs Cooked"
+  },
+  "scanNutritionLabel": "Scan nutrition label (Offline)",
+  "@scanNutritionLabel": {
+    "description": "Button label on CreateFoodScreen to scan a printed nutrition table offline via ML Kit OCR"
+  },
+  "scanFromCamera": "Take photo",
+  "@scanFromCamera": {
+    "description": "Option to capture a nutrition label photo using the camera"
+  },
+  "scanFromGallery": "Choose from gallery",
+  "@scanFromGallery": {
+    "description": "Option to pick a nutrition label photo from device gallery"
+  },
+  "ocrScanning": "Reading nutrition label...",
+  "@ocrScanning": {
+    "description": "Progress text while ML Kit OCR analyzes the photo"
+  },
+  "ocrDesktopUnsupported": "Offline OCR scanning is available on Android and iOS. Enter the nutrition values manually below.",
+  "@ocrDesktopUnsupported": {
+    "description": "Notice shown on desktop/web platforms where ML Kit OCR is unavailable"
+  },
+  "ocrNoValuesFound": "Could not detect nutrition values. Try a clearer photo or enter them manually.",
+  "@ocrNoValuesFound": {
+    "description": "Message when OCR completes without finding recognizable nutrition numbers"
+  },
+  "ocrFieldsAutofilled": "Nutrition fields autofilled from label",
+  "@ocrFieldsAutofilled": {
+    "description": "Snackbar confirmation after autofilling CreateFoodScreen fields via OCR"
+  },
+  "generateShoppingList": "Generate shopping list",
+  "@generateShoppingList": {
+    "description": "Button label in SmartPlanScreen to generate a multi-day grocery checklist"
+  },
+  "shoppingListTitle": "Shopping List",
+  "@shoppingListTitle": {
+    "description": "Title of the shopping list sheet generated from SmartMealPlan"
+  },
+  "shoppingListDaysLabel": "Days to shop for",
+  "@shoppingListDaysLabel": {
+    "description": "Label for selecting 1 to 7 days multiplier in shopping list"
+  },
+  "daysCountLabel": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCountLabel": {
+    "description": "Pluralized day count chip label",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "copyShoppingList": "Copy list",
+  "@copyShoppingList": {
+    "description": "Button to copy the formatted shopping list to clipboard"
+  },
+  "shoppingListCopied": "Shopping list copied to clipboard",
+  "@shoppingListCopied": {
+    "description": "Snackbar confirmation after copying shopping list"
+  },
+  "itemsRemainingLabel": "{remaining} of {total} items remaining",
+  "@itemsRemainingLabel": {
+    "description": "Progress counter showing unchecked vs total items in shopping list",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shoppingListAllChecked": "All ingredients checked off!",
+  "@shoppingListAllChecked": {
+    "description": "Message when all items in the shopping list are marked complete"
   }
 }

@@ -10,6 +10,7 @@ import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/smart_plan/domain/smart_meal_planner.dart';
+import 'package:macrolab/features/smart_plan/presentation/shopping_list_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Fitia Smart-inspired offline meal plan generator screen with per-food
@@ -212,6 +213,13 @@ class _SmartPlanScreenState extends ConsumerState<SmartPlanScreen> {
         title: Text(l10n.smartPlanTitle),
         actions: <Widget>[
           IconButton(
+            tooltip: l10n.generateShoppingList,
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: plan == null || _isApplying
+                ? null
+                : () => showShoppingListSheet(context, plan: plan),
+          ),
+          IconButton(
             tooltip: l10n.regeneratePlan,
             icon: const Icon(Icons.refresh_rounded),
             onPressed: plan == null || _isApplying ? null : _regeneratePlan,
@@ -223,16 +231,30 @@ class _SmartPlanScreenState extends ConsumerState<SmartPlanScreen> {
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: FilledButton.icon(
-                  onPressed: _isApplying ? null : _applyPlanToToday,
-                  icon: _isApplying
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check_circle_outline_rounded),
-                  label: Text(l10n.applyPlanToDay),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    OutlinedButton.icon(
+                      onPressed: _isApplying
+                          ? null
+                          : () => showShoppingListSheet(context, plan: plan),
+                      icon: const Icon(Icons.shopping_cart_outlined),
+                      label: Text(l10n.generateShoppingList),
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: _isApplying ? null : _applyPlanToToday,
+                      icon: _isApplying
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check_circle_outline_rounded),
+                      label: Text(l10n.applyPlanToDay),
+                    ),
+                  ],
                 ),
               ),
             ),

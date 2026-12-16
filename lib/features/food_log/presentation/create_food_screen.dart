@@ -1,9 +1,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/features/food_log/data/nutrition_label_ocr_parser.dart';
+import 'package:macrolab/features/food_log/data/nutrition_label_ocr_service.dart';
 import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -71,6 +74,7 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
   String _selectedCategory = 'dairy_other';
   NutritionBasis _basis = NutritionBasis.per100g;
   bool _isSaving = false;
+  bool _isScanningOcr = false;
 
   @override
   void dispose() {
@@ -143,6 +147,128 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       _unitNameEnController.text.trim().isNotEmpty ||
       _unitNameEsController.text.trim().isNotEmpty ||
       _unitGramsController.text.trim().isNotEmpty;
+
+  String _formatParsedValue(double value) {
+    if (value == value.roundToDouble()) {
+      return value.round().toString();
+    }
+    return value.toStringAsFixed(1);
+  }
+
+  void _applyParsedLabel(ParsedNutritionLabel parsed) {
+    setState(() {
+      if (parsed.servingSizeGrams != null && parsed.servingSizeGrams! > 0) {
+        if ((parsed.servingSizeGrams! - 100.0).abs() > 0.01) {
+          _basis = NutritionBasis.perServing;
+          _servingSizeController.text =
+              _formatParsedValue(parsed.servingSizeGrams!);
+        } else {
+          _basis = NutritionBasis.per100g;
+        }
+      }
+      if (parsed.calories != null) {
+        _caloriesController.text = _formatParsedValue(parsed.calories!);
+      }
+      if (parsed.proteinGrams != null) {
+        _proteinController.text = _formatParsedValue(parsed.proteinGrams!);
+      }
+      if (parsed.carbsGrams != null) {
+        _carbsController.text = _formatParsedValue(parsed.carbsGrams!);
+      }
+      if (parsed.fatsGrams != null) {
+        _fatsController.text = _formatParsedValue(parsed.fatsGrams!);
+      }
+      if (parsed.fiberGrams != null) {
+        _fiberController.text = _formatParsedValue(parsed.fiberGrams!);
+      }
+      if (parsed.sodiumMg != null) {
+        _sodiumController.text = _formatParsedValue(parsed.sodiumMg!);
+      }
+      if (parsed.sugarGrams != null) {
+        _sugarController.text = _formatParsedValue(parsed.sugarGrams!);
+      }
+      if (parsed.saturatedFatGrams != null) {
+        _saturatedFatController.text =
+            _formatParsedValue(parsed.saturatedFatGrams!);
+      }
+    });
+  }
+
+  Future<void> _onScanNutritionLabelPressed() async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final NutritionLabelOcrService ocrService =
+        ref.read(nutritionLabelOcrServiceProvider);
+
+    if (!ocrService.isSupported) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.ocrDesktopUnsupported)));
+      return;
+    }
+
+    final ImageSource? source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.photo_camera_rounded),
+                title: Text(l10n.scanFromCamera),
+                onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_rounded),
+                title: Text(l10n.scanFromGallery),
+                onTap: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.gallery),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (source == null || !mounted) {
+      return;
+    }
+
+    setState(() => _isScanningOcr = true);
+    try {
+      final OcrScanResult result = await ocrService.scanFromSource(source);
+      if (!mounted) {
+        return;
+      }
+
+      switch (result.status) {
+        case OcrScanStatus.success:
+          if (result.parsed != null) {
+            _applyParsedLabel(result.parsed!);
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.ocrFieldsAutofilled)));
+          }
+        case OcrScanStatus.unsupportedPlatform:
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.ocrDesktopUnsupported)));
+        case OcrScanStatus.noValuesFound:
+        case OcrScanStatus.error:
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.ocrNoValuesFound)));
+        case OcrScanStatus.cancelled:
+          break;
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isScanningOcr = false);
+      }
+    }
+  }
 
   Future<void> _onSavePressed() async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -271,6 +397,23 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                FilledButton.tonalIcon(
+                  onPressed:
+                      _isScanningOcr ? null : _onScanNutritionLabelPressed,
+                  icon: _isScanningOcr
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.document_scanner_rounded),
+                  label: Text(
+                    _isScanningOcr
+                        ? l10n.ocrScanning
+                        : l10n.scanNutritionLabel,
+                  ),
+                ),
+                const SizedBox(height: 16),
                 TextFormField(
                   controller: _nameEnController,
                   textCapitalization: TextCapitalization.sentences,
