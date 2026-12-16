@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/recipe_dao.dart';
+import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
@@ -12,9 +14,10 @@ import 'package:macrolab/features/food_log/presentation/food_log_providers.dart'
 import 'package:macrolab/features/food_log/presentation/widgets/portion_selector_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
-/// Offline bilingual food search screen with recent foods, custom filter,
-/// hybrid barcode scanner, optional Open Food Facts Colombia online search,
-/// live portion logging, and shortcut to create custom foods.
+/// Fitia-inspired fast food search screen featuring a top meal selector,
+/// instant offline + Open Food Facts online search, barcode scanner,
+/// 4 quick tabs (Recent, Frequent, My Foods, My Meals), and 1-tap `+` logging
+/// with instant Undo SnackBars.
 class FoodSearchScreen extends ConsumerStatefulWidget {
   const FoodSearchScreen({
     super.key,
@@ -29,11 +32,12 @@ class FoodSearchScreen extends ConsumerStatefulWidget {
   ConsumerState<FoodSearchScreen> createState() => _FoodSearchScreenState();
 }
 
-class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
+class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
+    with SingleTickerProviderStateMixin {
   late final TextEditingController _searchController;
+  late final TabController _tabController;
   late MealType _selectedMealType;
   String _query = '';
-  bool _customOnly = false;
 
   bool _isSearchingOnline = false;
   bool _hasSearchedOnline = false;
@@ -46,6 +50,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
+    _tabController = TabController(length: 4, vsync: this)
+      ..addListener(() {
+        if (mounted) {
+          setState(() {});
+        }
+      });
     _selectedMealType = widget.initialMealType != null
         ? MealType.fromStorage(widget.initialMealType!)
         : MealType.breakfast;
@@ -63,6 +73,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -100,9 +111,161 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(l10n.foodAddedMessage)),
+        ..showSnackBar(SnackBar(content: Text(l10n.foodAddedMessage)));
+    }
+  }
+
+  /// Logs 1 default serving (first household unit or 100 g) in one tap and
+  /// displays a discrete SnackBar with an Undo action.
+  Future<void> _quickAddFood(Food food, String targetDateIso) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String languageCode = Localizations.localeOf(context).languageCode;
+    final List<FoodUnit> units =
+        await ref.read(foodDaoProvider).getUnitsForFood(food.id);
+
+    final String unitEn = units.isNotEmpty ? units.first.unitNameEn : '100 g';
+    final String unitEs = units.isNotEmpty ? units.first.unitNameEs : '100 g';
+    final double grams =
+        units.isNotEmpty ? units.first.gramsEquivalent : 100.0;
+
+    final int insertedId = await ref.read(dailyLogDaoProvider).addLog(
+          DailyLogsCompanion.insert(
+            logDate: targetDateIso,
+            mealType: _selectedMealType.storageValue,
+            foodId: food.id,
+            quantity: 1.0,
+            unitLabelEn: unitEn,
+            unitLabelEs: unitEs,
+            totalGrams: grams,
+          ),
         );
+
+    if (!mounted) {
+      return;
+    }
+
+    final String foodName = languageCode == 'es' ? food.nameEs : food.nameEn;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 3),
+          content: Text('$foodName · ${l10n.quickAddedMessage}'),
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () {
+              ref.read(dailyLogDaoProvider).deleteLog(insertedId);
+            },
+          ),
+        ),
+      );
+  }
+
+  /// Logs 1 serving of a saved recipe in one tap with an Undo SnackBar.
+  Future<void> _quickAddRecipe(
+    RecipeWithItems recipeWithItems,
+    String targetDateIso, {
+    double servingsMultiplier = 1.0,
+  }) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String languageCode = Localizations.localeOf(context).languageCode;
+
+    final List<int> insertedIds =
+        await ref.read(recipeDaoProvider).logRecipeToMeal(
+              recipeId: recipeWithItems.recipe.id,
+              dateIso: targetDateIso,
+              mealType: _selectedMealType.storageValue,
+              servingsMultiplier: servingsMultiplier,
+            );
+
+    if (!mounted || insertedIds.isEmpty) {
+      return;
+    }
+
+    final String recipeName = recipeWithItems.localizedName(languageCode);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 3),
+          content: Text('$recipeName · ${l10n.recipeLoggedMessage}'),
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () async {
+              for (final int id in insertedIds) {
+                await ref.read(dailyLogDaoProvider).deleteLog(id);
+              }
+            },
+          ),
+        ),
+      );
+  }
+
+  Future<void> _onRecipeTapped(
+    RecipeWithItems recipeWithItems,
+    String targetDateIso,
+  ) async {
+    final double? multiplier = await showModalBottomSheet<double>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return _RecipeActionSheet(
+          recipeWithItems: recipeWithItems,
+          onEdit: () {
+            Navigator.of(sheetContext).pop();
+            context.push(AppRoutes.createRecipe, extra: recipeWithItems);
+          },
+          onDelete: () async {
+            Navigator.of(sheetContext).pop();
+            await _confirmDeleteRecipe(recipeWithItems);
+          },
+        );
+      },
+    );
+
+    if (multiplier != null && multiplier > 0 && mounted) {
+      await _quickAddRecipe(
+        recipeWithItems,
+        targetDateIso,
+        servingsMultiplier: multiplier,
+      );
+    }
+  }
+
+  Future<void> _confirmDeleteRecipe(RecipeWithItems recipeWithItems) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.deleteRecipeTitle),
+          content: Text(l10n.deleteRecipeConfirm),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.delete),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await ref.read(recipeDaoProvider).deleteRecipe(recipeWithItems.recipe.id);
     }
   }
 
@@ -183,19 +346,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final ThemeData theme = Theme.of(context);
     final String targetDateIso =
         widget.initialDateIso ?? ref.watch(selectedDateIsoProvider);
-
-    final bool showingRecents = _query.trim().isEmpty && !_customOnly;
-    final bool canSearchOnline = _query.trim().length >= 2 && !_customOnly;
-    final AsyncValue<List<Food>> foodsAsync = showingRecents
-        ? ref.watch(recentFoodsProvider)
-        : ref.watch(
-            foodSearchResultsProvider(
-              (query: _query, customOnly: _customOnly),
-            ),
-          );
+    final bool isSearching = _query.trim().isNotEmpty;
+    final bool onMyMealsTab = !isSearching && _tabController.index == 3;
 
     return Scaffold(
       appBar: AppBar(
@@ -209,15 +363,17 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.createFood),
+        onPressed: () => context.push(
+          onMyMealsTab ? AppRoutes.createRecipe : AppRoutes.createFood,
+        ),
         icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.createCustomFood),
+        label: Text(onMyMealsTab ? l10n.createRecipe : l10n.createCustomFood),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -267,183 +423,333 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            child: Row(
-              children: <Widget>[
-                FilterChip(
-                  label: Text(l10n.allFoods),
-                  selected: !_customOnly,
-                  onSelected: (_) {
-                    if (_customOnly) {
-                      setState(() => _customOnly = false);
-                    }
-                  },
+          if (!isSearching) ...<Widget>[
+            const SizedBox(height: 8),
+            TabBar(
+              controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: <Tab>[
+                Tab(text: l10n.tabRecent),
+                Tab(text: l10n.tabFrequent),
+                Tab(text: l10n.tabMyFoods),
+                Tab(text: l10n.tabMyMeals),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: <Widget>[
+                  _FoodListTab(
+                    foodsAsync: ref.watch(recentFoodsProvider),
+                    emptyMessage: l10n.noResultsFound,
+                    onTapFood: (Food f) => _onFoodTapped(f, targetDateIso),
+                    onQuickAddFood: (Food f) => _quickAddFood(f, targetDateIso),
+                  ),
+                  _FoodListTab(
+                    foodsAsync: ref.watch(frequentFoodsProvider),
+                    emptyMessage: l10n.noResultsFound,
+                    onTapFood: (Food f) => _onFoodTapped(f, targetDateIso),
+                    onQuickAddFood: (Food f) => _quickAddFood(f, targetDateIso),
+                  ),
+                  _FoodListTab(
+                    foodsAsync: ref.watch(customFoodsProvider),
+                    emptyMessage: l10n.noCustomFoodsYet,
+                    onTapFood: (Food f) => _onFoodTapped(f, targetDateIso),
+                    onQuickAddFood: (Food f) => _quickAddFood(f, targetDateIso),
+                  ),
+                  _RecipesTab(
+                    recipesAsync: ref.watch(recipesProvider),
+                    onCreateRecipe: () => context.push(AppRoutes.createRecipe),
+                    onTapRecipe: (RecipeWithItems r) =>
+                        _onRecipeTapped(r, targetDateIso),
+                    onQuickAddRecipe: (RecipeWithItems r) =>
+                        _quickAddRecipe(r, targetDateIso),
+                  ),
+                ],
+              ),
+            ),
+          ] else
+            Expanded(
+              child: _buildInstantSearchResults(context, targetDateIso),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInstantSearchResults(
+    BuildContext context,
+    String targetDateIso,
+  ) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final bool canSearchOnline = _query.trim().length >= 2;
+    final AsyncValue<List<Food>> foodsAsync = ref.watch(
+      foodSearchResultsProvider((query: _query, customOnly: false)),
+    );
+
+    return foodsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (Object error, StackTrace stackTrace) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.noResultsFound, textAlign: TextAlign.center),
+        ),
+      ),
+      data: (List<Food> foods) {
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+          children: <Widget>[
+            if (foods.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 28,
                 ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: Text(l10n.customFoods),
-                  selected: _customOnly,
-                  onSelected: (_) {
-                    if (!_customOnly) {
-                      setState(() {
-                        _customOnly = true;
-                        _resetOnlineSearchState();
-                      });
-                    }
-                  },
-                ),
-                if (showingRecents) ...<Widget>[
-                  const Spacer(),
-                  Text(
-                    l10n.recentFoods,
-                    style: theme.textTheme.labelMedium?.copyWith(
+                child: Column(
+                  children: <Widget>[
+                    Icon(
+                      Icons.search_off_rounded,
+                      size: 44,
                       color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.noResultsFound,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              for (final Food food in foods) ...<Widget>[
+                _FoodResultCard(
+                  food: food,
+                  onTap: () => _onFoodTapped(food, targetDateIso),
+                  onQuickAdd: () => _quickAddFood(food, targetDateIso),
+                ),
+                const SizedBox(height: 8),
+              ],
+            if (canSearchOnline) ...<Widget>[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+                onPressed: _isSearchingOnline ? null : _searchOnlineCatalog,
+                icon: _isSearchingOnline
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.travel_explore_rounded),
+                label: Text(
+                  _isSearchingOnline
+                      ? l10n.searchingOnline
+                      : l10n.searchOnlineCatalog,
+                ),
+              ),
+            ],
+            if (_hasSearchedOnline && !_isSearchingOnline) ...<Widget>[
+              const SizedBox(height: 16),
+              Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.public_rounded,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.onlineResults,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
-              ],
-            ),
-          ),
-          Expanded(
-            child: foodsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (Object error, StackTrace stackTrace) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    l10n.noResultsFound,
-                    textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              if (_onlineSearchFailed)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      l10n.onlineSearchError,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
                   ),
+                )
+              else if (_onlineResults.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      l10n.noOnlineResults,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                for (final OnlineFoodCandidate candidate
+                    in _onlineResults) ...<Widget>[
+                  _OnlineFoodResultCard(
+                    candidate: candidate,
+                    onImportAndLog: () =>
+                        _importAndLogCandidate(candidate, targetDateIso),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FoodListTab extends StatelessWidget {
+  const _FoodListTab({
+    required this.foodsAsync,
+    required this.emptyMessage,
+    required this.onTapFood,
+    required this.onQuickAddFood,
+  });
+
+  final AsyncValue<List<Food>> foodsAsync;
+  final String emptyMessage;
+  final ValueChanged<Food> onTapFood;
+  final ValueChanged<Food> onQuickAddFood;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return foodsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (Object error, StackTrace stackTrace) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(emptyMessage, textAlign: TextAlign.center),
+        ),
+      ),
+      data: (List<Food> foods) {
+        if (foods.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                emptyMessage,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
-              data: (List<Food> foods) {
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                  children: <Widget>[
-                    if (foods.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 28,
-                        ),
-                        child: Column(
-                          children: <Widget>[
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 44,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              l10n.noResultsFound,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      for (final Food food in foods) ...<Widget>[
-                        _FoodResultCard(
-                          food: food,
-                          onTap: () => _onFoodTapped(food, targetDateIso),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                    if (canSearchOnline) ...<Widget>[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(double.infinity, 48),
-                        ),
-                        onPressed:
-                            _isSearchingOnline ? null : _searchOnlineCatalog,
-                        icon: _isSearchingOnline
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.travel_explore_rounded),
-                        label: Text(
-                          _isSearchingOnline
-                              ? l10n.searchingOnline
-                              : l10n.searchOnlineCatalog,
-                        ),
-                      ),
-                    ],
-                    if (_hasSearchedOnline && !_isSearchingOnline) ...<Widget>[
-                      const SizedBox(height: 16),
-                      Row(
-                        children: <Widget>[
-                          Icon(
-                            Icons.public_rounded,
-                            size: 18,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              l10n.onlineResults,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      if (_onlineSearchFailed)
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                              l10n.onlineSearchError,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        )
-                      else if (_onlineResults.isEmpty)
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                              l10n.noOnlineResults,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        )
-                      else
-                        for (final OnlineFoodCandidate candidate
-                            in _onlineResults) ...<Widget>[
-                          _OnlineFoodResultCard(
-                            candidate: candidate,
-                            onImportAndLog: () => _importAndLogCandidate(
-                              candidate,
-                              targetDateIso,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                    ],
-                  ],
-                );
-              },
             ),
-          ),
-        ],
+          );
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+          itemCount: foods.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          itemBuilder: (BuildContext context, int index) {
+            final Food food = foods[index];
+            return _FoodResultCard(
+              food: food,
+              onTap: () => onTapFood(food),
+              onQuickAdd: () => onQuickAddFood(food),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _RecipesTab extends StatelessWidget {
+  const _RecipesTab({
+    required this.recipesAsync,
+    required this.onCreateRecipe,
+    required this.onTapRecipe,
+    required this.onQuickAddRecipe,
+  });
+
+  final AsyncValue<List<RecipeWithItems>> recipesAsync;
+  final VoidCallback onCreateRecipe;
+  final ValueChanged<RecipeWithItems> onTapRecipe;
+  final ValueChanged<RecipeWithItems> onQuickAddRecipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+
+    return recipesAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (Object error, StackTrace stackTrace) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.noRecipesYet, textAlign: TextAlign.center),
+        ),
       ),
+      data: (List<RecipeWithItems> recipes) {
+        if (recipes.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    Icons.restaurant_menu_rounded,
+                    size: 48,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.noRecipesYet,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.tonalIcon(
+                    onPressed: onCreateRecipe,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.createRecipe),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+          itemCount: recipes.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          itemBuilder: (BuildContext context, int index) {
+            final RecipeWithItems recipe = recipes[index];
+            return _RecipeResultCard(
+              recipeWithItems: recipe,
+              onTap: () => onTapRecipe(recipe),
+              onQuickAdd: () => onQuickAddRecipe(recipe),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -452,10 +758,12 @@ class _FoodResultCard extends StatelessWidget {
   const _FoodResultCard({
     required this.food,
     required this.onTap,
+    required this.onQuickAdd,
   });
 
   final Food food;
   final VoidCallback onTap;
+  final VoidCallback onQuickAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -483,7 +791,7 @@ class _FoodResultCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -514,6 +822,14 @@ class _FoodResultCard extends StatelessWidget {
                       spacing: 10,
                       runSpacing: 4,
                       children: <Widget>[
+                        Text(
+                          '${food.caloriesPer100g.round()} ${l10n.kcalUnit}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: macroColors.calories,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: kTabularFigures,
+                          ),
+                        ),
                         _CompactMacroTag(
                           prefix: l10n.macroProteinShort,
                           grams: food.proteinPer100g,
@@ -537,28 +853,289 @@ class _FoodResultCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text(
-                    '${food.caloriesPer100g.round()} ${l10n.kcalUnit}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: macroColors.calories,
-                      fontWeight: FontWeight.w700,
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                tooltip: l10n.quickAddTooltip,
+                onPressed: onQuickAdd,
+                style: IconButton.styleFrom(
+                  backgroundColor:
+                      macroColors.calories.withValues(alpha: 0.16),
+                  foregroundColor: macroColors.calories,
+                  minimumSize: const Size(38, 38),
+                  padding: EdgeInsets.zero,
+                ),
+                icon: const Icon(Icons.add_rounded, size: 22),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecipeResultCard extends StatelessWidget {
+  const _RecipeResultCard({
+    required this.recipeWithItems,
+    required this.onTap,
+    required this.onQuickAdd,
+  });
+
+  final RecipeWithItems recipeWithItems;
+  final VoidCallback onTap;
+  final VoidCallback onQuickAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final MacroColors macroColors = MacroColors.of(context);
+    final String languageCode = Localizations.localeOf(context).languageCode;
+
+    final String servingsText = recipeWithItems.recipe.servings ==
+            recipeWithItems.recipe.servings.roundToDouble()
+        ? recipeWithItems.recipe.servings.round().toString()
+        : recipeWithItems.recipe.servings.toStringAsFixed(1);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      recipeWithItems.localizedName(languageCode),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.ingredientsCountLabel(recipeWithItems.items.length)} · '
+                      '$servingsText ${l10n.servingsShort}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontFeatures: kTabularFigures,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
+                      children: <Widget>[
+                        Text(
+                          '${recipeWithItems.caloriesPerServing.round()} ${l10n.kcalUnit}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: macroColors.calories,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: kTabularFigures,
+                          ),
+                        ),
+                        _CompactMacroTag(
+                          prefix: l10n.macroProteinShort,
+                          grams: recipeWithItems.proteinPerServing,
+                          unit: l10n.gramsShort,
+                          color: macroColors.protein,
+                        ),
+                        _CompactMacroTag(
+                          prefix: l10n.macroCarbsShort,
+                          grams: recipeWithItems.carbsPerServing,
+                          unit: l10n.gramsShort,
+                          color: macroColors.carbs,
+                        ),
+                        _CompactMacroTag(
+                          prefix: l10n.macroFatsShort,
+                          grams: recipeWithItems.fatsPerServing,
+                          unit: l10n.gramsShort,
+                          color: macroColors.fats,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                tooltip: l10n.quickAddTooltip,
+                onPressed: onQuickAdd,
+                style: IconButton.styleFrom(
+                  backgroundColor:
+                      macroColors.calories.withValues(alpha: 0.16),
+                  foregroundColor: macroColors.calories,
+                  minimumSize: const Size(38, 38),
+                  padding: EdgeInsets.zero,
+                ),
+                icon: const Icon(Icons.add_rounded, size: 22),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecipeActionSheet extends StatefulWidget {
+  const _RecipeActionSheet({
+    required this.recipeWithItems,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final RecipeWithItems recipeWithItems;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  State<_RecipeActionSheet> createState() => _RecipeActionSheetState();
+}
+
+class _RecipeActionSheetState extends State<_RecipeActionSheet> {
+  final TextEditingController _multiplierController =
+      TextEditingController(text: '1');
+  double _multiplier = 1.0;
+
+  static const List<double> _presets = <double>[0.5, 1.0, 1.5, 2.0];
+
+  @override
+  void dispose() {
+    _multiplierController.dispose();
+    super.dispose();
+  }
+
+  void _setMultiplier(double value) {
+    setState(() {
+      _multiplier = value;
+      _multiplierController.text = value == value.roundToDouble()
+          ? value.round().toString()
+          : value.toString();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final MacroColors macroColors = MacroColors.of(context);
+    final String languageCode = Localizations.localeOf(context).languageCode;
+    final RecipeWithItems r = widget.recipeWithItems;
+    final double factor = _multiplier > 0 ? _multiplier : 0.0;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  r.localizedName(languageCode),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                  Text(
-                    l10n.per100g,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.editRecipe,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: widget.onEdit,
+              ),
+              IconButton(
+                tooltip: l10n.delete,
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: theme.colorScheme.error,
+                ),
+                onPressed: widget.onDelete,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _multiplierController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: l10n.servingsToLog),
+            onChanged: (String raw) {
+              final double? parsed =
+                  double.tryParse(raw.trim().replaceAll(',', '.'));
+              setState(() => _multiplier = parsed ?? 0.0);
+            },
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            children: _presets.map((double preset) {
+              return ActionChip(
+                label: Text(
+                  preset == preset.roundToDouble()
+                      ? '${preset.round()}×'
+                      : '$preset×',
+                ),
+                onPressed: () => _setMultiplier(preset),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                '${(r.caloriesPerServing * factor).round()} ${l10n.kcalUnit}',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: macroColors.calories,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: kTabularFigures,
+                ),
+              ),
+              Wrap(
+                spacing: 10,
+                children: <Widget>[
+                  _CompactMacroTag(
+                    prefix: l10n.macroProteinShort,
+                    grams: r.proteinPerServing * factor,
+                    unit: l10n.gramsShort,
+                    color: macroColors.protein,
+                  ),
+                  _CompactMacroTag(
+                    prefix: l10n.macroCarbsShort,
+                    grams: r.carbsPerServing * factor,
+                    unit: l10n.gramsShort,
+                    color: macroColors.carbs,
+                  ),
+                  _CompactMacroTag(
+                    prefix: l10n.macroFatsShort,
+                    grams: r.fatsPerServing * factor,
+                    unit: l10n.gramsShort,
+                    color: macroColors.fats,
                   ),
                 ],
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _multiplier > 0
+                ? () => Navigator.of(context).pop(_multiplier)
+                : null,
+            child: Text(l10n.logMeal),
+          ),
+        ],
       ),
     );
   }
@@ -622,6 +1199,7 @@ class _OnlineFoodResultCard extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: macroColors.calories,
                           fontWeight: FontWeight.w700,
+                          fontFeatures: kTabularFigures,
                         ),
                       ),
                       _CompactMacroTag(
@@ -680,6 +1258,7 @@ class _CompactMacroTag extends StatelessWidget {
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: color,
             fontWeight: FontWeight.w700,
+            fontFeatures: kTabularFigures,
           ),
     );
   }

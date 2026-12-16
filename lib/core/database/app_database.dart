@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
+import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/daos/user_profile_dao.dart';
 import 'package:macrolab/core/database/daos/water_log_dao.dart';
 import 'package:macrolab/core/database/daos/weight_log_dao.dart';
@@ -10,6 +11,8 @@ import 'package:macrolab/core/database/database_seeder.dart';
 import 'package:macrolab/core/database/tables/daily_logs.dart';
 import 'package:macrolab/core/database/tables/food_units.dart';
 import 'package:macrolab/core/database/tables/foods.dart';
+import 'package:macrolab/core/database/tables/recipe_items.dart';
+import 'package:macrolab/core/database/tables/recipes.dart';
 import 'package:macrolab/core/database/tables/user_profiles.dart';
 import 'package:macrolab/core/database/tables/water_logs.dart';
 import 'package:macrolab/core/database/tables/weight_logs.dart';
@@ -25,6 +28,8 @@ part 'app_database.g.dart';
     DailyLogs,
     WeightLogs,
     WaterLogs,
+    Recipes,
+    RecipeItems,
   ],
   daos: <Type>[
     UserProfileDao,
@@ -32,6 +37,7 @@ part 'app_database.g.dart';
     DailyLogDao,
     WeightLogDao,
     WaterLogDao,
+    RecipeDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -39,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +72,10 @@ class AppDatabase extends _$AppDatabase {
               'UPDATE user_profiles '
               'SET daily_water_goal_ml = CAST(ROUND(current_weight_kg * 35.0) AS INTEGER)',
             );
+          }
+          if (from < 3) {
+            await m.createTable(recipes);
+            await m.createTable(recipeItems);
           }
         },
         beforeOpen: (OpeningDetails details) async {

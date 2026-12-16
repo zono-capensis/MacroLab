@@ -34,7 +34,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dinner => 'Cena';
 
   @override
-  String get snack => 'Merienda';
+  String get snack => 'Snacks';
 
   @override
   String get calories => 'Calorías';
@@ -668,4 +668,168 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get usdaApiKeySaved => 'Clave API de USDA actualizada';
+
+  @override
+  String get previousWeek => 'Semana anterior';
+
+  @override
+  String get nextWeek => 'Semana siguiente';
+
+  @override
+  String get weekdayMon => 'L';
+
+  @override
+  String get weekdayTue => 'M';
+
+  @override
+  String get weekdayWed => 'X';
+
+  @override
+  String get weekdayThu => 'J';
+
+  @override
+  String get weekdayFri => 'V';
+
+  @override
+  String get weekdaySat => 'S';
+
+  @override
+  String get weekdaySun => 'D';
+
+  @override
+  String get tabRecent => 'Recientes';
+
+  @override
+  String get tabFrequent => 'Frecuentes';
+
+  @override
+  String get tabMyFoods => 'Mis Alimentos';
+
+  @override
+  String get tabMyMeals => 'Mis Platos';
+
+  @override
+  String get createRecipe => 'Crear plato';
+
+  @override
+  String get editRecipe => 'Editar plato';
+
+  @override
+  String get recipeName => 'Nombre del plato o receta';
+
+  @override
+  String get recipeNameHint => 'ej. Desayuno proteico';
+
+  @override
+  String get servingsCount => 'Porciones que rinde';
+
+  @override
+  String get perServingPreview => 'Macros por porción';
+
+  @override
+  String get ingredients => 'Ingredientes';
+
+  @override
+  String get addIngredient => 'Agregar ingrediente';
+
+  @override
+  String get noIngredientsYet =>
+      'Agrega ingredientes de tu catálogo para calcular los macros en vivo.';
+
+  @override
+  String get validationAtLeastOneIngredient =>
+      'Agrega al menos un ingrediente antes de guardar';
+
+  @override
+  String get noCustomFoodsYet => 'Aún no has creado alimentos personalizados.';
+
+  @override
+  String get noRecipesYet =>
+      'Guarda tus platos favoritos para registrarlos en un toque.';
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get quickAddTooltip => 'Sumar 1 porción rápido';
+
+  @override
+  String get quickAddedMessage => 'Agregado al diario';
+
+  @override
+  String get recipeLoggedMessage => 'Plato registrado en tu diario';
+
+  @override
+  String get recipeSavedMessage => 'Plato guardado';
+
+  @override
+  String get deleteRecipeTitle => '¿Eliminar plato?';
+
+  @override
+  String get deleteRecipeConfirm =>
+      '¿Deseas eliminar este plato guardado de Mis Platos?';
+
+  @override
+  String get servingsToLog => 'Porciones a registrar';
+
+  @override
+  String get logMeal => 'Registrar plato';
+
+  @override
+  String get servingsShort => 'porciones';
+
+  @override
+  String ingredientsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingredientes',
+      one: '1 ingrediente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartPlanTitle => 'Plan Inteligente';
+
+  @override
+  String get generateDayPlan => 'Generar Plan del Día';
+
+  @override
+  String get generateDayPlanDesc =>
+      'Crea un plan offline de 4 comidas ajustado a tus macros diarios';
+
+  @override
+  String get regeneratePlan => 'Regenerar plan';
+
+  @override
+  String get applyPlanToDay => 'Aplicar plan a hoy';
+
+  @override
+  String get planAppliedMessage => 'Plan aplicado a tu diario';
+
+  @override
+  String get planSummaryTitle => 'Plan generado vs Meta diaria';
+
+  @override
+  String get lockFood => 'Bloquear alimento';
+
+  @override
+  String get unlockFood => 'Desbloquear alimento';
+
+  @override
+  String get swapFood => 'Cambiar alimento';
+
+  @override
+  String get smartPlanNoProfile =>
+      'Completa tu perfil primero para generar un plan de comidas.';
+
+  @override
+  String get categoryCarb => 'Carbohidratos';
+
+  @override
+  String get categoryVeggieFruit => 'Verduras y frutas';
+
+  @override
+  String get categoryDairyOther => 'Lácteos y otros';
 }

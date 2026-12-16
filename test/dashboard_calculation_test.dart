@@ -8,6 +8,7 @@ import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart'
 import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_macros_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/date_selector_header.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_card.dart';
+import 'package:macrolab/features/dashboard/presentation/widgets/weekly_calendar_strip.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 UserProfile _testProfile({double dailyCalories = 2000.0}) {
@@ -265,6 +266,77 @@ void main() {
       expect(summary.waterProgress, closeTo(750 / 2625, 0.001));
       expect(summary.isOverSodium, isFalse);
     });
+
+    test('buildWeeklyAdherence classifies empty, under, onTarget (±10%), and over days',
+        () {
+      // Monday Dec 14 -> Sunday Dec 20, 2026; Goal = 2000 kcal
+      // Mon: 0 kcal -> empty
+      // Tue: 1000g rice (1300 kcal, 65%) -> under
+      // Wed: 1500g rice (1950 kcal, 97.5%) -> onTarget
+      // Thu: 1800g rice (2340 kcal, 117%) -> over
+      final List<DailyLogWithFood> logs = <DailyLogWithFood>[
+        DailyLogWithFood(
+          log: DailyLog(
+            id: 1,
+            logDate: '2026-12-15',
+            mealType: 'lunch',
+            foodId: 3,
+            quantity: 1000.0,
+            unitLabelEn: 'g',
+            unitLabelEs: 'g',
+            totalGrams: 1000.0,
+            createdAt: DateTime(2026, 12, 15, 13, 0),
+          ),
+          food: _riceFood(),
+        ),
+        DailyLogWithFood(
+          log: DailyLog(
+            id: 2,
+            logDate: '2026-12-16',
+            mealType: 'lunch',
+            foodId: 3,
+            quantity: 1500.0,
+            unitLabelEn: 'g',
+            unitLabelEs: 'g',
+            totalGrams: 1500.0,
+            createdAt: DateTime(2026, 12, 16, 13, 0),
+          ),
+          food: _riceFood(),
+        ),
+        DailyLogWithFood(
+          log: DailyLog(
+            id: 3,
+            logDate: '2026-12-17',
+            mealType: 'lunch',
+            foodId: 3,
+            quantity: 1800.0,
+            unitLabelEn: 'g',
+            unitLabelEs: 'g',
+            totalGrams: 1800.0,
+            createdAt: DateTime(2026, 12, 17, 13, 0),
+          ),
+          food: _riceFood(),
+        ),
+      ];
+
+      final List<DayAdherenceSummary> week = buildWeeklyAdherence(
+        weekStartMonday: DateTime(2026, 12, 16), // Wednesday -> snaps to Monday Dec 14
+        profile: _testProfile(dailyCalories: 2000.0),
+        logs: logs,
+      );
+
+      expect(week, hasLength(7));
+      expect(week[0].dateIso, equals('2026-12-14'));
+      expect(week[0].status, equals(DayAdherenceStatus.empty));
+      expect(week[1].dateIso, equals('2026-12-15'));
+      expect(week[1].status, equals(DayAdherenceStatus.under));
+      expect(week[2].dateIso, equals('2026-12-16'));
+      expect(week[2].status, equals(DayAdherenceStatus.onTarget));
+      expect(week[3].dateIso, equals('2026-12-17'));
+      expect(week[3].status, equals(DayAdherenceStatus.over));
+      expect(week[6].dateIso, equals('2026-12-20'));
+      expect(week[6].status, equals(DayAdherenceStatus.empty));
+    });
   });
 
   group('Dashboard widgets', () {
@@ -358,7 +430,7 @@ void main() {
         expect(find.text('kcal restantes'), findsOneWidget);
         expect(find.text('Desayuno'), findsOneWidget);
         expect(find.text('Huevo entero'), findsOneWidget);
-        expect(find.text('Agregar alimento'), findsOneWidget);
+        expect(find.byTooltip('Agregar alimento'), findsOneWidget);
 
         // Tap logged food to open Edit Quantity sheet and update quantity to 3.
         await tester.tap(find.text('Huevo entero'));
@@ -374,6 +446,52 @@ void main() {
 
         expect(updatedQty, equals(3.0));
         expect(updatedGrams, closeTo(180.0, 0.001));
+      },
+    );
+
+    testWidgets(
+      'WeeklyCalendarStrip displays 7 Spanish weekday initials, selects days, and jumps back to Hoy',
+      (WidgetTester tester) async {
+        DateTime selected = DateTime(2026, 12, 16); // Wednesday
+        final DateTime referenceToday = DateTime(2026, 12, 16);
+
+        await tester.pumpWidget(
+          _wrapWithApp(
+            StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                final List<DayAdherenceSummary> week = buildWeeklyAdherence(
+                  weekStartMonday: selected,
+                  profile: _testProfile(dailyCalories: 2000.0),
+                  logs: const <DailyLogWithFood>[],
+                );
+                return WeeklyCalendarStrip(
+                  selectedDate: selected,
+                  weekDays: week,
+                  referenceToday: referenceToday,
+                  onDateSelected: (DateTime next) =>
+                      setState(() => selected = next),
+                );
+              },
+            ),
+            locale: const Locale('es'),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        for (final String letter in <String>['L', 'M', 'X', 'J', 'V', 'S', 'D']) {
+          expect(find.text(letter), findsOneWidget);
+        }
+
+        // Tap Monday (14) -> quick "Hoy" return pill appears.
+        await tester.tap(find.text('14'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(selected, equals(DateTime(2026, 12, 14)));
+        expect(find.text('Hoy'), findsOneWidget);
+
+        // Tap "Hoy" pill -> snaps back to Dec 16.
+        await tester.tap(find.text('Hoy'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(selected, equals(DateTime(2026, 12, 16)));
       },
     );
   });

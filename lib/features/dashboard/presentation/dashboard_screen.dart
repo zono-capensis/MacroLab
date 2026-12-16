@@ -7,13 +7,13 @@ import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_macros_card.dart';
-import 'package:macrolab/features/dashboard/presentation/widgets/date_selector_header.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/hydration_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_card.dart';
+import 'package:macrolab/features/dashboard/presentation/widgets/weekly_calendar_strip.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
-/// Main daily dashboard displaying date navigation, calorie/macro progress,
-/// and interactive meal blocks backed reactively by Drift.
+/// Main daily dashboard displaying the 7-day Fitia-style adherence carousel,
+/// hero calorie & macro card, hydration card, and interactive meal blocks.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
@@ -36,21 +36,32 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final DateTime selectedDate = ref.watch(selectedDateProvider);
+    final List<DayAdherenceSummary> weekDays =
+        ref.watch(weeklyAdherenceProvider).valueOrNull ??
+            const <DayAdherenceSummary>[];
     final AsyncValue<DailyDashboardSummary> dashboardAsync =
         ref.watch(dailyDashboardProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.dashboard),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.generateDayPlan,
+            icon: const Icon(Icons.auto_awesome_rounded),
+            onPressed: () => context.push(AppRoutes.smartPlan),
+          ),
+        ],
       ),
       body: CustomScrollView(
         slivers: <Widget>[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             sliver: SliverToBoxAdapter(
-              child: DateSelectorHeader(
+              child: WeeklyCalendarStrip(
                 selectedDate: selectedDate,
-                onDateChanged: (DateTime date) {
+                weekDays: weekDays,
+                onDateSelected: (DateTime date) {
                   ref.read(selectedDateProvider.notifier).state = date;
                 },
               ),
@@ -88,7 +99,7 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 sliver: SliverToBoxAdapter(
                   child: HydrationCard(
                     consumedMl: summary.waterConsumedMl,
@@ -103,6 +114,15 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (summary.consumed.calories <= 0)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: _SmartPlanBannerCard(
+                      onTap: () => context.push(AppRoutes.smartPlan),
+                    ),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverList.separated(
@@ -141,6 +161,71 @@ class DashboardScreen extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SmartPlanBannerCard extends StatelessWidget {
+  const _SmartPlanBannerCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  color: colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.generateDayPlan,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.generateDayPlanDesc,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colorScheme.primary,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

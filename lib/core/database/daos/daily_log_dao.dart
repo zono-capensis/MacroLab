@@ -53,6 +53,37 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  /// Reactively observes all food logs within an inclusive ISO date range
+  /// (`[startDateIso, endDateIso]`) joined with [Food] metadata.
+  Stream<List<DailyLogWithFood>> watchLogsForDateRange(
+    String startDateIso,
+    String endDateIso,
+  ) {
+    final JoinedSelectStatement<HasResultSet, dynamic> query =
+        select(dailyLogs).join(<Join<HasResultSet, dynamic>>[
+      innerJoin(foods, foods.id.equalsExp(dailyLogs.foodId)),
+    ])
+          ..where(
+            dailyLogs.logDate.isBiggerOrEqualValue(startDateIso) &
+                dailyLogs.logDate.isSmallerOrEqualValue(endDateIso),
+          )
+          ..orderBy(<OrderingTerm>[
+            OrderingTerm.asc(dailyLogs.logDate),
+            OrderingTerm.asc(dailyLogs.id),
+          ]);
+
+    return query.watch().map((List<TypedResult> rows) {
+      return rows
+          .map(
+            (TypedResult row) => DailyLogWithFood(
+              log: row.readTable(dailyLogs),
+              food: row.readTable(foods),
+            ),
+          )
+          .toList();
+    });
+  }
+
   /// Inserts a new daily food log entry and returns its row ID.
   Future<int> addLog(DailyLogsCompanion entry) {
     return into(dailyLogs).insert(entry);

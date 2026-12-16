@@ -3,14 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:macrolab/features/food_log/presentation/barcode_scanner_screen.dart';
 import 'package:macrolab/features/food_log/presentation/create_food_screen.dart';
+import 'package:macrolab/features/food_log/presentation/create_recipe_screen.dart';
 import 'package:macrolab/features/food_log/presentation/food_search_screen.dart';
 import 'package:macrolab/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:macrolab/features/progress/presentation/progress_screen.dart';
 import 'package:macrolab/features/progress/presentation/settings_screen.dart';
+import 'package:macrolab/features/smart_plan/presentation/smart_plan_screen.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Route path constants for MacroLab navigation.
@@ -20,6 +23,8 @@ abstract final class AppRoutes {
   static const String foodSearch = '/food-search';
   static const String scanBarcode = '/scan-barcode';
   static const String createFood = '/create-food';
+  static const String createRecipe = '/create-recipe';
+  static const String smartPlan = '/smart-plan';
   static const String progress = '/progress';
   static const String settings = '/settings';
 }
@@ -89,6 +94,20 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           return CreateFoodScreen(
             initialBarcode: state.uri.queryParameters['barcode'],
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.createRecipe,
+        builder: (BuildContext context, GoRouterState state) {
+          final RecipeWithItems? existing =
+              state.extra is RecipeWithItems ? state.extra as RecipeWithItems : null;
+          return CreateRecipeScreen(existingRecipe: existing);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.smartPlan,
+        builder: (BuildContext context, GoRouterState state) {
+          return const SmartPlanScreen();
         },
       ),
       StatefulShellRoute.indexedStack(

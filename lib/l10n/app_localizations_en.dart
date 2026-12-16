@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dinner => 'Dinner';
 
   @override
-  String get snack => 'Snack';
+  String get snack => 'Snacks';
 
   @override
   String get calories => 'Calories';
@@ -662,4 +662,167 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usdaApiKeySaved => 'USDA API key updated';
+
+  @override
+  String get previousWeek => 'Previous week';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get weekdayMon => 'M';
+
+  @override
+  String get weekdayTue => 'T';
+
+  @override
+  String get weekdayWed => 'W';
+
+  @override
+  String get weekdayThu => 'T';
+
+  @override
+  String get weekdayFri => 'F';
+
+  @override
+  String get weekdaySat => 'S';
+
+  @override
+  String get weekdaySun => 'S';
+
+  @override
+  String get tabRecent => 'Recent';
+
+  @override
+  String get tabFrequent => 'Frequent';
+
+  @override
+  String get tabMyFoods => 'My Foods';
+
+  @override
+  String get tabMyMeals => 'My Meals';
+
+  @override
+  String get createRecipe => 'Create meal';
+
+  @override
+  String get editRecipe => 'Edit meal';
+
+  @override
+  String get recipeName => 'Meal / recipe name';
+
+  @override
+  String get recipeNameHint => 'e.g. High-protein breakfast';
+
+  @override
+  String get servingsCount => 'Servings yield';
+
+  @override
+  String get perServingPreview => 'Macros per serving';
+
+  @override
+  String get ingredients => 'Ingredients';
+
+  @override
+  String get addIngredient => 'Add ingredient';
+
+  @override
+  String get noIngredientsYet =>
+      'Add ingredients from your offline catalog to calculate live macros.';
+
+  @override
+  String get validationAtLeastOneIngredient =>
+      'Add at least one ingredient before saving';
+
+  @override
+  String get noCustomFoodsYet => 'You haven\'t created any custom foods yet.';
+
+  @override
+  String get noRecipesYet =>
+      'Save your favorite meal combos to log them in one tap.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get quickAddTooltip => 'Quick add 1 serving';
+
+  @override
+  String get quickAddedMessage => 'Added to diary';
+
+  @override
+  String get recipeLoggedMessage => 'Meal logged to diary';
+
+  @override
+  String get recipeSavedMessage => 'Meal saved';
+
+  @override
+  String get deleteRecipeTitle => 'Delete meal?';
+
+  @override
+  String get deleteRecipeConfirm => 'Remove this saved meal from My Meals?';
+
+  @override
+  String get servingsToLog => 'Servings to log';
+
+  @override
+  String get logMeal => 'Log meal';
+
+  @override
+  String get servingsShort => 'servings';
+
+  @override
+  String ingredientsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingredients',
+      one: '1 ingredient',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartPlanTitle => 'Smart Meal Plan';
+
+  @override
+  String get generateDayPlan => 'Generate Day Plan';
+
+  @override
+  String get generateDayPlanDesc =>
+      'Build an optimized offline 4-meal plan matching your daily macros';
+
+  @override
+  String get regeneratePlan => 'Regenerate plan';
+
+  @override
+  String get applyPlanToDay => 'Apply plan to today';
+
+  @override
+  String get planAppliedMessage => 'Meal plan applied to your diary';
+
+  @override
+  String get planSummaryTitle => 'Planned vs Daily Goal';
+
+  @override
+  String get lockFood => 'Lock food';
+
+  @override
+  String get unlockFood => 'Unlock food';
+
+  @override
+  String get swapFood => 'Swap food';
+
+  @override
+  String get smartPlanNoProfile =>
+      'Complete your profile first to generate a meal plan.';
+
+  @override
+  String get categoryCarb => 'Carbohydrates';
+
+  @override
+  String get categoryVeggieFruit => 'Vegetables & Fruits';
+
+  @override
+  String get categoryDairyOther => 'Dairy & Other';
 }

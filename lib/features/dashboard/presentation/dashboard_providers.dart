@@ -17,6 +17,34 @@ final Provider<String> selectedDateIsoProvider = Provider<String>(
   (Ref ref) => formatIsoDate(ref.watch(selectedDateProvider)),
 );
 
+/// Local Monday of the week currently containing [selectedDateProvider].
+final Provider<DateTime> selectedWeekStartProvider = Provider<DateTime>(
+  (Ref ref) => startOfWeekMonday(ref.watch(selectedDateProvider)),
+);
+
+/// Reactively streams 7-day calorie adherence (Monday–Sunday) for the active
+/// week compared against the user's `dailyCalories` target.
+final StreamProvider<List<DayAdherenceSummary>> weeklyAdherenceProvider =
+    StreamProvider<List<DayAdherenceSummary>>((Ref ref) {
+  final DateTime monday = ref.watch(selectedWeekStartProvider);
+  final DateTime sunday = DateTime(monday.year, monday.month, monday.day + 6);
+  final String startIso = formatIsoDate(monday);
+  final String endIso = formatIsoDate(sunday);
+
+  final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+  final DailyLogDao logDao = ref.watch(dailyLogDaoProvider);
+
+  return logDao
+      .watchLogsForDateRange(startIso, endIso)
+      .map((List<DailyLogWithFood> logs) {
+    return buildWeeklyAdherence(
+      weekStartMonday: monday,
+      profile: profile,
+      logs: logs,
+    );
+  });
+});
+
 /// Reactively observes hydration entries for [selectedDateIsoProvider].
 final StreamProvider<List<WaterLog>> waterLogsForDateProvider =
     StreamProvider<List<WaterLog>>((Ref ref) {

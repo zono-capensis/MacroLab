@@ -4,8 +4,9 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
-/// Card representing a single meal category (breakfast, lunch, dinner, or snack)
-/// with logged food rows, quick quantity editing, deletion, and add action.
+/// Fitia-inspired meal block card with a distinctive color badge per meal,
+/// tabular kcal subtotal, direct top-right `+` button, and clean food rows
+/// with quick edit and delete actions.
 class MealSectionCard extends StatelessWidget {
   const MealSectionCard({
     super.key,
@@ -35,10 +36,19 @@ class MealSectionCard extends StatelessWidget {
 
   IconData _mealIcon() {
     return switch (section.mealType) {
-      MealType.breakfast => Icons.wb_sunny_outlined,
-      MealType.lunch => Icons.lunch_dining_outlined,
-      MealType.dinner => Icons.nights_stay_outlined,
-      MealType.snack => Icons.cookie_outlined,
+      MealType.breakfast => Icons.wb_sunny_rounded,
+      MealType.lunch => Icons.restaurant_rounded,
+      MealType.dinner => Icons.nights_stay_rounded,
+      MealType.snack => Icons.local_cafe_rounded,
+    };
+  }
+
+  Color _mealAccent(MacroColors macroColors) {
+    return switch (section.mealType) {
+      MealType.breakfast => macroColors.carbs,
+      MealType.lunch => macroColors.calories,
+      MealType.dinner => macroColors.fats,
+      MealType.snack => macroColors.protein,
     };
   }
 
@@ -101,6 +111,7 @@ class MealSectionCard extends StatelessWidget {
     final ColorScheme colorScheme = theme.colorScheme;
     final MacroColors macroColors = MacroColors.of(context);
     final String languageCode = Localizations.localeOf(context).languageCode;
+    final Color badgeColor = _mealAccent(macroColors);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -108,29 +119,56 @@ class MealSectionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
             child: Row(
               children: <Widget>[
-                Icon(
-                  _mealIcon(),
-                  size: 20,
-                  color: colorScheme.primary,
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    _mealIcon(),
+                    size: 20,
+                    color: badgeColor,
+                  ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    _mealTitle(l10n),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        _mealTitle(l10n),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '${section.totals.calories.round()} ${l10n.kcalUnit}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: section.totals.calories > 0
+                              ? macroColors.calories
+                              : colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: kTabularFigures,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  '${section.totals.calories.round()} ${l10n.kcalUnit}',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: macroColors.calories,
-                    fontWeight: FontWeight.w700,
+                IconButton.filledTonal(
+                  tooltip: l10n.addFood,
+                  onPressed: onAddFood,
+                  style: IconButton.styleFrom(
+                    backgroundColor: badgeColor.withValues(alpha: 0.16),
+                    foregroundColor: badgeColor,
+                    minimumSize: const Size(38, 38),
+                    padding: EdgeInsets.zero,
                   ),
+                  icon: const Icon(Icons.add_rounded, size: 22),
                 ),
               ],
             ),
@@ -138,10 +176,10 @@ class MealSectionCard extends StatelessWidget {
           Divider(height: 1, color: colorScheme.outlineVariant),
           if (section.items.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Text(
                 l10n.noFoodsLogged,
-                style: theme.textTheme.bodyMedium?.copyWith(
+                style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -160,7 +198,7 @@ class MealSectionCard extends StatelessWidget {
                   _LoggedFoodRow(
                     item: section.items[i],
                     languageCode: languageCode,
-                    onTap: () =>
+                    onEdit: () =>
                         _showEditQuantitySheet(context, section.items[i]),
                     onConfirmDelete: () => _confirmDelete(context),
                     onDelete: () => onDeleteLog(section.items[i].log.id),
@@ -168,18 +206,6 @@ class MealSectionCard extends StatelessWidget {
                 ],
               ],
             ),
-          Divider(height: 1, color: colorScheme.outlineVariant),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: TextButton.icon(
-                onPressed: onAddFood,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(l10n.addFood),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -190,14 +216,14 @@ class _LoggedFoodRow extends StatelessWidget {
   const _LoggedFoodRow({
     required this.item,
     required this.languageCode,
-    required this.onTap,
+    required this.onEdit,
     required this.onConfirmDelete,
     required this.onDelete,
   });
 
   final LoggedFoodItem item;
   final String languageCode;
-  final VoidCallback onTap;
+  final VoidCallback onEdit;
   final Future<bool> Function() onConfirmDelete;
   final Future<void> Function() onDelete;
 
@@ -236,7 +262,7 @@ class _LoggedFoodRow extends StatelessWidget {
         ),
       ),
       child: InkWell(
-        onTap: onTap,
+        onTap: onEdit,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
           child: Row(
@@ -249,7 +275,7 @@ class _LoggedFoodRow extends StatelessWidget {
                       item.localizedName(languageCode),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyLarge?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -260,6 +286,7 @@ class _LoggedFoodRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
+                        fontFeatures: kTabularFigures,
                       ),
                     ),
                   ],
@@ -270,14 +297,25 @@ class _LoggedFoodRow extends StatelessWidget {
                 '${item.calories.round()} ${l10n.kcalUnit}',
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
+                  fontFeatures: kTabularFigures,
                 ),
+              ),
+              IconButton(
+                tooltip: l10n.editQuantity,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                onPressed: onEdit,
               ),
               IconButton(
                 tooltip: l10n.delete,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   Icons.delete_outline_rounded,
-                  size: 20,
+                  size: 18,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 onPressed: () async {
@@ -415,6 +453,7 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
+                      fontFeatures: kTabularFigures,
                     ),
                   ),
                   Text(
@@ -422,6 +461,7 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: macroColors.calories,
                       fontWeight: FontWeight.w700,
+                      fontFeatures: kTabularFigures,
                     ),
                   ),
                 ],

@@ -62,16 +62,13 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
 
   static const List<String> _categories = <String>[
     'protein',
-    'grains',
-    'fruits',
-    'vegetables',
-    'dairy',
-    'fats',
-    'legumes',
-    'other',
+    'carb',
+    'fat',
+    'veggie_fruit',
+    'dairy_other',
   ];
 
-  String _selectedCategory = 'other';
+  String _selectedCategory = 'dairy_other';
   NutritionBasis _basis = NutritionBasis.per100g;
   bool _isSaving = false;
 
@@ -107,13 +104,10 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
   String _categoryLabel(String key, AppLocalizations l10n) {
     return switch (key) {
       'protein' => l10n.categoryProtein,
-      'grains' => l10n.categoryGrains,
-      'fruits' => l10n.categoryFruits,
-      'vegetables' => l10n.categoryVegetables,
-      'dairy' => l10n.categoryDairy,
-      'fats' => l10n.categoryFats,
-      'legumes' => l10n.categoryLegumes,
-      _ => l10n.categoryOther,
+      'carb' => l10n.categoryCarb,
+      'fat' => l10n.categoryFats,
+      'veggie_fruit' => l10n.categoryVeggieFruit,
+      _ => l10n.categoryDairyOther,
     };
   }
 

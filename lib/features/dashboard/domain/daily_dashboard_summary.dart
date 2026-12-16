@@ -1,5 +1,6 @@
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/utils/date_formatter.dart';
 
 /// Meal sections displayed in fixed chronological order on the daily dashboard.
 enum MealType {
@@ -252,5 +253,98 @@ DailyDashboardSummary buildDailyDashboardSummary({
     waterConsumedMl: waterConsumedMl,
     waterGoalMl: profile?.dailyWaterGoalMl ?? 2500,
     sodiumLimitMg: profile?.dailySodiumLimitMg ?? 2300.0,
+  );
+}
+
+/// Calorie adherence bucket for a single day in the 7-day weekly strip.
+enum DayAdherenceStatus {
+  /// No calories logged yet on that day.
+  empty,
+
+  /// Logged calories are below 90% of daily goal.
+  under,
+
+  /// Logged calories are within ±10% of daily goal (`[90%, 110%]`).
+  onTarget,
+
+  /// Logged calories exceed 110% of daily goal.
+  over,
+}
+
+/// Adherence snapshot for one calendar day in the active Monday–Sunday week.
+class DayAdherenceSummary {
+  const DayAdherenceSummary({
+    required this.date,
+    required this.dateIso,
+    required this.consumedCalories,
+    required this.targetCalories,
+  });
+
+  final DateTime date;
+  final String dateIso;
+  final double consumedCalories;
+  final double targetCalories;
+
+  double get progress => targetCalories > 0
+      ? (consumedCalories / targetCalories).clamp(0.0, 1.0)
+      : 0.0;
+
+  DayAdherenceStatus get status {
+    if (consumedCalories <= 0) {
+      return DayAdherenceStatus.empty;
+    }
+    if (targetCalories <= 0) {
+      return DayAdherenceStatus.under;
+    }
+    final double ratio = consumedCalories / targetCalories;
+    if (ratio > 1.10) {
+      return DayAdherenceStatus.over;
+    }
+    if (ratio >= 0.90) {
+      return DayAdherenceStatus.onTarget;
+    }
+    return DayAdherenceStatus.under;
+  }
+}
+
+/// Returns the local Monday (`00:00`) of the ISO week containing [date].
+DateTime startOfWeekMonday(DateTime date) {
+  final DateTime normalized = normalizeLocalDate(date);
+  return DateTime(
+    normalized.year,
+    normalized.month,
+    normalized.day - (normalized.weekday - DateTime.monday),
+  );
+}
+
+/// Pure function producing 7 chronological [DayAdherenceSummary] entries
+/// (Monday through Sunday) from a week's joined logs and active [UserProfile].
+List<DayAdherenceSummary> buildWeeklyAdherence({
+  required DateTime weekStartMonday,
+  required UserProfile? profile,
+  required List<DailyLogWithFood> logs,
+}) {
+  final DateTime monday = startOfWeekMonday(weekStartMonday);
+  final double targetCalories = profile?.dailyCalories ?? 0.0;
+
+  final Map<String, double> caloriesByDate = <String, double>{};
+  for (final DailyLogWithFood entry in logs) {
+    final double kcal =
+        entry.food.caloriesPer100g * (entry.log.totalGrams / 100.0);
+    caloriesByDate[entry.log.logDate] =
+        (caloriesByDate[entry.log.logDate] ?? 0.0) + kcal;
+  }
+
+  return List<DayAdherenceSummary>.unmodifiable(
+    List<DayAdherenceSummary>.generate(7, (int index) {
+      final DateTime day = DateTime(monday.year, monday.month, monday.day + index);
+      final String iso = formatIsoDate(day);
+      return DayAdherenceSummary(
+        date: day,
+        dateIso: iso,
+        consumedCalories: caloriesByDate[iso] ?? 0.0,
+        targetCalories: targetCalories,
+      );
+    }),
   );
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
@@ -51,11 +52,29 @@ List<Override> _authenticatedOverrides(UserProfile profile) {
     recentFoodsProvider.overrideWith(
       (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
     ),
+    frequentFoodsProvider.overrideWith(
+      (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
+    ),
+    customFoodsProvider.overrideWith(
+      (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
+    ),
+    recipesProvider.overrideWith(
+      (Ref ref) => Stream<List<RecipeWithItems>>.value(const <RecipeWithItems>[]),
+    ),
     weightHistoryProvider.overrideWith(
       (Ref ref) => Stream<List<WeightLog>>.value(const <WeightLog>[]),
     ),
     waterLogsForDateProvider.overrideWith(
       (Ref ref) => Stream<List<WaterLog>>.value(const <WaterLog>[]),
+    ),
+    weeklyAdherenceProvider.overrideWith(
+      (Ref ref) => Stream<List<DayAdherenceSummary>>.value(
+        buildWeeklyAdherence(
+          weekStartMonday: DateTime(2026, 12, 14),
+          profile: profile,
+          logs: const <DailyLogWithFood>[],
+        ),
+      ),
     ),
   ];
 }
@@ -140,6 +159,10 @@ void main() {
       await tester.tap(find.text('Diary'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Food Search'), findsOneWidget);
+      expect(find.text('Recent'), findsOneWidget);
+      expect(find.text('Frequent'), findsOneWidget);
+      expect(find.text('My Foods'), findsOneWidget);
+      expect(find.text('My Meals'), findsOneWidget);
 
       await tester.tap(
         find.descendant(
@@ -191,7 +214,7 @@ void main() {
     },
   );
 
-  test('AppTheme registers MacroColors extension in light and dark themes', () {
+  test('AppTheme registers Fitia palettes and MacroColors in light and dark themes', () {
     final MacroColors? lightMacros =
         AppTheme.lightTheme.extension<MacroColors>();
     final MacroColors? darkMacros =
@@ -199,8 +222,21 @@ void main() {
 
     expect(AppTheme.lightTheme.useMaterial3, isTrue);
     expect(AppTheme.darkTheme.useMaterial3, isTrue);
+    expect(
+      AppTheme.darkTheme.scaffoldBackgroundColor,
+      equals(const Color(0xFF0F1115)),
+    );
+    expect(
+      AppTheme.lightTheme.scaffoldBackgroundColor,
+      equals(const Color(0xFFF6F7F9)),
+    );
     expect(lightMacros, isNotNull);
     expect(darkMacros, isNotNull);
-    expect(lightMacros!.calories, isNot(equals(darkMacros!.calories)));
+    expect(darkMacros!.calories, equals(const Color(0xFF10B981)));
+    expect(darkMacros.protein, equals(const Color(0xFF3B82F6)));
+    expect(darkMacros.carbs, equals(const Color(0xFFF59E0B)));
+    expect(darkMacros.fats, equals(const Color(0xFFA855F7)));
+    expect(darkMacros.excess, equals(const Color(0xFFEF4444)));
+    expect(lightMacros!.calories, isNot(equals(darkMacros.calories)));
   });
 }

@@ -123,6 +123,35 @@ class FoodDao extends DatabaseAccessor<AppDatabase> with _$FoodDaoMixin {
     });
   }
 
+  /// Reactively observes foods ordered by logging frequency in [DailyLogs]
+  /// (most frequently logged first, with recency and name tie-breakers).
+  Stream<List<Food>> watchFrequentFoods({int limit = 20}) {
+    return customSelect(
+      '''
+      SELECT f.*
+      FROM foods f
+      LEFT JOIN (
+        SELECT food_id, COUNT(*) AS use_count, MAX(created_at) AS last_used
+        FROM daily_logs
+        GROUP BY food_id
+      ) freq ON freq.food_id = f.id
+      ORDER BY
+        CASE WHEN freq.use_count IS NOT NULL THEN 0 ELSE 1 END ASC,
+        freq.use_count DESC,
+        freq.last_used DESC,
+        f.name_en ASC
+      LIMIT ?
+      ''',
+      variables: <Variable<Object>>[Variable.withInt(limit)],
+      readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+        foods,
+        dailyLogs,
+      },
+    ).watch().map((List<QueryRow> rows) {
+      return rows.map((QueryRow row) => foods.map(row.data)).toList();
+    });
+  }
+
   /// Retrieves all household measurement units associated with [foodId].
   Future<List<FoodUnit>> getUnitsForFood(int foodId) {
     return (select(foodUnits)

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Compact Material 3 hydration card with animated progress and one-tap logging.
@@ -68,6 +69,7 @@ class HydrationCard extends StatelessWidget {
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: waterColor,
                     fontWeight: FontWeight.w700,
+                    fontFeatures: kTabularFigures,
                   ),
                 ),
               ],

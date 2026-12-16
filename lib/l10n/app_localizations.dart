@@ -146,7 +146,7 @@ abstract class AppLocalizations {
   /// Snack meal category label
   ///
   /// In en, this message translates to:
-  /// **'Snack'**
+  /// **'Snacks'**
   String get snack;
 
   /// Calories energy label
@@ -1366,6 +1366,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'USDA API key updated'**
   String get usdaApiKeySaved;
+
+  /// Tooltip for navigating to the previous 7-day week
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get previousWeek;
+
+  /// Tooltip for navigating to the next 7-day week
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// Single-letter abbreviation for Monday
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get weekdayMon;
+
+  /// Single-letter abbreviation for Tuesday
+  ///
+  /// In en, this message translates to:
+  /// **'T'**
+  String get weekdayTue;
+
+  /// Single-letter abbreviation for Wednesday
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get weekdayWed;
+
+  /// Single-letter abbreviation for Thursday
+  ///
+  /// In en, this message translates to:
+  /// **'T'**
+  String get weekdayThu;
+
+  /// Single-letter abbreviation for Friday
+  ///
+  /// In en, this message translates to:
+  /// **'F'**
+  String get weekdayFri;
+
+  /// Single-letter abbreviation for Saturday
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get weekdaySat;
+
+  /// Single-letter abbreviation for Sunday
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get weekdaySun;
+
+  /// Quick tab label for recently logged foods
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get tabRecent;
+
+  /// Quick tab label for most frequently logged foods
+  ///
+  /// In en, this message translates to:
+  /// **'Frequent'**
+  String get tabFrequent;
+
+  /// Quick tab label for user-created custom foods
+  ///
+  /// In en, this message translates to:
+  /// **'My Foods'**
+  String get tabMyFoods;
+
+  /// Quick tab label for saved composite recipes and meals
+  ///
+  /// In en, this message translates to:
+  /// **'My Meals'**
+  String get tabMyMeals;
+
+  /// Button and screen title for creating a recipe or meal
+  ///
+  /// In en, this message translates to:
+  /// **'Create meal'**
+  String get createRecipe;
+
+  /// Screen title when editing an existing recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meal'**
+  String get editRecipe;
+
+  /// Input label for recipe display name
+  ///
+  /// In en, this message translates to:
+  /// **'Meal / recipe name'**
+  String get recipeName;
+
+  /// Placeholder hint for recipe name input
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. High-protein breakfast'**
+  String get recipeNameHint;
+
+  /// Input label for how many servings a recipe produces
+  ///
+  /// In en, this message translates to:
+  /// **'Servings yield'**
+  String get servingsCount;
+
+  /// Header for live macro calculation per recipe serving
+  ///
+  /// In en, this message translates to:
+  /// **'Macros per serving'**
+  String get perServingPreview;
+
+  /// Section title for recipe ingredients list
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredients'**
+  String get ingredients;
+
+  /// Button label to pick and add a food ingredient to a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Add ingredient'**
+  String get addIngredient;
+
+  /// Empty state hint inside recipe creator
+  ///
+  /// In en, this message translates to:
+  /// **'Add ingredients from your offline catalog to calculate live macros.'**
+  String get noIngredientsYet;
+
+  /// Validation feedback when trying to save a recipe with zero ingredients
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one ingredient before saving'**
+  String get validationAtLeastOneIngredient;
+
+  /// Empty state copy inside My Foods tab
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t created any custom foods yet.'**
+  String get noCustomFoodsYet;
+
+  /// Empty state copy inside My Meals tab
+  ///
+  /// In en, this message translates to:
+  /// **'Save your favorite meal combos to log them in one tap.'**
+  String get noRecipesYet;
+
+  /// SnackBar action label to undo a quick-added log
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// Tooltip for one-tap plus button on food and recipe rows
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add 1 serving'**
+  String get quickAddTooltip;
+
+  /// Short confirmation message after one-tap quick add
+  ///
+  /// In en, this message translates to:
+  /// **'Added to diary'**
+  String get quickAddedMessage;
+
+  /// Confirmation message after logging a saved recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Meal logged to diary'**
+  String get recipeLoggedMessage;
+
+  /// Confirmation message after creating or updating a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Meal saved'**
+  String get recipeSavedMessage;
+
+  /// Dialog title confirming recipe deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete meal?'**
+  String get deleteRecipeTitle;
+
+  /// Dialog body confirming recipe deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this saved meal from My Meals?'**
+  String get deleteRecipeConfirm;
+
+  /// Input label for choosing servings multiplier when logging a recipe
+  ///
+  /// In en, this message translates to:
+  /// **'Servings to log'**
+  String get servingsToLog;
+
+  /// Primary action button to log a recipe into a daily meal
+  ///
+  /// In en, this message translates to:
+  /// **'Log meal'**
+  String get logMeal;
+
+  /// Short unit suffix for recipe servings
+  ///
+  /// In en, this message translates to:
+  /// **'servings'**
+  String get servingsShort;
+
+  /// Pluralized count of ingredients in a saved recipe
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ingredient} other{{count} ingredients}}'**
+  String ingredientsCountLabel(int count);
+
+  /// Screen title for offline smart meal plan generator
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Meal Plan'**
+  String get smartPlanTitle;
+
+  /// Primary CTA button on dashboard to open Smart Meal Plan
+  ///
+  /// In en, this message translates to:
+  /// **'Generate Day Plan'**
+  String get generateDayPlan;
+
+  /// Supporting copy for the smart plan banner on dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Build an optimized offline 4-meal plan matching your daily macros'**
+  String get generateDayPlanDesc;
+
+  /// Tooltip and button label to regenerate unlocked meals
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate plan'**
+  String get regeneratePlan;
+
+  /// Primary button to insert all planned meals into DailyLogs
+  ///
+  /// In en, this message translates to:
+  /// **'Apply plan to today'**
+  String get applyPlanToDay;
+
+  /// Snackbar confirmation after applying a generated plan
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan applied to your diary'**
+  String get planAppliedMessage;
+
+  /// Title of the top summary card in SmartPlanScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Planned vs Daily Goal'**
+  String get planSummaryTitle;
+
+  /// Tooltip to lock a food item so regeneration keeps it
+  ///
+  /// In en, this message translates to:
+  /// **'Lock food'**
+  String get lockFood;
+
+  /// Tooltip to unlock a previously locked food item
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock food'**
+  String get unlockFood;
+
+  /// Tooltip to replace a single food item with an equivalent alternative
+  ///
+  /// In en, this message translates to:
+  /// **'Swap food'**
+  String get swapFood;
+
+  /// Fallback copy when no active profile exists
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile first to generate a meal plan.'**
+  String get smartPlanNoProfile;
+
+  /// Carbohydrate food role category label
+  ///
+  /// In en, this message translates to:
+  /// **'Carbohydrates'**
+  String get categoryCarb;
+
+  /// Vegetables and fruits food role category label
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables & Fruits'**
+  String get categoryVeggieFruit;
+
+  /// Dairy and other food role category label
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy & Other'**
+  String get categoryDairyOther;
 }
 
 class _AppLocalizationsDelegate

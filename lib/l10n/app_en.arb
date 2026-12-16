@@ -32,7 +32,7 @@
   "@dinner": {
     "description": "Dinner meal category label"
   },
-  "snack": "Snack",
+  "snack": "Snacks",
   "@snack": {
     "description": "Snack meal category label"
   },
@@ -847,5 +847,210 @@
   "usdaApiKeySaved": "USDA API key updated",
   "@usdaApiKeySaved": {
     "description": "Snackbar confirmation after saving USDA API key"
+  },
+  "previousWeek": "Previous week",
+  "@previousWeek": {
+    "description": "Tooltip for navigating to the previous 7-day week"
+  },
+  "nextWeek": "Next week",
+  "@nextWeek": {
+    "description": "Tooltip for navigating to the next 7-day week"
+  },
+  "weekdayMon": "M",
+  "@weekdayMon": {
+    "description": "Single-letter abbreviation for Monday"
+  },
+  "weekdayTue": "T",
+  "@weekdayTue": {
+    "description": "Single-letter abbreviation for Tuesday"
+  },
+  "weekdayWed": "W",
+  "@weekdayWed": {
+    "description": "Single-letter abbreviation for Wednesday"
+  },
+  "weekdayThu": "T",
+  "@weekdayThu": {
+    "description": "Single-letter abbreviation for Thursday"
+  },
+  "weekdayFri": "F",
+  "@weekdayFri": {
+    "description": "Single-letter abbreviation for Friday"
+  },
+  "weekdaySat": "S",
+  "@weekdaySat": {
+    "description": "Single-letter abbreviation for Saturday"
+  },
+  "weekdaySun": "S",
+  "@weekdaySun": {
+    "description": "Single-letter abbreviation for Sunday"
+  },
+  "tabRecent": "Recent",
+  "@tabRecent": {
+    "description": "Quick tab label for recently logged foods"
+  },
+  "tabFrequent": "Frequent",
+  "@tabFrequent": {
+    "description": "Quick tab label for most frequently logged foods"
+  },
+  "tabMyFoods": "My Foods",
+  "@tabMyFoods": {
+    "description": "Quick tab label for user-created custom foods"
+  },
+  "tabMyMeals": "My Meals",
+  "@tabMyMeals": {
+    "description": "Quick tab label for saved composite recipes and meals"
+  },
+  "createRecipe": "Create meal",
+  "@createRecipe": {
+    "description": "Button and screen title for creating a recipe or meal"
+  },
+  "editRecipe": "Edit meal",
+  "@editRecipe": {
+    "description": "Screen title when editing an existing recipe"
+  },
+  "recipeName": "Meal / recipe name",
+  "@recipeName": {
+    "description": "Input label for recipe display name"
+  },
+  "recipeNameHint": "e.g. High-protein breakfast",
+  "@recipeNameHint": {
+    "description": "Placeholder hint for recipe name input"
+  },
+  "servingsCount": "Servings yield",
+  "@servingsCount": {
+    "description": "Input label for how many servings a recipe produces"
+  },
+  "perServingPreview": "Macros per serving",
+  "@perServingPreview": {
+    "description": "Header for live macro calculation per recipe serving"
+  },
+  "ingredients": "Ingredients",
+  "@ingredients": {
+    "description": "Section title for recipe ingredients list"
+  },
+  "addIngredient": "Add ingredient",
+  "@addIngredient": {
+    "description": "Button label to pick and add a food ingredient to a recipe"
+  },
+  "noIngredientsYet": "Add ingredients from your offline catalog to calculate live macros.",
+  "@noIngredientsYet": {
+    "description": "Empty state hint inside recipe creator"
+  },
+  "validationAtLeastOneIngredient": "Add at least one ingredient before saving",
+  "@validationAtLeastOneIngredient": {
+    "description": "Validation feedback when trying to save a recipe with zero ingredients"
+  },
+  "noCustomFoodsYet": "You haven't created any custom foods yet.",
+  "@noCustomFoodsYet": {
+    "description": "Empty state copy inside My Foods tab"
+  },
+  "noRecipesYet": "Save your favorite meal combos to log them in one tap.",
+  "@noRecipesYet": {
+    "description": "Empty state copy inside My Meals tab"
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "SnackBar action label to undo a quick-added log"
+  },
+  "quickAddTooltip": "Quick add 1 serving",
+  "@quickAddTooltip": {
+    "description": "Tooltip for one-tap plus button on food and recipe rows"
+  },
+  "quickAddedMessage": "Added to diary",
+  "@quickAddedMessage": {
+    "description": "Short confirmation message after one-tap quick add"
+  },
+  "recipeLoggedMessage": "Meal logged to diary",
+  "@recipeLoggedMessage": {
+    "description": "Confirmation message after logging a saved recipe"
+  },
+  "recipeSavedMessage": "Meal saved",
+  "@recipeSavedMessage": {
+    "description": "Confirmation message after creating or updating a recipe"
+  },
+  "deleteRecipeTitle": "Delete meal?",
+  "@deleteRecipeTitle": {
+    "description": "Dialog title confirming recipe deletion"
+  },
+  "deleteRecipeConfirm": "Remove this saved meal from My Meals?",
+  "@deleteRecipeConfirm": {
+    "description": "Dialog body confirming recipe deletion"
+  },
+  "servingsToLog": "Servings to log",
+  "@servingsToLog": {
+    "description": "Input label for choosing servings multiplier when logging a recipe"
+  },
+  "logMeal": "Log meal",
+  "@logMeal": {
+    "description": "Primary action button to log a recipe into a daily meal"
+  },
+  "servingsShort": "servings",
+  "@servingsShort": {
+    "description": "Short unit suffix for recipe servings"
+  },
+  "ingredientsCountLabel": "{count, plural, =1{1 ingredient} other{{count} ingredients}}",
+  "@ingredientsCountLabel": {
+    "description": "Pluralized count of ingredients in a saved recipe",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartPlanTitle": "Smart Meal Plan",
+  "@smartPlanTitle": {
+    "description": "Screen title for offline smart meal plan generator"
+  },
+  "generateDayPlan": "Generate Day Plan",
+  "@generateDayPlan": {
+    "description": "Primary CTA button on dashboard to open Smart Meal Plan"
+  },
+  "generateDayPlanDesc": "Build an optimized offline 4-meal plan matching your daily macros",
+  "@generateDayPlanDesc": {
+    "description": "Supporting copy for the smart plan banner on dashboard"
+  },
+  "regeneratePlan": "Regenerate plan",
+  "@regeneratePlan": {
+    "description": "Tooltip and button label to regenerate unlocked meals"
+  },
+  "applyPlanToDay": "Apply plan to today",
+  "@applyPlanToDay": {
+    "description": "Primary button to insert all planned meals into DailyLogs"
+  },
+  "planAppliedMessage": "Meal plan applied to your diary",
+  "@planAppliedMessage": {
+    "description": "Snackbar confirmation after applying a generated plan"
+  },
+  "planSummaryTitle": "Planned vs Daily Goal",
+  "@planSummaryTitle": {
+    "description": "Title of the top summary card in SmartPlanScreen"
+  },
+  "lockFood": "Lock food",
+  "@lockFood": {
+    "description": "Tooltip to lock a food item so regeneration keeps it"
+  },
+  "unlockFood": "Unlock food",
+  "@unlockFood": {
+    "description": "Tooltip to unlock a previously locked food item"
+  },
+  "swapFood": "Swap food",
+  "@swapFood": {
+    "description": "Tooltip to replace a single food item with an equivalent alternative"
+  },
+  "smartPlanNoProfile": "Complete your profile first to generate a meal plan.",
+  "@smartPlanNoProfile": {
+    "description": "Fallback copy when no active profile exists"
+  },
+  "categoryCarb": "Carbohydrates",
+  "@categoryCarb": {
+    "description": "Carbohydrate food role category label"
+  },
+  "categoryVeggieFruit": "Vegetables & Fruits",
+  "@categoryVeggieFruit": {
+    "description": "Vegetables and fruits food role category label"
+  },
+  "categoryDairyOther": "Dairy & Other",
+  "@categoryDairyOther": {
+    "description": "Dairy and other food role category label"
   }
 }

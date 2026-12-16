@@ -207,22 +207,30 @@ class DatabaseSeeder {
 
     await db.transaction(() async {
       final List<Food> existingFoods = await db.select(db.foods).get();
-      final Set<String> existingBarcodes = <String>{
+      final Map<String, Food> existingByBarcode = <String, Food>{
         for (final Food food in existingFoods)
           if (food.barcode != null && food.barcode!.trim().isNotEmpty)
-            food.barcode!.trim(),
+            food.barcode!.trim(): food,
       };
-      final Set<String> existingNamesEs = <String>{
-        for (final Food food in existingFoods) food.nameEs.trim().toLowerCase(),
+      final Map<String, Food> existingByNameEs = <String, Food>{
+        for (final Food food in existingFoods)
+          food.nameEs.trim().toLowerCase(): food,
       };
 
       for (final CatalogFoodItem item in catalogItems) {
         final String normalizedNameEs = item.nameEs.trim().toLowerCase();
-        final bool barcodeExists =
-            item.barcode != null && existingBarcodes.contains(item.barcode);
-        final bool nameEsExists = existingNamesEs.contains(normalizedNameEs);
+        final Food? matched = (item.barcode != null
+                ? existingByBarcode[item.barcode!]
+                : null) ??
+            existingByNameEs[normalizedNameEs];
 
-        if (barcodeExists || nameEsExists) {
+        if (matched != null) {
+          // Sync nutritional-role category for existing non-custom catalog items.
+          if (!matched.isCustom && matched.category != item.category) {
+            await (db.update(db.foods)
+                  ..where(($FoodsTable tbl) => tbl.id.equals(matched.id)))
+                .write(FoodsCompanion(category: Value<String>(item.category)));
+          }
           continue;
         }
 
@@ -259,10 +267,27 @@ class DatabaseSeeder {
               );
         }
 
+        final Food insertedPlaceholder = Food(
+          id: foodId,
+          nameEn: item.nameEn,
+          nameEs: item.nameEs,
+          brand: item.brand,
+          barcode: item.barcode,
+          category: item.category,
+          caloriesPer100g: item.caloriesPer100g,
+          proteinPer100g: item.proteinPer100g,
+          carbsPer100g: item.carbsPer100g,
+          fatsPer100g: item.fatsPer100g,
+          fiberPer100g: item.fiberPer100g,
+          sodiumMgPer100g: item.sodiumMgPer100g,
+          sugarPer100g: item.sugarPer100g,
+          saturatedFatPer100g: item.saturatedFatPer100g,
+          isCustom: false,
+        );
         if (item.barcode != null) {
-          existingBarcodes.add(item.barcode!);
+          existingByBarcode[item.barcode!] = insertedPlaceholder;
         }
-        existingNamesEs.add(normalizedNameEs);
+        existingByNameEs[normalizedNameEs] = insertedPlaceholder;
         insertedCount++;
       }
     });
