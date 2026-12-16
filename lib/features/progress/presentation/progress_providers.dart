@@ -7,6 +7,7 @@ import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
+import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 
 /// Reactively streams chronological body weight logs from Drift.
 final StreamProvider<List<WeightLog>> weightHistoryProvider =
@@ -68,6 +69,54 @@ final Provider<AdherenceAnalyticsReport> adherenceAnalyticsProvider =
           const <DailyLogWithFood>[];
   return AdherenceAnalyticsEngine.compute(
     logs: logs,
+    referenceToday: DateTime.now(),
+  );
+});
+
+/// Selected daily calorie delta (`-200`, `0`, `+200`) for "what-if" goal
+/// projection simulation in `ProgressScreen`.
+final StateProvider<int> simulatedCalorieDeltaProvider = StateProvider<int>(
+  (Ref ref) => 0,
+);
+
+/// Computes the weighted regression + exponential smoothing goal date
+/// projection for the active profile.
+final Provider<GoalProjectionResult?> goalProjectionProvider =
+    Provider<GoalProjectionResult?>((Ref ref) {
+  final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+  if (profile == null) {
+    return null;
+  }
+  final List<WeightLog> history =
+      ref.watch(weightHistoryProvider).valueOrNull ?? const <WeightLog>[];
+  final List<DailyLogWithFood> logs =
+      ref.watch(last30DaysLogsProvider).valueOrNull ??
+          const <DailyLogWithFood>[];
+  final int delta = ref.watch(simulatedCalorieDeltaProvider);
+
+  return PredictiveAnalyticsEngine.projectGoalDate(
+    profile: profile,
+    weightHistory: history,
+    recentLogs: logs,
+    simulatedCalorieDelta: delta.toDouble(),
+    referenceToday: DateTime.now(),
+  );
+});
+
+/// Detects actionable 30-day local nutrition/weight correlations.
+final Provider<List<LocalPatternInsight>> localPatternInsightsProvider =
+    Provider<List<LocalPatternInsight>>((Ref ref) {
+  final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+  final List<WeightLog> history =
+      ref.watch(weightHistoryProvider).valueOrNull ?? const <WeightLog>[];
+  final List<DailyLogWithFood> logs =
+      ref.watch(last30DaysLogsProvider).valueOrNull ??
+          const <DailyLogWithFood>[];
+
+  return PredictiveAnalyticsEngine.detectPatterns(
+    logs: logs,
+    weightLogs: history,
+    profile: profile,
     referenceToday: DateTime.now(),
   );
 });

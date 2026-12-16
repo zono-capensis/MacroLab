@@ -1184,4 +1184,71 @@ class AppLocalizationsEs extends AppLocalizations {
   String timesLoggedLabel(int count) {
     return '$count×';
   }
+
+  @override
+  String get nutritionQualityTitle => 'Índice de Calidad Nutricional';
+
+  @override
+  String get qualityExcellent => 'Excelente';
+
+  @override
+  String get qualityGood => 'Bueno';
+
+  @override
+  String get qualityFair => 'Aceptable';
+
+  @override
+  String get qualityNeedsAttention => 'Por mejorar';
+
+  @override
+  String get proteinDensityLabel => 'Densidad proteica';
+
+  @override
+  String get sodiumAndSugarLabel => 'Sodio y Azúcar';
+
+  @override
+  String get goalProjectionTitle => 'Proyección de Meta';
+
+  @override
+  String get estimatedGoalDateLabel => 'Fecha meta estimada';
+
+  @override
+  String get weeklyRateLabel => 'Ritmo proyectado';
+
+  @override
+  String get whatIfSimulationLabel =>
+      'Simulación qué pasaría si ajustas calorías';
+
+  @override
+  String get projectionNeedMoreData =>
+      'Registra al menos 2 pesajes en días distintos para proyectar tu fecha meta.';
+
+  @override
+  String get projectionGoalReached => '¡Peso meta alcanzado!';
+
+  @override
+  String get projectionMovingAway =>
+      'La tendencia actual se aleja de tu meta. Simula un ajuste calórico abajo.';
+
+  @override
+  String get patternInsightsTitle => 'Hallazgos y Patrones (30d)';
+
+  @override
+  String get noPatternsDetectedYet =>
+      'Sigue registrando tus comidas y pesajes para descubrir correlaciones locales personalizadas.';
+
+  @override
+  String patternHighSodiumInsight(String delta, int count) {
+    return 'Los días altos en sodio se asocian con +$delta kg extra en la báscula al día siguiente ($count días analizados).';
+  }
+
+  @override
+  String patternLateDinnerInsight(String delta, int count) {
+    return 'Las cenas tardías (después de las 9 PM) se asocian con +$delta kg de variación al día siguiente ($count días analizados).';
+  }
+
+  @override
+  String patternHighProteinAdherence(int pct, int count) {
+    return 'Cumplir tu meta de proteína se asocia con +$pct% mejor adherencia calórica diaria ($count días analizados).';
+  }
 }

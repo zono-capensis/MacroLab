@@ -15,9 +15,11 @@ import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_mac
 import 'package:macrolab/features/dashboard/presentation/widgets/fasting_timer_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/hydration_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_card.dart';
+import 'package:macrolab/features/dashboard/presentation/widgets/nutrition_quality_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/supplements_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/weekly_calendar_strip.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros_sheet.dart';
+import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
@@ -215,6 +217,19 @@ class DashboardScreen extends ConsumerWidget {
                   child: CalorieAndMacrosCard(summary: summary),
                 ),
               ),
+              if (summary.consumed.calories > 0)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: NutritionQualityCard(
+                      quality:
+                          PredictiveAnalyticsEngine.calculateDailyQualityScore(
+                        consumed: summary.consumed,
+                        sodiumLimitMg: summary.sodiumLimitMg,
+                      ),
+                    ),
+                  ),
+                ),
               if (profile != null && coaching != null)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

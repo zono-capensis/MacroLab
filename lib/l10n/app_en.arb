@@ -1502,5 +1502,105 @@
         "type": "int"
       }
     }
+  },
+  "nutritionQualityTitle": "Nutrition Quality Index",
+  "@nutritionQualityTitle": {
+    "description": "Title for the daily 0-100 nutrition quality score card on Dashboard"
+  },
+  "qualityExcellent": "Excellent",
+  "@qualityExcellent": {
+    "description": "Nutrition quality tier label for scores >= 80"
+  },
+  "qualityGood": "Good",
+  "@qualityGood": {
+    "description": "Nutrition quality tier label for scores 60-79"
+  },
+  "qualityFair": "Fair",
+  "@qualityFair": {
+    "description": "Nutrition quality tier label for scores 40-59"
+  },
+  "qualityNeedsAttention": "Needs attention",
+  "@qualityNeedsAttention": {
+    "description": "Nutrition quality tier label for scores < 40"
+  },
+  "proteinDensityLabel": "Protein density",
+  "@proteinDensityLabel": {
+    "description": "Breakdown label for g protein per 100 kcal"
+  },
+  "sodiumAndSugarLabel": "Sodium & Sugar",
+  "@sodiumAndSugarLabel": {
+    "description": "Breakdown label for combined sodium and sugar moderation score"
+  },
+  "goalProjectionTitle": "Goal Date Projection",
+  "@goalProjectionTitle": {
+    "description": "Card title for predictive goal weight projection in ProgressScreen"
+  },
+  "estimatedGoalDateLabel": "Estimated target date",
+  "@estimatedGoalDateLabel": {
+    "description": "Label above projected goal completion date"
+  },
+  "weeklyRateLabel": "Projected pace",
+  "@weeklyRateLabel": {
+    "description": "Label for weekly weight change velocity in kg/week"
+  },
+  "whatIfSimulationLabel": "What-if calorie adjustment",
+  "@whatIfSimulationLabel": {
+    "description": "Label above interactive ±200 kcal simulation controls"
+  },
+  "projectionNeedMoreData": "Log at least 2 weigh-ins across different days to project your goal date.",
+  "@projectionNeedMoreData": {
+    "description": "Empty/insufficient state message inside GoalProjectionCard"
+  },
+  "projectionGoalReached": "Target weight reached!",
+  "@projectionGoalReached": {
+    "description": "Status message when smoothed weight has reached targetWeightKg"
+  },
+  "projectionMovingAway": "Current trend is moving away from your target. Try simulating a calorie adjustment below.",
+  "@projectionMovingAway": {
+    "description": "Status message when current weight slope does not approach targetWeightKg"
+  },
+  "patternInsightsTitle": "Findings & Patterns (30d)",
+  "@patternInsightsTitle": {
+    "description": "Section title for locally detected 30-day nutrition/weight correlations"
+  },
+  "noPatternsDetectedYet": "Keep logging daily meals and weigh-ins to uncover personalized local correlations.",
+  "@noPatternsDetectedYet": {
+    "description": "Placeholder message when no statistically clear 30-day correlations are detected yet"
+  },
+  "patternHighSodiumInsight": "Days above your sodium limit correlate with +{delta} kg higher next-day scale weight ({count} days observed).",
+  "@patternHighSodiumInsight": {
+    "description": "Insight copy when high-sodium days predict next-day water retention",
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternLateDinnerInsight": "Late dinners (after 9 PM) correlate with +{delta} kg next-day weight fluctuation ({count} days observed).",
+  "@patternLateDinnerInsight": {
+    "description": "Insight copy when late dinners predict next-day weight spikes",
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patternHighProteinAdherence": "Hitting your protein target is linked to +{pct}% better daily calorie adherence ({count} days observed).",
+  "@patternHighProteinAdherence": {
+    "description": "Insight copy when hitting protein target improves calorie adherence",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -1172,4 +1172,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String timesLoggedLabel(int count) {
     return '$count×';
   }
+
+  @override
+  String get nutritionQualityTitle => 'Nutrition Quality Index';
+
+  @override
+  String get qualityExcellent => 'Excellent';
+
+  @override
+  String get qualityGood => 'Good';
+
+  @override
+  String get qualityFair => 'Fair';
+
+  @override
+  String get qualityNeedsAttention => 'Needs attention';
+
+  @override
+  String get proteinDensityLabel => 'Protein density';
+
+  @override
+  String get sodiumAndSugarLabel => 'Sodium & Sugar';
+
+  @override
+  String get goalProjectionTitle => 'Goal Date Projection';
+
+  @override
+  String get estimatedGoalDateLabel => 'Estimated target date';
+
+  @override
+  String get weeklyRateLabel => 'Projected pace';
+
+  @override
+  String get whatIfSimulationLabel => 'What-if calorie adjustment';
+
+  @override
+  String get projectionNeedMoreData =>
+      'Log at least 2 weigh-ins across different days to project your goal date.';
+
+  @override
+  String get projectionGoalReached => 'Target weight reached!';
+
+  @override
+  String get projectionMovingAway =>
+      'Current trend is moving away from your target. Try simulating a calorie adjustment below.';
+
+  @override
+  String get patternInsightsTitle => 'Findings & Patterns (30d)';
+
+  @override
+  String get noPatternsDetectedYet =>
+      'Keep logging daily meals and weigh-ins to uncover personalized local correlations.';
+
+  @override
+  String patternHighSodiumInsight(String delta, int count) {
+    return 'Days above your sodium limit correlate with +$delta kg higher next-day scale weight ($count days observed).';
+  }
+
+  @override
+  String patternLateDinnerInsight(String delta, int count) {
+    return 'Late dinners (after 9 PM) correlate with +$delta kg next-day weight fluctuation ($count days observed).';
+  }
+
+  @override
+  String patternHighProteinAdherence(int pct, int count) {
+    return 'Hitting your protein target is linked to +$pct% better daily calorie adherence ($count days observed).';
+  }
 }

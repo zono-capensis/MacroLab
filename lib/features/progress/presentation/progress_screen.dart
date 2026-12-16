@@ -15,10 +15,13 @@ import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
 import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
+import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adherence_analytics_section.dart';
 import 'package:macrolab/features/progress/presentation/widgets/body_measurements_section.dart';
+import 'package:macrolab/features/progress/presentation/widgets/goal_projection_card.dart';
+import 'package:macrolab/features/progress/presentation/widgets/pattern_insights_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Progress tracking screen with weight summary, interactive `fl_chart` trend,
@@ -129,6 +132,10 @@ class ProgressScreen extends ConsumerWidget {
         ref.watch(adaptiveCoachingProvider);
     final AdherenceAnalyticsReport analyticsReport =
         ref.watch(adherenceAnalyticsProvider);
+    final GoalProjectionResult? projection = ref.watch(goalProjectionProvider);
+    final int simulatedDelta = ref.watch(simulatedCalorieDeltaProvider);
+    final List<LocalPatternInsight> patternInsights =
+        ref.watch(localPatternInsightsProvider);
     final UserProfile? profile = profileAsync.valueOrNull;
 
     final List<WeightLog> currentList =
@@ -191,7 +198,29 @@ class ProgressScreen extends ConsumerWidget {
                   child: _WeightTrendChartCard(
                     history: history,
                     targetWeightKg: profile?.targetWeightKg,
+                    projectedPoints: projection?.futurePoints ??
+                        const <ProjectedWeightPoint>[],
                   ),
+                ),
+              ),
+              if (projection != null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: GoalProjectionCard(
+                      projection: projection,
+                      simulatedDelta: simulatedDelta,
+                      onSimulatedDeltaChanged: (int value) {
+                        ref.read(simulatedCalorieDeltaProvider.notifier).state =
+                            value;
+                      },
+                    ),
+                  ),
+                ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(
+                  child: PatternInsightsCard(insights: patternInsights),
                 ),
               ),
               SliverPadding(
@@ -459,10 +488,12 @@ class _WeightTrendChartCard extends StatelessWidget {
   const _WeightTrendChartCard({
     required this.history,
     required this.targetWeightKg,
+    this.projectedPoints = const <ProjectedWeightPoint>[],
   });
 
   final List<WeightLog> history;
   final double? targetWeightKg;
+  final List<ProjectedWeightPoint> projectedPoints;
 
   String _shortDate(String isoDate, String localeTag) {
     final DateTime? parsed = DateTime.tryParse(isoDate);
@@ -509,12 +540,26 @@ class _WeightTrendChartCard extends StatelessWidget {
       for (int i = 0; i < history.length; i++)
         FlSpot(i.toDouble(), history[i].weightKg),
     ];
+    final List<FlSpot> projectedSpots = projectedPoints.isEmpty
+        ? const <FlSpot>[]
+        : <FlSpot>[
+            FlSpot((history.length - 1).toDouble(), history.last.weightKg),
+            for (int i = 0; i < projectedPoints.length; i++)
+              FlSpot(
+                (history.length + i).toDouble(),
+                projectedPoints[i].weightKg,
+              ),
+          ];
 
     double minWeight = history.first.weightKg;
     double maxWeight = history.first.weightKg;
     for (final WeightLog entry in history) {
       minWeight = math.min(minWeight, entry.weightKg);
       maxWeight = math.max(maxWeight, entry.weightKg);
+    }
+    for (final ProjectedWeightPoint pt in projectedPoints) {
+      minWeight = math.min(minWeight, pt.weightKg);
+      maxWeight = math.max(maxWeight, pt.weightKg);
     }
     if (targetWeightKg != null) {
       minWeight = math.min(minWeight, targetWeightKg!);
@@ -527,10 +572,12 @@ class _WeightTrendChartCard extends StatelessWidget {
     final double maxY = (maxWeight + padding).ceilToDouble();
     final double yInterval = math.max(((maxY - minY) / 4).ceilToDouble(), 1.0);
 
-    final double minX = history.length == 1 ? -0.5 : 0.0;
+    final int totalPointCount = history.length + projectedPoints.length;
+    final double minX = totalPointCount == 1 ? -0.5 : 0.0;
     final double maxX =
-        history.length == 1 ? 0.5 : (history.length - 1).toDouble();
-    final double xInterval = math.max((history.length / 4).ceilToDouble(), 1.0);
+        totalPointCount == 1 ? 0.5 : (totalPointCount - 1).toDouble();
+    final double xInterval =
+        math.max((totalPointCount / 4).ceilToDouble(), 1.0);
 
     return Card(
       child: Padding(
@@ -597,15 +644,22 @@ class _WeightTrendChartCard extends StatelessWidget {
                           final int idx = value.round();
                           if (value != idx.toDouble() ||
                               idx < 0 ||
-                              idx >= history.length) {
+                              idx >= totalPointCount) {
                             return const SizedBox.shrink();
                           }
+                          final String label = idx < history.length
+                              ? _shortDate(history[idx].logDate, localeTag)
+                              : DateFormat.MMMd(localeTag).format(
+                                  projectedPoints[idx - history.length].date,
+                                );
                           return SideTitleWidget(
                             meta: meta,
                             child: Text(
-                              _shortDate(history[idx].logDate, localeTag),
+                              label,
                               style: theme.textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                                color: idx < history.length
+                                    ? colorScheme.onSurfaceVariant
+                                    : macroColors.carbs,
                               ),
                             ),
                           );
@@ -643,10 +697,18 @@ class _WeightTrendChartCard extends StatelessWidget {
                       getTooltipItems: (List<LineBarSpot> touchedSpots) {
                         return touchedSpots.map((LineBarSpot spot) {
                           final int idx = spot.x.round();
-                          final String dateLabel =
-                              (idx >= 0 && idx < history.length)
-                                  ? _shortDate(history[idx].logDate, localeTag)
-                                  : '';
+                          final String dateLabel;
+                          if (idx >= 0 && idx < history.length) {
+                            dateLabel =
+                                _shortDate(history[idx].logDate, localeTag);
+                          } else if (idx >= history.length &&
+                              idx < totalPointCount) {
+                            dateLabel = DateFormat.MMMd(localeTag).format(
+                              projectedPoints[idx - history.length].date,
+                            );
+                          } else {
+                            dateLabel = '';
+                          }
                           return LineTooltipItem(
                             '${spot.y.toStringAsFixed(1)} ${l10n.kgUnit}\n$dateLabel',
                             theme.textTheme.labelSmall!.copyWith(
@@ -671,6 +733,15 @@ class _WeightTrendChartCard extends StatelessWidget {
                         color: colorScheme.primary.withValues(alpha: 0.12),
                       ),
                     ),
+                    if (projectedSpots.length >= 2)
+                      LineChartBarData(
+                        spots: projectedSpots,
+                        isCurved: false,
+                        color: macroColors.carbs,
+                        barWidth: 2.5,
+                        dashArray: <int>[6, 4],
+                        dotData: const FlDotData(show: true),
+                      ),
                   ],
                 ),
               ),

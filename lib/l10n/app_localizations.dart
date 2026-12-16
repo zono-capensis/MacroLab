@@ -2260,6 +2260,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}×'**
   String timesLoggedLabel(int count);
+
+  /// Title for the daily 0-100 nutrition quality score card on Dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition Quality Index'**
+  String get nutritionQualityTitle;
+
+  /// Nutrition quality tier label for scores >= 80
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get qualityExcellent;
+
+  /// Nutrition quality tier label for scores 60-79
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get qualityGood;
+
+  /// Nutrition quality tier label for scores 40-59
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get qualityFair;
+
+  /// Nutrition quality tier label for scores < 40
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get qualityNeedsAttention;
+
+  /// Breakdown label for g protein per 100 kcal
+  ///
+  /// In en, this message translates to:
+  /// **'Protein density'**
+  String get proteinDensityLabel;
+
+  /// Breakdown label for combined sodium and sugar moderation score
+  ///
+  /// In en, this message translates to:
+  /// **'Sodium & Sugar'**
+  String get sodiumAndSugarLabel;
+
+  /// Card title for predictive goal weight projection in ProgressScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Goal Date Projection'**
+  String get goalProjectionTitle;
+
+  /// Label above projected goal completion date
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated target date'**
+  String get estimatedGoalDateLabel;
+
+  /// Label for weekly weight change velocity in kg/week
+  ///
+  /// In en, this message translates to:
+  /// **'Projected pace'**
+  String get weeklyRateLabel;
+
+  /// Label above interactive ±200 kcal simulation controls
+  ///
+  /// In en, this message translates to:
+  /// **'What-if calorie adjustment'**
+  String get whatIfSimulationLabel;
+
+  /// Empty/insufficient state message inside GoalProjectionCard
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least 2 weigh-ins across different days to project your goal date.'**
+  String get projectionNeedMoreData;
+
+  /// Status message when smoothed weight has reached targetWeightKg
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight reached!'**
+  String get projectionGoalReached;
+
+  /// Status message when current weight slope does not approach targetWeightKg
+  ///
+  /// In en, this message translates to:
+  /// **'Current trend is moving away from your target. Try simulating a calorie adjustment below.'**
+  String get projectionMovingAway;
+
+  /// Section title for locally detected 30-day nutrition/weight correlations
+  ///
+  /// In en, this message translates to:
+  /// **'Findings & Patterns (30d)'**
+  String get patternInsightsTitle;
+
+  /// Placeholder message when no statistically clear 30-day correlations are detected yet
+  ///
+  /// In en, this message translates to:
+  /// **'Keep logging daily meals and weigh-ins to uncover personalized local correlations.'**
+  String get noPatternsDetectedYet;
+
+  /// Insight copy when high-sodium days predict next-day water retention
+  ///
+  /// In en, this message translates to:
+  /// **'Days above your sodium limit correlate with +{delta} kg higher next-day scale weight ({count} days observed).'**
+  String patternHighSodiumInsight(String delta, int count);
+
+  /// Insight copy when late dinners predict next-day weight spikes
+  ///
+  /// In en, this message translates to:
+  /// **'Late dinners (after 9 PM) correlate with +{delta} kg next-day weight fluctuation ({count} days observed).'**
+  String patternLateDinnerInsight(String delta, int count);
+
+  /// Insight copy when hitting protein target improves calorie adherence
+  ///
+  /// In en, this message translates to:
+  /// **'Hitting your protein target is linked to +{pct}% better daily calorie adherence ({count} days observed).'**
+  String patternHighProteinAdherence(int pct, int count);
 }
 
 class _AppLocalizationsDelegate
