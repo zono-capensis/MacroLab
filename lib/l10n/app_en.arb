@@ -1602,5 +1602,105 @@
         "type": "int"
       }
     }
+  },
+  "totalCookedWeightOptional": "Final cooked batch weight (g, optional)",
+  "@totalCookedWeightOptional": {
+    "description": "Optional field in CreateRecipeScreen for batch Meal Prep by final cooked weight"
+  },
+  "totalCookedWeightHint": "e.g. 950 g after cooking",
+  "@totalCookedWeightHint": {
+    "description": "Placeholder hint for total cooked recipe batch weight"
+  },
+  "logByServings": "By servings",
+  "@logByServings": {
+    "description": "Toggle option in recipe logger to log by serving multiplier"
+  },
+  "logByCookedGrams": "By cooked grams",
+  "@logByCookedGrams": {
+    "description": "Toggle option in recipe logger to log served grams from final cooked batch"
+  },
+  "servedCookedGrams": "Served cooked weight (g)",
+  "@servedCookedGrams": {
+    "description": "Input label for grams served from a cooked Meal Prep batch"
+  },
+  "whatCanIEatTitle": "What can I eat?",
+  "@whatCanIEatTitle": {
+    "description": "Title and CTA for the reverse macro-gap food matcher"
+  },
+  "whatCanIEatSubtitle": "Fit remaining macros without exceeding calories",
+  "@whatCanIEatSubtitle": {
+    "description": "Subtitle for reverse macro-gap food matcher"
+  },
+  "remainingMacrosBanner": "Remaining: {kcal} kcal · P {p}g · C {c}g · F {f}g",
+  "@remainingMacrosBanner": {
+    "description": "Summary banner of remaining daily macros inside MacroGapMatcherSheet",
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      },
+      "p": {
+        "type": "int"
+      },
+      "c": {
+        "type": "int"
+      },
+      "f": {
+        "type": "int"
+      }
+    }
+  },
+  "fitScoreBadge": "{score}% fit",
+  "@fitScoreBadge": {
+    "description": "Badge showing how well a suggested food fills remaining macros",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "noMacroGapSuggestions": "Your daily calories are already filled or no matching foods were found.",
+  "@noMacroGapSuggestions": {
+    "description": "Empty state copy inside MacroGapMatcherSheet"
+  },
+  "voiceLogTitle": "Voice Meal Logging",
+  "@voiceLogTitle": {
+    "description": "Title and tooltip for offline voice meal logging sheet"
+  },
+  "voiceLogHint": "Say or type e.g. \"2 eggs, 1 arepa and 150 grams of chicken\"",
+  "@voiceLogHint": {
+    "description": "Input hint inside VoiceMealLogSheet"
+  },
+  "voiceListening": "Listening...",
+  "@voiceListening": {
+    "description": "Status copy while device microphone is actively listening"
+  },
+  "voiceTapToSpeak": "Tap mic to speak",
+  "@voiceTapToSpeak": {
+    "description": "Button label to start speech recognition"
+  },
+  "voiceStopListening": "Stop",
+  "@voiceStopListening": {
+    "description": "Button label to stop speech recognition"
+  },
+  "voiceDesktopFallback": "Microphone speech capture requires Android or iOS. Type a meal phrase below to parse it offline.",
+  "@voiceDesktopFallback": {
+    "description": "Graceful desktop fallback message inside VoiceMealLogSheet"
+  },
+  "parsePhrase": "Parse foods",
+  "@parsePhrase": {
+    "description": "Button to parse the spoken/typed phrase against local catalog"
+  },
+  "voiceNoMatchesFound": "Could not match any catalog foods from that phrase.",
+  "@voiceNoMatchesFound": {
+    "description": "Empty match feedback in VoiceMealLogSheet"
+  },
+  "logAllMatchedFoods": "Log {count} items",
+  "@logAllMatchedFoods": {
+    "description": "Confirm button label in VoiceMealLogSheet to insert all matched foods",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

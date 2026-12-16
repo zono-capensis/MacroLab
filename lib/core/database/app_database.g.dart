@@ -4080,6 +4080,17 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
     requiredDuringInsert: false,
     defaultValue: const Constant<double>(1.0),
   );
+  static const VerificationMeta _totalCookedWeightGramsMeta =
+      const VerificationMeta('totalCookedWeightGrams');
+  @override
+  late final GeneratedColumn<double> totalCookedWeightGrams =
+      GeneratedColumn<double>(
+        'total_cooked_weight_grams',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4098,6 +4109,7 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
     nameEn,
     nameEs,
     servings,
+    totalCookedWeightGrams,
     createdAt,
   ];
   @override
@@ -4137,6 +4149,15 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
         servings.isAcceptableOrUnknown(data['servings']!, _servingsMeta),
       );
     }
+    if (data.containsKey('total_cooked_weight_grams')) {
+      context.handle(
+        _totalCookedWeightGramsMeta,
+        totalCookedWeightGrams.isAcceptableOrUnknown(
+          data['total_cooked_weight_grams']!,
+          _totalCookedWeightGramsMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4168,6 +4189,10 @@ class $RecipesTable extends Recipes with TableInfo<$RecipesTable, Recipe> {
         DriftSqlType.double,
         data['${effectivePrefix}servings'],
       )!,
+      totalCookedWeightGrams: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_cooked_weight_grams'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4186,12 +4211,17 @@ class Recipe extends DataClass implements Insertable<Recipe> {
   final String nameEn;
   final String nameEs;
   final double servings;
+
+  /// Optional total final cooked weight of the entire batch in grams for
+  /// Meal Prep logging by served grams (`servedGrams / totalCookedWeightGrams`).
+  final double? totalCookedWeightGrams;
   final DateTime createdAt;
   const Recipe({
     required this.id,
     required this.nameEn,
     required this.nameEs,
     required this.servings,
+    this.totalCookedWeightGrams,
     required this.createdAt,
   });
   @override
@@ -4201,6 +4231,11 @@ class Recipe extends DataClass implements Insertable<Recipe> {
     map['name_en'] = Variable<String>(nameEn);
     map['name_es'] = Variable<String>(nameEs);
     map['servings'] = Variable<double>(servings);
+    if (!nullToAbsent || totalCookedWeightGrams != null) {
+      map['total_cooked_weight_grams'] = Variable<double>(
+        totalCookedWeightGrams,
+      );
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -4211,6 +4246,9 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       nameEn: Value(nameEn),
       nameEs: Value(nameEs),
       servings: Value(servings),
+      totalCookedWeightGrams: totalCookedWeightGrams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(totalCookedWeightGrams),
       createdAt: Value(createdAt),
     );
   }
@@ -4225,6 +4263,9 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       nameEn: serializer.fromJson<String>(json['nameEn']),
       nameEs: serializer.fromJson<String>(json['nameEs']),
       servings: serializer.fromJson<double>(json['servings']),
+      totalCookedWeightGrams: serializer.fromJson<double?>(
+        json['totalCookedWeightGrams'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -4236,6 +4277,9 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       'nameEn': serializer.toJson<String>(nameEn),
       'nameEs': serializer.toJson<String>(nameEs),
       'servings': serializer.toJson<double>(servings),
+      'totalCookedWeightGrams': serializer.toJson<double?>(
+        totalCookedWeightGrams,
+      ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -4245,12 +4289,16 @@ class Recipe extends DataClass implements Insertable<Recipe> {
     String? nameEn,
     String? nameEs,
     double? servings,
+    Value<double?> totalCookedWeightGrams = const Value.absent(),
     DateTime? createdAt,
   }) => Recipe(
     id: id ?? this.id,
     nameEn: nameEn ?? this.nameEn,
     nameEs: nameEs ?? this.nameEs,
     servings: servings ?? this.servings,
+    totalCookedWeightGrams: totalCookedWeightGrams.present
+        ? totalCookedWeightGrams.value
+        : this.totalCookedWeightGrams,
     createdAt: createdAt ?? this.createdAt,
   );
   Recipe copyWithCompanion(RecipesCompanion data) {
@@ -4259,6 +4307,9 @@ class Recipe extends DataClass implements Insertable<Recipe> {
       nameEn: data.nameEn.present ? data.nameEn.value : this.nameEn,
       nameEs: data.nameEs.present ? data.nameEs.value : this.nameEs,
       servings: data.servings.present ? data.servings.value : this.servings,
+      totalCookedWeightGrams: data.totalCookedWeightGrams.present
+          ? data.totalCookedWeightGrams.value
+          : this.totalCookedWeightGrams,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -4270,13 +4321,21 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           ..write('nameEn: $nameEn, ')
           ..write('nameEs: $nameEs, ')
           ..write('servings: $servings, ')
+          ..write('totalCookedWeightGrams: $totalCookedWeightGrams, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, nameEn, nameEs, servings, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    nameEn,
+    nameEs,
+    servings,
+    totalCookedWeightGrams,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4285,6 +4344,7 @@ class Recipe extends DataClass implements Insertable<Recipe> {
           other.nameEn == this.nameEn &&
           other.nameEs == this.nameEs &&
           other.servings == this.servings &&
+          other.totalCookedWeightGrams == this.totalCookedWeightGrams &&
           other.createdAt == this.createdAt);
 }
 
@@ -4293,12 +4353,14 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
   final Value<String> nameEn;
   final Value<String> nameEs;
   final Value<double> servings;
+  final Value<double?> totalCookedWeightGrams;
   final Value<DateTime> createdAt;
   const RecipesCompanion({
     this.id = const Value.absent(),
     this.nameEn = const Value.absent(),
     this.nameEs = const Value.absent(),
     this.servings = const Value.absent(),
+    this.totalCookedWeightGrams = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   RecipesCompanion.insert({
@@ -4306,6 +4368,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     required String nameEn,
     required String nameEs,
     this.servings = const Value.absent(),
+    this.totalCookedWeightGrams = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : nameEn = Value(nameEn),
        nameEs = Value(nameEs);
@@ -4314,6 +4377,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     Expression<String>? nameEn,
     Expression<String>? nameEs,
     Expression<double>? servings,
+    Expression<double>? totalCookedWeightGrams,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -4321,6 +4385,8 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
       if (nameEn != null) 'name_en': nameEn,
       if (nameEs != null) 'name_es': nameEs,
       if (servings != null) 'servings': servings,
+      if (totalCookedWeightGrams != null)
+        'total_cooked_weight_grams': totalCookedWeightGrams,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -4330,6 +4396,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     Value<String>? nameEn,
     Value<String>? nameEs,
     Value<double>? servings,
+    Value<double?>? totalCookedWeightGrams,
     Value<DateTime>? createdAt,
   }) {
     return RecipesCompanion(
@@ -4337,6 +4404,8 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
       nameEn: nameEn ?? this.nameEn,
       nameEs: nameEs ?? this.nameEs,
       servings: servings ?? this.servings,
+      totalCookedWeightGrams:
+          totalCookedWeightGrams ?? this.totalCookedWeightGrams,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -4356,6 +4425,11 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
     if (servings.present) {
       map['servings'] = Variable<double>(servings.value);
     }
+    if (totalCookedWeightGrams.present) {
+      map['total_cooked_weight_grams'] = Variable<double>(
+        totalCookedWeightGrams.value,
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4369,6 +4443,7 @@ class RecipesCompanion extends UpdateCompanion<Recipe> {
           ..write('nameEn: $nameEn, ')
           ..write('nameEs: $nameEs, ')
           ..write('servings: $servings, ')
+          ..write('totalCookedWeightGrams: $totalCookedWeightGrams, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -7739,6 +7814,7 @@ typedef $$RecipesTableCreateCompanionBuilder =
       required String nameEn,
       required String nameEs,
       Value<double> servings,
+      Value<double?> totalCookedWeightGrams,
       Value<DateTime> createdAt,
     });
 typedef $$RecipesTableUpdateCompanionBuilder =
@@ -7747,6 +7823,7 @@ typedef $$RecipesTableUpdateCompanionBuilder =
       Value<String> nameEn,
       Value<String> nameEs,
       Value<double> servings,
+      Value<double?> totalCookedWeightGrams,
       Value<DateTime> createdAt,
     });
 
@@ -7776,6 +7853,11 @@ class $$RecipesTableFilterComposer
 
   ColumnFilters<double> get servings => $composableBuilder(
     column: $table.servings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalCookedWeightGrams => $composableBuilder(
+    column: $table.totalCookedWeightGrams,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7814,6 +7896,11 @@ class $$RecipesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get totalCookedWeightGrams => $composableBuilder(
+    column: $table.totalCookedWeightGrams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -7840,6 +7927,11 @@ class $$RecipesTableAnnotationComposer
 
   GeneratedColumn<double> get servings =>
       $composableBuilder(column: $table.servings, builder: (column) => column);
+
+  GeneratedColumn<double> get totalCookedWeightGrams => $composableBuilder(
+    column: $table.totalCookedWeightGrams,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -7877,12 +7969,14 @@ class $$RecipesTableTableManager
                 Value<String> nameEn = const Value.absent(),
                 Value<String> nameEs = const Value.absent(),
                 Value<double> servings = const Value.absent(),
+                Value<double?> totalCookedWeightGrams = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => RecipesCompanion(
                 id: id,
                 nameEn: nameEn,
                 nameEs: nameEs,
                 servings: servings,
+                totalCookedWeightGrams: totalCookedWeightGrams,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -7891,12 +7985,14 @@ class $$RecipesTableTableManager
                 required String nameEn,
                 required String nameEs,
                 Value<double> servings = const Value.absent(),
+                Value<double?> totalCookedWeightGrams = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => RecipesCompanion.insert(
                 id: id,
                 nameEn: nameEn,
                 nameEs: nameEs,
                 servings: servings,
+                totalCookedWeightGrams: totalCookedWeightGrams,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

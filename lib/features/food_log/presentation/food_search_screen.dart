@@ -11,9 +11,12 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
+import 'package:macrolab/features/food_log/domain/macro_gap_matcher.dart';
 import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/macro_gap_matcher_sheet.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/portion_selector_sheet.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros_sheet.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/voice_meal_log_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Fitia-inspired fast food search screen featuring a top meal selector,
@@ -207,7 +210,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
     RecipeWithItems recipeWithItems,
     String targetDateIso,
   ) async {
-    final double? multiplier = await showModalBottomSheet<double>(
+    final ({bool byCookedGrams, double value})? choice =
+        await showModalBottomSheet<({bool byCookedGrams, double value})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -226,11 +230,45 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
       },
     );
 
-    if (multiplier != null && multiplier > 0 && mounted) {
+    if (choice == null || choice.value <= 0 || !mounted) {
+      return;
+    }
+
+    if (choice.byCookedGrams) {
+      final AppLocalizations l10n = AppLocalizations.of(context)!;
+      final String languageCode = Localizations.localeOf(context).languageCode;
+      final List<int> insertedIds =
+          await ref.read(recipeDaoProvider).logRecipeByCookedGrams(
+                recipeId: recipeWithItems.recipe.id,
+                dateIso: targetDateIso,
+                mealType: _selectedMealType.storageValue,
+                servedCookedGrams: choice.value,
+              );
+      if (!mounted || insertedIds.isEmpty) {
+        return;
+      }
+      final String recipeName = recipeWithItems.localizedName(languageCode);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 3),
+            content: Text('$recipeName · ${l10n.recipeLoggedMessage}'),
+            action: SnackBarAction(
+              label: l10n.undo,
+              onPressed: () async {
+                for (final int id in insertedIds) {
+                  await ref.read(dailyLogDaoProvider).deleteLog(id);
+                }
+              },
+            ),
+          ),
+        );
+    } else {
       await _quickAddRecipe(
         recipeWithItems,
         targetDateIso,
-        servingsMultiplier: multiplier,
+        servingsMultiplier: choice.value,
       );
     }
   }
@@ -268,6 +306,53 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
 
     if (confirmed == true) {
       await ref.read(recipeDaoProvider).deleteRecipe(recipeWithItems.recipe.id);
+    }
+  }
+
+  Future<void> _onVoiceLogPressed(String targetDateIso) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool saved = await showVoiceMealLogSheet(
+      context,
+      mealType: _selectedMealType,
+      dateIso: targetDateIso,
+    );
+    if (!mounted || !saved) {
+      return;
+    }
+
+    if (_openedFromDashboardMeal) {
+      context.go(AppRoutes.dashboard);
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.foodAddedMessage)));
+    }
+  }
+
+  Future<void> _onMacroGapPressed(String targetDateIso) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final DailyDashboardSummary? summary =
+        ref.read(dailyDashboardProvider).valueOrNull;
+    if (summary == null) {
+      return;
+    }
+    final MacroGap gap = MacroGap.fromDashboardSummary(summary);
+    final bool added = await showMacroGapMatcherSheet(
+      context,
+      gap: gap,
+      mealType: _selectedMealType,
+      dateIso: targetDateIso,
+    );
+    if (!mounted || !added) {
+      return;
+    }
+
+    if (_openedFromDashboardMeal) {
+      context.go(AppRoutes.dashboard);
+    } else {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.foodAddedMessage)));
     }
   }
 
@@ -377,6 +462,16 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
       appBar: AppBar(
         title: Text(l10n.foodSearch),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.whatCanIEatTitle,
+            icon: const Icon(Icons.auto_awesome_mosaic_outlined),
+            onPressed: () => _onMacroGapPressed(targetDateIso),
+          ),
+          IconButton(
+            tooltip: l10n.voiceLogTitle,
+            icon: const Icon(Icons.mic_rounded),
+            onPressed: () => _onVoiceLogPressed(targetDateIso),
+          ),
           IconButton(
             tooltip: l10n.quickAddMacros,
             icon: const Icon(Icons.bolt_rounded),
@@ -1029,13 +1124,25 @@ class _RecipeActionSheet extends StatefulWidget {
 class _RecipeActionSheetState extends State<_RecipeActionSheet> {
   final TextEditingController _multiplierController =
       TextEditingController(text: '1');
+  final TextEditingController _cookedGramsController =
+      TextEditingController(text: '250');
   double _multiplier = 1.0;
+  double _cookedGrams = 250.0;
+  bool _logByCookedGrams = false;
 
   static const List<double> _presets = <double>[0.5, 1.0, 1.5, 2.0];
+  static const List<double> _gramPresets = <double>[150, 200, 250, 350];
+
+  @override
+  void initState() {
+    super.initState();
+    _logByCookedGrams = widget.recipeWithItems.supportsCookedWeightLogging;
+  }
 
   @override
   void dispose() {
     _multiplierController.dispose();
+    _cookedGramsController.dispose();
     super.dispose();
   }
 
@@ -1048,6 +1155,13 @@ class _RecipeActionSheetState extends State<_RecipeActionSheet> {
     });
   }
 
+  void _setCookedGrams(double value) {
+    setState(() {
+      _cookedGrams = value;
+      _cookedGramsController.text = value.round().toString();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -1055,7 +1169,23 @@ class _RecipeActionSheetState extends State<_RecipeActionSheet> {
     final MacroColors macroColors = MacroColors.of(context);
     final String languageCode = Localizations.localeOf(context).languageCode;
     final RecipeWithItems r = widget.recipeWithItems;
-    final double factor = _multiplier > 0 ? _multiplier : 0.0;
+    final double previewCalories;
+    final double previewProtein;
+    final double previewCarbs;
+    final double previewFats;
+    if (_logByCookedGrams && r.supportsCookedWeightLogging) {
+      final double fraction = r.fractionForCookedGrams(_cookedGrams);
+      previewCalories = r.totalCalories * fraction;
+      previewProtein = r.totalProteinGrams * fraction;
+      previewCarbs = r.totalCarbsGrams * fraction;
+      previewFats = r.totalFatsGrams * fraction;
+    } else {
+      final double factor = _multiplier > 0 ? _multiplier : 0.0;
+      previewCalories = r.caloriesPerServing * factor;
+      previewProtein = r.proteinPerServing * factor;
+      previewCarbs = r.carbsPerServing * factor;
+      previewFats = r.fatsPerServing * factor;
+    }
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -1093,37 +1223,85 @@ class _RecipeActionSheetState extends State<_RecipeActionSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _multiplierController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.servingsToLog),
-            onChanged: (String raw) {
-              final double? parsed =
-                  double.tryParse(raw.trim().replaceAll(',', '.'));
-              setState(() => _multiplier = parsed ?? 0.0);
-            },
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            children: _presets.map((double preset) {
-              return ActionChip(
-                label: Text(
-                  preset == preset.roundToDouble()
-                      ? '${preset.round()}×'
-                      : '$preset×',
+          if (r.supportsCookedWeightLogging) ...<Widget>[
+            const SizedBox(height: 10),
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: <ButtonSegment<bool>>[
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text(l10n.logByServings),
                 ),
-                onPressed: () => _setMultiplier(preset),
-              );
-            }).toList(),
-          ),
+                ButtonSegment<bool>(
+                  value: true,
+                  label: Text(l10n.logByCookedGrams),
+                ),
+              ],
+              selected: <bool>{_logByCookedGrams},
+              onSelectionChanged: (Set<bool> selection) {
+                setState(() => _logByCookedGrams = selection.first);
+              },
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (_logByCookedGrams && r.supportsCookedWeightLogging) ...<Widget>[
+            TextField(
+              controller: _cookedGramsController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.servedCookedGrams,
+                suffixText: l10n.gramsShort,
+              ),
+              onChanged: (String raw) {
+                final double? parsed =
+                    double.tryParse(raw.trim().replaceAll(',', '.'));
+                setState(() => _cookedGrams = parsed ?? 0.0);
+              },
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: _gramPresets.map((double preset) {
+                return ActionChip(
+                  label: Text('${preset.round()} ${l10n.gramsShort}'),
+                  onPressed: () => _setCookedGrams(preset),
+                );
+              }).toList(),
+            ),
+          ] else ...<Widget>[
+            TextField(
+              controller: _multiplierController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: l10n.servingsToLog),
+              onChanged: (String raw) {
+                final double? parsed =
+                    double.tryParse(raw.trim().replaceAll(',', '.'));
+                setState(() => _multiplier = parsed ?? 0.0);
+              },
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: _presets.map((double preset) {
+                return ActionChip(
+                  label: Text(
+                    preset == preset.roundToDouble()
+                        ? '${preset.round()}×'
+                        : '$preset×',
+                  ),
+                  onPressed: () => _setMultiplier(preset),
+                );
+              }).toList(),
+            ),
+          ],
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                '${(r.caloriesPerServing * factor).round()} ${l10n.kcalUnit}',
+                '${previewCalories.round()} ${l10n.kcalUnit}',
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: macroColors.calories,
                   fontWeight: FontWeight.w800,
@@ -1135,19 +1313,19 @@ class _RecipeActionSheetState extends State<_RecipeActionSheet> {
                 children: <Widget>[
                   _CompactMacroTag(
                     prefix: l10n.macroProteinShort,
-                    grams: r.proteinPerServing * factor,
+                    grams: previewProtein,
                     unit: l10n.gramsShort,
                     color: macroColors.protein,
                   ),
                   _CompactMacroTag(
                     prefix: l10n.macroCarbsShort,
-                    grams: r.carbsPerServing * factor,
+                    grams: previewCarbs,
                     unit: l10n.gramsShort,
                     color: macroColors.carbs,
                   ),
                   _CompactMacroTag(
                     prefix: l10n.macroFatsShort,
-                    grams: r.fatsPerServing * factor,
+                    grams: previewFats,
                     unit: l10n.gramsShort,
                     color: macroColors.fats,
                   ),
@@ -1157,9 +1335,17 @@ class _RecipeActionSheetState extends State<_RecipeActionSheet> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _multiplier > 0
-                ? () => Navigator.of(context).pop(_multiplier)
-                : null,
+            onPressed: (_logByCookedGrams && r.supportsCookedWeightLogging)
+                ? (_cookedGrams > 0
+                    ? () => Navigator.of(context).pop(
+                          (byCookedGrams: true, value: _cookedGrams),
+                        )
+                    : null)
+                : (_multiplier > 0
+                    ? () => Navigator.of(context).pop(
+                          (byCookedGrams: false, value: _multiplier),
+                        )
+                    : null),
             child: Text(l10n.logMeal),
           ),
         ],

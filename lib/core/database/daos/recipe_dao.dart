@@ -71,6 +71,21 @@ class RecipeWithItems {
   double get fatsPerServing => totalFatsGrams / _safeServings;
   double get gramsPerServing => totalGrams / _safeServings;
 
+  bool get supportsCookedWeightLogging =>
+      recipe.totalCookedWeightGrams != null &&
+      recipe.totalCookedWeightGrams! > 0;
+
+  /// Calculates the exact recipe fraction represented by serving
+  /// [servedCookedGrams] from a batch whose final cooked weight is
+  /// `recipe.totalCookedWeightGrams`.
+  double fractionForCookedGrams(double servedCookedGrams) {
+    final double? batchWeight = recipe.totalCookedWeightGrams;
+    if (batchWeight == null || batchWeight <= 0 || servedCookedGrams <= 0) {
+      return 0.0;
+    }
+    return servedCookedGrams / batchWeight;
+  }
+
   String localizedName(String languageCode) =>
       languageCode == 'es' ? recipe.nameEs : recipe.nameEn;
 }
@@ -132,10 +147,15 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
     required String nameEn,
     required String nameEs,
     required double servings,
+    double? totalCookedWeightGrams,
     required List<RecipeItemsCompanion> items,
   }) {
     return transaction(() async {
       final double safeServings = servings > 0 ? servings : 1.0;
+      final double? safeCookedWeight =
+          (totalCookedWeightGrams != null && totalCookedWeightGrams > 0)
+              ? totalCookedWeightGrams
+              : null;
       late final int targetId;
 
       if (recipeId == null) {
@@ -144,6 +164,7 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
             nameEn: nameEn.trim(),
             nameEs: nameEs.trim(),
             servings: Value<double>(safeServings),
+            totalCookedWeightGrams: Value<double?>(safeCookedWeight),
           ),
         );
       } else {
@@ -155,6 +176,7 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
             nameEn: Value<String>(nameEn.trim()),
             nameEs: Value<String>(nameEs.trim()),
             servings: Value<double>(safeServings),
+            totalCookedWeightGrams: Value<double?>(safeCookedWeight),
           ),
         );
         await (delete(recipeItems)
@@ -220,6 +242,57 @@ class RecipeDao extends DatabaseAccessor<AppDatabase> with _$RecipeDaoMixin {
             unitLabelEn: ingredient.unitLabelEn,
             unitLabelEs: ingredient.unitLabelEs,
             totalGrams: ingredient.totalGrams * scale,
+          ),
+        );
+        insertedIds.add(logId);
+      }
+
+      return insertedIds;
+    });
+  }
+
+  /// Logs a portion of a batch-cooked recipe by [servedCookedGrams], computing
+  /// the exact fraction `servedCookedGrams / recipe.totalCookedWeightGrams` of
+  /// every raw ingredient and inserting them into [DailyLogs] in one
+  /// transaction.
+  Future<List<int>> logRecipeByCookedGrams({
+    required int recipeId,
+    required String dateIso,
+    required String mealType,
+    required double servedCookedGrams,
+  }) {
+    return transaction(() async {
+      if (servedCookedGrams <= 0) {
+        return const <int>[];
+      }
+      final Recipe? recipe = await (select(recipes)
+            ..where(($RecipesTable tbl) => tbl.id.equals(recipeId))
+            ..limit(1))
+          .getSingleOrNull();
+      final double? batchWeight = recipe?.totalCookedWeightGrams;
+      if (recipe == null || batchWeight == null || batchWeight <= 0) {
+        return const <int>[];
+      }
+
+      final double fraction = servedCookedGrams / batchWeight;
+      final List<RecipeItem> ingredients = await (select(recipeItems)
+            ..where(($RecipeItemsTable tbl) => tbl.recipeId.equals(recipeId))
+            ..orderBy(<OrderingTerm Function($RecipeItemsTable)>[
+              ($RecipeItemsTable tbl) => OrderingTerm.asc(tbl.id),
+            ]))
+          .get();
+
+      final List<int> insertedIds = <int>[];
+      for (final RecipeItem ingredient in ingredients) {
+        final int logId = await into(dailyLogs).insert(
+          DailyLogsCompanion.insert(
+            logDate: dateIso,
+            mealType: mealType,
+            foodId: Value<int?>(ingredient.foodId),
+            quantity: ingredient.quantity * fraction,
+            unitLabelEn: ingredient.unitLabelEn,
+            unitLabelEs: ingredient.unitLabelEs,
+            totalGrams: ingredient.totalGrams * fraction,
           ),
         );
         insertedIds.add(logId);

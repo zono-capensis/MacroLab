@@ -11,5 +11,9 @@ class Recipes extends Table {
   RealColumn get servings =>
       real().withDefault(const Constant<double>(1.0))();
 
+  /// Optional total final cooked weight of the entire batch in grams for
+  /// Meal Prep logging by served grams (`servedGrams / totalCookedWeightGrams`).
+  RealColumn get totalCookedWeightGrams => real().nullable()();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

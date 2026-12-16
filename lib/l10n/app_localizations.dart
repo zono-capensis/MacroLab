@@ -2374,6 +2374,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hitting your protein target is linked to +{pct}% better daily calorie adherence ({count} days observed).'**
   String patternHighProteinAdherence(int pct, int count);
+
+  /// Optional field in CreateRecipeScreen for batch Meal Prep by final cooked weight
+  ///
+  /// In en, this message translates to:
+  /// **'Final cooked batch weight (g, optional)'**
+  String get totalCookedWeightOptional;
+
+  /// Placeholder hint for total cooked recipe batch weight
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 950 g after cooking'**
+  String get totalCookedWeightHint;
+
+  /// Toggle option in recipe logger to log by serving multiplier
+  ///
+  /// In en, this message translates to:
+  /// **'By servings'**
+  String get logByServings;
+
+  /// Toggle option in recipe logger to log served grams from final cooked batch
+  ///
+  /// In en, this message translates to:
+  /// **'By cooked grams'**
+  String get logByCookedGrams;
+
+  /// Input label for grams served from a cooked Meal Prep batch
+  ///
+  /// In en, this message translates to:
+  /// **'Served cooked weight (g)'**
+  String get servedCookedGrams;
+
+  /// Title and CTA for the reverse macro-gap food matcher
+  ///
+  /// In en, this message translates to:
+  /// **'What can I eat?'**
+  String get whatCanIEatTitle;
+
+  /// Subtitle for reverse macro-gap food matcher
+  ///
+  /// In en, this message translates to:
+  /// **'Fit remaining macros without exceeding calories'**
+  String get whatCanIEatSubtitle;
+
+  /// Summary banner of remaining daily macros inside MacroGapMatcherSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {kcal} kcal · P {p}g · C {c}g · F {f}g'**
+  String remainingMacrosBanner(int kcal, int p, int c, int f);
+
+  /// Badge showing how well a suggested food fills remaining macros
+  ///
+  /// In en, this message translates to:
+  /// **'{score}% fit'**
+  String fitScoreBadge(int score);
+
+  /// Empty state copy inside MacroGapMatcherSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily calories are already filled or no matching foods were found.'**
+  String get noMacroGapSuggestions;
+
+  /// Title and tooltip for offline voice meal logging sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Meal Logging'**
+  String get voiceLogTitle;
+
+  /// Input hint inside VoiceMealLogSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Say or type e.g. \"2 eggs, 1 arepa and 150 grams of chicken\"'**
+  String get voiceLogHint;
+
+  /// Status copy while device microphone is actively listening
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get voiceListening;
+
+  /// Button label to start speech recognition
+  ///
+  /// In en, this message translates to:
+  /// **'Tap mic to speak'**
+  String get voiceTapToSpeak;
+
+  /// Button label to stop speech recognition
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceStopListening;
+
+  /// Graceful desktop fallback message inside VoiceMealLogSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone speech capture requires Android or iOS. Type a meal phrase below to parse it offline.'**
+  String get voiceDesktopFallback;
+
+  /// Button to parse the spoken/typed phrase against local catalog
+  ///
+  /// In en, this message translates to:
+  /// **'Parse foods'**
+  String get parsePhrase;
+
+  /// Empty match feedback in VoiceMealLogSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Could not match any catalog foods from that phrase.'**
+  String get voiceNoMatchesFound;
+
+  /// Confirm button label in VoiceMealLogSheet to insert all matched foods
+  ///
+  /// In en, this message translates to:
+  /// **'Log {count} items'**
+  String logAllMatchedFoods(int count);
 }
 
 class _AppLocalizationsDelegate

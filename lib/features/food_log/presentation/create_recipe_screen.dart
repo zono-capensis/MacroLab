@@ -54,6 +54,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _servingsController;
+  late final TextEditingController _cookedWeightController;
 
   late List<_DraftIngredient> _ingredients;
   bool _isSaving = false;
@@ -72,6 +73,14 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
       text: initialServings == initialServings.roundToDouble()
           ? initialServings.round().toString()
           : initialServings.toString(),
+    );
+    final double? initialCookedWeight = existing?.recipe.totalCookedWeightGrams;
+    _cookedWeightController = TextEditingController(
+      text: initialCookedWeight == null
+          ? ''
+          : (initialCookedWeight == initialCookedWeight.roundToDouble()
+              ? initialCookedWeight.round().toString()
+              : initialCookedWeight.toString()),
     );
     _ingredients = existing == null
         ? <_DraftIngredient>[]
@@ -92,6 +101,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
   void dispose() {
     _nameController.dispose();
     _servingsController.dispose();
+    _cookedWeightController.dispose();
     super.dispose();
   }
 
@@ -140,6 +150,8 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
 
     final String name = _nameController.text.trim();
     final double servings = _parseDecimal(_servingsController.text)!;
+    final double? cookedWeightGrams =
+        _parseDecimal(_cookedWeightController.text);
 
     setState(() => _isSaving = true);
     try {
@@ -148,6 +160,7 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
             nameEn: name,
             nameEs: name,
             servings: servings,
+            totalCookedWeightGrams: cookedWeightGrams,
             items: _ingredients
                 .map(
                   (_DraftIngredient ing) => RecipeItemsCompanion.insert(
@@ -244,6 +257,31 @@ class _CreateRecipeScreenState extends ConsumerState<CreateRecipeScreen> {
                 validator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.validationRequired;
+                  }
+                  final double? parsed = _parseDecimal(value);
+                  if (parsed == null) {
+                    return l10n.validationInvalidNumber;
+                  }
+                  if (parsed <= 0) {
+                    return l10n.validationPositiveNumber;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _cookedWeightController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.totalCookedWeightOptional,
+                  hintText: l10n.totalCookedWeightHint,
+                  suffixText: l10n.gramsShort,
+                ),
+                validator: (String? value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return null;
                   }
                   final double? parsed = _parseDecimal(value);
                   if (parsed == null) {

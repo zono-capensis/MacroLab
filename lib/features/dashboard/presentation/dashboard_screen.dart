@@ -18,6 +18,8 @@ import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_ca
 import 'package:macrolab/features/dashboard/presentation/widgets/nutrition_quality_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/supplements_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/weekly_calendar_strip.dart';
+import 'package:macrolab/features/food_log/domain/macro_gap_matcher.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/macro_gap_matcher_sheet.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros_sheet.dart';
 import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
@@ -304,6 +306,24 @@ class DashboardScreen extends ConsumerWidget {
                   sliver: SliverToBoxAdapter(
                     child: _SmartPlanBannerCard(
                       onTap: () => context.push(AppRoutes.smartPlan),
+                    ),
+                  ),
+                )
+              else if (MacroGap.fromDashboardSummary(summary).hasMeaningfulGap)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        showMacroGapMatcherSheet(
+                          context,
+                          gap: MacroGap.fromDashboardSummary(summary),
+                          mealType: MealType.snack,
+                          dateIso: summary.dateIso,
+                        );
+                      },
+                      icon: const Icon(Icons.auto_awesome_mosaic_outlined),
+                      label: Text(l10n.whatCanIEatTitle),
                     ),
                   ),
                 ),

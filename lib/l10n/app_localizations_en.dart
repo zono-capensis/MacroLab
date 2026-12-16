@@ -1238,4 +1238,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String patternHighProteinAdherence(int pct, int count) {
     return 'Hitting your protein target is linked to +$pct% better daily calorie adherence ($count days observed).';
   }
+
+  @override
+  String get totalCookedWeightOptional =>
+      'Final cooked batch weight (g, optional)';
+
+  @override
+  String get totalCookedWeightHint => 'e.g. 950 g after cooking';
+
+  @override
+  String get logByServings => 'By servings';
+
+  @override
+  String get logByCookedGrams => 'By cooked grams';
+
+  @override
+  String get servedCookedGrams => 'Served cooked weight (g)';
+
+  @override
+  String get whatCanIEatTitle => 'What can I eat?';
+
+  @override
+  String get whatCanIEatSubtitle =>
+      'Fit remaining macros without exceeding calories';
+
+  @override
+  String remainingMacrosBanner(int kcal, int p, int c, int f) {
+    return 'Remaining: $kcal kcal · P ${p}g · C ${c}g · F ${f}g';
+  }
+
+  @override
+  String fitScoreBadge(int score) {
+    return '$score% fit';
+  }
+
+  @override
+  String get noMacroGapSuggestions =>
+      'Your daily calories are already filled or no matching foods were found.';
+
+  @override
+  String get voiceLogTitle => 'Voice Meal Logging';
+
+  @override
+  String get voiceLogHint =>
+      'Say or type e.g. \"2 eggs, 1 arepa and 150 grams of chicken\"';
+
+  @override
+  String get voiceListening => 'Listening...';
+
+  @override
+  String get voiceTapToSpeak => 'Tap mic to speak';
+
+  @override
+  String get voiceStopListening => 'Stop';
+
+  @override
+  String get voiceDesktopFallback =>
+      'Microphone speech capture requires Android or iOS. Type a meal phrase below to parse it offline.';
+
+  @override
+  String get parsePhrase => 'Parse foods';
+
+  @override
+  String get voiceNoMatchesFound =>
+      'Could not match any catalog foods from that phrase.';
+
+  @override
+  String logAllMatchedFoods(int count) {
+    return 'Log $count items';
+  }
 }

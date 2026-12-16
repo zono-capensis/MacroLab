@@ -1251,4 +1251,73 @@ class AppLocalizationsEs extends AppLocalizations {
   String patternHighProteinAdherence(int pct, int count) {
     return 'Cumplir tu meta de proteína se asocia con +$pct% mejor adherencia calórica diaria ($count días analizados).';
   }
+
+  @override
+  String get totalCookedWeightOptional =>
+      'Peso final cocido del lote (g, opcional)';
+
+  @override
+  String get totalCookedWeightHint => 'ej. 950 g tras cocinar';
+
+  @override
+  String get logByServings => 'Por porciones';
+
+  @override
+  String get logByCookedGrams => 'Por gramos cocidos';
+
+  @override
+  String get servedCookedGrams => 'Gramos servidos cocidos (g)';
+
+  @override
+  String get whatCanIEatTitle => '¿Qué puedo comer?';
+
+  @override
+  String get whatCanIEatSubtitle =>
+      'Ajusta tus macros restantes sin pasarte de calorías';
+
+  @override
+  String remainingMacrosBanner(int kcal, int p, int c, int f) {
+    return 'Restan: $kcal kcal · P ${p}g · C ${c}g · G ${f}g';
+  }
+
+  @override
+  String fitScoreBadge(int score) {
+    return '$score% ajuste';
+  }
+
+  @override
+  String get noMacroGapSuggestions =>
+      'Ya completaste tus calorías del día o no hay sugerencias disponibles.';
+
+  @override
+  String get voiceLogTitle => 'Registro por Voz';
+
+  @override
+  String get voiceLogHint =>
+      'Di o escribe ej. \"2 huevos, 1 arepa y 150 gramos de pollo\"';
+
+  @override
+  String get voiceListening => 'Escuchando...';
+
+  @override
+  String get voiceTapToSpeak => 'Hablar por micrófono';
+
+  @override
+  String get voiceStopListening => 'Detener';
+
+  @override
+  String get voiceDesktopFallback =>
+      'El micrófono por voz está disponible en Android e iOS. Escribe tu frase abajo para interpretarla offline.';
+
+  @override
+  String get parsePhrase => 'Interpretar alimentos';
+
+  @override
+  String get voiceNoMatchesFound =>
+      'No se encontraron alimentos del catálogo para esa frase.';
+
+  @override
+  String logAllMatchedFoods(int count) {
+    return 'Registrar $count alimentos';
+  }
 }

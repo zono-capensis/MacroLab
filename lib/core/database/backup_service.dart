@@ -133,6 +133,7 @@ class BackupService {
         'nameEn': recipe.nameEn,
         'nameEs': recipe.nameEs,
         'servings': recipe.servings,
+        'totalCookedWeightGrams': recipe.totalCookedWeightGrams,
         'createdAt': recipe.createdAt.toIso8601String(),
         'items': items.map((RecipeItem item) {
           final Food? referenced = foodById[item.foodId];
@@ -664,6 +665,11 @@ class BackupService {
                     ? (item['servings'] as num).toDouble()
                     : 1.0,
               ),
+              totalCookedWeightGrams: item['totalCookedWeightGrams'] is num
+                  ? Value<double?>(
+                      (item['totalCookedWeightGrams'] as num).toDouble(),
+                    )
+                  : const Value<double?>.absent(),
               createdAt: item['createdAt'] is String
                   ? Value<DateTime>(
                       DateTime.tryParse(item['createdAt'] as String) ??
