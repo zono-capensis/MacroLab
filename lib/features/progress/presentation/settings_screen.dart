@@ -10,6 +10,8 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/backup_service.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/services/biometric_lock_service.dart';
+import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/notification_service.dart';
@@ -389,6 +391,63 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _toggleHealthConnect(
+    BuildContext context,
+    WidgetRef ref,
+    bool enabled,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final HealthConnectService service = ref.read(healthConnectServiceProvider);
+
+    if (enabled) {
+      if (!service.isSupported) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.healthConnectDesktopNote)));
+        return;
+      }
+      final bool authorized = await service.requestAuthorization();
+      if (!authorized) {
+        return;
+      }
+    }
+
+    await ref
+        .read(appPreferencesProvider.notifier)
+        .setHealthConnectEnabled(enabled);
+  }
+
+  Future<void> _toggleBiometricLock(
+    BuildContext context,
+    WidgetRef ref,
+    bool enabled,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final BiometricLockService service = ref.read(biometricLockServiceProvider);
+
+    if (enabled) {
+      final bool available = await service.canAuthenticate();
+      if (!available) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.biometricUnavailable)));
+        }
+        return;
+      }
+      final bool verified = await service.authenticate(
+        localizedReason: l10n.biometricPromptReason,
+      );
+      if (!verified) {
+        return;
+      }
+    }
+
+    await ref
+        .read(appPreferencesProvider.notifier)
+        .setBiometricLockEnabled(enabled);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -763,6 +822,38 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _SettingsSectionTitle(title: l10n.ecosystemAndPrivacy),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: <Widget>[
+                SwitchListTile(
+                  secondary: const Icon(Icons.favorite_border_rounded),
+                  title: Text(l10n.healthConnectSync),
+                  subtitle: Text(l10n.healthConnectDesc),
+                  value: preferences.healthConnectEnabled,
+                  onChanged: (bool enabled) =>
+                      _toggleHealthConnect(context, ref, enabled),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.fingerprint_rounded),
+                  title: Text(l10n.biometricLock),
+                  subtitle: Text(l10n.biometricLockDesc),
+                  value: preferences.biometricLockEnabled,
+                  onChanged: (bool enabled) =>
+                      _toggleBiometricLock(context, ref, enabled),
+                ),
               ],
             ),
           ),

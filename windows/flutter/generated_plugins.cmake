@@ -4,6 +4,8 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   file_selector_windows
+  local_auth_windows
+  printing
   speech_to_text_windows
   sqlite3_flutter_libs
 )

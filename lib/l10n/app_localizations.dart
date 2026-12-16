@@ -2488,6 +2488,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log {count} items'**
   String logAllMatchedFoods(int count);
+
+  /// Settings section title for Health Connect and biometric lock
+  ///
+  /// In en, this message translates to:
+  /// **'Android Ecosystem & Privacy'**
+  String get ecosystemAndPrivacy;
+
+  /// Switch title in Settings for Android Health Connect sync
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect sync'**
+  String get healthConnectSync;
+
+  /// Subtitle explaining Android Health Connect sync
+  ///
+  /// In en, this message translates to:
+  /// **'Read daily steps and active calories, and sync weight, hydration, and macros on Android'**
+  String get healthConnectDesc;
+
+  /// Notice shown on non-Android platforms when toggling Health Connect
+  ///
+  /// In en, this message translates to:
+  /// **'Health Connect is available on Android devices.'**
+  String get healthConnectDesktopNote;
+
+  /// Compact activity card title on DashboardScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Activity (Health Connect)'**
+  String get dailyActivityTitle;
+
+  /// Step count metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get stepsLabel;
+
+  /// Active calories burned metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Active kcal'**
+  String get activeCaloriesLabel;
+
+  /// Switch title in Settings for biometric app lock
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint / Biometric lock'**
+  String get biometricLock;
+
+  /// Subtitle explaining biometric app lock
+  ///
+  /// In en, this message translates to:
+  /// **'Require biometric authentication when opening MacroLab'**
+  String get biometricLockDesc;
+
+  /// OS biometric prompt reason string
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to unlock MacroLab'**
+  String get biometricPromptReason;
+
+  /// Title on biometric lock gate screen
+  ///
+  /// In en, this message translates to:
+  /// **'MacroLab is locked'**
+  String get biometricLockedTitle;
+
+  /// Button to trigger biometric prompt on lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get biometricUnlockButton;
+
+  /// Notice when local_auth reports no enrolled biometrics or desktop platform
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication is not available on this device.'**
+  String get biometricUnavailable;
+
+  /// Button label in ProgressScreen to generate and share/save a 1-page PDF report
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF Report'**
+  String get exportPdfReport;
+
+  /// Confirmation message after generating and saving a PDF progress report
+  ///
+  /// In en, this message translates to:
+  /// **'PDF report saved'**
+  String get pdfReportSavedMessage;
+
+  /// Error message if PDF generation fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not generate the PDF report'**
+  String get pdfReportError;
 }
 
 class _AppLocalizationsDelegate

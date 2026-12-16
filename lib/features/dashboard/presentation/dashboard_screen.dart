@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +8,9 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
+import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
@@ -144,6 +148,8 @@ class DashboardScreen extends ConsumerWidget {
         ref.watch(adaptiveCoachingProvider);
     final FastingPreferences fasting =
         ref.watch(appPreferencesProvider).fasting;
+    final DailyActivityMetrics? activityMetrics =
+        ref.watch(dailyActivityMetricsProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -257,6 +263,13 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (activityMetrics != null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: _DailyActivityCard(metrics: activityMetrics),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 sliver: SliverToBoxAdapter(
@@ -269,6 +282,13 @@ class DashboardScreen extends ConsumerWidget {
                             date: summary.dateIso,
                             amountMl: amountMl,
                           );
+                      if (ref.read(appPreferencesProvider).healthConnectEnabled) {
+                        unawaited(
+                          ref
+                              .read(healthConnectServiceProvider)
+                              .writeWaterMl(amountMl, DateTime.now()),
+                        );
+                      }
                     },
                   ),
                 ),
@@ -390,6 +410,52 @@ class DashboardScreen extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DailyActivityCard extends StatelessWidget {
+  const _DailyActivityCard({required this.metrics});
+
+  final DailyActivityMetrics metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final MacroColors macroColors = MacroColors.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              Icons.directions_walk_rounded,
+              color: macroColors.protein,
+              size: 22,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.dailyActivityTitle,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Text(
+              '${metrics.steps} ${l10n.stepsLabel} · '
+              '${metrics.activeCaloriesKcal.round()} ${l10n.kcalUnit}',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: macroColors.calories,
+                fontWeight: FontWeight.w700,
+                fontFeatures: kTabularFigures,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

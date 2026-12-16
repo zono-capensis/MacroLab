@@ -1320,4 +1320,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String logAllMatchedFoods(int count) {
     return 'Registrar $count alimentos';
   }
+
+  @override
+  String get ecosystemAndPrivacy => 'Ecosistema Android y Privacidad';
+
+  @override
+  String get healthConnectSync => 'Sincronizar con Health Connect';
+
+  @override
+  String get healthConnectDesc =>
+      'Lee pasos y calorías activas, y guarda peso, agua y macros en Android';
+
+  @override
+  String get healthConnectDesktopNote =>
+      'Health Connect está disponible únicamente en Android.';
+
+  @override
+  String get dailyActivityTitle => 'Actividad diaria (Health Connect)';
+
+  @override
+  String get stepsLabel => 'Pasos';
+
+  @override
+  String get activeCaloriesLabel => 'Kcal activas';
+
+  @override
+  String get biometricLock => 'Bloqueo con huella / biometría';
+
+  @override
+  String get biometricLockDesc =>
+      'Solicita autenticación biométrica al abrir MacroLab';
+
+  @override
+  String get biometricPromptReason => 'Autentícate para desbloquear MacroLab';
+
+  @override
+  String get biometricLockedTitle => 'MacroLab está bloqueado';
+
+  @override
+  String get biometricUnlockButton => 'Desbloquear con biometría';
+
+  @override
+  String get biometricUnavailable =>
+      'La autenticación biométrica no está disponible en este dispositivo.';
+
+  @override
+  String get exportPdfReport => 'Exportar Reporte PDF';
+
+  @override
+  String get pdfReportSavedMessage => 'Reporte PDF generado correctamente';
+
+  @override
+  String get pdfReportError => 'No se pudo generar el reporte PDF';
 }

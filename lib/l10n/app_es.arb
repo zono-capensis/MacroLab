@@ -398,5 +398,21 @@
   "voiceDesktopFallback": "El micrófono por voz está disponible en Android e iOS. Escribe tu frase abajo para interpretarla offline.",
   "parsePhrase": "Interpretar alimentos",
   "voiceNoMatchesFound": "No se encontraron alimentos del catálogo para esa frase.",
-  "logAllMatchedFoods": "Registrar {count} alimentos"
+  "logAllMatchedFoods": "Registrar {count} alimentos",
+  "ecosystemAndPrivacy": "Ecosistema Android y Privacidad",
+  "healthConnectSync": "Sincronizar con Health Connect",
+  "healthConnectDesc": "Lee pasos y calorías activas, y guarda peso, agua y macros en Android",
+  "healthConnectDesktopNote": "Health Connect está disponible únicamente en Android.",
+  "dailyActivityTitle": "Actividad diaria (Health Connect)",
+  "stepsLabel": "Pasos",
+  "activeCaloriesLabel": "Kcal activas",
+  "biometricLock": "Bloqueo con huella / biometría",
+  "biometricLockDesc": "Solicita autenticación biométrica al abrir MacroLab",
+  "biometricPromptReason": "Autentícate para desbloquear MacroLab",
+  "biometricLockedTitle": "MacroLab está bloqueado",
+  "biometricUnlockButton": "Desbloquear con biometría",
+  "biometricUnavailable": "La autenticación biométrica no está disponible en este dispositivo.",
+  "exportPdfReport": "Exportar Reporte PDF",
+  "pdfReportSavedMessage": "Reporte PDF generado correctamente",
+  "pdfReportError": "No se pudo generar el reporte PDF"
 }

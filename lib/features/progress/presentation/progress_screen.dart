@@ -1,19 +1,26 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:printing/printing.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/services/health_connect_service.dart';
+import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
+import 'package:macrolab/features/progress/data/pdf_report_generator.dart';
 import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
 import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
@@ -70,6 +77,14 @@ class ProgressScreen extends ConsumerWidget {
           );
     }
 
+    if (ref.read(appPreferencesProvider).healthConnectEnabled) {
+      unawaited(
+        ref
+            .read(healthConnectServiceProvider)
+            .writeWeightKg(result.weightKg, DateTime.now()),
+      );
+    }
+
     if (context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -119,6 +134,53 @@ class ProgressScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _exportPdfReport(
+    BuildContext context,
+    WidgetRef ref, {
+    required UserProfile? profile,
+    required AdherenceAnalyticsReport analytics,
+    required List<WeightLog> history,
+    required List<BodyMeasurement> measurements,
+    required GoalProjectionResult? projection,
+  }) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String languageCode = Localizations.localeOf(context).languageCode;
+
+    try {
+      final Uint8List bytes = await PdfReportGenerator.generateReportBytes(
+        profile: profile,
+        analytics: analytics,
+        weightHistory: history,
+        measurements: measurements,
+        projection: projection,
+        languageCode: languageCode,
+      );
+
+      final String fileName =
+          'macrolab_report_${formatIsoDate(DateTime.now())}.pdf';
+      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+        await Printing.sharePdf(bytes: bytes, filename: fileName);
+      } else {
+        final File saved = await PdfReportGenerator.saveReportToFile(bytes);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text('${l10n.pdfReportSavedMessage}: ${saved.path}'),
+              ),
+            );
+        }
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.pdfReportError)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -148,6 +210,19 @@ class ProgressScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.progress),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.exportPdfReport,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: () => _exportPdfReport(
+              context,
+              ref,
+              profile: profile,
+              analytics: analyticsReport,
+              history: currentList,
+              measurements: measurements,
+              projection: projection,
+            ),
+          ),
           IconButton(
             tooltip: l10n.settings,
             icon: const Icon(Icons.settings_outlined),

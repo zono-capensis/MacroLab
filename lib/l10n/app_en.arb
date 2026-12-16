@@ -1702,5 +1702,69 @@
         "type": "int"
       }
     }
+  },
+  "ecosystemAndPrivacy": "Android Ecosystem & Privacy",
+  "@ecosystemAndPrivacy": {
+    "description": "Settings section title for Health Connect and biometric lock"
+  },
+  "healthConnectSync": "Health Connect sync",
+  "@healthConnectSync": {
+    "description": "Switch title in Settings for Android Health Connect sync"
+  },
+  "healthConnectDesc": "Read daily steps and active calories, and sync weight, hydration, and macros on Android",
+  "@healthConnectDesc": {
+    "description": "Subtitle explaining Android Health Connect sync"
+  },
+  "healthConnectDesktopNote": "Health Connect is available on Android devices.",
+  "@healthConnectDesktopNote": {
+    "description": "Notice shown on non-Android platforms when toggling Health Connect"
+  },
+  "dailyActivityTitle": "Daily Activity (Health Connect)",
+  "@dailyActivityTitle": {
+    "description": "Compact activity card title on DashboardScreen"
+  },
+  "stepsLabel": "Steps",
+  "@stepsLabel": {
+    "description": "Step count metric label"
+  },
+  "activeCaloriesLabel": "Active kcal",
+  "@activeCaloriesLabel": {
+    "description": "Active calories burned metric label"
+  },
+  "biometricLock": "Fingerprint / Biometric lock",
+  "@biometricLock": {
+    "description": "Switch title in Settings for biometric app lock"
+  },
+  "biometricLockDesc": "Require biometric authentication when opening MacroLab",
+  "@biometricLockDesc": {
+    "description": "Subtitle explaining biometric app lock"
+  },
+  "biometricPromptReason": "Authenticate to unlock MacroLab",
+  "@biometricPromptReason": {
+    "description": "OS biometric prompt reason string"
+  },
+  "biometricLockedTitle": "MacroLab is locked",
+  "@biometricLockedTitle": {
+    "description": "Title on biometric lock gate screen"
+  },
+  "biometricUnlockButton": "Unlock with biometrics",
+  "@biometricUnlockButton": {
+    "description": "Button to trigger biometric prompt on lock screen"
+  },
+  "biometricUnavailable": "Biometric authentication is not available on this device.",
+  "@biometricUnavailable": {
+    "description": "Notice when local_auth reports no enrolled biometrics or desktop platform"
+  },
+  "exportPdfReport": "Export PDF Report",
+  "@exportPdfReport": {
+    "description": "Button label in ProgressScreen to generate and share/save a 1-page PDF report"
+  },
+  "pdfReportSavedMessage": "PDF report saved",
+  "@pdfReportSavedMessage": {
+    "description": "Confirmation message after generating and saving a PDF progress report"
+  },
+  "pdfReportError": "Could not generate the PDF report",
+  "@pdfReportError": {
+    "description": "Error message if PDF generation fails"
   }
 }

@@ -237,6 +237,8 @@ class AppPreferences {
     this.notifications = const NotificationPreferences(),
     this.fasting = const FastingPreferences(),
     this.usdaApiKey,
+    this.healthConnectEnabled = false,
+    this.biometricLockEnabled = false,
   });
 
   final ThemeMode themeMode;
@@ -251,12 +253,18 @@ class AppPreferences {
   /// Optional USDA FoodData Central API key (defaults to `DEMO_KEY` when null/empty).
   final String? usdaApiKey;
 
+  final bool healthConnectEnabled;
+
+  final bool biometricLockEnabled;
+
   AppPreferences copyWith({
     ThemeMode? themeMode,
     Locale? Function()? locale,
     NotificationPreferences? notifications,
     FastingPreferences? fasting,
     String? Function()? usdaApiKey,
+    bool? healthConnectEnabled,
+    bool? biometricLockEnabled,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -264,6 +272,8 @@ class AppPreferences {
       notifications: notifications ?? this.notifications,
       fasting: fasting ?? this.fasting,
       usdaApiKey: usdaApiKey != null ? usdaApiKey() : this.usdaApiKey,
+      healthConnectEnabled: healthConnectEnabled ?? this.healthConnectEnabled,
+      biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled,
     );
   }
 
@@ -274,6 +284,8 @@ class AppPreferences {
       'notifications': notifications.toJson(),
       'fasting': fasting.toJson(),
       'usdaApiKey': usdaApiKey,
+      'healthConnectEnabled': healthConnectEnabled,
+      'biometricLockEnabled': biometricLockEnabled,
     };
   }
 
@@ -311,6 +323,8 @@ class AppPreferences {
       notifications: notifications,
       fasting: fasting,
       usdaApiKey: usdaApiKey,
+      healthConnectEnabled: json['healthConnectEnabled'] == true,
+      biometricLockEnabled: json['biometricLockEnabled'] == true,
     );
   }
 
@@ -324,12 +338,21 @@ class AppPreferences {
         other.locale == locale &&
         other.notifications == notifications &&
         other.fasting == fasting &&
-        other.usdaApiKey == usdaApiKey;
+        other.usdaApiKey == usdaApiKey &&
+        other.healthConnectEnabled == healthConnectEnabled &&
+        other.biometricLockEnabled == biometricLockEnabled;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(themeMode, locale, notifications, fasting, usdaApiKey);
+  int get hashCode => Object.hash(
+        themeMode,
+        locale,
+        notifications,
+        fasting,
+        usdaApiKey,
+        healthConnectEnabled,
+        biometricLockEnabled,
+      );
 }
 
 /// Persistence contract for lightweight local app preferences.
@@ -479,6 +502,20 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
       fastingStartTimeIso: () => null,
     );
     final AppPreferences next = state.copyWith(fasting: nextFasting);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setHealthConnectEnabled(bool enabled) async {
+    _hasLocalOverride = true;
+    final AppPreferences next = state.copyWith(healthConnectEnabled: enabled);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setBiometricLockEnabled(bool enabled) async {
+    _hasLocalOverride = true;
+    final AppPreferences next = state.copyWith(biometricLockEnabled: enabled);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

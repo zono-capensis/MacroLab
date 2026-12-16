@@ -1307,4 +1307,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String logAllMatchedFoods(int count) {
     return 'Log $count items';
   }
+
+  @override
+  String get ecosystemAndPrivacy => 'Android Ecosystem & Privacy';
+
+  @override
+  String get healthConnectSync => 'Health Connect sync';
+
+  @override
+  String get healthConnectDesc =>
+      'Read daily steps and active calories, and sync weight, hydration, and macros on Android';
+
+  @override
+  String get healthConnectDesktopNote =>
+      'Health Connect is available on Android devices.';
+
+  @override
+  String get dailyActivityTitle => 'Daily Activity (Health Connect)';
+
+  @override
+  String get stepsLabel => 'Steps';
+
+  @override
+  String get activeCaloriesLabel => 'Active kcal';
+
+  @override
+  String get biometricLock => 'Fingerprint / Biometric lock';
+
+  @override
+  String get biometricLockDesc =>
+      'Require biometric authentication when opening MacroLab';
+
+  @override
+  String get biometricPromptReason => 'Authenticate to unlock MacroLab';
+
+  @override
+  String get biometricLockedTitle => 'MacroLab is locked';
+
+  @override
+  String get biometricUnlockButton => 'Unlock with biometrics';
+
+  @override
+  String get biometricUnavailable =>
+      'Biometric authentication is not available on this device.';
+
+  @override
+  String get exportPdfReport => 'Export PDF Report';
+
+  @override
+  String get pdfReportSavedMessage => 'PDF report saved';
+
+  @override
+  String get pdfReportError => 'Could not generate the PDF report';
 }
