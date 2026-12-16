@@ -1116,4 +1116,72 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get coachingReasonMaintainDown =>
       'Tu peso está bajando respecto al mantenimiento. Un pequeño aumento ayuda a estabilizarlo.';
+
+  @override
+  String get intermittentFasting => 'Ayuno Intermitente';
+
+  @override
+  String get intermittentFastingDesc =>
+      'Controla tus ventanas diarias de ayuno y alimentación offline';
+
+  @override
+  String get fastingOff => 'Desactivado';
+
+  @override
+  String get startFast => 'Iniciar ayuno';
+
+  @override
+  String get breakFast => 'Romper ayuno';
+
+  @override
+  String get fastingElapsed => 'Transcurrido';
+
+  @override
+  String get fastingRemaining => 'Restante';
+
+  @override
+  String get fastingWindowOpen => '¡Ventana de alimentación abierta!';
+
+  @override
+  String fastingReadyPrompt(String protocol) {
+    return 'Pulsa Iniciar ayuno tras tu última comida para iniciar tu protocolo $protocol.';
+  }
+
+  @override
+  String get adherenceAnalyticsTitle => 'Analítica Nutricional';
+
+  @override
+  String get currentStreakLabel => 'Racha actual';
+
+  @override
+  String get window7Days => '7 días';
+
+  @override
+  String get window30Days => '30 días';
+
+  @override
+  String get dailyAverages => 'Promedios diarios vs meta';
+
+  @override
+  String loggedDaysLabel(int logged, int total) {
+    return '$logged de $total días registrados';
+  }
+
+  @override
+  String get topFoodsTitle => 'Top 5 alimentos más consumidos';
+
+  @override
+  String get topCalorieSourcesTitle => 'Top 3 fuentes de calorías';
+
+  @override
+  String get topSodiumSourcesTitle => 'Top 3 fuentes de sodio';
+
+  @override
+  String get noAnalyticsDataYet =>
+      'Registra algunos días de comidas para desbloquear tu analítica de 7 y 30 días.';
+
+  @override
+  String timesLoggedLabel(int count) {
+    return '$count×';
+  }
 }

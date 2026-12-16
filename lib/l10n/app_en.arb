@@ -1404,5 +1404,103 @@
   "coachingReasonMaintainDown": "Weight is drifting downward from maintenance. A small increase helps keep your weight steady.",
   "@coachingReasonMaintainDown": {
     "description": "Adaptive coaching explanation when weight drifts down during maintenance"
+  },
+  "intermittentFasting": "Intermittent Fasting",
+  "@intermittentFasting": {
+    "description": "Section and card title for intermittent fasting protocol and timer"
+  },
+  "intermittentFastingDesc": "Track your daily fasting and eating windows offline",
+  "@intermittentFastingDesc": {
+    "description": "Helper subtitle for intermittent fasting settings"
+  },
+  "fastingOff": "Off",
+  "@fastingOff": {
+    "description": "Disabled state for intermittent fasting protocol"
+  },
+  "startFast": "Start fast",
+  "@startFast": {
+    "description": "Button label to start a new fasting timer"
+  },
+  "breakFast": "Break fast",
+  "@breakFast": {
+    "description": "Button label to end the active fast"
+  },
+  "fastingElapsed": "Elapsed",
+  "@fastingElapsed": {
+    "description": "Label for elapsed fasting time"
+  },
+  "fastingRemaining": "Remaining",
+  "@fastingRemaining": {
+    "description": "Label for remaining fasting time until eating window opens"
+  },
+  "fastingWindowOpen": "Eating window open!",
+  "@fastingWindowOpen": {
+    "description": "Status message once target fasting duration is reached"
+  },
+  "fastingReadyPrompt": "Tap Start fast after your last meal to begin tracking your {protocol} window.",
+  "@fastingReadyPrompt": {
+    "description": "Idle prompt inside FastingTimerCard when no fast is running",
+    "placeholders": {
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "adherenceAnalyticsTitle": "Nutrition Analytics",
+  "@adherenceAnalyticsTitle": {
+    "description": "Section title for 7 and 30 day adherence analytics in ProgressScreen"
+  },
+  "currentStreakLabel": "Current streak",
+  "@currentStreakLabel": {
+    "description": "Label for consecutive logged days streak"
+  },
+  "window7Days": "7 days",
+  "@window7Days": {
+    "description": "7-day analytics window selector label"
+  },
+  "window30Days": "30 days",
+  "@window30Days": {
+    "description": "30-day analytics window selector label"
+  },
+  "dailyAverages": "Daily averages vs goal",
+  "@dailyAverages": {
+    "description": "Subheader for real daily macro averages in analytics"
+  },
+  "loggedDaysLabel": "{logged} of {total} days logged",
+  "@loggedDaysLabel": {
+    "description": "Logged days count inside analytics window",
+    "placeholders": {
+      "logged": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "topFoodsTitle": "Top 5 most logged foods",
+  "@topFoodsTitle": {
+    "description": "Subheader for top 5 most frequent foods of the month"
+  },
+  "topCalorieSourcesTitle": "Top 3 calorie sources",
+  "@topCalorieSourcesTitle": {
+    "description": "Subheader for top 3 calorie contributors of the month"
+  },
+  "topSodiumSourcesTitle": "Top 3 sodium sources",
+  "@topSodiumSourcesTitle": {
+    "description": "Subheader for top 3 sodium contributors of the month"
+  },
+  "noAnalyticsDataYet": "Log a few days of meals to unlock your 7 and 30 day analytics.",
+  "@noAnalyticsDataYet": {
+    "description": "Empty state copy inside Nutrition Analytics card"
+  },
+  "timesLoggedLabel": "{count}×",
+  "@timesLoggedLabel": {
+    "description": "Compact multiplier showing how many times a food was logged",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

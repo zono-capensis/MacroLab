@@ -14,8 +14,10 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
+import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
+import 'package:macrolab/features/progress/presentation/widgets/adherence_analytics_section.dart';
 import 'package:macrolab/features/progress/presentation/widgets/body_measurements_section.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -125,6 +127,8 @@ class ProgressScreen extends ConsumerWidget {
             const <BodyMeasurement>[];
     final AdaptiveCoachingRecommendation? coaching =
         ref.watch(adaptiveCoachingProvider);
+    final AdherenceAnalyticsReport analyticsReport =
+        ref.watch(adherenceAnalyticsProvider);
     final UserProfile? profile = profileAsync.valueOrNull;
 
     final List<WeightLog> currentList =
@@ -196,6 +200,15 @@ class ProgressScreen extends ConsumerWidget {
                   child: BodyMeasurementsSection(
                     profile: profile,
                     measurements: measurements,
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(
+                  child: AdherenceAnalyticsSection(
+                    report: analyticsReport,
+                    profile: profile,
                   ),
                 ),
               ),

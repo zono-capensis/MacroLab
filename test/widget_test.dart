@@ -192,8 +192,13 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Weight history'), findsOneWidget);
       expect(find.text('Log weight'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Weight history'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Weight history'), findsOneWidget);
 
       await tester.tap(
         find.descendant(
@@ -204,6 +209,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Profile & Goals'), findsOneWidget);
+      expect(find.text('Intermittent Fasting'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Appearance & Language'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Appearance & Language'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Backup & Restore'),

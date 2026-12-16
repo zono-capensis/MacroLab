@@ -1104,4 +1104,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachingReasonMaintainDown =>
       'Weight is drifting downward from maintenance. A small increase helps keep your weight steady.';
+
+  @override
+  String get intermittentFasting => 'Intermittent Fasting';
+
+  @override
+  String get intermittentFastingDesc =>
+      'Track your daily fasting and eating windows offline';
+
+  @override
+  String get fastingOff => 'Off';
+
+  @override
+  String get startFast => 'Start fast';
+
+  @override
+  String get breakFast => 'Break fast';
+
+  @override
+  String get fastingElapsed => 'Elapsed';
+
+  @override
+  String get fastingRemaining => 'Remaining';
+
+  @override
+  String get fastingWindowOpen => 'Eating window open!';
+
+  @override
+  String fastingReadyPrompt(String protocol) {
+    return 'Tap Start fast after your last meal to begin tracking your $protocol window.';
+  }
+
+  @override
+  String get adherenceAnalyticsTitle => 'Nutrition Analytics';
+
+  @override
+  String get currentStreakLabel => 'Current streak';
+
+  @override
+  String get window7Days => '7 days';
+
+  @override
+  String get window30Days => '30 days';
+
+  @override
+  String get dailyAverages => 'Daily averages vs goal';
+
+  @override
+  String loggedDaysLabel(int logged, int total) {
+    return '$logged of $total days logged';
+  }
+
+  @override
+  String get topFoodsTitle => 'Top 5 most logged foods';
+
+  @override
+  String get topCalorieSourcesTitle => 'Top 3 calorie sources';
+
+  @override
+  String get topSodiumSourcesTitle => 'Top 3 sodium sources';
+
+  @override
+  String get noAnalyticsDataYet =>
+      'Log a few days of meals to unlock your 7 and 30 day analytics.';
+
+  @override
+  String timesLoggedLabel(int count) {
+    return '$count×';
+  }
 }

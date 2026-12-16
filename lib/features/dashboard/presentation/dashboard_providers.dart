@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
@@ -6,6 +8,7 @@ import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/home_widget_service.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 
 /// Currently selected local calendar date on the dashboard.
@@ -72,11 +75,15 @@ final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
   final DailyLogDao logDao = ref.watch(dailyLogDaoProvider);
 
   return logDao.watchLogsForDate(dateIso).map((List<DailyLogWithFood> logs) {
-    return buildDailyDashboardSummary(
+    final DailyDashboardSummary summary = buildDailyDashboardSummary(
       dateIso: dateIso,
       profile: profile,
       logs: logs,
       waterLogs: waterLogs,
     );
+    if (dateIso == formatIsoDate(DateTime.now())) {
+      unawaited(HomeWidgetService.syncDashboardSummary(summary));
+    }
+    return summary;
   });
 });

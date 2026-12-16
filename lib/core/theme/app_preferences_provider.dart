@@ -146,13 +146,96 @@ class NotificationPreferences {
       );
 }
 
-/// Immutable user preferences for theme mode, language, reminders, and optional API keys.
+/// Supported offline intermittent fasting protocols.
+enum FastingProtocol {
+  off('off', 0, 24),
+  h14_10('14:10', 14, 10),
+  h16_8('16:8', 16, 8),
+  h18_6('18:6', 18, 6);
+
+  const FastingProtocol(this.storageValue, this.fastingHours, this.eatingHours);
+
+  final String storageValue;
+  final int fastingHours;
+  final int eatingHours;
+
+  static FastingProtocol fromStorage(String? value) {
+    return FastingProtocol.values.firstWhere(
+      (FastingProtocol p) => p.storageValue == value,
+      orElse: () => FastingProtocol.off,
+    );
+  }
+}
+
+/// Persisted intermittent fasting configuration and active timer start timestamp.
+@immutable
+class FastingPreferences {
+  const FastingPreferences({
+    this.protocol = FastingProtocol.off,
+    this.fastingStartTimeIso,
+  });
+
+  final FastingProtocol protocol;
+  final String? fastingStartTimeIso;
+
+  DateTime? get fastingStartTime => fastingStartTimeIso != null
+      ? DateTime.tryParse(fastingStartTimeIso!)
+      : null;
+
+  bool get isEnabled => protocol != FastingProtocol.off;
+
+  bool get isFasting => isEnabled && fastingStartTime != null;
+
+  Duration get targetDuration => Duration(hours: protocol.fastingHours);
+
+  FastingPreferences copyWith({
+    FastingProtocol? protocol,
+    String? Function()? fastingStartTimeIso,
+  }) {
+    return FastingPreferences(
+      protocol: protocol ?? this.protocol,
+      fastingStartTimeIso: fastingStartTimeIso != null
+          ? fastingStartTimeIso()
+          : this.fastingStartTimeIso,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'protocol': protocol.storageValue,
+      'fastingStartTimeIso': fastingStartTimeIso,
+    };
+  }
+
+  static FastingPreferences fromJson(Map<String, dynamic> json) {
+    return FastingPreferences(
+      protocol: FastingProtocol.fromStorage(json['protocol'] as String?),
+      fastingStartTimeIso: json['fastingStartTimeIso'] as String?,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    return other is FastingPreferences &&
+        other.protocol == protocol &&
+        other.fastingStartTimeIso == fastingStartTimeIso;
+  }
+
+  @override
+  int get hashCode => Object.hash(protocol, fastingStartTimeIso);
+}
+
+/// Immutable user preferences for theme mode, language, reminders, fasting, and optional API keys.
 @immutable
 class AppPreferences {
   const AppPreferences({
     this.themeMode = ThemeMode.system,
     this.locale,
     this.notifications = const NotificationPreferences(),
+    this.fasting = const FastingPreferences(),
     this.usdaApiKey,
   });
 
@@ -163,6 +246,8 @@ class AppPreferences {
 
   final NotificationPreferences notifications;
 
+  final FastingPreferences fasting;
+
   /// Optional USDA FoodData Central API key (defaults to `DEMO_KEY` when null/empty).
   final String? usdaApiKey;
 
@@ -170,12 +255,14 @@ class AppPreferences {
     ThemeMode? themeMode,
     Locale? Function()? locale,
     NotificationPreferences? notifications,
+    FastingPreferences? fasting,
     String? Function()? usdaApiKey,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
       locale: locale != null ? locale() : this.locale,
       notifications: notifications ?? this.notifications,
+      fasting: fasting ?? this.fasting,
       usdaApiKey: usdaApiKey != null ? usdaApiKey() : this.usdaApiKey,
     );
   }
@@ -185,6 +272,7 @@ class AppPreferences {
       'themeMode': themeMode.name,
       'localeCode': locale?.languageCode,
       'notifications': notifications.toJson(),
+      'fasting': fasting.toJson(),
       'usdaApiKey': usdaApiKey,
     };
   }
@@ -206,6 +294,11 @@ class AppPreferences {
             ? NotificationPreferences.fromJson(rawNotifications)
             : const NotificationPreferences();
 
+    final Object? rawFasting = json['fasting'];
+    final FastingPreferences fasting = rawFasting is Map<String, dynamic>
+        ? FastingPreferences.fromJson(rawFasting)
+        : const FastingPreferences();
+
     final String? rawUsdaKey = json['usdaApiKey'] as String?;
     final String? usdaApiKey =
         rawUsdaKey != null && rawUsdaKey.trim().isNotEmpty
@@ -216,6 +309,7 @@ class AppPreferences {
       themeMode: mode,
       locale: locale,
       notifications: notifications,
+      fasting: fasting,
       usdaApiKey: usdaApiKey,
     );
   }
@@ -229,11 +323,13 @@ class AppPreferences {
         other.themeMode == themeMode &&
         other.locale == locale &&
         other.notifications == notifications &&
+        other.fasting == fasting &&
         other.usdaApiKey == usdaApiKey;
   }
 
   @override
-  int get hashCode => Object.hash(themeMode, locale, notifications, usdaApiKey);
+  int get hashCode =>
+      Object.hash(themeMode, locale, notifications, fasting, usdaApiKey);
 }
 
 /// Persistence contract for lightweight local app preferences.
@@ -352,6 +448,37 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
     final String? normalized =
         apiKey != null && apiKey.trim().isNotEmpty ? apiKey.trim() : null;
     final AppPreferences next = state.copyWith(usdaApiKey: () => normalized);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setFastingProtocol(FastingProtocol protocol) async {
+    _hasLocalOverride = true;
+    final FastingPreferences nextFasting = protocol == FastingProtocol.off
+        ? const FastingPreferences(protocol: FastingProtocol.off)
+        : state.fasting.copyWith(protocol: protocol);
+    final AppPreferences next = state.copyWith(fasting: nextFasting);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> startFast([DateTime? startTime]) async {
+    _hasLocalOverride = true;
+    final DateTime start = startTime ?? DateTime.now();
+    final FastingPreferences nextFasting = state.fasting.copyWith(
+      fastingStartTimeIso: () => start.toIso8601String(),
+    );
+    final AppPreferences next = state.copyWith(fasting: nextFasting);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> endFast() async {
+    _hasLocalOverride = true;
+    final FastingPreferences nextFasting = state.fasting.copyWith(
+      fastingStartTimeIso: () => null,
+    );
+    final AppPreferences next = state.copyWith(fasting: nextFasting);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

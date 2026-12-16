@@ -6,11 +6,13 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_macros_card.dart';
+import 'package:macrolab/features/dashboard/presentation/widgets/fasting_timer_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/hydration_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/supplements_card.dart';
@@ -136,6 +138,8 @@ class DashboardScreen extends ConsumerWidget {
             const <SupplementDailyStatus>[];
     final AdaptiveCoachingRecommendation? coaching =
         ref.watch(adaptiveCoachingProvider);
+    final FastingPreferences fasting =
+        ref.watch(appPreferencesProvider).fasting;
 
     return Scaffold(
       appBar: AppBar(
@@ -218,6 +222,21 @@ class DashboardScreen extends ConsumerWidget {
                     child: AdaptiveCoachingCard(
                       profile: profile,
                       recommendation: coaching,
+                    ),
+                  ),
+                ),
+              if (fasting.isEnabled)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: FastingTimerCard(
+                      fasting: fasting,
+                      onStartFast: () {
+                        ref.read(appPreferencesProvider.notifier).startFast();
+                      },
+                      onBreakFast: () {
+                        ref.read(appPreferencesProvider.notifier).endFast();
+                      },
                     ),
                   ),
                 ),

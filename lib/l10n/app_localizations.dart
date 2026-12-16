@@ -2140,6 +2140,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weight is drifting downward from maintenance. A small increase helps keep your weight steady.'**
   String get coachingReasonMaintainDown;
+
+  /// Section and card title for intermittent fasting protocol and timer
+  ///
+  /// In en, this message translates to:
+  /// **'Intermittent Fasting'**
+  String get intermittentFasting;
+
+  /// Helper subtitle for intermittent fasting settings
+  ///
+  /// In en, this message translates to:
+  /// **'Track your daily fasting and eating windows offline'**
+  String get intermittentFastingDesc;
+
+  /// Disabled state for intermittent fasting protocol
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get fastingOff;
+
+  /// Button label to start a new fasting timer
+  ///
+  /// In en, this message translates to:
+  /// **'Start fast'**
+  String get startFast;
+
+  /// Button label to end the active fast
+  ///
+  /// In en, this message translates to:
+  /// **'Break fast'**
+  String get breakFast;
+
+  /// Label for elapsed fasting time
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed'**
+  String get fastingElapsed;
+
+  /// Label for remaining fasting time until eating window opens
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get fastingRemaining;
+
+  /// Status message once target fasting duration is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Eating window open!'**
+  String get fastingWindowOpen;
+
+  /// Idle prompt inside FastingTimerCard when no fast is running
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Start fast after your last meal to begin tracking your {protocol} window.'**
+  String fastingReadyPrompt(String protocol);
+
+  /// Section title for 7 and 30 day adherence analytics in ProgressScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition Analytics'**
+  String get adherenceAnalyticsTitle;
+
+  /// Label for consecutive logged days streak
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get currentStreakLabel;
+
+  /// 7-day analytics window selector label
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get window7Days;
+
+  /// 30-day analytics window selector label
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get window30Days;
+
+  /// Subheader for real daily macro averages in analytics
+  ///
+  /// In en, this message translates to:
+  /// **'Daily averages vs goal'**
+  String get dailyAverages;
+
+  /// Logged days count inside analytics window
+  ///
+  /// In en, this message translates to:
+  /// **'{logged} of {total} days logged'**
+  String loggedDaysLabel(int logged, int total);
+
+  /// Subheader for top 5 most frequent foods of the month
+  ///
+  /// In en, this message translates to:
+  /// **'Top 5 most logged foods'**
+  String get topFoodsTitle;
+
+  /// Subheader for top 3 calorie contributors of the month
+  ///
+  /// In en, this message translates to:
+  /// **'Top 3 calorie sources'**
+  String get topCalorieSourcesTitle;
+
+  /// Subheader for top 3 sodium contributors of the month
+  ///
+  /// In en, this message translates to:
+  /// **'Top 3 sodium sources'**
+  String get topSodiumSourcesTitle;
+
+  /// Empty state copy inside Nutrition Analytics card
+  ///
+  /// In en, this message translates to:
+  /// **'Log a few days of meals to unlock your 7 and 30 day analytics.'**
+  String get noAnalyticsDataYet;
+
+  /// Compact multiplier showing how many times a food was logged
+  ///
+  /// In en, this message translates to:
+  /// **'{count}×'**
+  String timesLoggedLabel(int count);
 }
 
 class _AppLocalizationsDelegate

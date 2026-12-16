@@ -112,6 +112,78 @@ class BackupService {
           ]))
         .get();
 
+    final List<Recipe> allRecipes = await (db.select(db.recipes)
+          ..orderBy(<OrderingTerm Function($RecipesTable)>[
+            ($RecipesTable tbl) => OrderingTerm.asc(tbl.id),
+          ]))
+        .get();
+    final List<RecipeItem> allRecipeItems = await (db.select(db.recipeItems)
+          ..orderBy(<OrderingTerm Function($RecipeItemsTable)>[
+            ($RecipeItemsTable tbl) => OrderingTerm.asc(tbl.id),
+          ]))
+        .get();
+
+    final List<Map<String, dynamic>> serializedRecipes = allRecipes.map((
+      Recipe recipe,
+    ) {
+      final List<RecipeItem> items = allRecipeItems
+          .where((RecipeItem item) => item.recipeId == recipe.id)
+          .toList();
+      return <String, dynamic>{
+        'nameEn': recipe.nameEn,
+        'nameEs': recipe.nameEs,
+        'servings': recipe.servings,
+        'createdAt': recipe.createdAt.toIso8601String(),
+        'items': items.map((RecipeItem item) {
+          final Food? referenced = foodById[item.foodId];
+          return <String, dynamic>{
+            'foodId': item.foodId,
+            'foodNameEn': referenced?.nameEn,
+            'foodIsCustom': referenced?.isCustom ?? false,
+            'quantity': item.quantity,
+            'unitLabelEn': item.unitLabelEn,
+            'unitLabelEs': item.unitLabelEs,
+            'totalGrams': item.totalGrams,
+          };
+        }).toList(),
+      };
+    }).toList();
+
+    final List<BodyMeasurement> bodyMeasurements =
+        await (db.select(db.bodyMeasurements)
+              ..orderBy(<OrderingTerm Function($BodyMeasurementsTable)>[
+                ($BodyMeasurementsTable tbl) => OrderingTerm.asc(tbl.logDate),
+                ($BodyMeasurementsTable tbl) => OrderingTerm.asc(tbl.id),
+              ]))
+            .get();
+
+    final List<Supplement> allSupplements = await (db.select(db.supplements)
+          ..orderBy(<OrderingTerm Function($SupplementsTable)>[
+            ($SupplementsTable tbl) => OrderingTerm.asc(tbl.id),
+          ]))
+        .get();
+    final List<SupplementLog> allSupplementLogs =
+        await (db.select(db.supplementLogs)
+              ..orderBy(<OrderingTerm Function($SupplementLogsTable)>[
+                ($SupplementLogsTable tbl) => OrderingTerm.asc(tbl.logDate),
+                ($SupplementLogsTable tbl) => OrderingTerm.asc(tbl.id),
+              ]))
+            .get();
+
+    final List<Map<String, dynamic>> serializedSupplements =
+        allSupplements.map((Supplement supplement) {
+      final List<String> logDates = allSupplementLogs
+          .where((SupplementLog log) => log.supplementId == supplement.id)
+          .map((SupplementLog log) => log.logDate)
+          .toList();
+      return <String, dynamic>{
+        'name': supplement.name,
+        'doseLabel': supplement.doseLabel,
+        'isActive': supplement.isActive,
+        'logDates': logDates,
+      };
+    }).toList();
+
     final Map<String, dynamic> payload = <String, dynamic>{
       'version': currentVersion,
       'exportedAt': DateTime.now().toIso8601String(),
@@ -131,6 +203,11 @@ class BackupService {
               'fatsGrams': profile.fatsGrams,
               'dailyWaterGoalMl': profile.dailyWaterGoalMl,
               'dailySodiumLimitMg': profile.dailySodiumLimitMg,
+              'trainingDaysMask': profile.trainingDaysMask,
+              'trainingDayCalorieBonus': profile.trainingDayCalorieBonus,
+              'trainingDayCarbBonusGrams': profile.trainingDayCarbBonusGrams,
+              'lastCoachingCheckDate': profile.lastCoachingCheckDate,
+              'adaptiveCalorieAdjustment': profile.adaptiveCalorieAdjustment,
               'updatedAt': profile.updatedAt.toIso8601String(),
             },
       'customFoods': serializedCustomFoods,
@@ -144,6 +221,19 @@ class BackupService {
             },
           )
           .toList(),
+      'recipes': serializedRecipes,
+      'bodyMeasurements': bodyMeasurements
+          .map(
+            (BodyMeasurement entry) => <String, dynamic>{
+              'logDate': entry.logDate,
+              'waistCm': entry.waistCm,
+              'neckCm': entry.neckCm,
+              'hipCm': entry.hipCm,
+              'estimatedBodyFatPct': entry.estimatedBodyFatPct,
+            },
+          )
+          .toList(),
+      'supplements': serializedSupplements,
     };
 
     return const JsonEncoder.withIndent('  ').convert(payload);
@@ -158,6 +248,11 @@ class BackupService {
     await db.transaction(() async {
       await db.delete(db.dailyLogs).go();
       await db.delete(db.weightLogs).go();
+      await db.delete(db.recipeItems).go();
+      await db.delete(db.recipes).go();
+      await db.delete(db.bodyMeasurements).go();
+      await db.delete(db.supplementLogs).go();
+      await db.delete(db.supplements).go();
       await db.delete(db.userProfiles).go();
       await (db.delete(db.foods)
             ..where(($FoodsTable tbl) => tbl.isCustom.equals(true)))
@@ -221,6 +316,48 @@ class BackupService {
 
       for (final WeightLogsCompanion weight in parsed.weightLogs) {
         await db.into(db.weightLogs).insert(weight);
+      }
+
+      for (final _ParsedRecipe recipe in parsed.recipes) {
+        final int recipeId = await db.into(db.recipes).insert(recipe.recipe);
+        for (final _ParsedRecipeItem item in recipe.items) {
+          int? resolvedFoodId;
+          if (item.foodIsCustom) {
+            resolvedFoodId = customFoodIdMap[item.foodId];
+          } else {
+            if (item.foodNameEn != null) {
+              resolvedFoodId =
+                  baseFoodByNameEn[item.foodNameEn!.toLowerCase()]?.id;
+            }
+            resolvedFoodId ??= foodById[item.foodId]?.id;
+          }
+          if (resolvedFoodId == null) {
+            continue;
+          }
+          await db.into(db.recipeItems).insert(
+                item.companion.copyWith(
+                  recipeId: Value<int>(recipeId),
+                  foodId: Value<int>(resolvedFoodId),
+                ),
+              );
+        }
+      }
+
+      for (final BodyMeasurementsCompanion measurement
+          in parsed.bodyMeasurements) {
+        await db.into(db.bodyMeasurements).insert(measurement);
+      }
+
+      for (final _ParsedSupplement sup in parsed.supplements) {
+        final int supId = await db.into(db.supplements).insert(sup.supplement);
+        for (final String logDate in sup.logDates) {
+          await db.into(db.supplementLogs).insert(
+                SupplementLogsCompanion.insert(
+                  supplementId: supId,
+                  logDate: logDate,
+                ),
+              );
+        }
       }
     });
   }
@@ -327,6 +464,21 @@ class BackupService {
           rawProfile['dailySodiumLimitMg'] is num
               ? (rawProfile['dailySodiumLimitMg'] as num).toDouble()
               : 2300.0,
+        ),
+        trainingDaysMask: rawProfile['trainingDaysMask'] is String
+            ? Value<String>(rawProfile['trainingDaysMask'] as String)
+            : const Value<String>.absent(),
+        trainingDayCalorieBonus: Value<double>(
+          _optionalDouble(rawProfile, 'trainingDayCalorieBonus'),
+        ),
+        trainingDayCarbBonusGrams: Value<double>(
+          _optionalDouble(rawProfile, 'trainingDayCarbBonusGrams'),
+        ),
+        lastCoachingCheckDate: rawProfile['lastCoachingCheckDate'] is String
+            ? Value<String?>(rawProfile['lastCoachingCheckDate'] as String)
+            : const Value<String?>.absent(),
+        adaptiveCalorieAdjustment: Value<double>(
+          _optionalDouble(rawProfile, 'adaptiveCalorieAdjustment'),
         ),
         updatedAt: rawProfile['updatedAt'] is String
             ? Value<DateTime>(
@@ -467,11 +619,132 @@ class BackupService {
       );
     }
 
+    final List<_ParsedRecipe> recipes = <_ParsedRecipe>[];
+    final Object? rawRecipes = decoded['recipes'];
+    if (rawRecipes != null) {
+      if (rawRecipes is! List<dynamic>) {
+        throw const BackupFormatException('recipes must be a list.');
+      }
+      for (final Object? item in rawRecipes) {
+        if (item is! Map<String, dynamic>) {
+          throw const BackupFormatException('Invalid recipe item.');
+        }
+        final Object? rawItems = item['items'] ?? const <dynamic>[];
+        if (rawItems is! List<dynamic>) {
+          throw const BackupFormatException('recipe items must be a list.');
+        }
+        final List<_ParsedRecipeItem> parsedItems = <_ParsedRecipeItem>[];
+        for (final Object? ri in rawItems) {
+          if (ri is! Map<String, dynamic>) {
+            throw const BackupFormatException('Invalid recipe ingredient.');
+          }
+          parsedItems.add(
+            _ParsedRecipeItem(
+              foodId: _requireInt(ri, 'foodId'),
+              foodNameEn: ri['foodNameEn'] as String?,
+              foodIsCustom: ri['foodIsCustom'] == true,
+              companion: RecipeItemsCompanion.insert(
+                recipeId: 0,
+                foodId: 0,
+                quantity: _requireDouble(ri, 'quantity'),
+                unitLabelEn: _requireString(ri, 'unitLabelEn'),
+                unitLabelEs: _requireString(ri, 'unitLabelEs'),
+                totalGrams: _requireDouble(ri, 'totalGrams'),
+              ),
+            ),
+          );
+        }
+        recipes.add(
+          _ParsedRecipe(
+            recipe: RecipesCompanion.insert(
+              nameEn: _requireString(item, 'nameEn'),
+              nameEs: _requireString(item, 'nameEs'),
+              servings: Value<double>(
+                item['servings'] is num
+                    ? (item['servings'] as num).toDouble()
+                    : 1.0,
+              ),
+              createdAt: item['createdAt'] is String
+                  ? Value<DateTime>(
+                      DateTime.tryParse(item['createdAt'] as String) ??
+                          DateTime.now(),
+                    )
+                  : const Value<DateTime>.absent(),
+            ),
+            items: parsedItems,
+          ),
+        );
+      }
+    }
+
+    final List<BodyMeasurementsCompanion> bodyMeasurements =
+        <BodyMeasurementsCompanion>[];
+    final Object? rawMeasurements = decoded['bodyMeasurements'];
+    if (rawMeasurements != null) {
+      if (rawMeasurements is! List<dynamic>) {
+        throw const BackupFormatException('bodyMeasurements must be a list.');
+      }
+      for (final Object? item in rawMeasurements) {
+        if (item is! Map<String, dynamic>) {
+          throw const BackupFormatException('Invalid bodyMeasurement item.');
+        }
+        bodyMeasurements.add(
+          BodyMeasurementsCompanion.insert(
+            logDate: _requireString(item, 'logDate'),
+            waistCm: item['waistCm'] is num
+                ? Value<double?>((item['waistCm'] as num).toDouble())
+                : const Value<double?>.absent(),
+            neckCm: item['neckCm'] is num
+                ? Value<double?>((item['neckCm'] as num).toDouble())
+                : const Value<double?>.absent(),
+            hipCm: item['hipCm'] is num
+                ? Value<double?>((item['hipCm'] as num).toDouble())
+                : const Value<double?>.absent(),
+            estimatedBodyFatPct: item['estimatedBodyFatPct'] is num
+                ? Value<double?>(
+                    (item['estimatedBodyFatPct'] as num).toDouble(),
+                  )
+                : const Value<double?>.absent(),
+          ),
+        );
+      }
+    }
+
+    final List<_ParsedSupplement> supplements = <_ParsedSupplement>[];
+    final Object? rawSupplements = decoded['supplements'];
+    if (rawSupplements != null) {
+      if (rawSupplements is! List<dynamic>) {
+        throw const BackupFormatException('supplements must be a list.');
+      }
+      for (final Object? item in rawSupplements) {
+        if (item is! Map<String, dynamic>) {
+          throw const BackupFormatException('Invalid supplement item.');
+        }
+        final Object? rawDates = item['logDates'] ?? const <dynamic>[];
+        if (rawDates is! List<dynamic>) {
+          throw const BackupFormatException('supplement logDates must be a list.');
+        }
+        supplements.add(
+          _ParsedSupplement(
+            supplement: SupplementsCompanion.insert(
+              name: _requireString(item, 'name'),
+              doseLabel: _requireString(item, 'doseLabel'),
+              isActive: Value<bool>(item['isActive'] != false),
+            ),
+            logDates: rawDates.whereType<String>().toList(),
+          ),
+        );
+      }
+    }
+
     return _ParsedBackup(
       profile: profile,
       customFoods: customFoods,
       dailyLogs: dailyLogs,
       weightLogs: weightLogs,
+      recipes: recipes,
+      bodyMeasurements: bodyMeasurements,
+      supplements: supplements,
     );
   }
 
@@ -545,18 +818,58 @@ class _ParsedDailyLog {
   final DailyLogsCompanion companion;
 }
 
+class _ParsedRecipeItem {
+  const _ParsedRecipeItem({
+    required this.foodId,
+    required this.foodNameEn,
+    required this.foodIsCustom,
+    required this.companion,
+  });
+
+  final int foodId;
+  final String? foodNameEn;
+  final bool foodIsCustom;
+  final RecipeItemsCompanion companion;
+}
+
+class _ParsedRecipe {
+  const _ParsedRecipe({
+    required this.recipe,
+    required this.items,
+  });
+
+  final RecipesCompanion recipe;
+  final List<_ParsedRecipeItem> items;
+}
+
+class _ParsedSupplement {
+  const _ParsedSupplement({
+    required this.supplement,
+    required this.logDates,
+  });
+
+  final SupplementsCompanion supplement;
+  final List<String> logDates;
+}
+
 class _ParsedBackup {
   const _ParsedBackup({
     required this.profile,
     required this.customFoods,
     required this.dailyLogs,
     required this.weightLogs,
+    this.recipes = const <_ParsedRecipe>[],
+    this.bodyMeasurements = const <BodyMeasurementsCompanion>[],
+    this.supplements = const <_ParsedSupplement>[],
   });
 
   final UserProfilesCompanion? profile;
   final List<_ParsedCustomFood> customFoods;
   final List<_ParsedDailyLog> dailyLogs;
   final List<WeightLogsCompanion> weightLogs;
+  final List<_ParsedRecipe> recipes;
+  final List<BodyMeasurementsCompanion> bodyMeasurements;
+  final List<_ParsedSupplement> supplements;
 }
 
 final Provider<BackupService> backupServiceProvider = Provider<BackupService>(

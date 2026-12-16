@@ -6,6 +6,7 @@ import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
+import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
 
 /// Reactively streams chronological body weight logs from Drift.
 final StreamProvider<List<WeightLog>> weightHistoryProvider =
@@ -55,6 +56,18 @@ final Provider<AdaptiveCoachingRecommendation?> adaptiveCoachingProvider =
     profile: profile,
     weightLogs: weights,
     dailyCaloriesByDate: caloriesByDate,
+    referenceToday: DateTime.now(),
+  );
+});
+
+/// Computes 7-day and 30-day adherence analytics from the last 30 days of logs.
+final Provider<AdherenceAnalyticsReport> adherenceAnalyticsProvider =
+    Provider<AdherenceAnalyticsReport>((Ref ref) {
+  final List<DailyLogWithFood> logs =
+      ref.watch(last30DaysLogsProvider).valueOrNull ??
+          const <DailyLogWithFood>[];
+  return AdherenceAnalyticsEngine.compute(
+    logs: logs,
     referenceToday: DateTime.now(),
   );
 });

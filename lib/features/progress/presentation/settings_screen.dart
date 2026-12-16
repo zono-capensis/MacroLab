@@ -518,6 +518,51 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
+          _SettingsSectionTitle(title: l10n.intermittentFasting),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    l10n.intermittentFastingDesc,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SegmentedButton<FastingProtocol>(
+                    showSelectedIcon: false,
+                    segments: <ButtonSegment<FastingProtocol>>[
+                      ButtonSegment<FastingProtocol>(
+                        value: FastingProtocol.off,
+                        label: Text(l10n.fastingOff),
+                      ),
+                      const ButtonSegment<FastingProtocol>(
+                        value: FastingProtocol.h14_10,
+                        label: Text('14:10'),
+                      ),
+                      const ButtonSegment<FastingProtocol>(
+                        value: FastingProtocol.h16_8,
+                        label: Text('16:8'),
+                      ),
+                      const ButtonSegment<FastingProtocol>(
+                        value: FastingProtocol.h18_6,
+                        label: Text('18:6'),
+                      ),
+                    ],
+                    selected: <FastingProtocol>{preferences.fasting.protocol},
+                    onSelectionChanged: (Set<FastingProtocol> selection) {
+                      prefsNotifier.setFastingProtocol(selection.first);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           _SettingsSectionTitle(title: l10n.appearanceAndLanguage),
           const SizedBox(height: 8),
           Card(
