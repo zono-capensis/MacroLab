@@ -247,4 +247,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardError => 'Could not load your daily summary.';
+
+  @override
+  String get searchFoodHint => 'Search foods or brand...';
+
+  @override
+  String get recentFoods => 'Recent foods';
+
+  @override
+  String get allFoods => 'All';
+
+  @override
+  String get customFoods => 'Custom';
+
+  @override
+  String get createCustomFood => 'Create food';
+
+  @override
+  String get foodNameEn => 'Name (English)';
+
+  @override
+  String get foodNameEs => 'Name (Spanish)';
+
+  @override
+  String get brandOptional => 'Brand (optional)';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get nutritionBasis => 'Nutrition basis';
+
+  @override
+  String get per100g => 'Per 100 g';
+
+  @override
+  String get perServing => 'Per serving';
+
+  @override
+  String get servingSizeGrams => 'Serving size (g)';
+
+  @override
+  String get fiberOptional => 'Fiber (g, optional)';
+
+  @override
+  String get householdUnitOptional => 'Household unit (optional)';
+
+  @override
+  String get unitNameEn => 'Unit name (English)';
+
+  @override
+  String get unitNameEs => 'Unit name (Spanish)';
+
+  @override
+  String get unitGrams => 'Unit weight (g)';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get grams => 'Grams';
+
+  @override
+  String get totalWeight => 'Total weight';
+
+  @override
+  String get addToMeal => 'Add to meal';
+
+  @override
+  String get noResultsFound => 'No foods match your search';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get foodAddedMessage => 'Food added to your diary';
+
+  @override
+  String get customFoodCreatedMessage => 'Custom food saved';
+
+  @override
+  String get nutritionalValues => 'Nutritional values';
+
+  @override
+  String get macroProteinShort => 'P';
+
+  @override
+  String get macroCarbsShort => 'C';
+
+  @override
+  String get macroFatsShort => 'F';
+
+  @override
+  String get validationAtLeastOneName => 'Enter a name in English or Spanish';
+
+  @override
+  String get validationNonNegativeNumber => 'Enter 0 or a positive number';
+
+  @override
+  String get validationUnitIncomplete =>
+      'Complete both a unit name and weight, or leave them empty';
+
+  @override
+  String get categoryProtein => 'Protein';
+
+  @override
+  String get categoryGrains => 'Grains & Cereals';
+
+  @override
+  String get categoryFruits => 'Fruits';
+
+  @override
+  String get categoryVegetables => 'Vegetables';
+
+  @override
+  String get categoryDairy => 'Dairy';
+
+  @override
+  String get categoryFats => 'Healthy Fats & Nuts';
+
+  @override
+  String get categoryLegumes => 'Legumes';
+
+  @override
+  String get categoryOther => 'Other';
 }

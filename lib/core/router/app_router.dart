@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_screen.dart';
-import 'package:macrolab/features/food_log/food_search_screen.dart';
+import 'package:macrolab/features/food_log/presentation/create_food_screen.dart';
+import 'package:macrolab/features/food_log/presentation/food_search_screen.dart';
 import 'package:macrolab/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:macrolab/features/progress/progress_screen.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ abstract final class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String dashboard = '/dashboard';
   static const String foodSearch = '/food-search';
+  static const String createFood = '/create-food';
   static const String progress = '/progress';
 }
 
@@ -69,6 +71,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.onboarding,
         builder: (BuildContext context, GoRouterState state) {
           return const OnboardingScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.createFood,
+        builder: (BuildContext context, GoRouterState state) {
+          return const CreateFoodScreen();
         },
       ),
       StatefulShellRoute.indexedStack(

@@ -1,45 +1,126 @@
 import 'package:drift/drift.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/tables/daily_logs.dart';
 import 'package:macrolab/core/database/tables/food_units.dart';
 import 'package:macrolab/core/database/tables/foods.dart';
+import 'package:macrolab/core/utils/string_normalizer.dart';
 
 part 'food_dao.g.dart';
 
-/// Data access object for offline bilingual food search, units, and custom foods.
-@DriftAccessor(tables: <Type>[Foods, FoodUnits])
+/// Data access object for offline bilingual food search, units, recent foods,
+/// and custom food creation.
+@DriftAccessor(tables: <Type>[Foods, FoodUnits, DailyLogs])
 class FoodDao extends DatabaseAccessor<AppDatabase> with _$FoodDaoMixin {
   FoodDao(super.db);
 
-  SimpleSelectStatement<$FoodsTable, Food> _buildSearchQuery(String query) {
-    final String normalized = query.trim().toLowerCase();
+  SimpleSelectStatement<$FoodsTable, Food> _baseFoodsQuery({
+    bool customOnly = false,
+  }) {
     final SimpleSelectStatement<$FoodsTable, Food> statement = select(foods);
-
-    if (normalized.isNotEmpty) {
-      final String pattern = '%$normalized%';
-      statement.where(
-        ($FoodsTable tbl) =>
-            tbl.nameEn.lower().like(pattern) |
-            tbl.nameEs.lower().like(pattern),
-      );
+    if (customOnly) {
+      statement.where(($FoodsTable tbl) => tbl.isCustom.equals(true));
     }
-
     statement.orderBy(<OrderingTerm Function($FoodsTable)>[
       ($FoodsTable tbl) => OrderingTerm.asc(tbl.nameEn),
     ]);
-
     return statement;
   }
 
-  /// Searches foods case-insensitively across both English (`nameEn`) and
-  /// Spanish (`nameEs`) names. Returns all foods when [query] is blank.
-  Future<List<Food>> searchFoods(String query) {
-    return _buildSearchQuery(query).get();
+  List<Food> _filterAndRankFoods(List<Food> candidates, String query) {
+    final String normalizedQuery = normalizeSearchText(query);
+    if (normalizedQuery.isEmpty) {
+      return candidates;
+    }
+
+    final List<({Food food, int rank})> scored = <({Food food, int rank})>[];
+    for (final Food food in candidates) {
+      final int? rank = _matchRank(food, normalizedQuery);
+      if (rank != null) {
+        scored.add((food: food, rank: rank));
+      }
+    }
+
+    scored.sort((({Food food, int rank}) a, ({Food food, int rank}) b) {
+      final int rankCmp = a.rank.compareTo(b.rank);
+      if (rankCmp != 0) {
+        return rankCmp;
+      }
+      return a.food.nameEn.toLowerCase().compareTo(b.food.nameEn.toLowerCase());
+    });
+
+    return scored.map((({Food food, int rank}) entry) => entry.food).toList();
   }
 
-  /// Reactively observes foods matching [query] across both languages.
-  Stream<List<Food>> watchSearchFoods(String query) {
-    return _buildSearchQuery(query).watch();
+  int? _matchRank(Food food, String normalizedQuery) {
+    final String nameEn = normalizeSearchText(food.nameEn);
+    final String nameEs = normalizeSearchText(food.nameEs);
+    final String brand = normalizeSearchText(food.brand ?? '');
+
+    if (nameEn == normalizedQuery || nameEs == normalizedQuery) {
+      return 0;
+    }
+    if (nameEn.startsWith(normalizedQuery) ||
+        nameEs.startsWith(normalizedQuery)) {
+      return 1;
+    }
+    if (nameEn.contains(normalizedQuery) || nameEs.contains(normalizedQuery)) {
+      return 2;
+    }
+    if (brand.isNotEmpty && brand.contains(normalizedQuery)) {
+      return 3;
+    }
+    return null;
+  }
+
+  /// Searches foods case- and diacritic-insensitively across `nameEn`, `nameEs`,
+  /// and `brand`, prioritizing exact and prefix matches.
+  Future<List<Food>> searchFoods(
+    String query, {
+    bool customOnly = false,
+  }) async {
+    final List<Food> all = await _baseFoodsQuery(customOnly: customOnly).get();
+    return _filterAndRankFoods(all, query);
+  }
+
+  /// Reactively observes foods matching [query] across `nameEn`, `nameEs`, and
+  /// `brand`, ranked with exact/prefix matches first.
+  Stream<List<Food>> watchSearchFoods(
+    String query, {
+    bool customOnly = false,
+  }) {
+    return _baseFoodsQuery(customOnly: customOnly).watch().map(
+          (List<Food> all) => _filterAndRankFoods(all, query),
+        );
+  }
+
+  /// Reactively observes the most recently logged distinct foods from
+  /// [DailyLogs], backfilling with base catalog foods up to [limit].
+  Stream<List<Food>> watchRecentFoods({int limit = 15}) {
+    return customSelect(
+      '''
+      SELECT f.*
+      FROM foods f
+      LEFT JOIN (
+        SELECT food_id, MAX(created_at) AS last_used, MAX(id) AS last_id
+        FROM daily_logs
+        GROUP BY food_id
+      ) recent ON recent.food_id = f.id
+      ORDER BY
+        CASE WHEN recent.last_used IS NOT NULL THEN 0 ELSE 1 END ASC,
+        recent.last_used DESC,
+        recent.last_id DESC,
+        f.name_en ASC
+      LIMIT ?
+      ''',
+      variables: <Variable<Object>>[Variable.withInt(limit)],
+      readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
+        foods,
+        dailyLogs,
+      },
+    ).watch().map((List<QueryRow> rows) {
+      return rows.map((QueryRow row) => foods.map(row.data)).toList();
+    });
   }
 
   /// Retrieves all household measurement units associated with [foodId].

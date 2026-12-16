@@ -562,6 +562,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load your daily summary.'**
   String get dashboardError;
+
+  /// Hint text inside the offline food search bar
+  ///
+  /// In en, this message translates to:
+  /// **'Search foods or brand...'**
+  String get searchFoodHint;
+
+  /// Section title for recently logged foods
+  ///
+  /// In en, this message translates to:
+  /// **'Recent foods'**
+  String get recentFoods;
+
+  /// Filter chip label to show all foods
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allFoods;
+
+  /// Filter chip label to show only custom foods
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customFoods;
+
+  /// Button and screen title for creating a custom food
+  ///
+  /// In en, this message translates to:
+  /// **'Create food'**
+  String get createCustomFood;
+
+  /// English food name form label
+  ///
+  /// In en, this message translates to:
+  /// **'Name (English)'**
+  String get foodNameEn;
+
+  /// Spanish food name form label
+  ///
+  /// In en, this message translates to:
+  /// **'Name (Spanish)'**
+  String get foodNameEs;
+
+  /// Optional food brand form label
+  ///
+  /// In en, this message translates to:
+  /// **'Brand (optional)'**
+  String get brandOptional;
+
+  /// Food category dropdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// Section label for selecting per 100g or per serving input
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition basis'**
+  String get nutritionBasis;
+
+  /// Nutrition basis option per 100 grams
+  ///
+  /// In en, this message translates to:
+  /// **'Per 100 g'**
+  String get per100g;
+
+  /// Nutrition basis option per custom serving size
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving'**
+  String get perServing;
+
+  /// Serving weight in grams input label
+  ///
+  /// In en, this message translates to:
+  /// **'Serving size (g)'**
+  String get servingSizeGrams;
+
+  /// Optional fiber grams input label
+  ///
+  /// In en, this message translates to:
+  /// **'Fiber (g, optional)'**
+  String get fiberOptional;
+
+  /// Section title for optional household portion unit
+  ///
+  /// In en, this message translates to:
+  /// **'Household unit (optional)'**
+  String get householdUnitOptional;
+
+  /// English household unit name input label
+  ///
+  /// In en, this message translates to:
+  /// **'Unit name (English)'**
+  String get unitNameEn;
+
+  /// Spanish household unit name input label
+  ///
+  /// In en, this message translates to:
+  /// **'Unit name (Spanish)'**
+  String get unitNameEs;
+
+  /// Household unit weight in grams input label
+  ///
+  /// In en, this message translates to:
+  /// **'Unit weight (g)'**
+  String get unitGrams;
+
+  /// Portion unit selector label
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// Grams full label
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get grams;
+
+  /// Label showing computed total grams for a selected portion
+  ///
+  /// In en, this message translates to:
+  /// **'Total weight'**
+  String get totalWeight;
+
+  /// Primary confirm button to log a food portion
+  ///
+  /// In en, this message translates to:
+  /// **'Add to meal'**
+  String get addToMeal;
+
+  /// Empty state text when food search yields no matches
+  ///
+  /// In en, this message translates to:
+  /// **'No foods match your search'**
+  String get noResultsFound;
+
+  /// Tooltip for clearing the search text field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// Confirmation snackbar message after logging a food
+  ///
+  /// In en, this message translates to:
+  /// **'Food added to your diary'**
+  String get foodAddedMessage;
+
+  /// Confirmation snackbar message after saving a custom food
+  ///
+  /// In en, this message translates to:
+  /// **'Custom food saved'**
+  String get customFoodCreatedMessage;
+
+  /// Section title for nutrition inputs in custom food creator
+  ///
+  /// In en, this message translates to:
+  /// **'Nutritional values'**
+  String get nutritionalValues;
+
+  /// Single-letter abbreviation for protein
+  ///
+  /// In en, this message translates to:
+  /// **'P'**
+  String get macroProteinShort;
+
+  /// Single-letter abbreviation for carbs
+  ///
+  /// In en, this message translates to:
+  /// **'C'**
+  String get macroCarbsShort;
+
+  /// Single-letter abbreviation for fats
+  ///
+  /// In en, this message translates to:
+  /// **'F'**
+  String get macroFatsShort;
+
+  /// Validation error when both food name fields are empty
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name in English or Spanish'**
+  String get validationAtLeastOneName;
+
+  /// Validation error when a non-negative macro field is negative
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 or a positive number'**
+  String get validationNonNegativeNumber;
+
+  /// Validation error when optional household unit is partially filled
+  ///
+  /// In en, this message translates to:
+  /// **'Complete both a unit name and weight, or leave them empty'**
+  String get validationUnitIncomplete;
+
+  /// Protein food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get categoryProtein;
+
+  /// Grains food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Grains & Cereals'**
+  String get categoryGrains;
+
+  /// Fruits food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Fruits'**
+  String get categoryFruits;
+
+  /// Vegetables food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables'**
+  String get categoryVegetables;
+
+  /// Dairy food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy'**
+  String get categoryDairy;
+
+  /// Fats food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy Fats & Nuts'**
+  String get categoryFats;
+
+  /// Legumes food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Legumes'**
+  String get categoryLegumes;
+
+  /// Other food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
 }
 
 class _AppLocalizationsDelegate

@@ -247,4 +247,129 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboardError => 'No se pudo cargar tu resumen diario.';
+
+  @override
+  String get searchFoodHint => 'Buscar alimentos o marca...';
+
+  @override
+  String get recentFoods => 'Alimentos recientes';
+
+  @override
+  String get allFoods => 'Todos';
+
+  @override
+  String get customFoods => 'Personalizados';
+
+  @override
+  String get createCustomFood => 'Crear alimento';
+
+  @override
+  String get foodNameEn => 'Nombre (Inglés)';
+
+  @override
+  String get foodNameEs => 'Nombre (Español)';
+
+  @override
+  String get brandOptional => 'Marca (opcional)';
+
+  @override
+  String get category => 'Categoría';
+
+  @override
+  String get nutritionBasis => 'Base nutricional';
+
+  @override
+  String get per100g => 'Por 100 g';
+
+  @override
+  String get perServing => 'Por porción';
+
+  @override
+  String get servingSizeGrams => 'Tamaño de porción (g)';
+
+  @override
+  String get fiberOptional => 'Fibra (g, opcional)';
+
+  @override
+  String get householdUnitOptional => 'Unidad casera (opcional)';
+
+  @override
+  String get unitNameEn => 'Nombre de unidad (Inglés)';
+
+  @override
+  String get unitNameEs => 'Nombre de unidad (Español)';
+
+  @override
+  String get unitGrams => 'Peso de la unidad (g)';
+
+  @override
+  String get unit => 'Unidad';
+
+  @override
+  String get grams => 'Gramos';
+
+  @override
+  String get totalWeight => 'Peso total';
+
+  @override
+  String get addToMeal => 'Agregar a comida';
+
+  @override
+  String get noResultsFound => 'No se encontraron alimentos';
+
+  @override
+  String get clearSearch => 'Limpiar búsqueda';
+
+  @override
+  String get foodAddedMessage => 'Alimento agregado a tu diario';
+
+  @override
+  String get customFoodCreatedMessage => 'Alimento personalizado guardado';
+
+  @override
+  String get nutritionalValues => 'Valores nutricionales';
+
+  @override
+  String get macroProteinShort => 'P';
+
+  @override
+  String get macroCarbsShort => 'C';
+
+  @override
+  String get macroFatsShort => 'G';
+
+  @override
+  String get validationAtLeastOneName =>
+      'Ingresa un nombre en inglés o español';
+
+  @override
+  String get validationNonNegativeNumber => 'Ingresa 0 o un número positivo';
+
+  @override
+  String get validationUnitIncomplete =>
+      'Completa el nombre y peso de la unidad, o déjalos vacíos';
+
+  @override
+  String get categoryProtein => 'Proteínas';
+
+  @override
+  String get categoryGrains => 'Granos y cereales';
+
+  @override
+  String get categoryFruits => 'Frutas';
+
+  @override
+  String get categoryVegetables => 'Verduras';
+
+  @override
+  String get categoryDairy => 'Lácteos';
+
+  @override
+  String get categoryFats => 'Grasas saludables y frutos secos';
+
+  @override
+  String get categoryLegumes => 'Legumbres';
+
+  @override
+  String get categoryOther => 'Otros';
 }

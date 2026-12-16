@@ -311,5 +311,169 @@
   "dashboardError": "Could not load your daily summary.",
   "@dashboardError": {
     "description": "Error message shown if the daily dashboard stream fails"
+  },
+  "searchFoodHint": "Search foods or brand...",
+  "@searchFoodHint": {
+    "description": "Hint text inside the offline food search bar"
+  },
+  "recentFoods": "Recent foods",
+  "@recentFoods": {
+    "description": "Section title for recently logged foods"
+  },
+  "allFoods": "All",
+  "@allFoods": {
+    "description": "Filter chip label to show all foods"
+  },
+  "customFoods": "Custom",
+  "@customFoods": {
+    "description": "Filter chip label to show only custom foods"
+  },
+  "createCustomFood": "Create food",
+  "@createCustomFood": {
+    "description": "Button and screen title for creating a custom food"
+  },
+  "foodNameEn": "Name (English)",
+  "@foodNameEn": {
+    "description": "English food name form label"
+  },
+  "foodNameEs": "Name (Spanish)",
+  "@foodNameEs": {
+    "description": "Spanish food name form label"
+  },
+  "brandOptional": "Brand (optional)",
+  "@brandOptional": {
+    "description": "Optional food brand form label"
+  },
+  "category": "Category",
+  "@category": {
+    "description": "Food category dropdown label"
+  },
+  "nutritionBasis": "Nutrition basis",
+  "@nutritionBasis": {
+    "description": "Section label for selecting per 100g or per serving input"
+  },
+  "per100g": "Per 100 g",
+  "@per100g": {
+    "description": "Nutrition basis option per 100 grams"
+  },
+  "perServing": "Per serving",
+  "@perServing": {
+    "description": "Nutrition basis option per custom serving size"
+  },
+  "servingSizeGrams": "Serving size (g)",
+  "@servingSizeGrams": {
+    "description": "Serving weight in grams input label"
+  },
+  "fiberOptional": "Fiber (g, optional)",
+  "@fiberOptional": {
+    "description": "Optional fiber grams input label"
+  },
+  "householdUnitOptional": "Household unit (optional)",
+  "@householdUnitOptional": {
+    "description": "Section title for optional household portion unit"
+  },
+  "unitNameEn": "Unit name (English)",
+  "@unitNameEn": {
+    "description": "English household unit name input label"
+  },
+  "unitNameEs": "Unit name (Spanish)",
+  "@unitNameEs": {
+    "description": "Spanish household unit name input label"
+  },
+  "unitGrams": "Unit weight (g)",
+  "@unitGrams": {
+    "description": "Household unit weight in grams input label"
+  },
+  "unit": "Unit",
+  "@unit": {
+    "description": "Portion unit selector label"
+  },
+  "grams": "Grams",
+  "@grams": {
+    "description": "Grams full label"
+  },
+  "totalWeight": "Total weight",
+  "@totalWeight": {
+    "description": "Label showing computed total grams for a selected portion"
+  },
+  "addToMeal": "Add to meal",
+  "@addToMeal": {
+    "description": "Primary confirm button to log a food portion"
+  },
+  "noResultsFound": "No foods match your search",
+  "@noResultsFound": {
+    "description": "Empty state text when food search yields no matches"
+  },
+  "clearSearch": "Clear search",
+  "@clearSearch": {
+    "description": "Tooltip for clearing the search text field"
+  },
+  "foodAddedMessage": "Food added to your diary",
+  "@foodAddedMessage": {
+    "description": "Confirmation snackbar message after logging a food"
+  },
+  "customFoodCreatedMessage": "Custom food saved",
+  "@customFoodCreatedMessage": {
+    "description": "Confirmation snackbar message after saving a custom food"
+  },
+  "nutritionalValues": "Nutritional values",
+  "@nutritionalValues": {
+    "description": "Section title for nutrition inputs in custom food creator"
+  },
+  "macroProteinShort": "P",
+  "@macroProteinShort": {
+    "description": "Single-letter abbreviation for protein"
+  },
+  "macroCarbsShort": "C",
+  "@macroCarbsShort": {
+    "description": "Single-letter abbreviation for carbs"
+  },
+  "macroFatsShort": "F",
+  "@macroFatsShort": {
+    "description": "Single-letter abbreviation for fats"
+  },
+  "validationAtLeastOneName": "Enter a name in English or Spanish",
+  "@validationAtLeastOneName": {
+    "description": "Validation error when both food name fields are empty"
+  },
+  "validationNonNegativeNumber": "Enter 0 or a positive number",
+  "@validationNonNegativeNumber": {
+    "description": "Validation error when a non-negative macro field is negative"
+  },
+  "validationUnitIncomplete": "Complete both a unit name and weight, or leave them empty",
+  "@validationUnitIncomplete": {
+    "description": "Validation error when optional household unit is partially filled"
+  },
+  "categoryProtein": "Protein",
+  "@categoryProtein": {
+    "description": "Protein food category label"
+  },
+  "categoryGrains": "Grains & Cereals",
+  "@categoryGrains": {
+    "description": "Grains food category label"
+  },
+  "categoryFruits": "Fruits",
+  "@categoryFruits": {
+    "description": "Fruits food category label"
+  },
+  "categoryVegetables": "Vegetables",
+  "@categoryVegetables": {
+    "description": "Vegetables food category label"
+  },
+  "categoryDairy": "Dairy",
+  "@categoryDairy": {
+    "description": "Dairy food category label"
+  },
+  "categoryFats": "Healthy Fats & Nuts",
+  "@categoryFats": {
+    "description": "Fats food category label"
+  },
+  "categoryLegumes": "Legumes",
+  "@categoryLegumes": {
+    "description": "Legumes food category label"
+  },
+  "categoryOther": "Other",
+  "@categoryOther": {
+    "description": "Other food category label"
   }
 }

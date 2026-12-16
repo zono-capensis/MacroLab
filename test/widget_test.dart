@@ -8,6 +8,7 @@ import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
 import 'package:macrolab/main.dart';
 
 UserProfile _sampleProfile() {
@@ -99,6 +100,9 @@ void main() {
                 ),
               ),
             ),
+            recentFoodsProvider.overrideWith(
+              (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
+            ),
           ],
           child: const MacroLabApp(locale: Locale('en')),
         ),
@@ -142,6 +146,9 @@ void main() {
                   logs: const <DailyLogWithFood>[],
                 ),
               ),
+            ),
+            recentFoodsProvider.overrideWith(
+              (Ref ref) => Stream<List<Food>>.value(const <Food>[]),
             ),
           ],
           child: const MacroLabApp(locale: Locale('es')),
