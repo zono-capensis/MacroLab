@@ -70,6 +70,9 @@ class AppDatabase extends _$AppDatabase {
         },
         beforeOpen: (OpeningDetails details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          if (!details.wasCreated) {
+            await DatabaseSeeder(this).seedInitialCatalogIfNeeded();
+          }
         },
       );
 

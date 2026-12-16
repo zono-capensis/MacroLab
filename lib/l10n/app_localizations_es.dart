@@ -639,4 +639,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get waterAddedMessage => 'Hidratación registrada';
+
+  @override
+  String get searchOnlineCatalog => 'Buscar en catálogo online';
+
+  @override
+  String get onlineResults => 'Catálogo online (Open Food Facts)';
+
+  @override
+  String get searchingOnline => 'Buscando en el catálogo online...';
+
+  @override
+  String get onlineSearchError =>
+      'No se pudo consultar el catálogo online. Revisa tu conexión.';
+
+  @override
+  String get noOnlineResults =>
+      'No se encontraron productos online para esta búsqueda';
+
+  @override
+  String get importAndLog => 'Guardar y registrar';
+
+  @override
+  String get usdaApiKeyLabel => 'Clave API de USDA (opcional)';
+
+  @override
+  String get usdaApiKeyHint => 'Usa DEMO_KEY por defecto';
+
+  @override
+  String get usdaApiKeySaved => 'Clave API de USDA actualizada';
 }

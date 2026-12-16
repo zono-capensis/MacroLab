@@ -1,0 +1,3404 @@
+[
+  {
+    "nameEn": "Whole Egg",
+    "nameEs": "Huevo entero",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 143.0,
+    "proteinPer100g": 12.6,
+    "carbsPer100g": 0.7,
+    "fatsPer100g": 9.5,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 142.0,
+    "sugarPer100g": 0.4,
+    "saturatedFatPer100g": 3.1,
+    "units": [
+      {
+        "unitNameEn": "1 large egg",
+        "unitNameEs": "1 huevo grande",
+        "gramsEquivalent": 60.0
+      },
+      {
+        "unitNameEn": "1 medium egg",
+        "unitNameEs": "1 huevo mediano",
+        "gramsEquivalent": 50.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Egg White",
+    "nameEs": "Clara de huevo",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 52.0,
+    "proteinPer100g": 10.9,
+    "carbsPer100g": 0.7,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 166.0,
+    "sugarPer100g": 0.7,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 large egg white",
+        "unitNameEs": "1 clara grande",
+        "gramsEquivalent": 33.0
+      },
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 243.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Chicken Breast (cooked)",
+    "nameEs": "Pechuga de pollo (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 165.0,
+    "proteinPer100g": 31.0,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 3.6,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 74.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 1.0,
+    "units": [
+      {
+        "unitNameEn": "1 fillet",
+        "unitNameEs": "1 filete",
+        "gramsEquivalent": 150.0
+      },
+      {
+        "unitNameEn": "1 cup diced",
+        "unitNameEs": "1 taza picada",
+        "gramsEquivalent": 140.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Chicken Thigh (skinless, cooked)",
+    "nameEs": "Contramuslo de pollo (sin piel, cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 195.0,
+    "proteinPer100g": 25.0,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 10.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 88.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 2.8,
+    "units": [
+      {
+        "unitNameEn": "1 thigh",
+        "unitNameEs": "1 contramuslo",
+        "gramsEquivalent": 110.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Lean Beef Sirloin (cooked)",
+    "nameEs": "Lomo de res magro (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 183.0,
+    "proteinPer100g": 27.5,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 7.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 62.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 2.7,
+    "units": [
+      {
+        "unitNameEn": "1 steak",
+        "unitNameEs": "1 filete",
+        "gramsEquivalent": 150.0
+      },
+      {
+        "unitNameEn": "1 serving",
+        "unitNameEs": "1 porción",
+        "gramsEquivalent": 120.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Lean Ground Beef (cooked)",
+    "nameEs": "Carne molida magra (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 217.0,
+    "proteinPer100g": 26.1,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 11.8,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 66.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 4.5,
+    "units": [
+      {
+        "unitNameEn": "1 serving",
+        "unitNameEs": "1 porción",
+        "gramsEquivalent": 120.0
+      },
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 135.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Flank Steak / Sobrebarriga (cooked)",
+    "nameEs": "Sobrebarriga (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 232.0,
+    "proteinPer100g": 26.8,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 13.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 72.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 5.4,
+    "units": [
+      {
+        "unitNameEn": "1 serving",
+        "unitNameEs": "1 porción",
+        "gramsEquivalent": 140.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pork Tenderloin (cooked)",
+    "nameEs": "Lomo de cerdo (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 143.0,
+    "proteinPer100g": 26.2,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 3.5,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 58.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 1.2,
+    "units": [
+      {
+        "unitNameEn": "1 medallion",
+        "unitNameEs": "1 medallón",
+        "gramsEquivalent": 120.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pork Chop (lean, cooked)",
+    "nameEs": "Chuleta de cerdo magra (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 196.0,
+    "proteinPer100g": 27.3,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 8.9,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 64.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 3.1,
+    "units": [
+      {
+        "unitNameEn": "1 chop",
+        "unitNameEs": "1 chuleta",
+        "gramsEquivalent": 140.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Turkey Breast (cooked)",
+    "nameEs": "Pechuga de pavo (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 135.0,
+    "proteinPer100g": 30.1,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 1.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 55.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1 serving",
+        "unitNameEs": "1 porción",
+        "gramsEquivalent": 120.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Tilapia / Mojarra Fillet (cooked)",
+    "nameEs": "Filete de tilapia / mojarra (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 128.0,
+    "proteinPer100g": 26.2,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 2.7,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 56.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 0.9,
+    "units": [
+      {
+        "unitNameEn": "1 fillet",
+        "unitNameEs": "1 filete",
+        "gramsEquivalent": 140.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Rainbow Trout (cooked)",
+    "nameEs": "Trucha arcoíris (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 168.0,
+    "proteinPer100g": 23.8,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 7.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 52.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 1.6,
+    "units": [
+      {
+        "unitNameEn": "1 fillet",
+        "unitNameEs": "1 filete",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Salmon Fillet (cooked)",
+    "nameEs": "Filete de salmón (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 208.0,
+    "proteinPer100g": 20.4,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 13.4,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 59.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 3.1,
+    "units": [
+      {
+        "unitNameEn": "1 fillet",
+        "unitNameEs": "1 filete",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Catfish / Bagre (cooked)",
+    "nameEs": "Bagre (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 144.0,
+    "proteinPer100g": 18.5,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 7.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 65.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 1.8,
+    "units": [
+      {
+        "unitNameEn": "1 steak",
+        "unitNameEs": "1 posta",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Shrimp (cooked)",
+    "nameEs": "Camarones (cocidos)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 99.0,
+    "proteinPer100g": 24.0,
+    "carbsPer100g": 0.2,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 111.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 120.0
+      },
+      {
+        "unitNameEn": "10 medium shrimp",
+        "unitNameEs": "10 camarones medianos",
+        "gramsEquivalent": 60.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Canned Tuna in Water",
+    "nameEs": "Atún en agua",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 116.0,
+    "proteinPer100g": 25.5,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 0.8,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 338.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 0.2,
+    "units": [
+      {
+        "unitNameEn": "1 drained can",
+        "unitNameEs": "1 lata escurrida",
+        "gramsEquivalent": 120.0
+      },
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 15.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Sardines in Tomato Sauce",
+    "nameEs": "Sardinas en salsa de tomate",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 185.0,
+    "proteinPer100g": 20.9,
+    "carbsPer100g": 0.5,
+    "fatsPer100g": 10.5,
+    "fiberPer100g": 0.1,
+    "sodiumMgPer100g": 414.0,
+    "sugarPer100g": 0.4,
+    "saturatedFatPer100g": 2.7,
+    "units": [
+      {
+        "unitNameEn": "1 serving",
+        "unitNameEs": "1 porción",
+        "gramsEquivalent": 85.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Beef Liver (cooked)",
+    "nameEs": "Hígado de res (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 175.0,
+    "proteinPer100g": 26.5,
+    "carbsPer100g": 5.1,
+    "fatsPer100g": 4.7,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 79.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 1.5,
+    "units": [
+      {
+        "unitNameEn": "1 slice",
+        "unitNameEs": "1 filete",
+        "gramsEquivalent": 100.0
+      }
+    ]
+  },
+  {
+    "nameEn": "White Rice (cooked)",
+    "nameEs": "Arroz blanco (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 130.0,
+    "proteinPer100g": 2.7,
+    "carbsPer100g": 28.2,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 0.4,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 0.1,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 158.0
+      },
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 15.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Brown Rice (cooked)",
+    "nameEs": "Arroz integral (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 112.0,
+    "proteinPer100g": 2.6,
+    "carbsPer100g": 23.5,
+    "fatsPer100g": 0.9,
+    "fiberPer100g": 1.8,
+    "sodiumMgPer100g": 5.0,
+    "sugarPer100g": 0.4,
+    "saturatedFatPer100g": 0.2,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 195.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Rolled Oats",
+    "nameEs": "Avena en hojuelas",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 389.0,
+    "proteinPer100g": 16.9,
+    "carbsPer100g": 66.3,
+    "fatsPer100g": 6.9,
+    "fiberPer100g": 10.6,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 0.9,
+    "saturatedFatPer100g": 1.2,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 81.0
+      },
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 10.0
+      }
+    ]
+  },
+  {
+    "nameEn": "White Corn Arepa",
+    "nameEs": "Arepa de maíz",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 218.0,
+    "proteinPer100g": 4.8,
+    "carbsPer100g": 45.6,
+    "fatsPer100g": 1.8,
+    "fiberPer100g": 3.2,
+    "sodiumMgPer100g": 180.0,
+    "sugarPer100g": 1.2,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1 medium arepa",
+        "unitNameEs": "1 arepa mediana",
+        "gramsEquivalent": 100.0
+      },
+      {
+        "unitNameEn": "1 small arepa",
+        "unitNameEs": "1 arepa pequeña",
+        "gramsEquivalent": 70.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Yellow Corn Arepa",
+    "nameEs": "Arepa de maíz amarillo",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 224.0,
+    "proteinPer100g": 5.0,
+    "carbsPer100g": 46.2,
+    "fatsPer100g": 2.1,
+    "fiberPer100g": 3.5,
+    "sodiumMgPer100g": 190.0,
+    "sugarPer100g": 1.5,
+    "saturatedFatPer100g": 0.4,
+    "units": [
+      {
+        "unitNameEn": "1 medium arepa",
+        "unitNameEs": "1 arepa mediana",
+        "gramsEquivalent": 100.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Sweet Corn Arepa (Choclo)",
+    "nameEs": "Arepa de choclo",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 248.0,
+    "proteinPer100g": 5.6,
+    "carbsPer100g": 42.0,
+    "fatsPer100g": 6.4,
+    "fiberPer100g": 2.8,
+    "sodiumMgPer100g": 280.0,
+    "sugarPer100g": 9.5,
+    "saturatedFatPer100g": 2.6,
+    "units": [
+      {
+        "unitNameEn": "1 medium arepa",
+        "unitNameEs": "1 arepa mediana",
+        "gramsEquivalent": 110.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Cheese Arepa",
+    "nameEs": "Arepa con queso",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 268.0,
+    "proteinPer100g": 9.2,
+    "carbsPer100g": 34.0,
+    "fatsPer100g": 10.5,
+    "fiberPer100g": 2.2,
+    "sodiumMgPer100g": 420.0,
+    "sugarPer100g": 1.8,
+    "saturatedFatPer100g": 5.8,
+    "units": [
+      {
+        "unitNameEn": "1 medium arepa",
+        "unitNameEs": "1 arepa mediana",
+        "gramsEquivalent": 120.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Boiled Potato (Sabanera)",
+    "nameEs": "Papa cocida",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 87.0,
+    "proteinPer100g": 1.9,
+    "carbsPer100g": 20.1,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 1.8,
+    "sodiumMgPer100g": 4.0,
+    "sugarPer100g": 0.9,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium potato",
+        "unitNameEs": "1 papa mediana",
+        "gramsEquivalent": 150.0
+      },
+      {
+        "unitNameEn": "1 cup diced",
+        "unitNameEs": "1 taza picada",
+        "gramsEquivalent": 156.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colombian Yellow Potato (Criolla, cooked)",
+    "nameEs": "Papa criolla (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 93.0,
+    "proteinPer100g": 2.1,
+    "carbsPer100g": 21.0,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 2.0,
+    "sodiumMgPer100g": 6.0,
+    "sugarPer100g": 1.1,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "3 medium potatoes",
+        "unitNameEs": "3 papas criollas medianas",
+        "gramsEquivalent": 100.0
+      },
+      {
+        "unitNameEn": "1 medium potato",
+        "unitNameEs": "1 papa criolla",
+        "gramsEquivalent": 35.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Boiled Cassava / Yuca",
+    "nameEs": "Yuca cocida",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 160.0,
+    "proteinPer100g": 1.4,
+    "carbsPer100g": 38.1,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 1.8,
+    "sodiumMgPer100g": 14.0,
+    "sugarPer100g": 1.7,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 piece",
+        "unitNameEs": "1 trozo",
+        "gramsEquivalent": 100.0
+      },
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Ripe Plantain (cooked)",
+    "nameEs": "Plátano maduro (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 116.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 31.2,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 2.3,
+    "sodiumMgPer100g": 5.0,
+    "sugarPer100g": 14.0,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1/2 medium plantain",
+        "unitNameEs": "1/2 plátano mediano",
+        "gramsEquivalent": 100.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Green Plantain (boiled)",
+    "nameEs": "Plátano verde (cocido)",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 122.0,
+    "proteinPer100g": 1.3,
+    "carbsPer100g": 31.9,
+    "fatsPer100g": 0.4,
+    "fiberPer100g": 2.3,
+    "sodiumMgPer100g": 4.0,
+    "sugarPer100g": 3.0,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1/2 medium plantain",
+        "unitNameEs": "1/2 plátano verde",
+        "gramsEquivalent": 100.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Fried Plantain Patty (Patacón)",
+    "nameEs": "Patacón (plátano verde frito)",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 252.0,
+    "proteinPer100g": 1.8,
+    "carbsPer100g": 36.5,
+    "fatsPer100g": 11.2,
+    "fiberPer100g": 2.8,
+    "sodiumMgPer100g": 185.0,
+    "sugarPer100g": 2.5,
+    "saturatedFatPer100g": 1.8,
+    "units": [
+      {
+        "unitNameEn": "1 medium patacón",
+        "unitNameEs": "1 patacón mediano",
+        "gramsEquivalent": 60.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Boiled Yam / Ñame",
+    "nameEs": "Ñame cocido",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 116.0,
+    "proteinPer100g": 1.5,
+    "carbsPer100g": 27.5,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 3.9,
+    "sodiumMgPer100g": 8.0,
+    "sugarPer100g": 0.5,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 136.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Boiled Arracacha",
+    "nameEs": "Arracacha cocida",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 100.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 23.5,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 2.4,
+    "sodiumMgPer100g": 10.0,
+    "sugarPer100g": 1.8,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 140.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Sweet Potato (baked)",
+    "nameEs": "Batata (horneada)",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 90.0,
+    "proteinPer100g": 2.0,
+    "carbsPer100g": 20.7,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 3.3,
+    "sodiumMgPer100g": 36.0,
+    "sugarPer100g": 6.5,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium sweet potato",
+        "unitNameEs": "1 batata mediana",
+        "gramsEquivalent": 130.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Boiled Corn on the Cob (Mazorca)",
+    "nameEs": "Mazorca cocida",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 96.0,
+    "proteinPer100g": 3.4,
+    "carbsPer100g": 21.0,
+    "fatsPer100g": 1.5,
+    "fiberPer100g": 2.4,
+    "sodiumMgPer100g": 15.0,
+    "sugarPer100g": 4.5,
+    "saturatedFatPer100g": 0.2,
+    "units": [
+      {
+        "unitNameEn": "1/2 cob",
+        "unitNameEs": "1/2 mazorca",
+        "gramsEquivalent": 90.0
+      },
+      {
+        "unitNameEn": "1 cup kernels",
+        "unitNameEs": "1 taza desgranada",
+        "gramsEquivalent": 154.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Corn Tamale / Envuelto de Mazorca",
+    "nameEs": "Envuelto de mazorca",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 188.0,
+    "proteinPer100g": 4.2,
+    "carbsPer100g": 34.0,
+    "fatsPer100g": 4.0,
+    "fiberPer100g": 2.6,
+    "sodiumMgPer100g": 210.0,
+    "sugarPer100g": 8.0,
+    "saturatedFatPer100g": 1.5,
+    "units": [
+      {
+        "unitNameEn": "1 envuelto",
+        "unitNameEs": "1 envuelto",
+        "gramsEquivalent": 120.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Almojábana (Colombian Cheese Bread)",
+    "nameEs": "Almojábana",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 315.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 36.0,
+    "fatsPer100g": 13.8,
+    "fiberPer100g": 1.2,
+    "sodiumMgPer100g": 540.0,
+    "sugarPer100g": 4.2,
+    "saturatedFatPer100g": 7.8,
+    "units": [
+      {
+        "unitNameEn": "1 unit",
+        "unitNameEs": "1 unidad",
+        "gramsEquivalent": 65.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pandebono (Colombian Cheese Roll)",
+    "nameEs": "Pandebono",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 332.0,
+    "proteinPer100g": 10.8,
+    "carbsPer100g": 41.0,
+    "fatsPer100g": 13.5,
+    "fiberPer100g": 0.8,
+    "sodiumMgPer100g": 590.0,
+    "sugarPer100g": 3.5,
+    "saturatedFatPer100g": 7.6,
+    "units": [
+      {
+        "unitNameEn": "1 unit",
+        "unitNameEs": "1 unidad",
+        "gramsEquivalent": 60.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colombian Cheese Fritter (Buñuelo)",
+    "nameEs": "Buñuelo",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 368.0,
+    "proteinPer100g": 9.2,
+    "carbsPer100g": 38.0,
+    "fatsPer100g": 20.0,
+    "fiberPer100g": 0.9,
+    "sodiumMgPer100g": 520.0,
+    "sugarPer100g": 3.8,
+    "saturatedFatPer100g": 8.2,
+    "units": [
+      {
+        "unitNameEn": "1 medium buñuelo",
+        "unitNameEs": "1 buñuelo mediano",
+        "gramsEquivalent": 65.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Beef Corn Empanada",
+    "nameEs": "Empanada de carne",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 275.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 32.0,
+    "fatsPer100g": 13.0,
+    "fiberPer100g": 2.1,
+    "sodiumMgPer100g": 460.0,
+    "sugarPer100g": 1.2,
+    "saturatedFatPer100g": 3.4,
+    "units": [
+      {
+        "unitNameEn": "1 empanada",
+        "unitNameEs": "1 empanada",
+        "gramsEquivalent": 75.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pasta (cooked)",
+    "nameEs": "Pasta (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 158.0,
+    "proteinPer100g": 5.8,
+    "carbsPer100g": 30.9,
+    "fatsPer100g": 0.9,
+    "fiberPer100g": 1.8,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 0.6,
+    "saturatedFatPer100g": 0.2,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 140.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Quinoa (cooked)",
+    "nameEs": "Quinua (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 120.0,
+    "proteinPer100g": 4.4,
+    "carbsPer100g": 21.3,
+    "fatsPer100g": 1.9,
+    "fiberPer100g": 2.8,
+    "sodiumMgPer100g": 7.0,
+    "sugarPer100g": 0.9,
+    "saturatedFatPer100g": 0.2,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 185.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Whole Wheat Bread",
+    "nameEs": "Pan integral",
+    "brand": null,
+    "barcode": null,
+    "category": "grains",
+    "caloriesPer100g": 247.0,
+    "proteinPer100g": 13.0,
+    "carbsPer100g": 41.3,
+    "fatsPer100g": 3.4,
+    "fiberPer100g": 7.0,
+    "sodiumMgPer100g": 450.0,
+    "sugarPer100g": 4.3,
+    "saturatedFatPer100g": 0.7,
+    "units": [
+      {
+        "unitNameEn": "1 slice",
+        "unitNameEs": "1 tajada",
+        "gramsEquivalent": 32.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Red Kidney / Cargamanto Beans (cooked)",
+    "nameEs": "Frijoles rojos / cargamanto (cocidos)",
+    "brand": null,
+    "barcode": null,
+    "category": "legumes",
+    "caloriesPer100g": 127.0,
+    "proteinPer100g": 8.7,
+    "carbsPer100g": 22.8,
+    "fatsPer100g": 0.5,
+    "fiberPer100g": 6.4,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 0.3,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 177.0
+      },
+      {
+        "unitNameEn": "1 ladle",
+        "unitNameEs": "1 cucharón",
+        "gramsEquivalent": 100.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Black Beans (cooked)",
+    "nameEs": "Frijoles negros (cocidos)",
+    "brand": null,
+    "barcode": null,
+    "category": "legumes",
+    "caloriesPer100g": 132.0,
+    "proteinPer100g": 8.9,
+    "carbsPer100g": 23.7,
+    "fatsPer100g": 0.5,
+    "fiberPer100g": 8.7,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 0.3,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 172.0
+      },
+      {
+        "unitNameEn": "1 ladle",
+        "unitNameEs": "1 cucharón",
+        "gramsEquivalent": 100.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Lentils (cooked)",
+    "nameEs": "Lentejas (cocidas)",
+    "brand": null,
+    "barcode": null,
+    "category": "legumes",
+    "caloriesPer100g": 116.0,
+    "proteinPer100g": 9.0,
+    "carbsPer100g": 20.1,
+    "fatsPer100g": 0.4,
+    "fiberPer100g": 7.9,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 1.8,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 198.0
+      },
+      {
+        "unitNameEn": "1 ladle",
+        "unitNameEs": "1 cucharón",
+        "gramsEquivalent": 100.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Chickpeas (cooked)",
+    "nameEs": "Garbanzos (cocidos)",
+    "brand": null,
+    "barcode": null,
+    "category": "legumes",
+    "caloriesPer100g": 164.0,
+    "proteinPer100g": 8.9,
+    "carbsPer100g": 27.4,
+    "fatsPer100g": 2.6,
+    "fiberPer100g": 7.6,
+    "sodiumMgPer100g": 7.0,
+    "sugarPer100g": 4.8,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 164.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Green Peas (cooked)",
+    "nameEs": "Arveja verde (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "legumes",
+    "caloriesPer100g": 84.0,
+    "proteinPer100g": 5.4,
+    "carbsPer100g": 15.6,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 5.5,
+    "sodiumMgPer100g": 3.0,
+    "sugarPer100g": 5.9,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 160.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Banana",
+    "nameEs": "Banano",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 89.0,
+    "proteinPer100g": 1.1,
+    "carbsPer100g": 22.8,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 2.6,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 12.2,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 medium banana",
+        "unitNameEs": "1 banano mediano",
+        "gramsEquivalent": 118.0
+      },
+      {
+        "unitNameEn": "1 large banana",
+        "unitNameEs": "1 banano grande",
+        "gramsEquivalent": 136.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Apple",
+    "nameEs": "Manzana",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 52.0,
+    "proteinPer100g": 0.3,
+    "carbsPer100g": 13.8,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 2.4,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 10.4,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium apple",
+        "unitNameEs": "1 manzana mediana",
+        "gramsEquivalent": 182.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pear",
+    "nameEs": "Pera",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 57.0,
+    "proteinPer100g": 0.4,
+    "carbsPer100g": 15.2,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 3.1,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 9.8,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium pear",
+        "unitNameEs": "1 pera mediana",
+        "gramsEquivalent": 178.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Orange",
+    "nameEs": "Naranja",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 47.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 11.8,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 2.4,
+    "sodiumMgPer100g": 0.0,
+    "sugarPer100g": 9.4,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium orange",
+        "unitNameEs": "1 naranja mediana",
+        "gramsEquivalent": 131.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Tangerine / Mandarina",
+    "nameEs": "Mandarina",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 53.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 13.3,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 1.8,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 10.6,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium tangerine",
+        "unitNameEs": "1 mandarina mediana",
+        "gramsEquivalent": 88.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Mango (Tommy)",
+    "nameEs": "Mango tommy",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 60.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 15.0,
+    "fatsPer100g": 0.4,
+    "fiberPer100g": 1.6,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 13.7,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup diced",
+        "unitNameEs": "1 taza picado",
+        "gramsEquivalent": 165.0
+      },
+      {
+        "unitNameEn": "1/2 mango",
+        "unitNameEs": "1/2 mango",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Papaya",
+    "nameEs": "Papaya",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 43.0,
+    "proteinPer100g": 0.5,
+    "carbsPer100g": 10.8,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 1.7,
+    "sodiumMgPer100g": 8.0,
+    "sugarPer100g": 7.8,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup cubes",
+        "unitNameEs": "1 taza picada",
+        "gramsEquivalent": 145.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pineapple",
+    "nameEs": "Piña",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 50.0,
+    "proteinPer100g": 0.5,
+    "carbsPer100g": 13.1,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 1.4,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 9.9,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup chunks",
+        "unitNameEs": "1 taza picada",
+        "gramsEquivalent": 165.0
+      },
+      {
+        "unitNameEn": "1 slice",
+        "unitNameEs": "1 rodaja",
+        "gramsEquivalent": 84.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Watermelon",
+    "nameEs": "Patilla / Sandía",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 30.0,
+    "proteinPer100g": 0.6,
+    "carbsPer100g": 7.6,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 0.4,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 6.2,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup diced",
+        "unitNameEs": "1 taza picada",
+        "gramsEquivalent": 152.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Cantaloupe / Melon",
+    "nameEs": "Melón",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 34.0,
+    "proteinPer100g": 0.8,
+    "carbsPer100g": 8.2,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 0.9,
+    "sodiumMgPer100g": 16.0,
+    "sugarPer100g": 7.9,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup diced",
+        "unitNameEs": "1 taza picado",
+        "gramsEquivalent": 156.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Strawberries",
+    "nameEs": "Fresas",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 32.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 7.7,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 2.0,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 4.9,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup whole",
+        "unitNameEs": "1 taza enteras",
+        "gramsEquivalent": 144.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Andean Blackberry (Mora)",
+    "nameEs": "Mora de Castilla",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 43.0,
+    "proteinPer100g": 1.4,
+    "carbsPer100g": 9.6,
+    "fatsPer100g": 0.5,
+    "fiberPer100g": 5.3,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 4.9,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 144.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Lulo (Naranjilla)",
+    "nameEs": "Lulo",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 25.0,
+    "proteinPer100g": 0.6,
+    "carbsPer100g": 5.9,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 1.1,
+    "sodiumMgPer100g": 4.0,
+    "sugarPer100g": 3.7,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium lulo",
+        "unitNameEs": "1 lulo mediano",
+        "gramsEquivalent": 75.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Passion Fruit (Maracuyá pulp)",
+    "nameEs": "Maracuyá (pulpa)",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 97.0,
+    "proteinPer100g": 2.2,
+    "carbsPer100g": 23.4,
+    "fatsPer100g": 0.7,
+    "fiberPer100g": 10.4,
+    "sodiumMgPer100g": 28.0,
+    "sugarPer100g": 11.2,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1/2 cup pulp",
+        "unitNameEs": "1/2 taza de pulpa",
+        "gramsEquivalent": 118.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Soursop (Guanábana pulp)",
+    "nameEs": "Guanábana (pulpa)",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 66.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 16.8,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 3.3,
+    "sodiumMgPer100g": 14.0,
+    "sugarPer100g": 13.5,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup pulp",
+        "unitNameEs": "1 taza de pulpa",
+        "gramsEquivalent": 225.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Guava",
+    "nameEs": "Guayaba",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 68.0,
+    "proteinPer100g": 2.6,
+    "carbsPer100g": 14.3,
+    "fatsPer100g": 1.0,
+    "fiberPer100g": 5.4,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 8.9,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1 medium guava",
+        "unitNameEs": "1 guayaba mediana",
+        "gramsEquivalent": 90.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Goldenberry (Uchuva)",
+    "nameEs": "Uchuva",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 53.0,
+    "proteinPer100g": 1.9,
+    "carbsPer100g": 11.2,
+    "fatsPer100g": 0.7,
+    "fiberPer100g": 4.9,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 6.8,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 140.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Sweet Granadilla",
+    "nameEs": "Granadilla",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 97.0,
+    "proteinPer100g": 2.2,
+    "carbsPer100g": 23.0,
+    "fatsPer100g": 0.7,
+    "fiberPer100g": 10.0,
+    "sodiumMgPer100g": 28.0,
+    "sugarPer100g": 11.0,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 unit pulp",
+        "unitNameEs": "1 unidad (pulpa)",
+        "gramsEquivalent": 50.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Tree Tomato (Tomate de árbol)",
+    "nameEs": "Tomate de árbol",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 31.0,
+    "proteinPer100g": 1.5,
+    "carbsPer100g": 6.5,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 3.3,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 3.6,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium fruit",
+        "unitNameEs": "1 unidad mediana",
+        "gramsEquivalent": 70.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Grapes",
+    "nameEs": "Uvas",
+    "brand": null,
+    "barcode": null,
+    "category": "fruits",
+    "caloriesPer100g": 69.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 18.1,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 0.9,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 15.5,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 151.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Broccoli (steamed)",
+    "nameEs": "Brócoli (al vapor)",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 35.0,
+    "proteinPer100g": 2.4,
+    "carbsPer100g": 7.2,
+    "fatsPer100g": 0.4,
+    "fiberPer100g": 3.3,
+    "sodiumMgPer100g": 41.0,
+    "sugarPer100g": 1.4,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup florets",
+        "unitNameEs": "1 taza de arbolitos",
+        "gramsEquivalent": 91.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Cauliflower (cooked)",
+    "nameEs": "Coliflor (cocida)",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 23.0,
+    "proteinPer100g": 1.8,
+    "carbsPer100g": 4.1,
+    "fatsPer100g": 0.5,
+    "fiberPer100g": 2.3,
+    "sodiumMgPer100g": 15.0,
+    "sugarPer100g": 2.1,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 124.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Spinach (raw)",
+    "nameEs": "Espinaca (cruda)",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 23.0,
+    "proteinPer100g": 2.9,
+    "carbsPer100g": 3.6,
+    "fatsPer100g": 0.4,
+    "fiberPer100g": 2.2,
+    "sodiumMgPer100g": 79.0,
+    "sugarPer100g": 0.4,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup raw",
+        "unitNameEs": "1 taza cruda",
+        "gramsEquivalent": 30.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Tomato (Chonto)",
+    "nameEs": "Tomate",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 18.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 3.9,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 1.2,
+    "sodiumMgPer100g": 5.0,
+    "sugarPer100g": 2.6,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium tomato",
+        "unitNameEs": "1 tomate mediano",
+        "gramsEquivalent": 123.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Carrot",
+    "nameEs": "Zanahoria",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 41.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 9.6,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 2.8,
+    "sodiumMgPer100g": 69.0,
+    "sugarPer100g": 4.7,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 medium carrot",
+        "unitNameEs": "1 zanahoria mediana",
+        "gramsEquivalent": 61.0
+      },
+      {
+        "unitNameEn": "1 cup chopped",
+        "unitNameEs": "1 taza picada",
+        "gramsEquivalent": 128.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Onion",
+    "nameEs": "Cebolla cabezona",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 40.0,
+    "proteinPer100g": 1.1,
+    "carbsPer100g": 9.3,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 1.7,
+    "sodiumMgPer100g": 4.0,
+    "sugarPer100g": 4.2,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1/2 medium onion",
+        "unitNameEs": "1/2 cebolla mediana",
+        "gramsEquivalent": 55.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Green Onion (Cebolla larga)",
+    "nameEs": "Cebolla larga",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 32.0,
+    "proteinPer100g": 1.8,
+    "carbsPer100g": 7.3,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 2.6,
+    "sodiumMgPer100g": 16.0,
+    "sugarPer100g": 2.3,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 stalk",
+        "unitNameEs": "1 tallo",
+        "gramsEquivalent": 25.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Batavia Lettuce",
+    "nameEs": "Lechuga batavia",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 15.0,
+    "proteinPer100g": 1.4,
+    "carbsPer100g": 2.9,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 1.3,
+    "sodiumMgPer100g": 28.0,
+    "sugarPer100g": 0.8,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup shredded",
+        "unitNameEs": "1 taza picada",
+        "gramsEquivalent": 55.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Cucumber",
+    "nameEs": "Pepino cohombro",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 15.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 3.6,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 0.5,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 1.7,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup sliced",
+        "unitNameEs": "1 taza en rodajas",
+        "gramsEquivalent": 104.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Red Bell Pepper",
+    "nameEs": "Pimentón rojo",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 31.0,
+    "proteinPer100g": 1.0,
+    "carbsPer100g": 6.0,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 2.1,
+    "sodiumMgPer100g": 4.0,
+    "sugarPer100g": 4.2,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1/2 medium pepper",
+        "unitNameEs": "1/2 pimentón mediano",
+        "gramsEquivalent": 60.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Zucchini",
+    "nameEs": "Calabacín",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 17.0,
+    "proteinPer100g": 1.2,
+    "carbsPer100g": 3.1,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 1.0,
+    "sodiumMgPer100g": 8.0,
+    "sugarPer100g": 2.5,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup sliced",
+        "unitNameEs": "1 taza en rodajas",
+        "gramsEquivalent": 113.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Green Beans (Habichuela)",
+    "nameEs": "Habichuela cocida",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 35.0,
+    "proteinPer100g": 1.9,
+    "carbsPer100g": 7.9,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 3.2,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 3.6,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 125.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Cooked Pumpkin / Ahuyama",
+    "nameEs": "Ahuyama cocida",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 20.0,
+    "proteinPer100g": 0.7,
+    "carbsPer100g": 4.9,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 1.1,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 2.1,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup mashed",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 245.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Mushrooms",
+    "nameEs": "Champiñones",
+    "brand": null,
+    "barcode": null,
+    "category": "vegetables",
+    "caloriesPer100g": 22.0,
+    "proteinPer100g": 3.1,
+    "carbsPer100g": 3.3,
+    "fatsPer100g": 0.3,
+    "fiberPer100g": 1.0,
+    "sodiumMgPer100g": 5.0,
+    "sugarPer100g": 2.0,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 cup sliced",
+        "unitNameEs": "1 taza tajados",
+        "gramsEquivalent": 70.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Whole Milk",
+    "nameEs": "Leche entera",
+    "brand": null,
+    "barcode": null,
+    "category": "dairy",
+    "caloriesPer100g": 61.0,
+    "proteinPer100g": 3.2,
+    "carbsPer100g": 4.8,
+    "fatsPer100g": 3.3,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 43.0,
+    "sugarPer100g": 5.0,
+    "saturatedFatPer100g": 1.9,
+    "units": [
+      {
+        "unitNameEn": "1 cup (240 ml)",
+        "unitNameEs": "1 taza (240 ml)",
+        "gramsEquivalent": 244.0
+      },
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Fresh White Cheese",
+    "nameEs": "Queso campesino",
+    "brand": null,
+    "barcode": null,
+    "category": "dairy",
+    "caloriesPer100g": 264.0,
+    "proteinPer100g": 17.5,
+    "carbsPer100g": 3.1,
+    "fatsPer100g": 20.3,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 510.0,
+    "sugarPer100g": 1.5,
+    "saturatedFatPer100g": 12.8,
+    "units": [
+      {
+        "unitNameEn": "1 slice",
+        "unitNameEs": "1 porción",
+        "gramsEquivalent": 30.0
+      },
+      {
+        "unitNameEn": "1 cup crumbled",
+        "unitNameEs": "1 taza rallado",
+        "gramsEquivalent": 115.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Plain Greek Yogurt",
+    "nameEs": "Yogur griego natural",
+    "brand": null,
+    "barcode": null,
+    "category": "dairy",
+    "caloriesPer100g": 59.0,
+    "proteinPer100g": 10.2,
+    "carbsPer100g": 3.6,
+    "fatsPer100g": 0.4,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 36.0,
+    "sugarPer100g": 3.2,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 cup",
+        "unitNameEs": "1 taza",
+        "gramsEquivalent": 245.0
+      },
+      {
+        "unitNameEn": "1 container",
+        "unitNameEs": "1 envase",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Avocado (Hass)",
+    "nameEs": "Aguacate",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 160.0,
+    "proteinPer100g": 2.0,
+    "carbsPer100g": 8.5,
+    "fatsPer100g": 14.7,
+    "fiberPer100g": 6.7,
+    "sodiumMgPer100g": 7.0,
+    "sugarPer100g": 0.7,
+    "saturatedFatPer100g": 2.1,
+    "units": [
+      {
+        "unitNameEn": "1/2 medium avocado",
+        "unitNameEs": "1/2 aguacate mediano",
+        "gramsEquivalent": 75.0
+      },
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 15.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Olive Oil",
+    "nameEs": "Aceite de oliva",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 884.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 100.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 13.8,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 13.5
+      },
+      {
+        "unitNameEn": "1 tsp",
+        "unitNameEs": "1 cucharadita",
+        "gramsEquivalent": 4.5
+      }
+    ]
+  },
+  {
+    "nameEn": "Sunflower Oil",
+    "nameEs": "Aceite de girasol",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 884.0,
+    "proteinPer100g": 0.0,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 100.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 0.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 10.3,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 13.6
+      },
+      {
+        "unitNameEn": "1 tsp",
+        "unitNameEs": "1 cucharadita",
+        "gramsEquivalent": 4.5
+      }
+    ]
+  },
+  {
+    "nameEn": "Unsalted Butter",
+    "nameEs": "Mantequilla sin sal",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 717.0,
+    "proteinPer100g": 0.9,
+    "carbsPer100g": 0.1,
+    "fatsPer100g": 81.1,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 11.0,
+    "sugarPer100g": 0.1,
+    "saturatedFatPer100g": 51.4,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 14.2
+      },
+      {
+        "unitNameEn": "1 tsp",
+        "unitNameEs": "1 cucharadita",
+        "gramsEquivalent": 5.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Almonds",
+    "nameEs": "Almendras",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 579.0,
+    "proteinPer100g": 21.2,
+    "carbsPer100g": 21.6,
+    "fatsPer100g": 49.9,
+    "fiberPer100g": 12.5,
+    "sodiumMgPer100g": 1.0,
+    "sugarPer100g": 4.4,
+    "saturatedFatPer100g": 3.8,
+    "units": [
+      {
+        "unitNameEn": "1 handful (oz)",
+        "unitNameEs": "1 puñado",
+        "gramsEquivalent": 28.0
+      },
+      {
+        "unitNameEn": "10 almonds",
+        "unitNameEs": "10 almendras",
+        "gramsEquivalent": 12.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Roasted Unsalted Peanuts",
+    "nameEs": "Maní tostado sin sal",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 585.0,
+    "proteinPer100g": 23.7,
+    "carbsPer100g": 21.5,
+    "fatsPer100g": 49.7,
+    "fiberPer100g": 8.0,
+    "sodiumMgPer100g": 6.0,
+    "sugarPer100g": 4.2,
+    "saturatedFatPer100g": 6.9,
+    "units": [
+      {
+        "unitNameEn": "1 handful",
+        "unitNameEs": "1 puñado",
+        "gramsEquivalent": 28.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Peanut Butter",
+    "nameEs": "Mantequilla de maní",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 588.0,
+    "proteinPer100g": 25.1,
+    "carbsPer100g": 20.0,
+    "fatsPer100g": 50.4,
+    "fiberPer100g": 6.0,
+    "sodiumMgPer100g": 17.0,
+    "sugarPer100g": 9.2,
+    "saturatedFatPer100g": 10.3,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 16.0
+      },
+      {
+        "unitNameEn": "1 tsp",
+        "unitNameEs": "1 cucharadita",
+        "gramsEquivalent": 5.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Walnuts",
+    "nameEs": "Nueces",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 654.0,
+    "proteinPer100g": 15.2,
+    "carbsPer100g": 13.7,
+    "fatsPer100g": 65.2,
+    "fiberPer100g": 6.7,
+    "sodiumMgPer100g": 2.0,
+    "sugarPer100g": 2.6,
+    "saturatedFatPer100g": 6.1,
+    "units": [
+      {
+        "unitNameEn": "1 handful",
+        "unitNameEs": "1 puñado",
+        "gramsEquivalent": 28.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Chia Seeds",
+    "nameEs": "Semillas de chía",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 486.0,
+    "proteinPer100g": 16.5,
+    "carbsPer100g": 42.1,
+    "fatsPer100g": 30.7,
+    "fiberPer100g": 34.4,
+    "sodiumMgPer100g": 16.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 3.3,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 12.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Flaxseeds",
+    "nameEs": "Semillas de linaza",
+    "brand": null,
+    "barcode": null,
+    "category": "fats",
+    "caloriesPer100g": 534.0,
+    "proteinPer100g": 18.3,
+    "carbsPer100g": 28.9,
+    "fatsPer100g": 42.2,
+    "fiberPer100g": 27.3,
+    "sodiumMgPer100g": 30.0,
+    "sugarPer100g": 1.6,
+    "saturatedFatPer100g": 3.7,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 10.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Unrefined Cane Sugar (Panela)",
+    "nameEs": "Panela",
+    "brand": null,
+    "barcode": null,
+    "category": "other",
+    "caloriesPer100g": 351.0,
+    "proteinPer100g": 0.4,
+    "carbsPer100g": 90.0,
+    "fatsPer100g": 0.1,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 28.0,
+    "sugarPer100g": 86.0,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp grated",
+        "unitNameEs": "1 cucharada rallada",
+        "gramsEquivalent": 12.0
+      },
+      {
+        "unitNameEn": "1 piece",
+        "unitNameEs": "1 trozo",
+        "gramsEquivalent": 25.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Honey",
+    "nameEs": "Miel de abejas",
+    "brand": null,
+    "barcode": null,
+    "category": "other",
+    "caloriesPer100g": 304.0,
+    "proteinPer100g": 0.3,
+    "carbsPer100g": 82.4,
+    "fatsPer100g": 0.0,
+    "fiberPer100g": 0.2,
+    "sodiumMgPer100g": 4.0,
+    "sugarPer100g": 82.1,
+    "saturatedFatPer100g": 0.0,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 21.0
+      },
+      {
+        "unitNameEn": "1 tsp",
+        "unitNameEs": "1 cucharadita",
+        "gramsEquivalent": 7.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Whey Protein Powder",
+    "nameEs": "Proteína de suero en polvo",
+    "brand": null,
+    "barcode": null,
+    "category": "protein",
+    "caloriesPer100g": 390.0,
+    "proteinPer100g": 78.0,
+    "carbsPer100g": 8.0,
+    "fatsPer100g": 5.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 210.0,
+    "sugarPer100g": 4.0,
+    "saturatedFatPer100g": 2.5,
+    "units": [
+      {
+        "unitNameEn": "1 scoop",
+        "unitNameEs": "1 medida (scoop)",
+        "gramsEquivalent": 30.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Plain Greek Yogurt",
+    "nameEs": "Yogur Griego Natural Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001053964",
+    "category": "dairy",
+    "caloriesPer100g": 80.0,
+    "proteinPer100g": 8.0,
+    "carbsPer100g": 6.0,
+    "fatsPer100g": 2.7,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 55.0,
+    "sugarPer100g": 4.7,
+    "saturatedFatPer100g": 1.7,
+    "units": [
+      {
+        "unitNameEn": "1 cup (150 g)",
+        "unitNameEs": "1 vaso (150 g)",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Zero Sugar Greek Yogurt",
+    "nameEs": "Yogur Griego Sin Azúcar Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001125807",
+    "category": "dairy",
+    "caloriesPer100g": 60.0,
+    "proteinPer100g": 10.0,
+    "carbsPer100g": 3.3,
+    "fatsPer100g": 0.7,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 48.0,
+    "sugarPer100g": 2.7,
+    "saturatedFatPer100g": 0.4,
+    "units": [
+      {
+        "unitNameEn": "1 cup (150 g)",
+        "unitNameEs": "1 vaso (150 g)",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Kumis Original",
+    "nameEs": "Kumis Original Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001001057",
+    "category": "dairy",
+    "caloriesPer100g": 88.0,
+    "proteinPer100g": 3.2,
+    "carbsPer100g": 13.0,
+    "fatsPer100g": 2.5,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 52.0,
+    "sugarPer100g": 11.5,
+    "saturatedFatPer100g": 1.5,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 200.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Lactose-Free Milk",
+    "nameEs": "Leche Deslactosada Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001041206",
+    "category": "dairy",
+    "caloriesPer100g": 48.0,
+    "proteinPer100g": 3.0,
+    "carbsPer100g": 4.8,
+    "fatsPer100g": 1.8,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 46.0,
+    "sugarPer100g": 4.8,
+    "saturatedFatPer100g": 1.1,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Skim Milk",
+    "nameEs": "Leche Descremada Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001041213",
+    "category": "dairy",
+    "caloriesPer100g": 35.0,
+    "proteinPer100g": 3.2,
+    "carbsPer100g": 5.0,
+    "fatsPer100g": 0.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 48.0,
+    "sugarPer100g": 5.0,
+    "saturatedFatPer100g": 0.1,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Finesse Cheese",
+    "nameEs": "Queso Finesse Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001047895",
+    "category": "dairy",
+    "caloriesPer100g": 230.0,
+    "proteinPer100g": 25.0,
+    "carbsPer100g": 3.0,
+    "fatsPer100g": 13.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 620.0,
+    "sugarPer100g": 1.0,
+    "saturatedFatPer100g": 8.0,
+    "units": [
+      {
+        "unitNameEn": "1 slice (25 g)",
+        "unitNameEs": "1 tajada (25 g)",
+        "gramsEquivalent": 25.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Sliced Mozzarella Cheese",
+    "nameEs": "Queso Mozzarella Tajado Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001004515",
+    "category": "dairy",
+    "caloriesPer100g": 295.0,
+    "proteinPer100g": 22.0,
+    "carbsPer100g": 2.5,
+    "fatsPer100g": 22.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 580.0,
+    "sugarPer100g": 1.0,
+    "saturatedFatPer100g": 14.0,
+    "units": [
+      {
+        "unitNameEn": "1 slice (25 g)",
+        "unitNameEs": "1 tajada (25 g)",
+        "gramsEquivalent": 25.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Original Oat Drink",
+    "nameEs": "Avena Original Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001003501",
+    "category": "dairy",
+    "caloriesPer100g": 84.0,
+    "proteinPer100g": 2.4,
+    "carbsPer100g": 14.4,
+    "fatsPer100g": 1.8,
+    "fiberPer100g": 0.8,
+    "sodiumMgPer100g": 56.0,
+    "sugarPer100g": 10.4,
+    "saturatedFatPer100g": 1.1,
+    "units": [
+      {
+        "unitNameEn": "1 bottle (250 g)",
+        "unitNameEs": "1 vaso / botella (250 g)",
+        "gramsEquivalent": 250.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Bon Yurt Zucaritas",
+    "nameEs": "Bon Yurt Zucaritas Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001001804",
+    "category": "dairy",
+    "caloriesPer100g": 122.0,
+    "proteinPer100g": 3.5,
+    "carbsPer100g": 21.5,
+    "fatsPer100g": 2.4,
+    "fiberPer100g": 0.5,
+    "sodiumMgPer100g": 95.0,
+    "sugarPer100g": 16.5,
+    "saturatedFatPer100g": 1.5,
+    "units": [
+      {
+        "unitNameEn": "1 cup (170 g)",
+        "unitNameEs": "1 vaso (170 g)",
+        "gramsEquivalent": 170.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alpina Arequipe (Dulce de Leche)",
+    "nameEs": "Arequipe Alpina",
+    "brand": "Alpina",
+    "barcode": "7702001002108",
+    "category": "other",
+    "caloriesPer100g": 315.0,
+    "proteinPer100g": 6.0,
+    "carbsPer100g": 56.0,
+    "fatsPer100g": 7.5,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 140.0,
+    "sugarPer100g": 48.0,
+    "saturatedFatPer100g": 4.8,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 20.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colanta Whole Milk",
+    "nameEs": "Leche Entera Colanta",
+    "brand": "Colanta",
+    "barcode": "7702129000011",
+    "category": "dairy",
+    "caloriesPer100g": 60.0,
+    "proteinPer100g": 3.1,
+    "carbsPer100g": 4.6,
+    "fatsPer100g": 3.3,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 45.0,
+    "sugarPer100g": 4.6,
+    "saturatedFatPer100g": 2.0,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      },
+      {
+        "unitNameEn": "1 bag (1 L)",
+        "unitNameEs": "1 bolsa (1 L)",
+        "gramsEquivalent": 1030.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colanta Lactose-Free Milk",
+    "nameEs": "Leche Deslactosada Colanta",
+    "brand": "Colanta",
+    "barcode": "7702129000042",
+    "category": "dairy",
+    "caloriesPer100g": 48.0,
+    "proteinPer100g": 3.1,
+    "carbsPer100g": 4.7,
+    "fatsPer100g": 1.8,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 46.0,
+    "sugarPer100g": 4.7,
+    "saturatedFatPer100g": 1.1,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colanta Semi-Skimmed Milk",
+    "nameEs": "Leche Semidescremada Colanta",
+    "brand": "Colanta",
+    "barcode": "7702129000035",
+    "category": "dairy",
+    "caloriesPer100g": 47.0,
+    "proteinPer100g": 3.1,
+    "carbsPer100g": 4.7,
+    "fatsPer100g": 1.7,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 46.0,
+    "sugarPer100g": 4.7,
+    "saturatedFatPer100g": 1.0,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colanta Fresh White Cheese",
+    "nameEs": "Queso Campesino Colanta",
+    "brand": "Colanta",
+    "barcode": "7702129000127",
+    "category": "dairy",
+    "caloriesPer100g": 270.0,
+    "proteinPer100g": 18.0,
+    "carbsPer100g": 2.5,
+    "fatsPer100g": 21.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 520.0,
+    "sugarPer100g": 1.0,
+    "saturatedFatPer100g": 13.0,
+    "units": [
+      {
+        "unitNameEn": "1 portion (30 g)",
+        "unitNameEs": "1 porción (30 g)",
+        "gramsEquivalent": 30.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colanta Cuajada Fresh Curd",
+    "nameEs": "Cuajada Colanta",
+    "brand": "Colanta",
+    "barcode": "7702129000141",
+    "category": "dairy",
+    "caloriesPer100g": 225.0,
+    "proteinPer100g": 16.0,
+    "carbsPer100g": 3.0,
+    "fatsPer100g": 16.5,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 340.0,
+    "sugarPer100g": 1.5,
+    "saturatedFatPer100g": 10.5,
+    "units": [
+      {
+        "unitNameEn": "1 portion (30 g)",
+        "unitNameEs": "1 porción (30 g)",
+        "gramsEquivalent": 30.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colanta Quesito Antioqueño",
+    "nameEs": "Quesito Antioqueño Colanta",
+    "brand": "Colanta",
+    "barcode": "7702129000158",
+    "category": "dairy",
+    "caloriesPer100g": 260.0,
+    "proteinPer100g": 16.5,
+    "carbsPer100g": 3.0,
+    "fatsPer100g": 20.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 480.0,
+    "sugarPer100g": 1.5,
+    "saturatedFatPer100g": 12.5,
+    "units": [
+      {
+        "unitNameEn": "1 portion (30 g)",
+        "unitNameEs": "1 porción (30 g)",
+        "gramsEquivalent": 30.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Colanta Plain Greek Yogurt",
+    "nameEs": "Yogur Griego Colanta",
+    "brand": "Colanta",
+    "barcode": "7702129012342",
+    "category": "dairy",
+    "caloriesPer100g": 75.0,
+    "proteinPer100g": 9.0,
+    "carbsPer100g": 5.2,
+    "fatsPer100g": 2.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 50.0,
+    "sugarPer100g": 4.0,
+    "saturatedFatPer100g": 1.2,
+    "units": [
+      {
+        "unitNameEn": "1 cup (150 g)",
+        "unitNameEs": "1 vaso (150 g)",
+        "gramsEquivalent": 150.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alquería Whole Milk",
+    "nameEs": "Leche Entera Alquería",
+    "brand": "Alquería",
+    "barcode": "7702177000018",
+    "category": "dairy",
+    "caloriesPer100g": 60.0,
+    "proteinPer100g": 3.0,
+    "carbsPer100g": 4.5,
+    "fatsPer100g": 3.3,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 45.0,
+    "sugarPer100g": 4.5,
+    "saturatedFatPer100g": 2.0,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      },
+      {
+        "unitNameEn": "1 bag (900 ml)",
+        "unitNameEs": "1 bolsa (900 ml)",
+        "gramsEquivalent": 927.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alquería Lactose-Free Milk",
+    "nameEs": "Leche Deslactosada Alquería",
+    "brand": "Alquería",
+    "barcode": "7702177000056",
+    "category": "dairy",
+    "caloriesPer100g": 48.0,
+    "proteinPer100g": 3.0,
+    "carbsPer100g": 4.7,
+    "fatsPer100g": 1.8,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 46.0,
+    "sugarPer100g": 4.7,
+    "saturatedFatPer100g": 1.1,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alquería Semi-Skimmed Milk",
+    "nameEs": "Leche Semidescremada Alquería",
+    "brand": "Alquería",
+    "barcode": "7702177000032",
+    "category": "dairy",
+    "caloriesPer100g": 47.0,
+    "proteinPer100g": 3.0,
+    "carbsPer100g": 4.7,
+    "fatsPer100g": 1.7,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 45.0,
+    "sugarPer100g": 4.7,
+    "saturatedFatPer100g": 1.0,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 206.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alquería Oat Drink",
+    "nameEs": "Avena Alquería",
+    "brand": "Alquería",
+    "barcode": "7702177012103",
+    "category": "dairy",
+    "caloriesPer100g": 82.0,
+    "proteinPer100g": 2.3,
+    "carbsPer100g": 14.0,
+    "fatsPer100g": 1.7,
+    "fiberPer100g": 0.7,
+    "sodiumMgPer100g": 54.0,
+    "sugarPer100g": 10.0,
+    "saturatedFatPer100g": 1.0,
+    "units": [
+      {
+        "unitNameEn": "1 glass (200 ml)",
+        "unitNameEs": "1 vaso (200 ml)",
+        "gramsEquivalent": 200.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Alquería Heavy Cream",
+    "nameEs": "Crema de Leche Alquería",
+    "brand": "Alquería",
+    "barcode": "7702177005204",
+    "category": "dairy",
+    "caloriesPer100g": 295.0,
+    "proteinPer100g": 2.2,
+    "carbsPer100g": 3.5,
+    "fatsPer100g": 30.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 38.0,
+    "sugarPer100g": 3.2,
+    "saturatedFatPer100g": 19.0,
+    "units": [
+      {
+        "unitNameEn": "1 tbsp",
+        "unitNameEs": "1 cucharada",
+        "gramsEquivalent": 15.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Bimbo Whole Wheat Sliced Bread",
+    "nameEs": "Pan Integral Tajado Bimbo",
+    "brand": "Bimbo",
+    "barcode": "7702004004017",
+    "category": "grains",
+    "caloriesPer100g": 250.0,
+    "proteinPer100g": 10.0,
+    "carbsPer100g": 44.0,
+    "fatsPer100g": 3.5,
+    "fiberPer100g": 6.5,
+    "sodiumMgPer100g": 420.0,
+    "sugarPer100g": 5.0,
+    "saturatedFatPer100g": 0.8,
+    "units": [
+      {
+        "unitNameEn": "1 slice (26 g)",
+        "unitNameEs": "1 tajada (26 g)",
+        "gramsEquivalent": 26.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Bimbo Artesano Bread",
+    "nameEs": "Pan Artesano Bimbo",
+    "brand": "Bimbo",
+    "barcode": "7702004011206",
+    "category": "grains",
+    "caloriesPer100g": 272.0,
+    "proteinPer100g": 9.2,
+    "carbsPer100g": 48.0,
+    "fatsPer100g": 4.5,
+    "fiberPer100g": 2.5,
+    "sodiumMgPer100g": 450.0,
+    "sugarPer100g": 5.5,
+    "saturatedFatPer100g": 1.0,
+    "units": [
+      {
+        "unitNameEn": "1 slice (35 g)",
+        "unitNameEs": "1 tajada (35 g)",
+        "gramsEquivalent": 35.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Bimbo White Sliced Bread",
+    "nameEs": "Pan Blanco Tajado Bimbo",
+    "brand": "Bimbo",
+    "barcode": "7702004004000",
+    "category": "grains",
+    "caloriesPer100g": 265.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 50.0,
+    "fatsPer100g": 3.2,
+    "fiberPer100g": 2.2,
+    "sodiumMgPer100g": 470.0,
+    "sugarPer100g": 6.0,
+    "saturatedFatPer100g": 0.7,
+    "units": [
+      {
+        "unitNameEn": "1 slice (25 g)",
+        "unitNameEs": "1 tajada (25 g)",
+        "gramsEquivalent": 25.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Bimbo Cero Cero Whole Wheat Bread",
+    "nameEs": "Pan Cero Cero Bimbo",
+    "brand": "Bimbo",
+    "barcode": "7702004015105",
+    "category": "grains",
+    "caloriesPer100g": 232.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 40.0,
+    "fatsPer100g": 2.6,
+    "fiberPer100g": 7.8,
+    "sodiumMgPer100g": 360.0,
+    "sugarPer100g": 1.0,
+    "saturatedFatPer100g": 0.5,
+    "units": [
+      {
+        "unitNameEn": "1 slice (26 g)",
+        "unitNameEs": "1 tajada (26 g)",
+        "gramsEquivalent": 26.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Bimbo Rapiditas Flour Tortillas",
+    "nameEs": "Tortillas Rapiditas Bimbo",
+    "brand": "Bimbo",
+    "barcode": "7702004009814",
+    "category": "grains",
+    "caloriesPer100g": 302.0,
+    "proteinPer100g": 8.2,
+    "carbsPer100g": 51.0,
+    "fatsPer100g": 7.0,
+    "fiberPer100g": 2.4,
+    "sodiumMgPer100g": 620.0,
+    "sugarPer100g": 2.5,
+    "saturatedFatPer100g": 3.0,
+    "units": [
+      {
+        "unitNameEn": "1 tortilla (28 g)",
+        "unitNameEs": "1 tortilla (28 g)",
+        "gramsEquivalent": 28.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Noel Saltín Tradicional Crackers",
+    "nameEs": "Galletas Saltín Noel Tradicional",
+    "brand": "Noel",
+    "barcode": "7702025101016",
+    "category": "grains",
+    "caloriesPer100g": 435.0,
+    "proteinPer100g": 10.0,
+    "carbsPer100g": 70.0,
+    "fatsPer100g": 12.5,
+    "fiberPer100g": 2.5,
+    "sodiumMgPer100g": 680.0,
+    "sugarPer100g": 3.5,
+    "saturatedFatPer100g": 5.5,
+    "units": [
+      {
+        "unitNameEn": "1 stack (3 crackers, 27 g)",
+        "unitNameEs": "1 taco (3 galletas, 27 g)",
+        "gramsEquivalent": 27.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Noel Saltín Integral Crackers",
+    "nameEs": "Galletas Saltín Noel Integral",
+    "brand": "Noel",
+    "barcode": "7702025101023",
+    "category": "grains",
+    "caloriesPer100g": 425.0,
+    "proteinPer100g": 10.5,
+    "carbsPer100g": 66.0,
+    "fatsPer100g": 12.0,
+    "fiberPer100g": 6.0,
+    "sodiumMgPer100g": 620.0,
+    "sugarPer100g": 3.0,
+    "saturatedFatPer100g": 5.0,
+    "units": [
+      {
+        "unitNameEn": "1 stack (3 crackers, 27 g)",
+        "unitNameEs": "1 taco (3 galletas, 27 g)",
+        "gramsEquivalent": 27.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Tosh Honey & Oats Crackers",
+    "nameEs": "Galletas Tosh Avena y Miel",
+    "brand": "Noel",
+    "barcode": "7702025175109",
+    "category": "grains",
+    "caloriesPer100g": 432.0,
+    "proteinPer100g": 8.5,
+    "carbsPer100g": 68.0,
+    "fatsPer100g": 13.5,
+    "fiberPer100g": 5.5,
+    "sodiumMgPer100g": 310.0,
+    "sugarPer100g": 16.0,
+    "saturatedFatPer100g": 2.8,
+    "units": [
+      {
+        "unitNameEn": "1 pack (27 g)",
+        "unitNameEs": "1 paquete (27 g)",
+        "gramsEquivalent": 27.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Tosh Fiber & Honey Crackers",
+    "nameEs": "Galletas Tosh Fibra y Miel",
+    "brand": "Noel",
+    "barcode": "7702025175116",
+    "category": "grains",
+    "caloriesPer100g": 420.0,
+    "proteinPer100g": 8.2,
+    "carbsPer100g": 66.0,
+    "fatsPer100g": 12.8,
+    "fiberPer100g": 7.2,
+    "sodiumMgPer100g": 295.0,
+    "sugarPer100g": 14.5,
+    "saturatedFatPer100g": 2.5,
+    "units": [
+      {
+        "unitNameEn": "1 pack (27 g)",
+        "unitNameEs": "1 paquete (27 g)",
+        "gramsEquivalent": 27.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Noel Ducales Crackers",
+    "nameEs": "Galletas Ducales Noel",
+    "brand": "Noel",
+    "barcode": "7702025103010",
+    "category": "grains",
+    "caloriesPer100g": 465.0,
+    "proteinPer100g": 8.0,
+    "carbsPer100g": 68.0,
+    "fatsPer100g": 17.5,
+    "fiberPer100g": 2.0,
+    "sodiumMgPer100g": 540.0,
+    "sugarPer100g": 14.0,
+    "saturatedFatPer100g": 8.0,
+    "units": [
+      {
+        "unitNameEn": "3 crackers (24 g)",
+        "unitNameEs": "3 galletas (24 g)",
+        "gramsEquivalent": 24.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pietrán Turkey Ham",
+    "nameEs": "Jamón de Pavo Pietrán",
+    "brand": "Pietrán",
+    "barcode": "7701101201016",
+    "category": "protein",
+    "caloriesPer100g": 102.0,
+    "proteinPer100g": 16.5,
+    "carbsPer100g": 3.5,
+    "fatsPer100g": 2.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 780.0,
+    "sugarPer100g": 1.5,
+    "saturatedFatPer100g": 0.7,
+    "units": [
+      {
+        "unitNameEn": "1 slice (22 g)",
+        "unitNameEs": "1 tajada (22 g)",
+        "gramsEquivalent": 22.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pietrán Turkey Breast Slices",
+    "nameEs": "Pechuga de Pavo Pietrán",
+    "brand": "Pietrán",
+    "barcode": "7701101201054",
+    "category": "protein",
+    "caloriesPer100g": 96.0,
+    "proteinPer100g": 18.0,
+    "carbsPer100g": 2.5,
+    "fatsPer100g": 1.5,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 720.0,
+    "sugarPer100g": 1.0,
+    "saturatedFatPer100g": 0.4,
+    "units": [
+      {
+        "unitNameEn": "1 slice (22 g)",
+        "unitNameEs": "1 tajada (22 g)",
+        "gramsEquivalent": 22.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Pietrán Chicken Sausage",
+    "nameEs": "Salchicha de Pollo Pietrán",
+    "brand": "Pietrán",
+    "barcode": "7701101202013",
+    "category": "protein",
+    "caloriesPer100g": 148.0,
+    "proteinPer100g": 13.5,
+    "carbsPer100g": 5.0,
+    "fatsPer100g": 8.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 820.0,
+    "sugarPer100g": 1.2,
+    "saturatedFatPer100g": 2.4,
+    "units": [
+      {
+        "unitNameEn": "1 sausage (40 g)",
+        "unitNameEs": "1 salchicha (40 g)",
+        "gramsEquivalent": 40.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Zenú Pork Ham",
+    "nameEs": "Jamón de Cerdo Zenú",
+    "brand": "Zenú",
+    "barcode": "7701101101019",
+    "category": "protein",
+    "caloriesPer100g": 132.0,
+    "proteinPer100g": 15.0,
+    "carbsPer100g": 4.5,
+    "fatsPer100g": 6.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 890.0,
+    "sugarPer100g": 1.8,
+    "saturatedFatPer100g": 2.1,
+    "units": [
+      {
+        "unitNameEn": "1 slice (23 g)",
+        "unitNameEs": "1 tajada (23 g)",
+        "gramsEquivalent": 23.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Zenú Traditional Sausage",
+    "nameEs": "Salchicha Tradicional Zenú",
+    "brand": "Zenú",
+    "barcode": "7701101102016",
+    "category": "protein",
+    "caloriesPer100g": 242.0,
+    "proteinPer100g": 11.5,
+    "carbsPer100g": 6.5,
+    "fatsPer100g": 19.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 960.0,
+    "sugarPer100g": 1.5,
+    "saturatedFatPer100g": 7.2,
+    "units": [
+      {
+        "unitNameEn": "1 sausage (45 g)",
+        "unitNameEs": "1 salchicha (45 g)",
+        "gramsEquivalent": 45.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Zenú Tuna in Water",
+    "nameEs": "Atún en Agua Zenú",
+    "brand": "Zenú",
+    "barcode": "7701101145013",
+    "category": "protein",
+    "caloriesPer100g": 110.0,
+    "proteinPer100g": 24.5,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 1.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 350.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1 drained can (112 g)",
+        "unitNameEs": "1 lata escurrida (112 g)",
+        "gramsEquivalent": 112.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Van Camp's Tuna in Water",
+    "nameEs": "Atún en Agua Van Camp's",
+    "brand": "Van Camp's",
+    "barcode": "7702024010012",
+    "category": "protein",
+    "caloriesPer100g": 112.0,
+    "proteinPer100g": 25.0,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 1.2,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 360.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1 drained can (112 g)",
+        "unitNameEs": "1 lata escurrida (112 g)",
+        "gramsEquivalent": 112.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Van Camp's Tuna in Oil",
+    "nameEs": "Atún en Aceite Van Camp's",
+    "brand": "Van Camp's",
+    "barcode": "7702024010029",
+    "category": "protein",
+    "caloriesPer100g": 198.0,
+    "proteinPer100g": 24.0,
+    "carbsPer100g": 0.0,
+    "fatsPer100g": 11.0,
+    "fiberPer100g": 0.0,
+    "sodiumMgPer100g": 380.0,
+    "sugarPer100g": 0.0,
+    "saturatedFatPer100g": 1.8,
+    "units": [
+      {
+        "unitNameEn": "1 drained can (112 g)",
+        "unitNameEs": "1 lata escurrida (112 g)",
+        "gramsEquivalent": 112.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Diana White Rice (uncooked)",
+    "nameEs": "Arroz Blanco Diana (crudo)",
+    "brand": "Diana",
+    "barcode": "7702511000018",
+    "category": "grains",
+    "caloriesPer100g": 358.0,
+    "proteinPer100g": 7.0,
+    "carbsPer100g": 79.5,
+    "fatsPer100g": 0.6,
+    "fiberPer100g": 1.2,
+    "sodiumMgPer100g": 5.0,
+    "sugarPer100g": 0.2,
+    "saturatedFatPer100g": 0.2,
+    "units": [
+      {
+        "unitNameEn": "1/4 cup dry (50 g)",
+        "unitNameEs": "1/4 taza crudo (50 g)",
+        "gramsEquivalent": 50.0
+      },
+      {
+        "unitNameEn": "1 bag (500 g)",
+        "unitNameEs": "1 libra / bolsa (500 g)",
+        "gramsEquivalent": 500.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Diana Brown Rice (uncooked)",
+    "nameEs": "Arroz Integral Diana (crudo)",
+    "brand": "Diana",
+    "barcode": "7702511000056",
+    "category": "grains",
+    "caloriesPer100g": 352.0,
+    "proteinPer100g": 7.5,
+    "carbsPer100g": 74.0,
+    "fatsPer100g": 2.7,
+    "fiberPer100g": 3.8,
+    "sodiumMgPer100g": 8.0,
+    "sugarPer100g": 0.7,
+    "saturatedFatPer100g": 0.6,
+    "units": [
+      {
+        "unitNameEn": "1/4 cup dry (50 g)",
+        "unitNameEs": "1/4 taza crudo (50 g)",
+        "gramsEquivalent": 50.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Roa White Rice (uncooked)",
+    "nameEs": "Arroz Blanco Roa (crudo)",
+    "brand": "Roa",
+    "barcode": "7702003000011",
+    "category": "grains",
+    "caloriesPer100g": 356.0,
+    "proteinPer100g": 6.8,
+    "carbsPer100g": 79.2,
+    "fatsPer100g": 0.6,
+    "fiberPer100g": 1.1,
+    "sodiumMgPer100g": 5.0,
+    "sugarPer100g": 0.2,
+    "saturatedFatPer100g": 0.2,
+    "units": [
+      {
+        "unitNameEn": "1/4 cup dry (50 g)",
+        "unitNameEs": "1/4 taza crudo (50 g)",
+        "gramsEquivalent": 50.0
+      },
+      {
+        "unitNameEn": "1 bag (500 g)",
+        "unitNameEs": "1 libra / bolsa (500 g)",
+        "gramsEquivalent": 500.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Quaker Rolled Oats",
+    "nameEs": "Avena en Hojuelas Quaker",
+    "brand": "Quaker",
+    "barcode": "7702004000156",
+    "category": "grains",
+    "caloriesPer100g": 375.0,
+    "proteinPer100g": 13.0,
+    "carbsPer100g": 67.0,
+    "fatsPer100g": 7.0,
+    "fiberPer100g": 10.0,
+    "sodiumMgPer100g": 5.0,
+    "sugarPer100g": 1.0,
+    "saturatedFatPer100g": 1.2,
+    "units": [
+      {
+        "unitNameEn": "1 serving (30 g)",
+        "unitNameEs": "1 porción (30 g)",
+        "gramsEquivalent": 30.0
+      },
+      {
+        "unitNameEn": "1 cup (81 g)",
+        "unitNameEs": "1 taza (81 g)",
+        "gramsEquivalent": 81.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Harina P.A.N. White Corn Flour",
+    "nameEs": "Harina de Maíz Blanco P.A.N.",
+    "brand": "Harina P.A.N.",
+    "barcode": "7702511001206",
+    "category": "grains",
+    "caloriesPer100g": 356.0,
+    "proteinPer100g": 7.8,
+    "carbsPer100g": 76.0,
+    "fatsPer100g": 2.0,
+    "fiberPer100g": 4.0,
+    "sodiumMgPer100g": 10.0,
+    "sugarPer100g": 1.0,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1/4 cup (30 g)",
+        "unitNameEs": "1/4 taza (30 g)",
+        "gramsEquivalent": 30.0
+      },
+      {
+        "unitNameEn": "1 cup (120 g)",
+        "unitNameEs": "1 taza (120 g)",
+        "gramsEquivalent": 120.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Doria Spaghetti Pasta (uncooked)",
+    "nameEs": "Pasta Espagueti Doria (cruda)",
+    "brand": "Doria",
+    "barcode": "7702085010013",
+    "category": "grains",
+    "caloriesPer100g": 355.0,
+    "proteinPer100g": 12.0,
+    "carbsPer100g": 72.0,
+    "fatsPer100g": 1.5,
+    "fiberPer100g": 3.0,
+    "sodiumMgPer100g": 10.0,
+    "sugarPer100g": 2.5,
+    "saturatedFatPer100g": 0.3,
+    "units": [
+      {
+        "unitNameEn": "1 serving dry (80 g)",
+        "unitNameEs": "1 porción cruda (80 g)",
+        "gramsEquivalent": 80.0
+      }
+    ]
+  },
+  {
+    "nameEn": "Corona Traditional Hot Chocolate",
+    "nameEs": "Chocolate Corona Tradicional",
+    "brand": "Corona",
+    "barcode": "7702007001013",
+    "category": "other",
+    "caloriesPer100g": 475.0,
+    "proteinPer100g": 5.5,
+    "carbsPer100g": 68.0,
+    "fatsPer100g": 20.0,
+    "fiberPer100g": 5.0,
+    "sodiumMgPer100g": 15.0,
+    "sugarPer100g": 56.0,
+    "saturatedFatPer100g": 12.0,
+    "units": [
+      {
+        "unitNameEn": "1 tablet (25 g)",
+        "unitNameEs": "1 pastilla (25 g)",
+        "gramsEquivalent": 25.0
+      }
+    ]
+  },
+  {
+    "nameEn": "La Especial Roasted Peanuts (Maní Moto)",
+    "nameEs": "Maní Moto La Especial",
+    "brand": "La Especial",
+    "barcode": "7702007018202",
+    "category": "fats",
+    "caloriesPer100g": 510.0,
+    "proteinPer100g": 16.0,
+    "carbsPer100g": 44.0,
+    "fatsPer100g": 30.0,
+    "fiberPer100g": 4.5,
+    "sodiumMgPer100g": 560.0,
+    "sugarPer100g": 4.0,
+    "saturatedFatPer100g": 5.5,
+    "units": [
+      {
+        "unitNameEn": "1 small bag (40 g)",
+        "unitNameEs": "1 bolsa personal (40 g)",
+        "gramsEquivalent": 40.0
+      }
+    ]
+  }
+]

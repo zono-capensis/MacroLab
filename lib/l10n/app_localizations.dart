@@ -1312,6 +1312,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Water logged'**
   String get waterAddedMessage;
+
+  /// Button label to query Open Food Facts Colombia by name
+  ///
+  /// In en, this message translates to:
+  /// **'Search online catalog'**
+  String get searchOnlineCatalog;
+
+  /// Section header for online search results
+  ///
+  /// In en, this message translates to:
+  /// **'Online catalog (Open Food Facts)'**
+  String get onlineResults;
+
+  /// Progress text while querying Open Food Facts by name
+  ///
+  /// In en, this message translates to:
+  /// **'Searching online catalog...'**
+  String get searchingOnline;
+
+  /// Error text when online food search fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the online catalog. Check your internet connection.'**
+  String get onlineSearchError;
+
+  /// Empty state text when online search returns zero items
+  ///
+  /// In en, this message translates to:
+  /// **'No online products found for this search'**
+  String get noOnlineResults;
+
+  /// Action button on online search result to save offline and log portion
+  ///
+  /// In en, this message translates to:
+  /// **'Save & log'**
+  String get importAndLog;
+
+  /// Settings label for optional USDA FoodData Central API key
+  ///
+  /// In en, this message translates to:
+  /// **'USDA API key (optional)'**
+  String get usdaApiKeyLabel;
+
+  /// Hint text explaining default USDA DEMO_KEY behavior
+  ///
+  /// In en, this message translates to:
+  /// **'Uses DEMO_KEY by default'**
+  String get usdaApiKeyHint;
+
+  /// Snackbar confirmation after saving USDA API key
+  ///
+  /// In en, this message translates to:
+  /// **'USDA API key updated'**
+  String get usdaApiKeySaved;
 }
 
 class _AppLocalizationsDelegate

@@ -634,4 +634,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waterAddedMessage => 'Water logged';
+
+  @override
+  String get searchOnlineCatalog => 'Search online catalog';
+
+  @override
+  String get onlineResults => 'Online catalog (Open Food Facts)';
+
+  @override
+  String get searchingOnline => 'Searching online catalog...';
+
+  @override
+  String get onlineSearchError =>
+      'Could not reach the online catalog. Check your internet connection.';
+
+  @override
+  String get noOnlineResults => 'No online products found for this search';
+
+  @override
+  String get importAndLog => 'Save & log';
+
+  @override
+  String get usdaApiKeyLabel => 'USDA API key (optional)';
+
+  @override
+  String get usdaApiKeyHint => 'Uses DEMO_KEY by default';
+
+  @override
+  String get usdaApiKeySaved => 'USDA API key updated';
 }

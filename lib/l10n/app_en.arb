@@ -811,5 +811,41 @@
   "waterAddedMessage": "Water logged",
   "@waterAddedMessage": {
     "description": "Snackbar confirmation after logging water"
+  },
+  "searchOnlineCatalog": "Search online catalog",
+  "@searchOnlineCatalog": {
+    "description": "Button label to query Open Food Facts Colombia by name"
+  },
+  "onlineResults": "Online catalog (Open Food Facts)",
+  "@onlineResults": {
+    "description": "Section header for online search results"
+  },
+  "searchingOnline": "Searching online catalog...",
+  "@searchingOnline": {
+    "description": "Progress text while querying Open Food Facts by name"
+  },
+  "onlineSearchError": "Could not reach the online catalog. Check your internet connection.",
+  "@onlineSearchError": {
+    "description": "Error text when online food search fails"
+  },
+  "noOnlineResults": "No online products found for this search",
+  "@noOnlineResults": {
+    "description": "Empty state text when online search returns zero items"
+  },
+  "importAndLog": "Save & log",
+  "@importAndLog": {
+    "description": "Action button on online search result to save offline and log portion"
+  },
+  "usdaApiKeyLabel": "USDA API key (optional)",
+  "@usdaApiKeyLabel": {
+    "description": "Settings label for optional USDA FoodData Central API key"
+  },
+  "usdaApiKeyHint": "Uses DEMO_KEY by default",
+  "@usdaApiKeyHint": {
+    "description": "Hint text explaining default USDA DEMO_KEY behavior"
+  },
+  "usdaApiKeySaved": "USDA API key updated",
+  "@usdaApiKeySaved": {
+    "description": "Snackbar confirmation after saving USDA API key"
   }
 }

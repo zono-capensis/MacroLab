@@ -211,11 +211,14 @@ void main() {
         expect(localHit.food!.brand, equals('Alquería'));
         expect(networkCalls, equals(0));
 
-        // 2. Uncached barcode queries Open Food Facts, converts sodium g->mg, and caches in Drift.
+        // 2. Uncached barcode queries Open Food Facts CO, converts sodium g->mg, and caches in Drift.
         final BarcodeLookupResult remoteHit =
             await service.lookupBarcode('7709999888877');
         expect(remoteHit.found, isTrue);
-        expect(remoteHit.source, equals(BarcodeLookupSource.openFoodFacts));
+        expect(
+          remoteHit.source,
+          equals(BarcodeLookupSource.openFoodFactsColombia),
+        );
         expect(remoteHit.food!.nameEs, equals('Galletas Integrales Noel'));
         expect(remoteHit.food!.sodiumMgPer100g, closeTo(480.0, 0.01));
         expect(remoteHit.food!.sugarPer100g, closeTo(8.5, 0.01));

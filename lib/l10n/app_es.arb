@@ -202,5 +202,14 @@
   "dinnerReminderBody": "Hora de registrar tu cena en MacroLab",
   "waterReminderBody": "Recuerda tomar un vaso de agua",
   "weighInReminderBody": "Registra tu peso semanal para seguir tu progreso",
-  "waterAddedMessage": "Hidratación registrada"
+  "waterAddedMessage": "Hidratación registrada",
+  "searchOnlineCatalog": "Buscar en catálogo online",
+  "onlineResults": "Catálogo online (Open Food Facts)",
+  "searchingOnline": "Buscando en el catálogo online...",
+  "onlineSearchError": "No se pudo consultar el catálogo online. Revisa tu conexión.",
+  "noOnlineResults": "No se encontraron productos online para esta búsqueda",
+  "importAndLog": "Guardar y registrar",
+  "usdaApiKeyLabel": "Clave API de USDA (opcional)",
+  "usdaApiKeyHint": "Usa DEMO_KEY por defecto",
+  "usdaApiKeySaved": "Clave API de USDA actualizada"
 }

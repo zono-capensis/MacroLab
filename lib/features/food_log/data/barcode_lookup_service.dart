@@ -8,11 +8,17 @@ import 'package:http/http.dart' as http;
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/theme/app_preferences_provider.dart';
 
 /// Origin of a resolved barcode lookup.
-enum BarcodeLookupSource { localCache, openFoodFacts }
+enum BarcodeLookupSource {
+  localCache,
+  openFoodFactsColombia,
+  openFoodFactsWorld,
+  usdaFoodDataCentral,
+}
 
-/// Outcome of looking up an EAN/UPC barcode locally or via Open Food Facts.
+/// Outcome of looking up an EAN/UPC barcode in the cascading offline/online pipeline.
 class BarcodeLookupResult {
   const BarcodeLookupResult._({
     required this.barcode,
@@ -42,22 +48,75 @@ class BarcodeLookupResult {
   bool get found => food != null;
 }
 
-/// Hybrid barcode lookup service:
-/// 1. Queries local Drift SQLite cache (`0 ms`, offline).
-/// 2. Falls back to Open Food Facts API v2 (5 s timeout) and caches results.
-/// 3. Gracefully returns `notFound` when offline or absent from OFF.
+/// Candidate food returned from Open Food Facts Colombia online name search
+/// before the user chooses to save it into local Drift storage.
+class OnlineFoodCandidate {
+  const OnlineFoodCandidate({
+    required this.nameEn,
+    required this.nameEs,
+    this.brand,
+    this.barcode,
+    required this.caloriesPer100g,
+    required this.proteinPer100g,
+    required this.carbsPer100g,
+    required this.fatsPer100g,
+    this.fiberPer100g = 0.0,
+    this.sodiumMgPer100g = 0.0,
+    this.sugarPer100g = 0.0,
+    this.saturatedFatPer100g = 0.0,
+    this.servingGrams,
+    this.servingLabel,
+  });
+
+  final String nameEn;
+  final String nameEs;
+  final String? brand;
+  final String? barcode;
+  final double caloriesPer100g;
+  final double proteinPer100g;
+  final double carbsPer100g;
+  final double fatsPer100g;
+  final double fiberPer100g;
+  final double sodiumMgPer100g;
+  final double sugarPer100g;
+  final double saturatedFatPer100g;
+  final double? servingGrams;
+  final String? servingLabel;
+
+  String localizedName(String languageCode) =>
+      languageCode == 'es' ? nameEs : nameEn;
+}
+
+/// Cascading barcode lookup & online food search service:
+/// 1. Local Drift SQLite cache (`0 ms`, offline).
+/// 2. Open Food Facts Colombia (`co.openfoodfacts.org`), then World (`world.openfoodfacts.org`).
+/// 3. USDA FoodData Central Branded Foods (`api.nal.usda.gov`) for imported products/supplements.
+///
+/// Any externally resolved product is cached immediately into Drift (`Foods` + `FoodUnits`).
 class BarcodeLookupService {
   BarcodeLookupService({
     required this.foodDao,
     http.Client? httpClient,
+    this.usdaApiKey = defaultUsdaApiKey,
     this.timeout = const Duration(seconds: 5),
   })  : _httpClient = httpClient ?? http.Client(),
         _ownsClient = httpClient == null;
 
+  static const String defaultUsdaApiKey = 'DEMO_KEY';
+  static const String userAgent = 'MacroLab/1.0 (Android; Flutter)';
+  static const Map<String, String> _requestHeaders = <String, String>{
+    'User-Agent': userAgent,
+    'Accept': 'application/json',
+  };
+
   final FoodDao foodDao;
   final http.Client _httpClient;
   final bool _ownsClient;
+  final String usdaApiKey;
   final Duration timeout;
+
+  String get _effectiveUsdaApiKey =>
+      usdaApiKey.trim().isNotEmpty ? usdaApiKey.trim() : defaultUsdaApiKey;
 
   void dispose() {
     if (_ownsClient) {
@@ -65,13 +124,15 @@ class BarcodeLookupService {
     }
   }
 
+  /// Looks up [rawBarcode] in cascade order:
+  /// Drift local -> Open Food Facts CO -> Open Food Facts World -> USDA FDC.
   Future<BarcodeLookupResult> lookupBarcode(String rawBarcode) async {
     final String barcode = rawBarcode.trim();
     if (barcode.isEmpty) {
       return BarcodeLookupResult.notFound('');
     }
 
-    // 1. Offline local cache first (0 ms).
+    // 1. Offline local SQLite cache first (0 ms).
     final Food? cached = await foodDao.findFoodByBarcode(barcode);
     if (cached != null) {
       return BarcodeLookupResult.found(
@@ -80,52 +141,234 @@ class BarcodeLookupService {
       );
     }
 
-    // 2. Optional remote fallback to Open Food Facts v2 with 5s timeout.
-    try {
-      final Uri uri = Uri.https(
-        'world.openfoodfacts.org',
-        '/api/v2/product/$barcode.json',
+    // 2a. Open Food Facts Colombia.
+    final OnlineFoodCandidate? offCo = await _fetchOpenFoodFactsProduct(
+      host: 'co.openfoodfacts.org',
+      barcode: barcode,
+    );
+    if (offCo != null) {
+      final Food saved = await saveOnlineCandidateToLocal(offCo);
+      return BarcodeLookupResult.found(
+        saved,
+        source: BarcodeLookupSource.openFoodFactsColombia,
       );
-      final http.Response response = await _httpClient.get(
+    }
+
+    // 2b. Open Food Facts World fallback.
+    final OnlineFoodCandidate? offWorld = await _fetchOpenFoodFactsProduct(
+      host: 'world.openfoodfacts.org',
+      barcode: barcode,
+    );
+    if (offWorld != null) {
+      final Food saved = await saveOnlineCandidateToLocal(offWorld);
+      return BarcodeLookupResult.found(
+        saved,
+        source: BarcodeLookupSource.openFoodFactsWorld,
+      );
+    }
+
+    // 3. USDA FoodData Central Branded Foods fallback.
+    final OnlineFoodCandidate? usda = await _fetchUsdaBrandedProduct(barcode);
+    if (usda != null) {
+      final Food saved = await saveOnlineCandidateToLocal(usda);
+      return BarcodeLookupResult.found(
+        saved,
+        source: BarcodeLookupSource.usdaFoodDataCentral,
+      );
+    }
+
+    return BarcodeLookupResult.notFound(barcode);
+  }
+
+  /// Searches Open Food Facts Colombia by product name and returns parsed
+  /// [OnlineFoodCandidate] entries without mutating local Drift storage.
+  Future<List<OnlineFoodCandidate>> searchOnlineByName(String rawQuery) async {
+    final String query = rawQuery.trim();
+    if (query.isEmpty) {
+      return const <OnlineFoodCandidate>[];
+    }
+
+    final Uri uri = Uri.https(
+      'co.openfoodfacts.org',
+      '/cgi/search.pl',
+      <String, String>{
+        'search_terms': query,
+        'search_simple': '1',
+        'action': 'process',
+        'json': '1',
+        'page_size': '20',
+      },
+    );
+
+    final http.Response response = await _httpClient
+        .get(uri, headers: _requestHeaders)
+        .timeout(const Duration(seconds: 8));
+
+    if (response.statusCode != 200) {
+      throw http.ClientException(
+        'Open Food Facts search failed (${response.statusCode}).',
         uri,
-        headers: const <String, String>{
-          'User-Agent': 'MacroLab/1.0 (offline-first nutrition tracker)',
-          'Accept': 'application/json',
-        },
-      ).timeout(timeout);
+      );
+    }
+
+    final Object? decoded = jsonDecode(response.body);
+    if (decoded is! Map<String, dynamic>) {
+      return const <OnlineFoodCandidate>[];
+    }
+
+    final Object? rawProducts = decoded['products'];
+    if (rawProducts is! List<dynamic>) {
+      return const <OnlineFoodCandidate>[];
+    }
+
+    final List<OnlineFoodCandidate> results = <OnlineFoodCandidate>[];
+    for (final Object? entry in rawProducts) {
+      if (entry is! Map<String, dynamic>) {
+        continue;
+      }
+      final String? code = entry['code'] is String &&
+              (entry['code'] as String).trim().isNotEmpty
+          ? (entry['code'] as String).trim()
+          : null;
+      final OnlineFoodCandidate? parsed = parseOpenFoodFactsProduct(
+        entry,
+        barcode: code,
+      );
+      if (parsed != null) {
+        results.add(parsed);
+      }
+    }
+    return results;
+  }
+
+  /// Persists an [OnlineFoodCandidate] to Drift `Foods` (and optional serving
+  /// unit in `FoodUnits`), reusing any existing record with the same barcode.
+  Future<Food> saveOnlineCandidateToLocal(OnlineFoodCandidate candidate) async {
+    if (candidate.barcode != null && candidate.barcode!.trim().isNotEmpty) {
+      final Food? existing = await foodDao.findFoodByBarcode(candidate.barcode!);
+      if (existing != null) {
+        return existing;
+      }
+    }
+
+    final List<FoodUnitsCompanion> units = <FoodUnitsCompanion>[];
+    if (candidate.servingGrams != null && candidate.servingGrams! > 0) {
+      final String label =
+          candidate.servingLabel != null && candidate.servingLabel!.isNotEmpty
+              ? candidate.servingLabel!
+              : '';
+      units.add(
+        FoodUnitsCompanion.insert(
+          foodId: 0,
+          unitNameEn: label.isNotEmpty ? label : '1 serving',
+          unitNameEs: label.isNotEmpty ? label : '1 porción',
+          gramsEquivalent: candidate.servingGrams!,
+        ),
+      );
+    }
+
+    return foodDao.insertBarcodeFood(
+      food: FoodsCompanion.insert(
+        nameEn: candidate.nameEn,
+        nameEs: candidate.nameEs,
+        brand: candidate.brand != null && candidate.brand!.isNotEmpty
+            ? Value<String>(candidate.brand!)
+            : const Value<String>.absent(),
+        barcode: candidate.barcode != null && candidate.barcode!.isNotEmpty
+            ? Value<String>(candidate.barcode!)
+            : const Value<String>.absent(),
+        category: 'other',
+        caloriesPer100g: candidate.caloriesPer100g,
+        proteinPer100g: candidate.proteinPer100g,
+        carbsPer100g: candidate.carbsPer100g,
+        fatsPer100g: candidate.fatsPer100g,
+        fiberPer100g: Value<double>(candidate.fiberPer100g),
+        sodiumMgPer100g: Value<double>(candidate.sodiumMgPer100g),
+        sugarPer100g: Value<double>(candidate.sugarPer100g),
+        saturatedFatPer100g: Value<double>(candidate.saturatedFatPer100g),
+      ),
+      units: units,
+    );
+  }
+
+  Future<OnlineFoodCandidate?> _fetchOpenFoodFactsProduct({
+    required String host,
+    required String barcode,
+  }) async {
+    try {
+      final Uri uri = Uri.https(host, '/api/v2/product/$barcode.json');
+      final http.Response response = await _httpClient
+          .get(uri, headers: _requestHeaders)
+          .timeout(timeout);
 
       if (response.statusCode != 200) {
-        return BarcodeLookupResult.notFound(barcode);
+        return null;
       }
 
       final Object? decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic> || decoded['status'] != 1) {
-        return BarcodeLookupResult.notFound(barcode);
+        return null;
       }
 
       final Object? rawProduct = decoded['product'];
       if (rawProduct is! Map<String, dynamic>) {
-        return BarcodeLookupResult.notFound(barcode);
+        return null;
       }
 
-      final Food savedFood = await _persistOpenFoodFactsProduct(
-        barcode: barcode,
-        product: rawProduct,
-      );
-      return BarcodeLookupResult.found(
-        savedFood,
-        source: BarcodeLookupSource.openFoodFacts,
-      );
+      return parseOpenFoodFactsProduct(rawProduct, barcode: barcode);
     } catch (_) {
-      // Offline, DNS failure, timeout, or unexpected payload -> manual fallback.
-      return BarcodeLookupResult.notFound(barcode);
+      return null;
     }
   }
 
-  Future<Food> _persistOpenFoodFactsProduct({
-    required String barcode,
-    required Map<String, dynamic> product,
-  }) async {
+  Future<OnlineFoodCandidate?> _fetchUsdaBrandedProduct(String barcode) async {
+    try {
+      final Uri uri = Uri.https(
+        'api.nal.usda.gov',
+        '/fdc/v1/foods/search',
+        <String, String>{
+          'query': barcode,
+          'dataType': 'Branded',
+          'pageSize': '1',
+          'api_key': _effectiveUsdaApiKey,
+        },
+      );
+
+      final http.Response response = await _httpClient
+          .get(uri, headers: _requestHeaders)
+          .timeout(timeout);
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final Object? decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        return null;
+      }
+
+      final Object? rawFoods = decoded['foods'];
+      if (rawFoods is! List<dynamic> || rawFoods.isEmpty) {
+        return null;
+      }
+
+      final Object? first = rawFoods.first;
+      if (first is! Map<String, dynamic>) {
+        return null;
+      }
+
+      return parseUsdaFood(first, barcode: barcode);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Parses an Open Food Facts `product` JSON map into an [OnlineFoodCandidate],
+  /// converting `energy_100g` / `energy-kj_100g` (kJ / 4.184) when kcal is absent.
+  static OnlineFoodCandidate? parseOpenFoodFactsProduct(
+    Map<String, dynamic> product, {
+    String? barcode,
+  }) {
     final String nameEs = _firstNonEmpty(<Object?>[
       product['product_name_es'],
       product['product_name'],
@@ -142,7 +385,7 @@ class BarcodeLookupService {
     final String resolvedEs = nameEs.isNotEmpty ? nameEs : nameEn;
     final String resolvedEn = nameEn.isNotEmpty ? nameEn : resolvedEs;
     if (resolvedEn.isEmpty) {
-      throw const FormatException('Open Food Facts product missing name.');
+      return null;
     }
 
     final String brand = _firstNonEmpty(<Object?>[product['brands']]);
@@ -152,9 +395,11 @@ class BarcodeLookupService {
             : const <String, dynamic>{};
 
     final double? kcalDirect = _readNum(nutriments, 'energy-kcal_100g');
-    final double? energyKj = _readNum(nutriments, 'energy_100g');
-    final double calories = kcalDirect ??
-        (energyKj != null ? energyKj / 4.184 : 0.0);
+    final double? kjFallback =
+        _readNum(nutriments, 'energy-kj_100g') ??
+            _readNum(nutriments, 'energy_100g');
+    final double calories =
+        kcalDirect ?? (kjFallback != null ? kjFallback / 4.184 : 0.0);
 
     final double protein = _readNum(nutriments, 'proteins_100g') ?? 0.0;
     final double carbs = _readNum(nutriments, 'carbohydrates_100g') ?? 0.0;
@@ -164,52 +409,140 @@ class BarcodeLookupService {
     final double saturatedFat =
         _readNum(nutriments, 'saturated-fat_100g') ?? 0.0;
 
-    // Open Food Facts reports sodium_100g in grams -> convert to mg (* 1000).
     final double? sodiumGrams = _readNum(nutriments, 'sodium_100g');
     final double? saltGrams = _readNum(nutriments, 'salt_100g');
     final double sodiumMg = sodiumGrams != null
         ? sodiumGrams * 1000.0
         : (saltGrams != null ? (saltGrams / 2.5) * 1000.0 : 0.0);
 
-    final List<FoodUnitsCompanion> units = <FoodUnitsCompanion>[];
     final double? servingQuantity = _readNum(product, 'serving_quantity');
-    if (servingQuantity != null && servingQuantity > 0) {
-      final String servingLabel = _firstNonEmpty(<Object?>[
-        product['serving_size'],
-      ]);
-      units.add(
-        FoodUnitsCompanion.insert(
-          foodId: 0,
-          unitNameEn: servingLabel.isNotEmpty ? servingLabel : '1 serving',
-          unitNameEs: servingLabel.isNotEmpty ? servingLabel : '1 porción',
-          gramsEquivalent: servingQuantity,
-        ),
-      );
-    }
+    final String servingLabel = _firstNonEmpty(<Object?>[
+      product['serving_size'],
+    ]);
 
-    return foodDao.insertBarcodeFood(
-      food: FoodsCompanion.insert(
-        nameEn: resolvedEn,
-        nameEs: resolvedEs,
-        brand: brand.isNotEmpty
-            ? Value<String>(brand)
-            : const Value<String>.absent(),
-        barcode: Value<String>(barcode),
-        category: 'other',
-        caloriesPer100g: calories,
-        proteinPer100g: protein,
-        carbsPer100g: carbs,
-        fatsPer100g: fats,
-        fiberPer100g: Value<double>(fiber),
-        sodiumMgPer100g: Value<double>(sodiumMg),
-        sugarPer100g: Value<double>(sugar),
-        saturatedFatPer100g: Value<double>(saturatedFat),
-      ),
-      units: units,
+    return OnlineFoodCandidate(
+      nameEn: resolvedEn,
+      nameEs: resolvedEs,
+      brand: brand.isNotEmpty ? brand : null,
+      barcode: barcode,
+      caloriesPer100g: calories,
+      proteinPer100g: protein,
+      carbsPer100g: carbs,
+      fatsPer100g: fats,
+      fiberPer100g: fiber,
+      sodiumMgPer100g: sodiumMg,
+      sugarPer100g: sugar,
+      saturatedFatPer100g: saturatedFat,
+      servingGrams:
+          servingQuantity != null && servingQuantity > 0 ? servingQuantity : null,
+      servingLabel: servingLabel.isNotEmpty ? servingLabel : null,
     );
   }
 
-  String _firstNonEmpty(List<Object?> candidates) {
+  /// Parses a USDA FoodData Central Branded Food search entry into an
+  /// [OnlineFoodCandidate] normalized per 100 g.
+  static OnlineFoodCandidate? parseUsdaFood(
+    Map<String, dynamic> usdaFood, {
+    String? barcode,
+  }) {
+    final String description = _firstNonEmpty(<Object?>[
+      usdaFood['description'],
+    ]);
+    if (description.isEmpty) {
+      return null;
+    }
+
+    final String brand = _firstNonEmpty(<Object?>[
+      usdaFood['brandName'],
+      usdaFood['brandOwner'],
+    ]);
+
+    final Object? rawNutrients = usdaFood['foodNutrients'];
+    final List<dynamic> nutrients =
+        rawNutrients is List<dynamic> ? rawNutrients : const <dynamic>[];
+
+    double? caloriesKcal;
+    double? energyKj;
+    double protein = 0.0;
+    double carbs = 0.0;
+    double fats = 0.0;
+    double fiber = 0.0;
+    double sugar = 0.0;
+    double saturatedFat = 0.0;
+    double sodiumMg = 0.0;
+
+    for (final Object? entry in nutrients) {
+      if (entry is! Map<String, dynamic>) {
+        continue;
+      }
+      final String number = '${entry['nutrientNumber'] ?? ''}'.trim();
+      final int? id = entry['nutrientId'] is int ? entry['nutrientId'] as int : null;
+      final String unit = '${entry['unitName'] ?? ''}'.trim().toUpperCase();
+      final double? value = _readNum(entry, 'value');
+      if (value == null) {
+        continue;
+      }
+
+      if (number == '208' || id == 1008) {
+        caloriesKcal = unit == 'KJ' ? value / 4.184 : value;
+      } else if (number == '268' || id == 1062) {
+        energyKj = value;
+      } else if (number == '203' || id == 1003) {
+        protein = value;
+      } else if (number == '205' || id == 1005) {
+        carbs = value;
+      } else if (number == '204' || id == 1004) {
+        fats = value;
+      } else if (number == '291' || id == 1079) {
+        fiber = value;
+      } else if (number == '269' || id == 2000) {
+        sugar = value;
+      } else if (number == '606' || id == 1258) {
+        saturatedFat = value;
+      } else if (number == '307' || id == 1093) {
+        sodiumMg = unit == 'G' ? value * 1000.0 : value;
+      }
+    }
+
+    final double resolvedCalories =
+        caloriesKcal ?? (energyKj != null ? energyKj / 4.184 : 0.0);
+
+    final double? servingSize = _readNum(usdaFood, 'servingSize');
+    final String servingUnit =
+        '${usdaFood['servingSizeUnit'] ?? ''}'.trim().toLowerCase();
+    final bool isGramOrMl = servingUnit == 'g' ||
+        servingUnit == 'ml' ||
+        servingUnit == 'grm' ||
+        servingUnit == 'mlt';
+    final String householdServing = _firstNonEmpty(<Object?>[
+      usdaFood['householdServingFullText'],
+    ]);
+
+    final String resolvedBarcode = _firstNonEmpty(<Object?>[
+      barcode,
+      usdaFood['gtinUpc'],
+    ]);
+
+    return OnlineFoodCandidate(
+      nameEn: description,
+      nameEs: description,
+      brand: brand.isNotEmpty ? brand : null,
+      barcode: resolvedBarcode.isNotEmpty ? resolvedBarcode : null,
+      caloriesPer100g: resolvedCalories,
+      proteinPer100g: protein,
+      carbsPer100g: carbs,
+      fatsPer100g: fats,
+      fiberPer100g: fiber,
+      sodiumMgPer100g: sodiumMg,
+      sugarPer100g: sugar,
+      saturatedFatPer100g: saturatedFat,
+      servingGrams:
+          servingSize != null && servingSize > 0 && isGramOrMl ? servingSize : null,
+      servingLabel: householdServing.isNotEmpty ? householdServing : null,
+    );
+  }
+
+  static String _firstNonEmpty(List<Object?> candidates) {
     for (final Object? candidate in candidates) {
       if (candidate is String && candidate.trim().isNotEmpty) {
         return candidate.trim();
@@ -218,7 +551,7 @@ class BarcodeLookupService {
     return '';
   }
 
-  double? _readNum(Map<String, dynamic> map, String key) {
+  static double? _readNum(Map<String, dynamic> map, String key) {
     final Object? value = map[key];
     if (value is num) {
       return value.toDouble();
@@ -232,8 +565,12 @@ class BarcodeLookupService {
 
 final Provider<BarcodeLookupService> barcodeLookupServiceProvider =
     Provider<BarcodeLookupService>((Ref ref) {
+  final String? configuredUsdaKey = ref.watch(
+    appPreferencesProvider.select((AppPreferences p) => p.usdaApiKey),
+  );
   final BarcodeLookupService service = BarcodeLookupService(
     foodDao: ref.watch(foodDaoProvider),
+    usdaApiKey: configuredUsdaKey ?? BarcodeLookupService.defaultUsdaApiKey,
   );
   ref.onDispose(service.dispose);
   return service;

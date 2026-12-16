@@ -146,13 +146,14 @@ class NotificationPreferences {
       );
 }
 
-/// Immutable user preferences for theme mode, language, and local reminders.
+/// Immutable user preferences for theme mode, language, reminders, and optional API keys.
 @immutable
 class AppPreferences {
   const AppPreferences({
     this.themeMode = ThemeMode.system,
     this.locale,
     this.notifications = const NotificationPreferences(),
+    this.usdaApiKey,
   });
 
   final ThemeMode themeMode;
@@ -162,15 +163,20 @@ class AppPreferences {
 
   final NotificationPreferences notifications;
 
+  /// Optional USDA FoodData Central API key (defaults to `DEMO_KEY` when null/empty).
+  final String? usdaApiKey;
+
   AppPreferences copyWith({
     ThemeMode? themeMode,
     Locale? Function()? locale,
     NotificationPreferences? notifications,
+    String? Function()? usdaApiKey,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
       locale: locale != null ? locale() : this.locale,
       notifications: notifications ?? this.notifications,
+      usdaApiKey: usdaApiKey != null ? usdaApiKey() : this.usdaApiKey,
     );
   }
 
@@ -179,6 +185,7 @@ class AppPreferences {
       'themeMode': themeMode.name,
       'localeCode': locale?.languageCode,
       'notifications': notifications.toJson(),
+      'usdaApiKey': usdaApiKey,
     };
   }
 
@@ -199,10 +206,17 @@ class AppPreferences {
             ? NotificationPreferences.fromJson(rawNotifications)
             : const NotificationPreferences();
 
+    final String? rawUsdaKey = json['usdaApiKey'] as String?;
+    final String? usdaApiKey =
+        rawUsdaKey != null && rawUsdaKey.trim().isNotEmpty
+            ? rawUsdaKey.trim()
+            : null;
+
     return AppPreferences(
       themeMode: mode,
       locale: locale,
       notifications: notifications,
+      usdaApiKey: usdaApiKey,
     );
   }
 
@@ -214,11 +228,12 @@ class AppPreferences {
     return other is AppPreferences &&
         other.themeMode == themeMode &&
         other.locale == locale &&
-        other.notifications == notifications;
+        other.notifications == notifications &&
+        other.usdaApiKey == usdaApiKey;
   }
 
   @override
-  int get hashCode => Object.hash(themeMode, locale, notifications);
+  int get hashCode => Object.hash(themeMode, locale, notifications, usdaApiKey);
 }
 
 /// Persistence contract for lightweight local app preferences.
@@ -328,6 +343,15 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
   Future<void> setNotifications(NotificationPreferences notifications) async {
     _hasLocalOverride = true;
     final AppPreferences next = state.copyWith(notifications: notifications);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setUsdaApiKey(String? apiKey) async {
+    _hasLocalOverride = true;
+    final String? normalized =
+        apiKey != null && apiKey.trim().isNotEmpty ? apiKey.trim() : null;
+    final AppPreferences next = state.copyWith(usdaApiKey: () => normalized);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

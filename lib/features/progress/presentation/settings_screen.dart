@@ -287,6 +287,60 @@ class SettingsScreen extends ConsumerWidget {
     await _updateNotifications(context, ref, onPicked(picked));
   }
 
+  Future<void> _openUsdaApiKeyDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String? currentKey,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final TextEditingController controller =
+        TextEditingController(text: currentKey ?? '');
+
+    final String? result = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.usdaApiKeyLabel),
+          content: TextField(
+            controller: controller,
+            decoration: InputDecoration(
+              hintText: l10n.usdaApiKeyHint,
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+              child: Text(l10n.save),
+            ),
+          ],
+        );
+      },
+    );
+
+    controller.dispose();
+    if (result == null) {
+      return;
+    }
+
+    await ref.read(appPreferencesProvider.notifier).setUsdaApiKey(result);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.usdaApiKeySaved)));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -609,6 +663,24 @@ class SettingsScreen extends ConsumerWidget {
                     onPressed: () => _importBackup(context, ref),
                     icon: const Icon(Icons.download_rounded),
                     label: Text(l10n.importBackupJson),
+                  ),
+                  const SizedBox(height: 12),
+                  Divider(height: 1, color: colorScheme.outlineVariant),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.key_outlined),
+                    title: Text(l10n.usdaApiKeyLabel),
+                    subtitle: Text(
+                      preferences.usdaApiKey ?? l10n.usdaApiKeyHint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _openUsdaApiKeyDialog(
+                      context,
+                      ref,
+                      preferences.usdaApiKey,
+                    ),
                   ),
                 ],
               ),
