@@ -10,6 +10,7 @@ enum FoodRole {
   carb('carb'),
   fat('fat'),
   veggieFruit('veggie_fruit'),
+  completeMeals('complete_meals'),
   dairyOther('dairy_other');
 
   const FoodRole(this.storageValue);
@@ -23,6 +24,7 @@ enum FoodRole {
       'carb' || 'grains' || 'legumes' => FoodRole.carb,
       'fat' || 'fats' => FoodRole.fat,
       'veggie_fruit' || 'vegetables' || 'fruits' => FoodRole.veggieFruit,
+      'complete_meals' || 'complete_meal' => FoodRole.completeMeals,
       _ => FoodRole.dairyOther,
     };
   }
@@ -511,6 +513,7 @@ abstract final class SmartMealPlanner {
           ratio = oldItem.food.fatsPer100g / newFood.fatsPer100g;
         }
       case FoodRole.veggieFruit:
+      case FoodRole.completeMeals:
       case FoodRole.dairyOther:
         ratio = 1.0;
     }
@@ -887,6 +890,7 @@ abstract final class SmartMealPlanner {
       FoodRole.veggieFruit => 200.0,
       FoodRole.protein => 350.0,
       FoodRole.carb => 450.0,
+      FoodRole.completeMeals => 600.0,
       FoodRole.dairyOther => 350.0,
     };
   }

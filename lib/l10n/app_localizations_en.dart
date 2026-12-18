@@ -827,6 +827,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryDairyOther => 'Dairy & Other';
 
   @override
+  String get categoryCompleteMeals => 'Complete Meals';
+
+  @override
   String get quickAddMacros => 'Quick Add macros';
 
   @override
@@ -1446,4 +1449,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get potassiumMgOptional => 'Potassium (mg, optional)';
+
+  @override
+  String get importFromChefIaTitle => 'Import from ChefIA';
+
+  @override
+  String get importFromChefIaHint =>
+      'Prefilled from ChefIA. Choose a meal and confirm to log.';
+
+  @override
+  String get selectMealLabel => 'Log to meal';
 }

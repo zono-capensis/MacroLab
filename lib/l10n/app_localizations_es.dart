@@ -834,6 +834,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get categoryDairyOther => 'Lácteos y otros';
 
   @override
+  String get categoryCompleteMeals => 'Comidas completas';
+
+  @override
   String get quickAddMacros => 'Entrada rápida de macros';
 
   @override
@@ -1459,4 +1462,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get potassiumMgOptional => 'Potasio (mg, opcional)';
+
+  @override
+  String get importFromChefIaTitle => 'Importar desde ChefIA';
+
+  @override
+  String get importFromChefIaHint =>
+      'Prellenado desde ChefIA. Elige la comida y confirma para registrar.';
+
+  @override
+  String get selectMealLabel => 'Registrar en comida';
 }

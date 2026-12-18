@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/services/deep_link_service.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:macrolab/features/food_log/presentation/barcode_scanner_screen.dart';
 import 'package:macrolab/features/food_log/presentation/create_food_screen.dart';
@@ -23,6 +24,7 @@ abstract final class AppRoutes {
   static const String foodSearch = '/food-search';
   static const String scanBarcode = '/scan-barcode';
   static const String createFood = '/create-food';
+  static const String addFood = '/add-food';
   static const String createRecipe = '/create-recipe';
   static const String smartPlan = '/smart-plan';
   static const String progress = '/progress';
@@ -91,8 +93,30 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.createFood,
         builder: (BuildContext context, GoRouterState state) {
+          final DeepLinkFoodPayload? deepLink = state.extra is DeepLinkFoodPayload
+              ? state.extra as DeepLinkFoodPayload
+              : null;
           return CreateFoodScreen(
             initialBarcode: state.uri.queryParameters['barcode'],
+            initialDeepLink: deepLink,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.addFood,
+        builder: (BuildContext context, GoRouterState state) {
+          final DeepLinkFoodPayload? deepLink =
+              state.extra is DeepLinkFoodPayload
+                  ? state.extra as DeepLinkFoodPayload
+                  : DeepLinkService.parseAddFoodUri(
+                      Uri(
+                        scheme: DeepLinkService.scheme,
+                        host: DeepLinkService.addFoodHost,
+                        queryParameters: state.uri.queryParameters,
+                      ),
+                    );
+          return CreateFoodScreen(
+            initialDeepLink: deepLink,
           );
         },
       ),

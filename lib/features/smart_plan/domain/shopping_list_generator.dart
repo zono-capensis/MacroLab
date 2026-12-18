@@ -55,7 +55,8 @@ abstract final class ShoppingListGenerator {
     'carb': 1,
     'veggie_fruit': 2,
     'fat': 3,
-    'dairy_other': 4,
+    'complete_meals': 4,
+    'dairy_other': 5,
   };
 
   /// Aggregates all items in [plan] multiplied by [days] (clamped to `1..7`),

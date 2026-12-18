@@ -95,6 +95,7 @@ class _ShoppingListSheetState extends ConsumerState<ShoppingListSheet> {
       'carb' => l10n.categoryCarb,
       'fat' => l10n.categoryFats,
       'veggie_fruit' => l10n.categoryVeggieFruit,
+      'complete_meals' => l10n.categoryCompleteMeals,
       _ => l10n.categoryDairyOther,
     };
   }

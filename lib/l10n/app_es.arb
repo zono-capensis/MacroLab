@@ -262,6 +262,7 @@
   "categoryCarb": "Carbohidratos",
   "categoryVeggieFruit": "Verduras y frutas",
   "categoryDairyOther": "Lácteos y otros",
+  "categoryCompleteMeals": "Comidas completas",
   "quickAddMacros": "Entrada rápida de macros",
   "quickAddSubtitle": "Registra calorías y macros al instante sin crear un alimento en el catálogo",
   "quickAddTitleOptional": "Nombre o descripción (opcional)",
@@ -441,5 +442,8 @@
   "vitaminDMcgOptional": "Vitamina D (mcg, opcional)",
   "calciumMgOptional": "Calcio (mg, opcional)",
   "ironMgOptional": "Hierro (mg, opcional)",
-  "potassiumMgOptional": "Potasio (mg, opcional)"
+  "potassiumMgOptional": "Potasio (mg, opcional)",
+  "importFromChefIaTitle": "Importar desde ChefIA",
+  "importFromChefIaHint": "Prellenado desde ChefIA. Elige la comida y confirma para registrar.",
+  "selectMealLabel": "Registrar en comida"
 }

@@ -1053,6 +1053,10 @@
   "@categoryDairyOther": {
     "description": "Dairy and other food role category label"
   },
+  "categoryCompleteMeals": "Complete Meals",
+  "@categoryCompleteMeals": {
+    "description": "Complete meals and full recipes food category label"
+  },
   "quickAddMacros": "Quick Add macros",
   "@quickAddMacros": {
     "description": "Action label and sheet title for logging calories and macros directly"
@@ -1884,5 +1888,17 @@
   "potassiumMgOptional": "Potassium (mg, optional)",
   "@potassiumMgOptional": {
     "description": "Optional potassium input label in CreateFoodScreen"
+  },
+  "importFromChefIaTitle": "Import from ChefIA",
+  "@importFromChefIaTitle": {
+    "description": "AppBar title when CreateFoodScreen is opened via a ChefIA deep link"
+  },
+  "importFromChefIaHint": "Prefilled from ChefIA. Choose a meal and confirm to log.",
+  "@importFromChefIaHint": {
+    "description": "Banner hint shown when food fields are prefilled from a ChefIA deep link"
+  },
+  "selectMealLabel": "Log to meal",
+  "@selectMealLabel": {
+    "description": "Label above the meal selector chips when logging an imported food"
   }
 }

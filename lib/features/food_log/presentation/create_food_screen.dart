@@ -1,10 +1,15 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/services/deep_link_service.dart';
+import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/data/nutrition_label_ocr_parser.dart';
 import 'package:macrolab/features/food_log/data/nutrition_label_ocr_service.dart';
 import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
@@ -19,17 +24,25 @@ class CreateFoodScreen extends ConsumerStatefulWidget {
   const CreateFoodScreen({
     super.key,
     this.initialBarcode,
+    this.initialDeepLink,
     this.onCreateFood,
+    this.onLogToMeal,
   });
 
   /// Pre-filled EAN/UPC barcode when opened from a barcode scan miss.
   final String? initialBarcode;
+
+  /// Pre-filled food & nutrition payload received via `macrolab://add-food`.
+  final DeepLinkFoodPayload? initialDeepLink;
 
   /// Optional persistence hook for isolated widget testing.
   final Future<int> Function({
     required FoodsCompanion food,
     required List<FoodUnitsCompanion> units,
   })? onCreateFood;
+
+  /// Optional diary logging hook for isolated widget testing of deep links.
+  final Future<void> Function(DailyLogsCompanion entry)? onLogToMeal;
 
   @override
   ConsumerState<CreateFoodScreen> createState() => _CreateFoodScreenState();
@@ -68,6 +81,64 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     _barcodeController = TextEditingController(
       text: widget.initialBarcode ?? '',
     );
+    _selectedMealType = _defaultMealForHour(DateTime.now().hour);
+    final DeepLinkFoodPayload? deepLink = widget.initialDeepLink;
+    if (deepLink != null) {
+      _applyDeepLinkPayload(deepLink);
+    }
+  }
+
+  static MealType _defaultMealForHour(int hour) {
+    if (hour < 11) {
+      return MealType.breakfast;
+    }
+    if (hour < 16) {
+      return MealType.lunch;
+    }
+    if (hour < 19) {
+      return MealType.snack;
+    }
+    return MealType.dinner;
+  }
+
+  void _applyDeepLinkPayload(DeepLinkFoodPayload payload) {
+    _selectedCategory = _categories.contains(payload.category)
+        ? payload.category
+        : DeepLinkService.defaultFoodCategory;
+    if (payload.name.isNotEmpty) {
+      _nameEnController.text = payload.name;
+      _nameEsController.text = payload.name;
+    }
+    _caloriesController.text = _formatParsedValue(payload.calories);
+    _proteinController.text = _formatParsedValue(payload.protein);
+    _carbsController.text = _formatParsedValue(payload.carbs);
+    _fatsController.text = _formatParsedValue(payload.fat);
+
+    final double? weight = payload.weight;
+    final String serving = payload.serving.trim();
+    if (weight != null && weight > 0) {
+      if ((weight - 100.0).abs() > 0.01) {
+        _basis = NutritionBasis.perServing;
+        _servingSizeController.text = _formatParsedValue(weight);
+      } else {
+        _basis = NutritionBasis.per100g;
+      }
+      if (serving.isNotEmpty) {
+        _unitNameEnController.text = serving;
+        _unitNameEsController.text = serving;
+        _unitGramsController.text = _formatParsedValue(weight);
+      }
+    } else {
+      _basis = NutritionBasis.per100g;
+      final String lowerServing = serving.toLowerCase();
+      if (serving.isNotEmpty &&
+          lowerServing != '100 g' &&
+          lowerServing != '100g') {
+        _unitNameEnController.text = serving;
+        _unitNameEsController.text = serving;
+        _unitGramsController.text = '100';
+      }
+    }
   }
 
   static const List<String> _categories = <String>[
@@ -75,13 +146,26 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     'carb',
     'fat',
     'veggie_fruit',
+    'complete_meals',
     'dairy_other',
   ];
 
   String _selectedCategory = 'dairy_other';
+  late MealType _selectedMealType;
   NutritionBasis _basis = NutritionBasis.per100g;
   bool _isSaving = false;
   bool _isScanningOcr = false;
+
+  bool get _isDeepLinkImport => widget.initialDeepLink != null;
+
+  String _mealLabel(MealType meal, AppLocalizations l10n) {
+    return switch (meal) {
+      MealType.breakfast => l10n.breakfast,
+      MealType.lunch => l10n.lunch,
+      MealType.dinner => l10n.dinner,
+      MealType.snack => l10n.snack,
+    };
+  }
 
   @override
   void dispose() {
@@ -125,6 +209,7 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       'carb' => l10n.categoryCarb,
       'fat' => l10n.categoryFats,
       'veggie_fruit' => l10n.categoryVeggieFruit,
+      'complete_meals' => l10n.categoryCompleteMeals,
       _ => l10n.categoryDairyOther,
     };
   }
@@ -401,13 +486,53 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
 
     setState(() => _isSaving = true);
     try {
+      final int foodId;
       if (widget.onCreateFood != null) {
-        await widget.onCreateFood!(food: companion, units: units);
+        foodId = await widget.onCreateFood!(food: companion, units: units);
       } else {
-        await ref.read(foodDaoProvider).insertCustomFood(
+        foodId = await ref.read(foodDaoProvider).insertCustomFood(
               food: companion,
               units: units,
             );
+      }
+
+      if (_isDeepLinkImport) {
+        final double loggedGrams = _basis == NutritionBasis.perServing
+            ? (_parseDecimal(_servingSizeController.text) ?? 100.0)
+            : (_hasAnyUnitInput
+                ? (_parseDecimal(_unitGramsController.text) ?? 100.0)
+                : 100.0);
+        final String fallbackServing =
+            widget.initialDeepLink!.serving.trim().isNotEmpty
+                ? widget.initialDeepLink!.serving.trim()
+                : '${loggedGrams.round()} g';
+        final String unitEn = _hasAnyUnitInput &&
+                _unitNameEnController.text.trim().isNotEmpty
+            ? _unitNameEnController.text.trim()
+            : (_hasAnyUnitInput &&
+                    _unitNameEsController.text.trim().isNotEmpty
+                ? _unitNameEsController.text.trim()
+                : fallbackServing);
+        final String unitEs = _hasAnyUnitInput &&
+                _unitNameEsController.text.trim().isNotEmpty
+            ? _unitNameEsController.text.trim()
+            : unitEn;
+
+        final DailyLogsCompanion logEntry = DailyLogsCompanion.insert(
+          logDate: ref.read(selectedDateIsoProvider),
+          mealType: _selectedMealType.storageValue,
+          foodId: Value<int?>(foodId),
+          quantity: 1.0,
+          unitLabelEn: unitEn,
+          unitLabelEs: unitEs,
+          totalGrams: loggedGrams,
+        );
+
+        if (widget.onLogToMeal != null) {
+          await widget.onLogToMeal!(logEntry);
+        } else {
+          await ref.read(dailyLogDaoProvider).addLog(logEntry);
+        }
       }
 
       if (!mounted) {
@@ -417,9 +542,19 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(l10n.customFoodCreatedMessage)),
+          SnackBar(
+            content: Text(
+              _isDeepLinkImport
+                  ? l10n.foodAddedMessage
+                  : l10n.customFoodCreatedMessage,
+            ),
+          ),
         );
-      Navigator.of(context).pop(true);
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop(true);
+      } else {
+        GoRouter.maybeOf(context)?.go(AppRoutes.dashboard);
+      }
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -434,7 +569,11 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.createCustomFood),
+        title: Text(
+          _isDeepLinkImport
+              ? l10n.importFromChefIaTitle
+              : l10n.createCustomFood,
+        ),
       ),
       body: SafeArea(
         child: Form(
@@ -444,23 +583,77 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                FilledButton.tonalIcon(
-                  onPressed:
-                      _isScanningOcr ? null : _onScanNutritionLabelPressed,
-                  icon: _isScanningOcr
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.document_scanner_rounded),
-                  label: Text(
-                    _isScanningOcr
-                        ? l10n.ocrScanning
-                        : l10n.scanNutritionLabel,
+                if (_isDeepLinkImport) ...<Widget>[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.restaurant_menu_rounded,
+                                size: 20,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  l10n.importFromChefIaHint,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.selectMealLabel,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: MealType.values.map((MealType meal) {
+                              return ChoiceChip(
+                                label: Text(_mealLabel(meal, l10n)),
+                                selected: _selectedMealType == meal,
+                                onSelected: (_) {
+                                  setState(() => _selectedMealType = meal);
+                                },
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
+                ] else ...<Widget>[
+                  FilledButton.tonalIcon(
+                    onPressed:
+                        _isScanningOcr ? null : _onScanNutritionLabelPressed,
+                    icon: _isScanningOcr
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.document_scanner_rounded),
+                    label: Text(
+                      _isScanningOcr
+                          ? l10n.ocrScanning
+                          : l10n.scanNutritionLabel,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 TextFormField(
                   controller: _nameEnController,
                   textCapitalization: TextCapitalization.sentences,
@@ -931,7 +1124,7 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(l10n.save),
+                      : Text(_isDeepLinkImport ? l10n.addToMeal : l10n.save),
                 ),
               ],
             ),

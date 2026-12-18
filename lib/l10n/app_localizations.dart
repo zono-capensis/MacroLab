@@ -1667,6 +1667,12 @@ abstract class AppLocalizations {
   /// **'Dairy & Other'**
   String get categoryDairyOther;
 
+  /// Complete meals and full recipes food category label
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Meals'**
+  String get categoryCompleteMeals;
+
   /// Action label and sheet title for logging calories and macros directly
   ///
   /// In en, this message translates to:
@@ -2746,6 +2752,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Potassium (mg, optional)'**
   String get potassiumMgOptional;
+
+  /// AppBar title when CreateFoodScreen is opened via a ChefIA deep link
+  ///
+  /// In en, this message translates to:
+  /// **'Import from ChefIA'**
+  String get importFromChefIaTitle;
+
+  /// Banner hint shown when food fields are prefilled from a ChefIA deep link
+  ///
+  /// In en, this message translates to:
+  /// **'Prefilled from ChefIA. Choose a meal and confirm to log.'**
+  String get importFromChefIaHint;
+
+  /// Label above the meal selector chips when logging an imported food
+  ///
+  /// In en, this message translates to:
+  /// **'Log to meal'**
+  String get selectMealLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -50,7 +50,36 @@ MacroLab keeps all user biometrics, food catalogs, daily diaries, recipes, hydra
 - **Android Health Connect Sync (`health`):** Optional Android-only integration to read daily steps and active calories into the dashboard and write logged weight, hydration (`ml → L`), and nutrition entries to Health Connect.
 - **Android Home Screen Widget (`home_widget`):** Native Kotlin `AppWidgetProvider` (`MacroLabWidgetProvider.kt`) showing remaining daily calories and live P / C / G progress bars directly on the Android launcher.
 - **Biometric App Lock & Offline Reminders:** Optional fingerprint/biometric gate (`local_auth` + `FlutterFragmentActivity`) and local offline meal, hydration, and weekly weigh-in notifications (`flutter_local_notifications`).
+- **ChefIA Deep Link Integration (`app_links`):** Receives recipes and nutrition data directly from the sister app **ChefIA** via `macrolab://add-food`, prefilling the food logging form in one tap.
 - **Bilingual & Fitia-Inspired Material 3 UI:** Zero hardcoded UI strings (`lib/l10n/app_en.arb` & `lib/l10n/app_es.arb`), instant language switching, high-contrast Light/Dark palettes with semantic `MacroColors`, and tabular numeric figures (`FontFeature.tabularFigures()`).
+
+---
+
+## ChefIA Integration (Deep Link)
+
+MacroLab integrates directly with its sister app **ChefIA** through the custom Android URI scheme `macrolab://add-food`, allowing users to send recipes together with their nutritional breakdown (scaled per serving or per 100 g) straight into MacroLab's food logging form in a single tap. Once opened, the form comes prefilled with the recipe's macros and serving weight — automatically assigned to the **Complete Meals** (`Comidas completas`) category — ready to pick the meal (**Breakfast**, **Lunch**, **Dinner**, or **Snack**) and confirm.
+
+### URI Scheme & Query Parameters
+
+```text
+macrolab://add-food?name=<title>&calories=<kcal>&protein=<g>&carbs=<g>&fat=<g>&serving=<label>&weight=<grams>
+```
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | `String` (URL-encoded) | No | Recipe or food name (e.g. `Ajiaco`). |
+| `calories` | `double` | No | Energy in kcal (accepts `.` or `,`; defaults to `0`). |
+| `protein` | `double` | No | Protein in grams (accepts `.` or `,`; defaults to `0`). |
+| `carbs` | `double` | No | Carbohydrates in grams (accepts `.` or `,`; defaults to `0`). |
+| `fat` | `double` | No | Fats in grams (accepts `.` or `,`; defaults to `0`). |
+| `serving` | `String` (URL-encoded) | No | Serving label (e.g. `1 porcion` or `100 g`). |
+| `weight` | `double` (grams) | No | Optional serving weight in grams used for per-100 g normalization and household unit creation. |
+
+### Quick Test via `adb`
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "macrolab://add-food?name=Ajiaco&calories=420&protein=28&carbs=45&fat=12&serving=1%20porcion&weight=350" com.zonocapensis.macrolab
+```
 
 ---
 
@@ -91,7 +120,7 @@ lib/
 │   │   ├── database_provider.dart
 │   │   └── database_seeder.dart
 │   ├── router/              # GoRouter StatefulShellRoute & onboarding guard
-│   ├── services/            # HealthConnectService, BiometricLockService
+│   ├── services/            # HealthConnectService, BiometricLockService, DeepLinkService
 │   ├── theme/               # AppTheme, MacroColors ThemeExtension, AppPreferencesNotifier
 │   ├── utils/               # NutritionCalculator, PhysiologyEngine, NotificationService,
 │   │                        # HomeWidgetService, date & string helpers
@@ -117,7 +146,7 @@ lib/
 | **State & Routing** | `flutter_riverpod`, `go_router` |
 | **Local Database & Storage** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider`, `path` |
 | **Scanning, OCR & Voice** | `mobile_scanner`, `google_mlkit_text_recognition`, `image_picker`, `speech_to_text`, `http` |
-| **Android Ecosystem & Export** | `health`, `home_widget`, `local_auth`, `flutter_local_notifications`, `timezone`, `pdf`, `printing` |
+| **Android Ecosystem & Export** | `app_links`, `health`, `home_widget`, `local_auth`, `flutter_local_notifications`, `timezone`, `pdf`, `printing` |
 | **Codegen & Linting** | `build_runner`, `drift_dev`, `flutter_lints` |
 
 ---
@@ -169,7 +198,7 @@ Generated APKs are written to `build/app/outputs/flutter-apk/`.
 
 ## Testing & Quality
 
-All domain engines, Drift v1→v7 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, OCR/voice parsers, PDF generation, and widget flows are covered by **17 test files (102 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
+All domain engines, Drift v1→v7 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, ChefIA deep-link parsing & prefill, OCR/voice parsers, PDF generation, and widget flows are covered by **18 test files (107 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
 
 ```bash
 # Static analysis (must report zero issues)
