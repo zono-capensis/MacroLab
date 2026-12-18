@@ -4,7 +4,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-%5E3.14.3-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![SQLite / Drift](https://img.shields.io/badge/SQLite-Drift%20v6-003B57?logo=sqlite&logoColor=white)](https://drift.simonbinder.eu)
+[![SQLite / Drift](https://img.shields.io/badge/SQLite-Drift%20v7-003B57?logo=sqlite&logoColor=white)](https://drift.simonbinder.eu)
 [![Riverpod](https://img.shields.io/badge/State-Riverpod-00B4AB)](https://riverpod.dev)
 [![Offline-First](https://img.shields.io/badge/Architecture-Offline--First-10B981)](#architecture--tech-stack)
 [![Bilingual](https://img.shields.io/badge/i18n-EN%20%7C%20ES-6366F1)](#ecosystem-privacy--portability)
@@ -17,7 +17,8 @@ MacroLab keeps all user biometrics, food catalogs, daily diaries, recipes, hydra
 
 ### Offline-First Colombian & International Food Catalog
 - **Pre-seeded Local SQLite Database:** Ships with **146 bilingual (EN/ES) foods** in [`assets/data/colombia_foods.json`](assets/data/colombia_foods.json) — including **48 Colombian EAN-13 commercial products** (Alpina, Alquería, Colanta, Bimbo, Noel, Zenú, Diana, Roa, Quaker, Doria, Van Camp's) with household units, micronutrients (fiber, sodium, sugar, saturated fat), nutritional roles, and cooking yield ratios.
-- **Instant Diacritic-Insensitive Search:** Searches across English names, Spanish names, and brands with prefix-priority ranking and zero network dependency.
+- **Instant Diacritic-Insensitive & Online Catalog Search:** Searches across English names, Spanish names, and brands with prefix-priority ranking and zero network dependency, displays active-locale-only names with brand subtitles, and offers on-demand Open Food Facts online search with responsive full-width result cards.
+- **Full Official Nutrition Facts Table (`NutritionFactsTable`):** Stores complete per-100 g nutrition label data (total/saturated/trans fat, cholesterol, sodium, total carbs, fiber, total & added sugars, protein, Vitamin D, calcium, iron, and potassium), renders a live-scaled official Nutrition Facts panel with `% Daily Value` inside both `PortionSelectorSheet` and logged-meal editors, and exposes structured optional label fields in `CreateFoodScreen`.
 - **Cascading Barcode Scanner (`mobile_scanner`):** Resolves scanned EAN/UPC barcodes in priority order: **Local SQLite (`FoodDao`) → Open Food Facts Colombia → Open Food Facts World → USDA FoodData Central (Branded Foods)**, automatically converting `kJ → kcal` and `g → mg` sodium and caching remote hits locally for permanent offline reuse.
 - **Offline Nutrition Label OCR (`google_mlkit_text_recognition`):** Captures or imports a photo of a printed nutrition facts table (Colombian INVIMA or US FDA formats), extracts serving size, calories, macros, fiber, sugars, saturated fat, and sodium with a pure-Dart bilingual regex parser, and autofills `CreateFoodScreen` with automatic per-serving-to-100g normalization.
 
@@ -39,7 +40,7 @@ MacroLab keeps all user biometrics, food catalogs, daily diaries, recipes, hydra
 - **Mifflin-St Jeor Energy Engine:** Supports **Lose**, **Maintain**, **Gain**, and **Body Recomposition** (`TDEE × 0.88`, `2.2 g/kg` protein, `35 ml/kg` hydration) with safe minimum calorie and carbohydrate floors.
 - **Weekly Calorie & Carb Cycling:** Configure training weekdays (`trainingDaysMask`) with automatic calorie and carbohydrate bonuses reflected across both the daily dashboard and the 7-day adherence calendar strip.
 - **Adaptive Weekly Coaching:** Evaluates 14-day smoothed weight trends and calorie logging adherence (`≥80%` required) to suggest safe `-150` to `+150 kcal/day` adjustments with one-tap **Apply** or **Dismiss**.
-- **Predictive Goal Projection & What-If Simulator:** Combines exponential moving average smoothing, recency-weighted linear regression, and real energy balance to project an estimated goal weight date, render a dotted future projection curve in `fl_chart`, and simulate `±200 kcal/day` adjustments live.
+- **Dedicated Target Weight Projection Chart & What-If Simulator:** Combines exponential moving average smoothing, recency-weighted linear regression, and real energy-balance fallback (logged calories vs. Mifflin-St Jeor TDEE when fewer than 2 weigh-ins exist) inside a dedicated `fl_chart` projection card showing current weight, target weight, weekly pace (`kg/wk`), estimated arrival date, weeks remaining, a dotted projected curve intercepting `targetWeightKg`, and interactive `±200 kcal/day` simulation controls.
 - **Nutrition Quality Index (0–100) & Local Pattern Insights:** Scores each day on protein density (`g / 100 kcal`), fiber adequacy, and sodium/sugar control; analyzes 30-day local history to surface correlations (high-sodium water retention, late-dinner scale fluctuations, and protein-to-adherence lift).
 - **Intermittent Fasting, Body Composition, Hydration & Supplements:** Optional `14:10` / `16:8` / `18:6` fasting timer card, U.S. Navy body fat % and lean mass tracking (`BodyMeasurements`), quick-tap hydration tracker (`+250 ml` / `+500 ml`), daily supplement checklist (`Supplements`), and 7/30-day adherence analytics with logging streaks and Top food/calorie/sodium rankings.
 
@@ -69,7 +70,7 @@ Domain (Pure Dart engines — zero Flutter UI imports)
   • PredictiveAnalyticsEngine
         │
         ▼
-Data (Drift SQLite v6 + Reactive DAOs + Offline Services)
+Data (Drift SQLite v7 + Reactive DAOs + Offline Services)
   • 11 Tables, 8 DAOs        • BackupService (JSON)
   • BarcodeLookupService     • NutritionLabelOcrService
   • PdfReportGenerator       • HealthConnectService / HomeWidgetService
@@ -92,8 +93,9 @@ lib/
 │   ├── router/              # GoRouter StatefulShellRoute & onboarding guard
 │   ├── services/            # HealthConnectService, BiometricLockService
 │   ├── theme/               # AppTheme, MacroColors ThemeExtension, AppPreferencesNotifier
-│   └── utils/               # NutritionCalculator, PhysiologyEngine, NotificationService,
-│                            # HomeWidgetService, date & string helpers
+│   ├── utils/               # NutritionCalculator, PhysiologyEngine, NotificationService,
+│   │                        # HomeWidgetService, date & string helpers
+│   └── widgets/             # Reusable NutritionFactsTable (live scaled label + % Daily Value)
 ├── features/
 │   ├── onboarding/          # Biometrics form & live Mifflin-St Jeor target preview
 │   ├── dashboard/           # 7-day weekly strip, hero ring, hydration, supplements,
@@ -125,7 +127,7 @@ lib/
 ### Prerequisites
 - **Flutter SDK** with **Dart `^3.14.3`**
 - **Linux Desktop:** GTK 3 / CMake / Ninja toolchain (`flutter doctor` passing for Linux)
-- **Android:** Android SDK (API 34+), JDK 17, and an Android device or emulator for native camera, ML Kit OCR, speech recognition, Health Connect, biometrics, and home screen widget features.
+- **Android:** Android SDK (`minSdk 26` / Android 8.0+, target API 34+), JDK 17, and an Android device or emulator for native camera, ML Kit OCR, speech recognition, Health Connect, biometrics, and home screen widget features. Release builds include R8/ProGuard rules in [`android/app/proguard-rules.pro`](android/app/proguard-rules.pro) for ML Kit and WorkManager/Room compatibility.
 
 ### Setup & Code Generation
 
@@ -167,7 +169,7 @@ Generated APKs are written to `build/app/outputs/flutter-apk/`.
 
 ## Testing & Quality
 
-All domain engines, Drift v1→v6 schema migrations, DAOs, JSON backup/restore round-trips, OCR/voice parsers, PDF generation, and widget flows are covered by **16 test files (95 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
+All domain engines, Drift v1→v7 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, OCR/voice parsers, PDF generation, and widget flows are covered by **17 test files (102 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
 
 ```bash
 # Static analysis (must report zero issues)
