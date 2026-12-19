@@ -18,6 +18,8 @@ import 'package:macrolab/core/utils/notification_service.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
 import 'package:macrolab/features/progress/presentation/widgets/calorie_cycling_sheet.dart';
+import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
+import 'package:macrolab/features/workouts/presentation/widgets/formlab_import_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Settings screen providing profile/goal recalculation, manual macro editing,
@@ -389,6 +391,28 @@ class SettingsScreen extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.usdaApiKeySaved)));
     }
+  }
+
+  Future<void> _openFormLabImportSheet(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final FormLabImportResult? result = await showFormLabImportSheet(context);
+    if (result == null || !context.mounted) {
+      return;
+    }
+
+    final String message;
+    if (result.hasImported) {
+      final int totalKcal = result.imported
+          .fold<double>(0.0, (double s, w) => s + w.caloriasEstimadas)
+          .round();
+      message = l10n.formLabImportedSuccess(totalKcal);
+    } else {
+      message = l10n.formLabDuplicateWarning;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _toggleHealthConnect(
@@ -832,6 +856,19 @@ class SettingsScreen extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: <Widget>[
+                ListTile(
+                  leading: const Icon(Icons.fitness_center_rounded),
+                  title: Text(l10n.importFormLabWorkout),
+                  subtitle: Text(l10n.importFormLabDesc),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _openFormLabImportSheet(context),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
                 SwitchListTile(
                   secondary: const Icon(Icons.favorite_border_rounded),
                   title: Text(l10n.healthConnectSync),

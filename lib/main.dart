@@ -10,6 +10,10 @@ import 'package:macrolab/core/services/biometric_lock_service.dart';
 import 'package:macrolab/core/services/deep_link_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 void main() {
@@ -40,12 +44,20 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
       }
       _deepLinkInitialized = true;
       unawaited(
-        ref.read(deepLinkServiceProvider).start((DeepLinkFoodPayload payload) {
-          if (!mounted) {
-            return;
-          }
-          ref.read(pendingDeepLinkFoodProvider.notifier).state = payload;
-        }),
+        ref.read(deepLinkServiceProvider).start(
+          (DeepLinkFoodPayload payload) {
+            if (!mounted) {
+              return;
+            }
+            ref.read(pendingDeepLinkFoodProvider.notifier).state = payload;
+          },
+          onFormLabSync: (FormLabWorkoutSummary summary) {
+            if (!mounted) {
+              return;
+            }
+            ref.read(pendingFormLabSyncProvider.notifier).state = summary;
+          },
+        ),
       );
     });
   }
@@ -83,6 +95,42 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
     });
   }
 
+  Future<void> _consumePendingFormLabSyncIfReady() async {
+    final FormLabWorkoutSummary? pending = ref.read(pendingFormLabSyncProvider);
+    if (pending == null) {
+      return;
+    }
+
+    final UserProfile? profile = ref.read(userProfileProvider).valueOrNull;
+    if (profile == null) {
+      return;
+    }
+
+    ref.read(pendingFormLabSyncProvider.notifier).state = null;
+
+    final bool syncHc = ref.read(appPreferencesProvider).healthConnectEnabled;
+    await ref
+        .read(formLabImportServiceProvider)
+        .importSummary(pending, syncToHealthConnect: syncHc);
+
+    if (!mounted) {
+      return;
+    }
+
+    final DateTime? workoutDate = DateTime.tryParse(pending.fecha);
+    if (workoutDate != null) {
+      ref.read(selectedDateProvider.notifier).state =
+          normalizeLocalDate(workoutDate);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      ref.read(appRouterProvider).go(AppRoutes.dashboard);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final GoRouter router = ref.watch(appRouterProvider);
@@ -97,12 +145,25 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
       },
     );
 
+    ref.listen<FormLabWorkoutSummary?>(
+      pendingFormLabSyncProvider,
+      (FormLabWorkoutSummary? previous, FormLabWorkoutSummary? next) {
+        if (next != null) {
+          unawaited(_consumePendingFormLabSyncIfReady());
+        }
+      },
+    );
+
     ref.listen<AsyncValue<UserProfile?>>(
       userProfileProvider,
       (AsyncValue<UserProfile?>? previous, AsyncValue<UserProfile?> next) {
-        if (next.valueOrNull != null &&
-            ref.read(pendingDeepLinkFoodProvider) != null) {
-          _consumePendingDeepLinkIfReady();
+        if (next.valueOrNull != null) {
+          if (ref.read(pendingDeepLinkFoodProvider) != null) {
+            _consumePendingDeepLinkIfReady();
+          }
+          if (ref.read(pendingFormLabSyncProvider) != null) {
+            unawaited(_consumePendingFormLabSyncIfReady());
+          }
         }
       },
     );

@@ -6237,6 +6237,649 @@ class SupplementLogsCompanion extends UpdateCompanion<SupplementLog> {
   }
 }
 
+class $WorkoutLogsTable extends WorkoutLogs
+    with TableInfo<$WorkoutLogsTable, WorkoutLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorkoutLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<String> logDate = GeneratedColumn<String>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workoutTypeMeta = const VerificationMeta(
+    'workoutType',
+  );
+  @override
+  late final GeneratedColumn<String> workoutType = GeneratedColumn<String>(
+    'workout_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationMinutesMeta = const VerificationMeta(
+    'durationMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> durationMinutes = GeneratedColumn<int>(
+    'duration_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _volumeKgMeta = const VerificationMeta(
+    'volumeKg',
+  );
+  @override
+  late final GeneratedColumn<double> volumeKg = GeneratedColumn<double>(
+    'volume_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _estimatedCaloriesMeta = const VerificationMeta(
+    'estimatedCalories',
+  );
+  @override
+  late final GeneratedColumn<double> estimatedCalories =
+      GeneratedColumn<double>(
+        'estimated_calories',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _readinessScoreMeta = const VerificationMeta(
+    'readinessScore',
+  );
+  @override
+  late final GeneratedColumn<int> readinessScore = GeneratedColumn<int>(
+    'readiness_score',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant<String>('formlab'),
+  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta(
+    'importedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> importedAt = GeneratedColumn<DateTime>(
+    'imported_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    logDate,
+    workoutType,
+    durationMinutes,
+    volumeKg,
+    estimatedCalories,
+    readinessScore,
+    fingerprint,
+    source,
+    importedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'workout_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorkoutLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('workout_type')) {
+      context.handle(
+        _workoutTypeMeta,
+        workoutType.isAcceptableOrUnknown(
+          data['workout_type']!,
+          _workoutTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_workoutTypeMeta);
+    }
+    if (data.containsKey('duration_minutes')) {
+      context.handle(
+        _durationMinutesMeta,
+        durationMinutes.isAcceptableOrUnknown(
+          data['duration_minutes']!,
+          _durationMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMinutesMeta);
+    }
+    if (data.containsKey('volume_kg')) {
+      context.handle(
+        _volumeKgMeta,
+        volumeKg.isAcceptableOrUnknown(data['volume_kg']!, _volumeKgMeta),
+      );
+    }
+    if (data.containsKey('estimated_calories')) {
+      context.handle(
+        _estimatedCaloriesMeta,
+        estimatedCalories.isAcceptableOrUnknown(
+          data['estimated_calories']!,
+          _estimatedCaloriesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_estimatedCaloriesMeta);
+    }
+    if (data.containsKey('readiness_score')) {
+      context.handle(
+        _readinessScoreMeta,
+        readinessScore.isAcceptableOrUnknown(
+          data['readiness_score']!,
+          _readinessScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fingerprintMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('imported_at')) {
+      context.handle(
+        _importedAtMeta,
+        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorkoutLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorkoutLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}log_date'],
+      )!,
+      workoutType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workout_type'],
+      )!,
+      durationMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_minutes'],
+      )!,
+      volumeKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}volume_kg'],
+      ),
+      estimatedCalories: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}estimated_calories'],
+      )!,
+      readinessScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}readiness_score'],
+      ),
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      importedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}imported_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WorkoutLogsTable createAlias(String alias) {
+    return $WorkoutLogsTable(attachedDatabase, alias);
+  }
+}
+
+class WorkoutLog extends DataClass implements Insertable<WorkoutLog> {
+  final int id;
+
+  /// Local ISO-8601 date string (`YYYY-MM-DD`).
+  final String logDate;
+
+  /// Training modality (e.g. `fuerza`, `cardio`, `hipertrofia`).
+  final String workoutType;
+
+  /// Session duration in minutes.
+  final int durationMinutes;
+
+  /// Optional total lifted volume in kilograms.
+  final double? volumeKg;
+
+  /// Estimated energy expenditure in kilocalories.
+  final double estimatedCalories;
+
+  /// Optional readiness score (`0–100`).
+  final int? readinessScore;
+
+  /// Deterministic deduplication fingerprint preventing duplicate imports.
+  final String fingerprint;
+
+  /// Origin source identifier (`formlab`, `health_connect`, etc.).
+  final String source;
+
+  /// Timestamp when the summary was imported locally.
+  final DateTime importedAt;
+  const WorkoutLog({
+    required this.id,
+    required this.logDate,
+    required this.workoutType,
+    required this.durationMinutes,
+    this.volumeKg,
+    required this.estimatedCalories,
+    this.readinessScore,
+    required this.fingerprint,
+    required this.source,
+    required this.importedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['log_date'] = Variable<String>(logDate);
+    map['workout_type'] = Variable<String>(workoutType);
+    map['duration_minutes'] = Variable<int>(durationMinutes);
+    if (!nullToAbsent || volumeKg != null) {
+      map['volume_kg'] = Variable<double>(volumeKg);
+    }
+    map['estimated_calories'] = Variable<double>(estimatedCalories);
+    if (!nullToAbsent || readinessScore != null) {
+      map['readiness_score'] = Variable<int>(readinessScore);
+    }
+    map['fingerprint'] = Variable<String>(fingerprint);
+    map['source'] = Variable<String>(source);
+    map['imported_at'] = Variable<DateTime>(importedAt);
+    return map;
+  }
+
+  WorkoutLogsCompanion toCompanion(bool nullToAbsent) {
+    return WorkoutLogsCompanion(
+      id: Value(id),
+      logDate: Value(logDate),
+      workoutType: Value(workoutType),
+      durationMinutes: Value(durationMinutes),
+      volumeKg: volumeKg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(volumeKg),
+      estimatedCalories: Value(estimatedCalories),
+      readinessScore: readinessScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(readinessScore),
+      fingerprint: Value(fingerprint),
+      source: Value(source),
+      importedAt: Value(importedAt),
+    );
+  }
+
+  factory WorkoutLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorkoutLog(
+      id: serializer.fromJson<int>(json['id']),
+      logDate: serializer.fromJson<String>(json['logDate']),
+      workoutType: serializer.fromJson<String>(json['workoutType']),
+      durationMinutes: serializer.fromJson<int>(json['durationMinutes']),
+      volumeKg: serializer.fromJson<double?>(json['volumeKg']),
+      estimatedCalories: serializer.fromJson<double>(json['estimatedCalories']),
+      readinessScore: serializer.fromJson<int?>(json['readinessScore']),
+      fingerprint: serializer.fromJson<String>(json['fingerprint']),
+      source: serializer.fromJson<String>(json['source']),
+      importedAt: serializer.fromJson<DateTime>(json['importedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'logDate': serializer.toJson<String>(logDate),
+      'workoutType': serializer.toJson<String>(workoutType),
+      'durationMinutes': serializer.toJson<int>(durationMinutes),
+      'volumeKg': serializer.toJson<double?>(volumeKg),
+      'estimatedCalories': serializer.toJson<double>(estimatedCalories),
+      'readinessScore': serializer.toJson<int?>(readinessScore),
+      'fingerprint': serializer.toJson<String>(fingerprint),
+      'source': serializer.toJson<String>(source),
+      'importedAt': serializer.toJson<DateTime>(importedAt),
+    };
+  }
+
+  WorkoutLog copyWith({
+    int? id,
+    String? logDate,
+    String? workoutType,
+    int? durationMinutes,
+    Value<double?> volumeKg = const Value.absent(),
+    double? estimatedCalories,
+    Value<int?> readinessScore = const Value.absent(),
+    String? fingerprint,
+    String? source,
+    DateTime? importedAt,
+  }) => WorkoutLog(
+    id: id ?? this.id,
+    logDate: logDate ?? this.logDate,
+    workoutType: workoutType ?? this.workoutType,
+    durationMinutes: durationMinutes ?? this.durationMinutes,
+    volumeKg: volumeKg.present ? volumeKg.value : this.volumeKg,
+    estimatedCalories: estimatedCalories ?? this.estimatedCalories,
+    readinessScore: readinessScore.present
+        ? readinessScore.value
+        : this.readinessScore,
+    fingerprint: fingerprint ?? this.fingerprint,
+    source: source ?? this.source,
+    importedAt: importedAt ?? this.importedAt,
+  );
+  WorkoutLog copyWithCompanion(WorkoutLogsCompanion data) {
+    return WorkoutLog(
+      id: data.id.present ? data.id.value : this.id,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      workoutType: data.workoutType.present
+          ? data.workoutType.value
+          : this.workoutType,
+      durationMinutes: data.durationMinutes.present
+          ? data.durationMinutes.value
+          : this.durationMinutes,
+      volumeKg: data.volumeKg.present ? data.volumeKg.value : this.volumeKg,
+      estimatedCalories: data.estimatedCalories.present
+          ? data.estimatedCalories.value
+          : this.estimatedCalories,
+      readinessScore: data.readinessScore.present
+          ? data.readinessScore.value
+          : this.readinessScore,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      source: data.source.present ? data.source.value : this.source,
+      importedAt: data.importedAt.present
+          ? data.importedAt.value
+          : this.importedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutLog(')
+          ..write('id: $id, ')
+          ..write('logDate: $logDate, ')
+          ..write('workoutType: $workoutType, ')
+          ..write('durationMinutes: $durationMinutes, ')
+          ..write('volumeKg: $volumeKg, ')
+          ..write('estimatedCalories: $estimatedCalories, ')
+          ..write('readinessScore: $readinessScore, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('source: $source, ')
+          ..write('importedAt: $importedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    logDate,
+    workoutType,
+    durationMinutes,
+    volumeKg,
+    estimatedCalories,
+    readinessScore,
+    fingerprint,
+    source,
+    importedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorkoutLog &&
+          other.id == this.id &&
+          other.logDate == this.logDate &&
+          other.workoutType == this.workoutType &&
+          other.durationMinutes == this.durationMinutes &&
+          other.volumeKg == this.volumeKg &&
+          other.estimatedCalories == this.estimatedCalories &&
+          other.readinessScore == this.readinessScore &&
+          other.fingerprint == this.fingerprint &&
+          other.source == this.source &&
+          other.importedAt == this.importedAt);
+}
+
+class WorkoutLogsCompanion extends UpdateCompanion<WorkoutLog> {
+  final Value<int> id;
+  final Value<String> logDate;
+  final Value<String> workoutType;
+  final Value<int> durationMinutes;
+  final Value<double?> volumeKg;
+  final Value<double> estimatedCalories;
+  final Value<int?> readinessScore;
+  final Value<String> fingerprint;
+  final Value<String> source;
+  final Value<DateTime> importedAt;
+  const WorkoutLogsCompanion({
+    this.id = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.workoutType = const Value.absent(),
+    this.durationMinutes = const Value.absent(),
+    this.volumeKg = const Value.absent(),
+    this.estimatedCalories = const Value.absent(),
+    this.readinessScore = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.source = const Value.absent(),
+    this.importedAt = const Value.absent(),
+  });
+  WorkoutLogsCompanion.insert({
+    this.id = const Value.absent(),
+    required String logDate,
+    required String workoutType,
+    required int durationMinutes,
+    this.volumeKg = const Value.absent(),
+    required double estimatedCalories,
+    this.readinessScore = const Value.absent(),
+    required String fingerprint,
+    this.source = const Value.absent(),
+    this.importedAt = const Value.absent(),
+  }) : logDate = Value(logDate),
+       workoutType = Value(workoutType),
+       durationMinutes = Value(durationMinutes),
+       estimatedCalories = Value(estimatedCalories),
+       fingerprint = Value(fingerprint);
+  static Insertable<WorkoutLog> custom({
+    Expression<int>? id,
+    Expression<String>? logDate,
+    Expression<String>? workoutType,
+    Expression<int>? durationMinutes,
+    Expression<double>? volumeKg,
+    Expression<double>? estimatedCalories,
+    Expression<int>? readinessScore,
+    Expression<String>? fingerprint,
+    Expression<String>? source,
+    Expression<DateTime>? importedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (logDate != null) 'log_date': logDate,
+      if (workoutType != null) 'workout_type': workoutType,
+      if (durationMinutes != null) 'duration_minutes': durationMinutes,
+      if (volumeKg != null) 'volume_kg': volumeKg,
+      if (estimatedCalories != null) 'estimated_calories': estimatedCalories,
+      if (readinessScore != null) 'readiness_score': readinessScore,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (source != null) 'source': source,
+      if (importedAt != null) 'imported_at': importedAt,
+    });
+  }
+
+  WorkoutLogsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? logDate,
+    Value<String>? workoutType,
+    Value<int>? durationMinutes,
+    Value<double?>? volumeKg,
+    Value<double>? estimatedCalories,
+    Value<int?>? readinessScore,
+    Value<String>? fingerprint,
+    Value<String>? source,
+    Value<DateTime>? importedAt,
+  }) {
+    return WorkoutLogsCompanion(
+      id: id ?? this.id,
+      logDate: logDate ?? this.logDate,
+      workoutType: workoutType ?? this.workoutType,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      volumeKg: volumeKg ?? this.volumeKg,
+      estimatedCalories: estimatedCalories ?? this.estimatedCalories,
+      readinessScore: readinessScore ?? this.readinessScore,
+      fingerprint: fingerprint ?? this.fingerprint,
+      source: source ?? this.source,
+      importedAt: importedAt ?? this.importedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<String>(logDate.value);
+    }
+    if (workoutType.present) {
+      map['workout_type'] = Variable<String>(workoutType.value);
+    }
+    if (durationMinutes.present) {
+      map['duration_minutes'] = Variable<int>(durationMinutes.value);
+    }
+    if (volumeKg.present) {
+      map['volume_kg'] = Variable<double>(volumeKg.value);
+    }
+    if (estimatedCalories.present) {
+      map['estimated_calories'] = Variable<double>(estimatedCalories.value);
+    }
+    if (readinessScore.present) {
+      map['readiness_score'] = Variable<int>(readinessScore.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<DateTime>(importedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorkoutLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('logDate: $logDate, ')
+          ..write('workoutType: $workoutType, ')
+          ..write('durationMinutes: $durationMinutes, ')
+          ..write('volumeKg: $volumeKg, ')
+          ..write('estimatedCalories: $estimatedCalories, ')
+          ..write('readinessScore: $readinessScore, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('source: $source, ')
+          ..write('importedAt: $importedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6253,6 +6896,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SupplementsTable supplements = $SupplementsTable(this);
   late final $SupplementLogsTable supplementLogs = $SupplementLogsTable(this);
+  late final $WorkoutLogsTable workoutLogs = $WorkoutLogsTable(this);
   late final UserProfileDao userProfileDao = UserProfileDao(
     this as AppDatabase,
   );
@@ -6265,6 +6909,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final SupplementDao supplementDao = SupplementDao(this as AppDatabase);
+  late final WorkoutLogDao workoutLogDao = WorkoutLogDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6281,6 +6926,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     bodyMeasurements,
     supplements,
     supplementLogs,
+    workoutLogs,
   ];
 }
 
@@ -9299,6 +9945,307 @@ typedef $$SupplementLogsTableProcessedTableManager =
       SupplementLog,
       PrefetchHooks Function()
     >;
+typedef $$WorkoutLogsTableCreateCompanionBuilder =
+    WorkoutLogsCompanion Function({
+      Value<int> id,
+      required String logDate,
+      required String workoutType,
+      required int durationMinutes,
+      Value<double?> volumeKg,
+      required double estimatedCalories,
+      Value<int?> readinessScore,
+      required String fingerprint,
+      Value<String> source,
+      Value<DateTime> importedAt,
+    });
+typedef $$WorkoutLogsTableUpdateCompanionBuilder =
+    WorkoutLogsCompanion Function({
+      Value<int> id,
+      Value<String> logDate,
+      Value<String> workoutType,
+      Value<int> durationMinutes,
+      Value<double?> volumeKg,
+      Value<double> estimatedCalories,
+      Value<int?> readinessScore,
+      Value<String> fingerprint,
+      Value<String> source,
+      Value<DateTime> importedAt,
+    });
+
+class $$WorkoutLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $WorkoutLogsTable> {
+  $$WorkoutLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workoutType => $composableBuilder(
+    column: $table.workoutType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMinutes => $composableBuilder(
+    column: $table.durationMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get volumeKg => $composableBuilder(
+    column: $table.volumeKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get estimatedCalories => $composableBuilder(
+    column: $table.estimatedCalories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get readinessScore => $composableBuilder(
+    column: $table.readinessScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WorkoutLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorkoutLogsTable> {
+  $$WorkoutLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workoutType => $composableBuilder(
+    column: $table.workoutType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMinutes => $composableBuilder(
+    column: $table.durationMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get volumeKg => $composableBuilder(
+    column: $table.volumeKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get estimatedCalories => $composableBuilder(
+    column: $table.estimatedCalories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get readinessScore => $composableBuilder(
+    column: $table.readinessScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WorkoutLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorkoutLogsTable> {
+  $$WorkoutLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<String> get workoutType => $composableBuilder(
+    column: $table.workoutType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get durationMinutes => $composableBuilder(
+    column: $table.durationMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get volumeKg =>
+      $composableBuilder(column: $table.volumeKg, builder: (column) => column);
+
+  GeneratedColumn<double> get estimatedCalories => $composableBuilder(
+    column: $table.estimatedCalories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get readinessScore => $composableBuilder(
+    column: $table.readinessScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$WorkoutLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WorkoutLogsTable,
+          WorkoutLog,
+          $$WorkoutLogsTableFilterComposer,
+          $$WorkoutLogsTableOrderingComposer,
+          $$WorkoutLogsTableAnnotationComposer,
+          $$WorkoutLogsTableCreateCompanionBuilder,
+          $$WorkoutLogsTableUpdateCompanionBuilder,
+          (
+            WorkoutLog,
+            BaseReferences<_$AppDatabase, $WorkoutLogsTable, WorkoutLog>,
+          ),
+          WorkoutLog,
+          PrefetchHooks Function()
+        > {
+  $$WorkoutLogsTableTableManager(_$AppDatabase db, $WorkoutLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WorkoutLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorkoutLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorkoutLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> logDate = const Value.absent(),
+                Value<String> workoutType = const Value.absent(),
+                Value<int> durationMinutes = const Value.absent(),
+                Value<double?> volumeKg = const Value.absent(),
+                Value<double> estimatedCalories = const Value.absent(),
+                Value<int?> readinessScore = const Value.absent(),
+                Value<String> fingerprint = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<DateTime> importedAt = const Value.absent(),
+              }) => WorkoutLogsCompanion(
+                id: id,
+                logDate: logDate,
+                workoutType: workoutType,
+                durationMinutes: durationMinutes,
+                volumeKg: volumeKg,
+                estimatedCalories: estimatedCalories,
+                readinessScore: readinessScore,
+                fingerprint: fingerprint,
+                source: source,
+                importedAt: importedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String logDate,
+                required String workoutType,
+                required int durationMinutes,
+                Value<double?> volumeKg = const Value.absent(),
+                required double estimatedCalories,
+                Value<int?> readinessScore = const Value.absent(),
+                required String fingerprint,
+                Value<String> source = const Value.absent(),
+                Value<DateTime> importedAt = const Value.absent(),
+              }) => WorkoutLogsCompanion.insert(
+                id: id,
+                logDate: logDate,
+                workoutType: workoutType,
+                durationMinutes: durationMinutes,
+                volumeKg: volumeKg,
+                estimatedCalories: estimatedCalories,
+                readinessScore: readinessScore,
+                fingerprint: fingerprint,
+                source: source,
+                importedAt: importedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WorkoutLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WorkoutLogsTable,
+      WorkoutLog,
+      $$WorkoutLogsTableFilterComposer,
+      $$WorkoutLogsTableOrderingComposer,
+      $$WorkoutLogsTableAnnotationComposer,
+      $$WorkoutLogsTableCreateCompanionBuilder,
+      $$WorkoutLogsTableUpdateCompanionBuilder,
+      (
+        WorkoutLog,
+        BaseReferences<_$AppDatabase, $WorkoutLogsTable, WorkoutLog>,
+      ),
+      WorkoutLog,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9325,4 +10272,6 @@ class $AppDatabaseManager {
       $$SupplementsTableTableManager(_db, _db.supplements);
   $$SupplementLogsTableTableManager get supplementLogs =>
       $$SupplementLogsTableTableManager(_db, _db.supplementLogs);
+  $$WorkoutLogsTableTableManager get workoutLogs =>
+      $$WorkoutLogsTableTableManager(_db, _db.workoutLogs);
 }

@@ -2,6 +2,7 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 
 /// Meal sections displayed in fixed chronological order on the daily dashboard.
 enum MealType {
@@ -155,7 +156,8 @@ class MealSectionSummary {
   final MacroTotals totals;
 }
 
-/// Complete daily nutrition & hydration snapshot combining logs and user goals.
+/// Complete daily nutrition, hydration, and FormLab workout snapshot combining
+/// logs and user goals.
 class DailyDashboardSummary {
   const DailyDashboardSummary({
     required this.dateIso,
@@ -166,6 +168,8 @@ class DailyDashboardSummary {
     this.waterGoalMl = 2500,
     this.sodiumLimitMg = 2300.0,
     this.isTrainingDay = false,
+    this.workouts = const <FormLabWorkoutSummary>[],
+    this.workoutBudgetImpact,
   });
 
   final String dateIso;
@@ -176,16 +180,44 @@ class DailyDashboardSummary {
   final int waterGoalMl;
   final double sodiumLimitMg;
   final bool isTrainingDay;
+  final List<FormLabWorkoutSummary> workouts;
+  final WorkoutBudgetImpact? workoutBudgetImpact;
 
-  double get remainingCalories => target.calories - consumed.calories;
+  /// Total estimated calories burned across imported FormLab workouts on this day.
+  double get workoutBurnedCalories =>
+      workoutBudgetImpact?.burnedCalories ??
+      workouts.fold<double>(
+        0.0,
+        (double sum, FormLabWorkoutSummary w) => sum + w.caloriasEstimadas,
+      );
 
-  bool get isOverCalories => consumed.calories > target.calories;
+  /// Goal-adjusted calories added back to the daily budget from imported workouts.
+  double get workoutBudgetBonusCalories =>
+      workoutBudgetImpact?.budgetBonusCalories ?? 0.0;
+
+  /// Effective daily calorie budget combining base target + workout adjustment.
+  double get effectiveTargetCalories =>
+      target.calories + workoutBudgetBonusCalories;
+
+  /// Most recent non-null FormLab readiness score (`0–100`) recorded for this day.
+  int? get latestReadinessScore {
+    for (int i = workouts.length - 1; i >= 0; i--) {
+      if (workouts[i].readinessScore != null) {
+        return workouts[i].readinessScore;
+      }
+    }
+    return null;
+  }
+
+  double get remainingCalories => effectiveTargetCalories - consumed.calories;
+
+  bool get isOverCalories => consumed.calories > effectiveTargetCalories;
 
   double get overCalories =>
-      isOverCalories ? consumed.calories - target.calories : 0.0;
+      isOverCalories ? consumed.calories - effectiveTargetCalories : 0.0;
 
-  double get calorieProgress => target.calories > 0
-      ? (consumed.calories / target.calories).clamp(0.0, 1.0)
+  double get calorieProgress => effectiveTargetCalories > 0
+      ? (consumed.calories / effectiveTargetCalories).clamp(0.0, 1.0)
       : 0.0;
 
   double get proteinProgress => target.proteinGrams > 0
@@ -217,6 +249,7 @@ DailyDashboardSummary buildDailyDashboardSummary({
   required UserProfile? profile,
   required List<DailyLogWithFood> logs,
   List<WaterLog> waterLogs = const <WaterLog>[],
+  List<FormLabWorkoutSummary> workouts = const <FormLabWorkoutSummary>[],
 }) {
   final Map<MealType, List<LoggedFoodItem>> grouped =
       <MealType, List<LoggedFoodItem>>{
@@ -270,6 +303,17 @@ DailyDashboardSummary buildDailyDashboardSummary({
           fatsGrams: effective.fatsGrams,
         );
 
+  final double totalWorkoutBurn = workouts.fold<double>(
+    0.0,
+    (double sum, FormLabWorkoutSummary w) => sum + w.caloriasEstimadas,
+  );
+  final WorkoutBudgetImpact? budgetImpact = totalWorkoutBurn > 0
+      ? WorkoutBudgetImpact.calculate(
+          burnedCalories: totalWorkoutBurn,
+          goalStorageValue: profile?.goal,
+        )
+      : null;
+
   return DailyDashboardSummary(
     dateIso: dateIso,
     consumed: dailyConsumed,
@@ -278,7 +322,9 @@ DailyDashboardSummary buildDailyDashboardSummary({
     waterConsumedMl: waterConsumedMl,
     waterGoalMl: profile?.dailyWaterGoalMl ?? 2500,
     sodiumLimitMg: profile?.dailySodiumLimitMg ?? 2300.0,
-    isTrainingDay: effective?.isTrainingDay ?? false,
+    isTrainingDay: (effective?.isTrainingDay ?? false) || workouts.isNotEmpty,
+    workouts: List<FormLabWorkoutSummary>.unmodifiable(workouts),
+    workoutBudgetImpact: budgetImpact,
   );
 }
 

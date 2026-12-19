@@ -2770,6 +2770,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log to meal'**
   String get selectMealLabel;
+
+  /// Button and tile title to import a JSON workout summary from FormLab
+  ///
+  /// In en, this message translates to:
+  /// **'Import FormLab workout'**
+  String get importFormLabWorkout;
+
+  /// Subtitle describing FormLab workout JSON import in Settings and sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Import a JSON training summary from clipboard or paste it manually'**
+  String get importFormLabDesc;
+
+  /// Button label to read FormLab JSON directly from the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Paste from clipboard'**
+  String get pasteFromClipboard;
+
+  /// Multiline text field label for pasting FormLab JSON
+  ///
+  /// In en, this message translates to:
+  /// **'FormLab JSON'**
+  String get formLabJsonInputLabel;
+
+  /// Submit button label inside the FormLab import sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Import workout'**
+  String get formLabImportButton;
+
+  /// SnackBar confirmation when a FormLab workout summary is imported
+  ///
+  /// In en, this message translates to:
+  /// **'FormLab workout imported ({kcal} kcal)'**
+  String formLabImportedSuccess(int kcal);
+
+  /// SnackBar notice when importing a duplicate FormLab workout
+  ///
+  /// In en, this message translates to:
+  /// **'This workout was already imported for that date'**
+  String get formLabDuplicateWarning;
+
+  /// Validation error when pasted or clipboard JSON does not match FormLab format
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid FormLab JSON. Check fecha (YYYY-MM-DD) and caloriasEstimadas.'**
+  String get formLabInvalidJson;
+
+  /// Notice when clipboard contains no text to import
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard is empty'**
+  String get formLabEmptyClipboard;
+
+  /// Card title displaying imported FormLab workouts for the selected day
+  ///
+  /// In en, this message translates to:
+  /// **'FormLab Training'**
+  String get formLabWorkoutSectionTitle;
+
+  /// Short label for estimated workout calories burned
+  ///
+  /// In en, this message translates to:
+  /// **'Training burn'**
+  String get workoutBurnLabel;
+
+  /// Label for daily calorie budget adjusted with FormLab training burn
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted budget'**
+  String get adjustedBudgetLabel;
+
+  /// Discrete readiness score badge shown alongside daily workout metrics
+  ///
+  /// In en, this message translates to:
+  /// **'Readiness {score}'**
+  String readinessBadgeLabel(int score);
+
+  /// Explains conservative workout calorie eat-back during lose or recomposition goals
+  ///
+  /// In en, this message translates to:
+  /// **'+{bonus} kcal added ({pct}% of {burned} kcal burn) to protect your deficit/recomposition.'**
+  String workoutBudgetImpactDeficit(int bonus, int pct, int burned);
+
+  /// Explains workout calorie eat-back during maintenance goal
+  ///
+  /// In en, this message translates to:
+  /// **'+{bonus} kcal added ({pct}% of {burned} kcal burn) to support daily energy balance.'**
+  String workoutBudgetImpactMaintain(int bonus, int pct, int burned);
+
+  /// Explains workout calorie eat-back during muscle-gain goal
+  ///
+  /// In en, this message translates to:
+  /// **'+{bonus} kcal added ({pct}% of {burned} kcal burn) to preserve your muscle-gain surplus.'**
+  String workoutBudgetImpactGain(int bonus, int pct, int burned);
+
+  /// Abbreviation for minutes
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get minutesShort;
+
+  /// Short label for lifted training volume in kg
+  ///
+  /// In en, this message translates to:
+  /// **'Vol.'**
+  String get volumeLabel;
+
+  /// Confirmation message before deleting an imported workout
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this imported FormLab workout?'**
+  String get deleteWorkoutConfirm;
 }
 
 class _AppLocalizationsDelegate

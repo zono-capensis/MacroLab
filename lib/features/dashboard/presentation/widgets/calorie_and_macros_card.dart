@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
+import 'package:macrolab/features/workouts/presentation/widgets/formlab_import_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Fitia-inspired hero summary card with a large animated calorie ring,
@@ -123,9 +126,11 @@ class CalorieAndMacrosCard extends StatelessWidget {
                     ),
                     Expanded(
                       child: _CalorieStatColumn(
-                        label: l10n.goal,
+                        label: summary.workoutBurnedCalories > 0
+                            ? l10n.adjustedBudgetLabel
+                            : l10n.goal,
                         value:
-                            '${summary.target.calories.round()} ${l10n.kcalUnit}',
+                            '${summary.effectiveTargetCalories.round()} ${l10n.kcalUnit}',
                         valueColor: colorScheme.onSurface,
                       ),
                     ),
@@ -133,6 +138,14 @@ class CalorieAndMacrosCard extends StatelessWidget {
                 ),
               ),
             ),
+            if (summary.workoutBurnedCalories > 0 &&
+                summary.workoutBudgetImpact != null) ...<Widget>[
+              const SizedBox(height: 10),
+              _WorkoutBudgetBanner(
+                impact: summary.workoutBudgetImpact!,
+                readinessScore: summary.latestReadinessScore,
+              ),
+            ],
             const SizedBox(height: 16),
             Row(
               children: <Widget>[
@@ -517,5 +530,84 @@ class _CalorieRingPainter extends CustomPainter {
         oldDelegate.trackColor != trackColor ||
         oldDelegate.progressColor != progressColor ||
         oldDelegate.strokeWidth != strokeWidth;
+  }
+}
+
+class _WorkoutBudgetBanner extends StatelessWidget {
+  const _WorkoutBudgetBanner({
+    required this.impact,
+    required this.readinessScore,
+  });
+
+  final WorkoutBudgetImpact impact;
+  final int? readinessScore;
+
+  String _goalExplanation(AppLocalizations l10n) {
+    final int bonus = impact.budgetBonusCalories.round();
+    final int burned = impact.burnedCalories.round();
+    final int pct = impact.eatBackPercent;
+    return switch (impact.goal) {
+      FitnessGoal.lose || FitnessGoal.recomp =>
+        l10n.workoutBudgetImpactDeficit(bonus, pct, burned),
+      FitnessGoal.maintain =>
+        l10n.workoutBudgetImpactMaintain(bonus, pct, burned),
+      FitnessGoal.gain => l10n.workoutBudgetImpactGain(bonus, pct, burned),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+    final MacroColors macroColors = MacroColors.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: macroColors.carbs.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: macroColors.carbs.withValues(alpha: 0.30),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.local_fire_department_rounded,
+                size: 16,
+                color: macroColors.carbs,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '${l10n.workoutBurnLabel}: '
+                  '-${impact.burnedCalories.round()} ${l10n.kcalUnit}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: macroColors.carbs,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: kTabularFigures,
+                  ),
+                ),
+              ),
+              if (readinessScore != null)
+                ReadinessBadge(score: readinessScore!),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _goalExplanation(l10n),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.3,
+              fontFeatures: kTabularFigures,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

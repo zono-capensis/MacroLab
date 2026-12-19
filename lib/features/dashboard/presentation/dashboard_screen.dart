@@ -28,6 +28,9 @@ import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros
 import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
+import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
+import 'package:macrolab/features/workouts/presentation/widgets/formlab_import_sheet.dart';
+import 'package:macrolab/features/workouts/presentation/widgets/formlab_workout_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Main daily dashboard displaying the 7-day Fitia-style adherence carousel,
@@ -127,6 +130,28 @@ class DashboardScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _openFormLabImportSheet(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final FormLabImportResult? result = await showFormLabImportSheet(context);
+    if (result == null || !context.mounted) {
+      return;
+    }
+
+    final String message;
+    if (result.hasImported) {
+      final int totalKcal = result.imported
+          .fold<double>(0.0, (double s, w) => s + w.caloriasEstimadas)
+          .round();
+      message = l10n.formLabImportedSuccess(totalKcal);
+    } else {
+      message = l10n.formLabDuplicateWarning;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -155,6 +180,11 @@ class DashboardScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.dashboard),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.importFormLabWorkout,
+            icon: const Icon(Icons.fitness_center_rounded),
+            onPressed: () => _openFormLabImportSheet(context),
+          ),
           IconButton(
             tooltip: l10n.generateDayPlan,
             icon: const Icon(Icons.auto_awesome_rounded),
@@ -268,6 +298,21 @@ class DashboardScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   sliver: SliverToBoxAdapter(
                     child: _DailyActivityCard(metrics: activityMetrics),
+                  ),
+                ),
+              if (summary.workouts.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: FormLabWorkoutCard(
+                      workouts: summary.workouts,
+                      onImportTap: () => _openFormLabImportSheet(context),
+                      onDeleteWorkout: (int workoutId) async {
+                        await ref
+                            .read(workoutLogDaoProvider)
+                            .deleteWorkout(workoutId);
+                      },
+                    ),
                   ),
                 ),
               SliverPadding(

@@ -1900,5 +1900,124 @@
   "selectMealLabel": "Log to meal",
   "@selectMealLabel": {
     "description": "Label above the meal selector chips when logging an imported food"
+  },
+  "importFormLabWorkout": "Import FormLab workout",
+  "@importFormLabWorkout": {
+    "description": "Button and tile title to import a JSON workout summary from FormLab"
+  },
+  "importFormLabDesc": "Import a JSON training summary from clipboard or paste it manually",
+  "@importFormLabDesc": {
+    "description": "Subtitle describing FormLab workout JSON import in Settings and sheet"
+  },
+  "pasteFromClipboard": "Paste from clipboard",
+  "@pasteFromClipboard": {
+    "description": "Button label to read FormLab JSON directly from the clipboard"
+  },
+  "formLabJsonInputLabel": "FormLab JSON",
+  "@formLabJsonInputLabel": {
+    "description": "Multiline text field label for pasting FormLab JSON"
+  },
+  "formLabImportButton": "Import workout",
+  "@formLabImportButton": {
+    "description": "Submit button label inside the FormLab import sheet"
+  },
+  "formLabImportedSuccess": "FormLab workout imported ({kcal} kcal)",
+  "@formLabImportedSuccess": {
+    "description": "SnackBar confirmation when a FormLab workout summary is imported",
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "formLabDuplicateWarning": "This workout was already imported for that date",
+  "@formLabDuplicateWarning": {
+    "description": "SnackBar notice when importing a duplicate FormLab workout"
+  },
+  "formLabInvalidJson": "Invalid FormLab JSON. Check fecha (YYYY-MM-DD) and caloriasEstimadas.",
+  "@formLabInvalidJson": {
+    "description": "Validation error when pasted or clipboard JSON does not match FormLab format"
+  },
+  "formLabEmptyClipboard": "The clipboard is empty",
+  "@formLabEmptyClipboard": {
+    "description": "Notice when clipboard contains no text to import"
+  },
+  "formLabWorkoutSectionTitle": "FormLab Training",
+  "@formLabWorkoutSectionTitle": {
+    "description": "Card title displaying imported FormLab workouts for the selected day"
+  },
+  "workoutBurnLabel": "Training burn",
+  "@workoutBurnLabel": {
+    "description": "Short label for estimated workout calories burned"
+  },
+  "adjustedBudgetLabel": "Adjusted budget",
+  "@adjustedBudgetLabel": {
+    "description": "Label for daily calorie budget adjusted with FormLab training burn"
+  },
+  "readinessBadgeLabel": "Readiness {score}",
+  "@readinessBadgeLabel": {
+    "description": "Discrete readiness score badge shown alongside daily workout metrics",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutBudgetImpactDeficit": "+{bonus} kcal added ({pct}% of {burned} kcal burn) to protect your deficit/recomposition.",
+  "@workoutBudgetImpactDeficit": {
+    "description": "Explains conservative workout calorie eat-back during lose or recomposition goals",
+    "placeholders": {
+      "bonus": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "burned": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutBudgetImpactMaintain": "+{bonus} kcal added ({pct}% of {burned} kcal burn) to support daily energy balance.",
+  "@workoutBudgetImpactMaintain": {
+    "description": "Explains workout calorie eat-back during maintenance goal",
+    "placeholders": {
+      "bonus": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "burned": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutBudgetImpactGain": "+{bonus} kcal added ({pct}% of {burned} kcal burn) to preserve your muscle-gain surplus.",
+  "@workoutBudgetImpactGain": {
+    "description": "Explains workout calorie eat-back during muscle-gain goal",
+    "placeholders": {
+      "bonus": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "burned": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "min",
+  "@minutesShort": {
+    "description": "Abbreviation for minutes"
+  },
+  "volumeLabel": "Vol.",
+  "@volumeLabel": {
+    "description": "Short label for lifted training volume in kg"
+  },
+  "deleteWorkoutConfirm": "Remove this imported FormLab workout?",
+  "@deleteWorkoutConfirm": {
+    "description": "Confirmation message before deleting an imported workout"
   }
 }

@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 
 /// Parsed nutritional payload received from ChefIA via a
 /// `macrolab://add-food?...` deep link.
@@ -72,6 +75,7 @@ class DeepLinkService {
 
   static const String scheme = 'macrolab';
   static const String addFoodHost = 'add-food';
+  static const String syncHost = 'sync';
   static const String defaultFoodCategory = 'complete_meals';
   static const Duration _duplicateWindow = Duration(seconds: 2);
 
@@ -126,6 +130,45 @@ class DeepLinkService {
       category: defaultFoodCategory,
       sourceUri: uri.toString(),
     );
+  }
+
+  /// Parses a FormLab sync deep link (`macrolab://sync?payload=...`) where
+  /// `payload` may be URL-encoded JSON or Base64 / Base64URL-encoded JSON.
+  /// Returns `null` when [uri] does not match or the payload is invalid.
+  static FormLabWorkoutSummary? parseFormLabSyncUri(Uri uri) {
+    if (uri.scheme.toLowerCase() != scheme) {
+      return null;
+    }
+
+    final String normalizedHost = uri.host.toLowerCase();
+    final String normalizedPath = uri.path.toLowerCase();
+    final bool isSync = normalizedHost == syncHost ||
+        (normalizedHost.isEmpty && normalizedPath == '/$syncHost');
+    if (!isSync) {
+      return null;
+    }
+
+    final Map<String, String> params = _safeQueryParameters(uri);
+    final String rawPayload = _safeDecodeText(params['payload']);
+    if (rawPayload.isEmpty) {
+      return null;
+    }
+
+    // 1. Direct JSON object string (URL-encoded in query parameter).
+    try {
+      return FormLabWorkoutSummary.parseJsonString(rawPayload);
+    } on FormLabFormatException {
+      // 2. Fallback: Base64 / Base64URL encoded JSON string.
+      try {
+        final String normalizedBase64 = base64Url.normalize(
+          rawPayload.replaceAll(' ', '+'),
+        );
+        final String decodedJson = utf8.decode(base64Url.decode(normalizedBase64));
+        return FormLabWorkoutSummary.parseJsonString(decodedJson);
+      } catch (_) {
+        return null;
+      }
+    }
   }
 
   static Map<String, String> _safeQueryParameters(Uri uri) {
@@ -219,8 +262,9 @@ class DeepLinkService {
   /// Safe to call multiple times; duplicate starts and duplicate initial URIs
   /// are automatically ignored.
   Future<void> start(
-    void Function(DeepLinkFoodPayload payload) onAddFood,
-  ) async {
+    void Function(DeepLinkFoodPayload payload) onAddFood, {
+    void Function(FormLabWorkoutSummary summary)? onFormLabSync,
+  }) async {
     if (_started) {
       return;
     }
@@ -231,7 +275,11 @@ class DeepLinkService {
       final Stream<Uri> stream =
           uriLinkStreamOverride ?? _resolveAppLinks().uriLinkStream;
       _subscription = stream.listen(
-        (Uri uri) => _handleIncomingUri(uri, onAddFood),
+        (Uri uri) => _handleIncomingUri(
+          uri,
+          onAddFood: onAddFood,
+          onFormLabSync: onFormLabSync,
+        ),
         onError: (Object error) {
           debugPrint('DeepLinkService stream error: $error');
         },
@@ -258,7 +306,11 @@ class DeepLinkService {
           ? await getInitialLinkOverride!()
           : await _resolveAppLinks().getInitialLink();
       if (initialUri != null) {
-        _handleIncomingUri(initialUri, onAddFood);
+        _handleIncomingUri(
+          initialUri,
+          onAddFood: onAddFood,
+          onFormLabSync: onFormLabSync,
+        );
       }
     } on MissingPluginException {
       // Ignore in widget tests without platform channels.
@@ -270,24 +322,34 @@ class DeepLinkService {
   }
 
   void _handleIncomingUri(
-    Uri uri,
-    void Function(DeepLinkFoodPayload payload) onAddFood,
-  ) {
-    final DeepLinkFoodPayload? payload = parseAddFoodUri(uri);
-    if (payload == null) {
-      return;
-    }
-
+    Uri uri, {
+    required void Function(DeepLinkFoodPayload payload) onAddFood,
+    void Function(FormLabWorkoutSummary summary)? onFormLabSync,
+  }) {
+    final String rawUri = uri.toString();
     final DateTime now = _now();
-    if (_lastHandledUri == payload.sourceUri &&
+    if (_lastHandledUri == rawUri &&
         _lastHandledAt != null &&
         now.difference(_lastHandledAt!) < _duplicateWindow) {
       return;
     }
 
-    _lastHandledUri = payload.sourceUri;
-    _lastHandledAt = now;
-    onAddFood(payload);
+    final DeepLinkFoodPayload? foodPayload = parseAddFoodUri(uri);
+    if (foodPayload != null) {
+      _lastHandledUri = rawUri;
+      _lastHandledAt = now;
+      onAddFood(foodPayload);
+      return;
+    }
+
+    if (onFormLabSync != null) {
+      final FormLabWorkoutSummary? workoutSummary = parseFormLabSyncUri(uri);
+      if (workoutSummary != null) {
+        _lastHandledUri = rawUri;
+        _lastHandledAt = now;
+        onFormLabSync(workoutSummary);
+      }
+    }
   }
 
   /// Releases the underlying deep-link stream subscription.
@@ -311,3 +373,8 @@ final Provider<DeepLinkService> deepLinkServiceProvider =
 /// (e.g. after onboarding completes) and is cleared immediately once opened.
 final StateProvider<DeepLinkFoodPayload?> pendingDeepLinkFoodProvider =
     StateProvider<DeepLinkFoodPayload?>((Ref ref) => null);
+
+/// Holds a pending FormLab workout deep-link payload (`macrolab://sync?payload=...`)
+/// until it is imported and acknowledged on the dashboard.
+final StateProvider<FormLabWorkoutSummary?> pendingFormLabSyncProvider =
+    StateProvider<FormLabWorkoutSummary?>((Ref ref) => null);

@@ -4,7 +4,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-%5E3.14.3-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![SQLite / Drift](https://img.shields.io/badge/SQLite-Drift%20v7-003B57?logo=sqlite&logoColor=white)](https://drift.simonbinder.eu)
+[![SQLite / Drift](https://img.shields.io/badge/SQLite-Drift%20v8-003B57?logo=sqlite&logoColor=white)](https://drift.simonbinder.eu)
 [![Riverpod](https://img.shields.io/badge/State-Riverpod-00B4AB)](https://riverpod.dev)
 [![Offline-First](https://img.shields.io/badge/Architecture-Offline--First-10B981)](#architecture--tech-stack)
 [![Bilingual](https://img.shields.io/badge/i18n-EN%20%7C%20ES-6366F1)](#ecosystem-privacy--portability)
@@ -51,6 +51,7 @@ MacroLab keeps all user biometrics, food catalogs, daily diaries, recipes, hydra
 - **Android Home Screen Widget (`home_widget`):** Native Kotlin `AppWidgetProvider` (`MacroLabWidgetProvider.kt`) showing remaining daily calories and live P / C / G progress bars directly on the Android launcher.
 - **Biometric App Lock & Offline Reminders:** Optional fingerprint/biometric gate (`local_auth` + `FlutterFragmentActivity`) and local offline meal, hydration, and weekly weigh-in notifications (`flutter_local_notifications`).
 - **ChefIA Deep Link Integration (`app_links`):** Receives recipes and nutrition data directly from the sister app **ChefIA** via `macrolab://add-food`, prefilling the food logging form in one tap.
+- **FormLab Workout Sync (JSON, Deep Link & Health Connect):** Imports training summaries from **FormLab** via clipboard/manual JSON or `macrolab://sync?payload=...`, deduplicates sessions in SQLite (`WorkoutLogs`), reflects training expenditure & goal-aware daily calorie budget adjustments alongside a discrete **Readiness** badge, and optionally writes sessions to Android Health Connect.
 - **Bilingual & Fitia-Inspired Material 3 UI:** Zero hardcoded UI strings (`lib/l10n/app_en.arb` & `lib/l10n/app_es.arb`), instant language switching, high-contrast Light/Dark palettes with semantic `MacroColors`, and tabular numeric figures (`FontFeature.tabularFigures()`).
 
 ---
@@ -83,6 +84,43 @@ adb shell am start -a android.intent.action.VIEW -d "macrolab://add-food?name=Aj
 
 ---
 
+## FormLab Workout Sync (JSON & Deep Link)
+
+MacroLab imports daily training summaries exported from **FormLab** so workout energy expenditure and readiness context are reflected directly inside the daily calorie budget — with optional synchronization to Android **Health Connect** (`WORKOUT`).
+
+### Supported JSON Format
+
+```json
+{
+  "fecha": "2026-12-19",
+  "tipoEntreno": "fuerza",
+  "duracionMinutos": 55,
+  "volumenKg": 4200,
+  "caloriasEstimadas": 350,
+  "readinessScore": 82
+}
+```
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `fecha` | `String` (`YYYY-MM-DD`) | Yes | Local ISO-8601 workout date. |
+| `tipoEntreno` | `String` | No | Workout modality (e.g. `fuerza`, `hipertrofia`, `cardio`; defaults to `fuerza`). |
+| `duracionMinutos` | `int` | No | Session duration in minutes (defaults to `0`). |
+| `volumenKg` | `double` | No | Optional total lifted volume in kg. |
+| `caloriasEstimadas` | `double` | Yes | Estimated calories burned (`>= 0`). |
+| `readinessScore` | `int` (`0–100`) | No | Optional readiness score displayed as a discrete badge on the day's summary. |
+
+### How to Import from FormLab
+1. **From Dashboard or Settings:** Tap the dumbbell icon in the **Dashboard** AppBar or open **Settings → Import FormLab workout**, then tap **Paste from clipboard** (or paste the JSON manually) and confirm. Duplicate imports of the exact same session are automatically detected and skipped.
+2. **Goal-Aware Calorie Budget:** Imported training expenditure is surfaced directly in `CalorieAndMacrosCard`, adding a conservative **50%** recovery buffer during **Deficit / Body Recomposition**, **75%** during **Maintenance**, and **100%** during **Muscle Gain**, alongside the optional **Readiness** badge.
+3. **Via Deep Link (`macrolab://sync?payload=...`):** Accepts URL-encoded or Base64URL-encoded FormLab JSON payloads:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "macrolab://sync?payload=%7B%22fecha%22%3A%222026-12-19%22%2C%22tipoEntreno%22%3A%22fuerza%22%2C%22duracionMinutos%22%3A55%2C%22volumenKg%22%3A4200%2C%22caloriasEstimadas%22%3A350%2C%22readinessScore%22%3A82%7D" com.zonocapensis.macrolab
+```
+
+---
+
 ## Architecture & Tech Stack
 
 MacroLab follows a **Feature-First** layered architecture with strict domain purity:
@@ -99,9 +137,10 @@ Domain (Pure Dart engines — zero Flutter UI imports)
   • PredictiveAnalyticsEngine
         │
         ▼
-Data (Drift SQLite v7 + Reactive DAOs + Offline Services)
-  • 11 Tables, 8 DAOs        • BackupService (JSON)
+Data (Drift SQLite v8 + Reactive DAOs + Offline Services)
+  • 12 Tables, 9 DAOs        • BackupService (JSON)
   • BarcodeLookupService     • NutritionLabelOcrService
+  • FormLabImportService     • DeepLinkService (ChefIA & FormLab)
   • PdfReportGenerator       • HealthConnectService / HomeWidgetService
 ```
 
@@ -111,10 +150,10 @@ Data (Drift SQLite v7 + Reactive DAOs + Offline Services)
 lib/
 ├── core/
 │   ├── database/
-│   │   ├── tables/          # 11 Drift tables (UserProfiles, Foods, FoodUnits, DailyLogs,
+│   │   ├── tables/          # 12 Drift tables (UserProfiles, Foods, FoodUnits, DailyLogs,
 │   │   │                    # WeightLogs, WaterLogs, Recipes, RecipeItems,
-│   │   │                    # BodyMeasurements, Supplements, SupplementLogs)
-│   │   ├── daos/            # 8 reactive Drift DAOs
+│   │   │                    # BodyMeasurements, Supplements, SupplementLogs, WorkoutLogs)
+│   │   ├── daos/            # 9 reactive Drift DAOs
 │   │   ├── app_database.dart
 │   │   ├── backup_service.dart
 │   │   ├── database_provider.dart
@@ -132,6 +171,7 @@ lib/
 │   ├── food_log/            # 4-tab search, portion selector, custom food + OCR,
 │   │                        # recipes + batch meal prep, barcode scanner, voice & gap matcher
 │   ├── smart_plan/          # Offline 4-meal optimizer & multi-day shopping list
+│   ├── workouts/            # FormLab JSON workout model, import service, sheet & card
 │   └── progress/            # Weight chart + projection, adaptive coaching, body measurements,
 │                            # 7/30d analytics, pattern insights, PDF export, settings & backup
 ├── l10n/                    # app_en.arb (template), app_es.arb, generated AppLocalizations
@@ -198,7 +238,7 @@ Generated APKs are written to `build/app/outputs/flutter-apk/`.
 
 ## Testing & Quality
 
-All domain engines, Drift v1→v7 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, ChefIA deep-link parsing & prefill, OCR/voice parsers, PDF generation, and widget flows are covered by **18 test files (107 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
+All domain engines, Drift v1→v8 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, ChefIA & FormLab deep-link/JSON sync, OCR/voice parsers, PDF generation, and widget flows are covered by **19 test files (116 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
 
 ```bash
 # Static analysis (must report zero issues)

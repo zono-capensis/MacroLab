@@ -7,6 +7,7 @@ import 'package:health/health.dart' as hc;
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 
 /// Daily physical activity snapshot read from Android Health Connect.
 class DailyActivityMetrics {
@@ -63,6 +64,26 @@ abstract final class HealthConnectMapper {
   /// Converts milliliters (`ml`) to liters (`L`) for Health Connect `WATER`.
   static double mlToLiters(int amountMl) => amountMl <= 0 ? 0.0 : amountMl / 1000.0;
 
+  /// Maps a FormLab workout modality string to a Health Connect activity type.
+  static hc.HealthWorkoutActivityType toHealthWorkoutActivityType(
+    String tipoEntreno,
+  ) {
+    final String normalized = tipoEntreno.trim().toLowerCase();
+    if (normalized.contains('cardio') || normalized.contains('run') || normalized.contains('corr')) {
+      return hc.HealthWorkoutActivityType.RUNNING;
+    }
+    if (normalized.contains('bici') || normalized.contains('cycl')) {
+      return hc.HealthWorkoutActivityType.BIKING;
+    }
+    if (normalized.contains('hiit') || normalized.contains('cross')) {
+      return hc.HealthWorkoutActivityType.HIGH_INTENSITY_INTERVAL_TRAINING;
+    }
+    if (normalized.contains('yoga') || normalized.contains('movil')) {
+      return hc.HealthWorkoutActivityType.YOGA;
+    }
+    return hc.HealthWorkoutActivityType.STRENGTH_TRAINING;
+  }
+
   static HealthNutritionPayload buildNutritionPayload({
     required String name,
     required MealType mealType,
@@ -101,11 +122,13 @@ class HealthConnectService {
     hc.HealthDataType.WEIGHT,
     hc.HealthDataType.WATER,
     hc.HealthDataType.NUTRITION,
+    hc.HealthDataType.WORKOUT,
   ];
 
   static const List<hc.HealthDataAccess> _permissions = <hc.HealthDataAccess>[
     hc.HealthDataAccess.READ,
     hc.HealthDataAccess.READ,
+    hc.HealthDataAccess.READ_WRITE,
     hc.HealthDataAccess.READ_WRITE,
     hc.HealthDataAccess.READ_WRITE,
     hc.HealthDataAccess.READ_WRITE,
@@ -225,6 +248,34 @@ class HealthConnectService {
         fatSaturated: payload.saturatedFatGrams,
         sodium: payload.sodiumGrams,
         name: payload.name,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Optionally writes an imported FormLab workout session to Android Health
+  /// Connect (`WORKOUT` with estimated burned calories).
+  Future<bool> writeFormLabWorkout(FormLabWorkoutSummary summary) async {
+    if (!isSupported || summary.caloriasEstimadas <= 0) {
+      return false;
+    }
+    try {
+      await _ensureConfigured();
+      final DateTime baseDay = DateTime.tryParse(summary.fecha) ?? DateTime.now();
+      final DateTime start = DateTime(baseDay.year, baseDay.month, baseDay.day, 12);
+      final int safeDuration =
+          summary.duracionMinutos > 0 ? summary.duracionMinutos : 30;
+      final DateTime end = start.add(Duration(minutes: safeDuration));
+
+      return await _health.writeWorkoutData(
+        activityType: HealthConnectMapper.toHealthWorkoutActivityType(
+          summary.tipoEntreno,
+        ),
+        start: start,
+        end: end,
+        totalEnergyBurned: summary.caloriasEstimadas.round(),
+        title: 'FormLab · ${summary.tipoEntreno}',
       );
     } catch (_) {
       return false;

@@ -10,6 +10,7 @@ import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/home_widget_service.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 
 /// Currently selected local calendar date on the dashboard.
 final StateProvider<DateTime> selectedDateProvider = StateProvider<DateTime>(
@@ -64,14 +65,26 @@ final StreamProvider<List<SupplementDailyStatus>> supplementsForDateProvider =
   return ref.watch(supplementDaoProvider).watchActiveSupplementsForDate(dateIso);
 });
 
-/// Reactively combines [userProfileProvider], [waterLogsForDateProvider], and
-/// [DailyLogDao.watchLogsForDate] to emit a [DailyDashboardSummary].
+/// Reactively observes daily FormLab workout summaries for
+/// [selectedDateIsoProvider].
+final StreamProvider<List<FormLabWorkoutSummary>> workoutsForDateProvider =
+    StreamProvider<List<FormLabWorkoutSummary>>((Ref ref) {
+  final String dateIso = ref.watch(selectedDateIsoProvider);
+  return ref.watch(workoutLogDaoProvider).watchWorkoutsForDate(dateIso);
+});
+
+/// Reactively combines [userProfileProvider], [waterLogsForDateProvider],
+/// [workoutsForDateProvider], and [DailyLogDao.watchLogsForDate] to emit a
+/// [DailyDashboardSummary].
 final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
     StreamProvider<DailyDashboardSummary>((Ref ref) {
   final String dateIso = ref.watch(selectedDateIsoProvider);
   final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
   final List<WaterLog> waterLogs =
       ref.watch(waterLogsForDateProvider).valueOrNull ?? const <WaterLog>[];
+  final List<FormLabWorkoutSummary> workouts =
+      ref.watch(workoutsForDateProvider).valueOrNull ??
+          const <FormLabWorkoutSummary>[];
   final DailyLogDao logDao = ref.watch(dailyLogDaoProvider);
 
   return logDao.watchLogsForDate(dateIso).map((List<DailyLogWithFood> logs) {
@@ -80,6 +93,7 @@ final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
       profile: profile,
       logs: logs,
       waterLogs: waterLogs,
+      workouts: workouts,
     );
     if (dateIso == formatIsoDate(DateTime.now())) {
       unawaited(HomeWidgetService.syncDashboardSummary(summary));

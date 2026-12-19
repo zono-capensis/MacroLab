@@ -1459,4 +1459,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectMealLabel => 'Log to meal';
+
+  @override
+  String get importFormLabWorkout => 'Import FormLab workout';
+
+  @override
+  String get importFormLabDesc =>
+      'Import a JSON training summary from clipboard or paste it manually';
+
+  @override
+  String get pasteFromClipboard => 'Paste from clipboard';
+
+  @override
+  String get formLabJsonInputLabel => 'FormLab JSON';
+
+  @override
+  String get formLabImportButton => 'Import workout';
+
+  @override
+  String formLabImportedSuccess(int kcal) {
+    return 'FormLab workout imported ($kcal kcal)';
+  }
+
+  @override
+  String get formLabDuplicateWarning =>
+      'This workout was already imported for that date';
+
+  @override
+  String get formLabInvalidJson =>
+      'Invalid FormLab JSON. Check fecha (YYYY-MM-DD) and caloriasEstimadas.';
+
+  @override
+  String get formLabEmptyClipboard => 'The clipboard is empty';
+
+  @override
+  String get formLabWorkoutSectionTitle => 'FormLab Training';
+
+  @override
+  String get workoutBurnLabel => 'Training burn';
+
+  @override
+  String get adjustedBudgetLabel => 'Adjusted budget';
+
+  @override
+  String readinessBadgeLabel(int score) {
+    return 'Readiness $score';
+  }
+
+  @override
+  String workoutBudgetImpactDeficit(int bonus, int pct, int burned) {
+    return '+$bonus kcal added ($pct% of $burned kcal burn) to protect your deficit/recomposition.';
+  }
+
+  @override
+  String workoutBudgetImpactMaintain(int bonus, int pct, int burned) {
+    return '+$bonus kcal added ($pct% of $burned kcal burn) to support daily energy balance.';
+  }
+
+  @override
+  String workoutBudgetImpactGain(int bonus, int pct, int burned) {
+    return '+$bonus kcal added ($pct% of $burned kcal burn) to preserve your muscle-gain surplus.';
+  }
+
+  @override
+  String get minutesShort => 'min';
+
+  @override
+  String get volumeLabel => 'Vol.';
+
+  @override
+  String get deleteWorkoutConfirm => 'Remove this imported FormLab workout?';
 }

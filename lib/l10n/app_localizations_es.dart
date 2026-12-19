@@ -1472,4 +1472,75 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selectMealLabel => 'Registrar en comida';
+
+  @override
+  String get importFormLabWorkout => 'Importar entreno de FormLab';
+
+  @override
+  String get importFormLabDesc =>
+      'Importa un resumen JSON desde el portapapeles o pégalo manualmente';
+
+  @override
+  String get pasteFromClipboard => 'Pegar del portapapeles';
+
+  @override
+  String get formLabJsonInputLabel => 'JSON de FormLab';
+
+  @override
+  String get formLabImportButton => 'Importar entrenamiento';
+
+  @override
+  String formLabImportedSuccess(int kcal) {
+    return 'Entreno de FormLab importado ($kcal kcal)';
+  }
+
+  @override
+  String get formLabDuplicateWarning =>
+      'Este entrenamiento ya fue importado para esa fecha';
+
+  @override
+  String get formLabInvalidJson =>
+      'JSON de FormLab inválido. Verifica fecha (YYYY-MM-DD) y caloriasEstimadas.';
+
+  @override
+  String get formLabEmptyClipboard => 'El portapapeles está vacío';
+
+  @override
+  String get formLabWorkoutSectionTitle => 'Entrenamiento FormLab';
+
+  @override
+  String get workoutBurnLabel => 'Gasto entreno';
+
+  @override
+  String get adjustedBudgetLabel => 'Presupuesto ajustado';
+
+  @override
+  String readinessBadgeLabel(int score) {
+    return 'Readiness $score';
+  }
+
+  @override
+  String workoutBudgetImpactDeficit(int bonus, int pct, int burned) {
+    return '+$bonus kcal añadidas ($pct% de $burned kcal quemadas) para proteger tu déficit/recomposición.';
+  }
+
+  @override
+  String workoutBudgetImpactMaintain(int bonus, int pct, int burned) {
+    return '+$bonus kcal añadidas ($pct% de $burned kcal quemadas) para mantener tu balance energético.';
+  }
+
+  @override
+  String workoutBudgetImpactGain(int bonus, int pct, int burned) {
+    return '+$bonus kcal añadidas ($pct% de $burned kcal quemadas) para cuidar tu superávit.';
+  }
+
+  @override
+  String get minutesShort => 'min';
+
+  @override
+  String get volumeLabel => 'Vol.';
+
+  @override
+  String get deleteWorkoutConfirm =>
+      '¿Eliminar este entrenamiento importado de FormLab?';
 }

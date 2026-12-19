@@ -9,6 +9,7 @@ import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/daos/user_profile_dao.dart';
 import 'package:macrolab/core/database/daos/water_log_dao.dart';
 import 'package:macrolab/core/database/daos/weight_log_dao.dart';
+import 'package:macrolab/core/database/daos/workout_log_dao.dart';
 
 /// Singleton provider for the local Drift [AppDatabase], automatically closed
 /// when the provider container is disposed.
@@ -60,4 +61,9 @@ final Provider<BodyMeasurementDao> bodyMeasurementDaoProvider =
 /// Provider exposing [SupplementDao].
 final Provider<SupplementDao> supplementDaoProvider = Provider<SupplementDao>(
   (Ref ref) => ref.watch(appDatabaseProvider).supplementDao,
+);
+
+/// Provider exposing [WorkoutLogDao].
+final Provider<WorkoutLogDao> workoutLogDaoProvider = Provider<WorkoutLogDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).workoutLogDao,
 );
