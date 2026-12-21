@@ -8,12 +8,16 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/database/daos/supplement_dao.dart';
+import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/deep_link_service.dart';
 import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/calorie_and_macros_card.dart';
+import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
 import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 import 'package:macrolab/features/workouts/presentation/widgets/formlab_import_sheet.dart';
@@ -85,12 +89,59 @@ void main() {
       expect(summary.readinessScore, 82);
 
       final Map<String, dynamic> serialized = summary.toJson();
+      expect(serialized['source'], 'formlab');
+      expect(serialized['schemaVersion'], 1);
       expect(serialized['fecha'], '2026-12-19');
       expect(serialized['tipoEntreno'], 'fuerza');
       expect(serialized['duracionMinutos'], 55);
       expect(serialized['volumenKg'], 4200);
       expect(serialized['caloriasEstimadas'], 350);
       expect(serialized['readinessScore'], 82);
+    });
+
+    test('parses and validates FormLab v1 contract with source and schemaVersion',
+        () {
+      const String v1Json = '''
+      {
+        "source": "formlab",
+        "schemaVersion": 1,
+        "fecha": "2026-12-19",
+        "tipoEntreno": "fuerza",
+        "duracionMinutos": 55,
+        "volumenKg": 4200,
+        "caloriasEstimadas": 350,
+        "readinessScore": 82
+      }
+      ''';
+
+      final FormLabWorkoutSummary summary =
+          FormLabWorkoutSummary.parseJsonString(v1Json);
+
+      expect(summary.source, 'formlab');
+      expect(summary.schemaVersion, 1);
+      expect(summary.fecha, '2026-12-19');
+      expect(summary.caloriasEstimadas, closeTo(350.0, 0.01));
+      expect(summary.readinessScore, 82);
+
+      // Invalid source or unsupported schemaVersion must be rejected.
+      expect(
+        () => FormLabWorkoutSummary.parseJsonString(
+          '{"source":"other_app","schemaVersion":1,"fecha":"2026-12-19","caloriasEstimadas":350}',
+        ),
+        throwsA(isA<FormLabFormatException>()),
+      );
+      expect(
+        () => FormLabWorkoutSummary.parseJsonString(
+          '{"source":"formlab","schemaVersion":2,"fecha":"2026-12-19","caloriasEstimadas":350}',
+        ),
+        throwsA(isA<FormLabFormatException>()),
+      );
+      expect(
+        () => FormLabWorkoutSummary.parseJsonString(
+          '{"source":"formlab","schemaVersion":"invalid","fecha":"2026-12-19","caloriasEstimadas":350}',
+        ),
+        throwsA(isA<FormLabFormatException>()),
+      );
     });
 
     test('handles missing optional fields (volumenKg, readinessScore) safely',
@@ -179,7 +230,7 @@ void main() {
     test('parses macrolab://sync?payload=... in both URL-encoded JSON and Base64URL',
         () {
       final String compactJson =
-          '{"fecha":"2026-12-19","tipoEntreno":"fuerza","duracionMinutos":55,"volumenKg":4200,"caloriasEstimadas":350,"readinessScore":82}';
+          '{"source":"formlab","schemaVersion":1,"fecha":"2026-12-19","tipoEntreno":"fuerza","duracionMinutos":55,"volumenKg":4200,"caloriasEstimadas":350,"readinessScore":82}';
 
       final Uri urlEncodedUri = Uri(
         scheme: 'macrolab',
@@ -189,7 +240,9 @@ void main() {
       final FormLabWorkoutSummary? parsedPlain =
           DeepLinkService.parseFormLabSyncUri(urlEncodedUri);
       expect(parsedPlain, isNotNull);
-      expect(parsedPlain!.fecha, '2026-12-19');
+      expect(parsedPlain!.source, 'formlab');
+      expect(parsedPlain.schemaVersion, 1);
+      expect(parsedPlain.fecha, '2026-12-19');
       expect(parsedPlain.caloriasEstimadas, closeTo(350.0, 0.01));
       expect(parsedPlain.readinessScore, 82);
 
@@ -198,9 +251,84 @@ void main() {
       final FormLabWorkoutSummary? parsedB64 =
           DeepLinkService.parseFormLabSyncUri(b64Uri);
       expect(parsedB64, isNotNull);
-      expect(parsedB64!.volumenKg, closeTo(4200.0, 0.01));
+      expect(parsedB64!.source, 'formlab');
+      expect(parsedB64.schemaVersion, 1);
+      expect(parsedB64.volumenKg, closeTo(4200.0, 0.01));
       expect(parsedB64.tipoEntreno, 'fuerza');
     });
+
+    testWidgets(
+      'GoRouter /sync route parses payload and queues pendingFormLabSyncProvider',
+      (WidgetTester tester) async {
+        final UserProfile profile = _profileWithGoal('recomp');
+        final DailyDashboardSummary emptySummary = buildDailyDashboardSummary(
+          dateIso: '2026-12-19',
+          profile: profile,
+          logs: const <DailyLogWithFood>[],
+        );
+
+        final ProviderContainer container = ProviderContainer(
+          overrides: <Override>[
+            userProfileProvider.overrideWith(
+              (Ref ref) => Stream<UserProfile?>.value(profile),
+            ),
+            dailyDashboardProvider.overrideWith(
+              (Ref ref) => Stream<DailyDashboardSummary>.value(emptySummary),
+            ),
+            weeklyAdherenceProvider.overrideWith(
+              (Ref ref) => Stream<List<DayAdherenceSummary>>.value(
+                const <DayAdherenceSummary>[],
+              ),
+            ),
+            supplementsForDateProvider.overrideWith(
+              (Ref ref) => Stream<List<SupplementDailyStatus>>.value(
+                const <SupplementDailyStatus>[],
+              ),
+            ),
+            adaptiveCoachingProvider.overrideWithValue(null),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: Consumer(
+              builder: (BuildContext context, WidgetRef ref, _) {
+                return MaterialApp.router(
+                  locale: const Locale('es'),
+                  theme: AppTheme.lightTheme,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  routerConfig: ref.watch(appRouterProvider),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final String compactJson =
+            '{"source":"formlab","schemaVersion":1,"fecha":"2026-12-19","tipoEntreno":"fuerza","duracionMinutos":55,"volumenKg":4200,"caloriasEstimadas":350,"readinessScore":82}';
+        final Uri routeUri = Uri(
+          path: AppRoutes.sync,
+          queryParameters: <String, String>{'payload': compactJson},
+        );
+
+        container.read(appRouterProvider).go(routeUri.toString());
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final FormLabWorkoutSummary? queued =
+            container.read(pendingFormLabSyncProvider);
+        expect(queued, isNotNull);
+        expect(queued!.source, 'formlab');
+        expect(queued.schemaVersion, 1);
+        expect(queued.fecha, '2026-12-19');
+        expect(queued.caloriasEstimadas, closeTo(350.0, 0.01));
+      },
+    );
 
     test('HealthConnectMapper maps FormLab workout types cleanly', () {
       expect(

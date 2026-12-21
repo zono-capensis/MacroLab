@@ -15,6 +15,7 @@ import 'package:macrolab/features/onboarding/presentation/onboarding_screen.dart
 import 'package:macrolab/features/progress/presentation/progress_screen.dart';
 import 'package:macrolab/features/progress/presentation/settings_screen.dart';
 import 'package:macrolab/features/smart_plan/presentation/smart_plan_screen.dart';
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Route path constants for MacroLab navigation.
@@ -25,6 +26,7 @@ abstract final class AppRoutes {
   static const String scanBarcode = '/scan-barcode';
   static const String createFood = '/create-food';
   static const String addFood = '/add-food';
+  static const String sync = '/sync';
   static const String createRecipe = '/create-recipe';
   static const String smartPlan = '/smart-plan';
   static const String progress = '/progress';
@@ -118,6 +120,27 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           return CreateFoodScreen(
             initialDeepLink: deepLink,
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.sync,
+        redirect: (BuildContext context, GoRouterState state) {
+          final FormLabWorkoutSummary? summary =
+              state.extra is FormLabWorkoutSummary
+                  ? state.extra as FormLabWorkoutSummary
+                  : DeepLinkService.parseFormLabSyncUri(
+                      Uri(
+                        scheme: DeepLinkService.scheme,
+                        host: DeepLinkService.syncHost,
+                        queryParameters: state.uri.queryParameters,
+                      ),
+                    );
+          if (summary != null) {
+            Future<void>.microtask(() {
+              ref.read(pendingFormLabSyncProvider.notifier).state = summary;
+            });
+          }
+          return AppRoutes.dashboard;
         },
       ),
       GoRoute(

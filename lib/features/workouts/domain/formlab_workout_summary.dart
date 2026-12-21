@@ -15,9 +15,11 @@ class FormLabFormatException implements Exception {
 
 /// Pure Dart representation of a workout summary exported from **FormLab**.
 ///
-/// Expected JSON schema:
+/// Expected JSON schema (`schemaVersion: 1`):
 /// ```json
 /// {
+///   "source": "formlab",
+///   "schemaVersion": 1,
 ///   "fecha": "2026-12-19",
 ///   "tipoEntreno": "fuerza",
 ///   "duracionMinutos": 55,
@@ -35,8 +37,12 @@ class FormLabWorkoutSummary {
     this.volumenKg,
     required this.caloriasEstimadas,
     this.readinessScore,
-    this.source = 'formlab',
+    this.source = defaultSource,
+    this.schemaVersion = currentSchemaVersion,
   });
+
+  static const String defaultSource = 'formlab';
+  static const int currentSchemaVersion = 1;
 
   /// Optional local SQLite row id once persisted.
   final int? id;
@@ -62,6 +68,9 @@ class FormLabWorkoutSummary {
   /// Origin tag (`formlab`, `health_connect`, etc.).
   final String source;
 
+  /// Contract schema version exported by FormLab (currently `1`).
+  final int schemaVersion;
+
   static final RegExp _isoDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
   /// Deterministic fingerprint used to prevent duplicate imports of the exact
@@ -76,7 +85,15 @@ class FormLabWorkoutSummary {
   }
 
   /// Parses and safely validates a FormLab JSON map.
+  ///
+  /// Accepts and validates optional contract metadata (`"source": "formlab"`
+  /// and `"schemaVersion": 1`) when present while remaining backwards-compatible
+  /// with payloads that omit them.
   factory FormLabWorkoutSummary.fromJson(Map<String, dynamic> json) {
+    final String source = _parseAndValidateSource(json['source']);
+    final int schemaVersion =
+        _parseAndValidateSchemaVersion(json['schemaVersion']);
+
     final String? rawDate = _readString(json['fecha'] ?? json['date']);
     if (rawDate == null || !_isValidIsoDate(rawDate)) {
       throw const FormLabFormatException(
@@ -115,7 +132,50 @@ class FormLabWorkoutSummary {
       volumenKg: volumenKg,
       caloriasEstimadas: rawCalories,
       readinessScore: readinessScore,
+      source: source,
+      schemaVersion: schemaVersion,
     );
+  }
+
+  static String _parseAndValidateSource(Object? rawSource) {
+    if (rawSource == null) {
+      return defaultSource;
+    }
+    if (rawSource is! String) {
+      throw const FormLabFormatException(
+        'Invalid "source" (expected string "formlab").',
+      );
+    }
+    final String normalized = rawSource.trim().toLowerCase();
+    if (normalized != defaultSource) {
+      throw FormLabFormatException(
+        'Unsupported "source": "$rawSource" (expected "$defaultSource").',
+      );
+    }
+    return normalized;
+  }
+
+  static int _parseAndValidateSchemaVersion(Object? rawVersion) {
+    if (rawVersion == null) {
+      return currentSchemaVersion;
+    }
+    final int? version;
+    if (rawVersion is int) {
+      version = rawVersion;
+    } else if (rawVersion is num && rawVersion == rawVersion.roundToDouble()) {
+      version = rawVersion.toInt();
+    } else if (rawVersion is String) {
+      version = int.tryParse(rawVersion.trim());
+    } else {
+      version = null;
+    }
+    if (version == null || version != currentSchemaVersion) {
+      throw FormLabFormatException(
+        'Unsupported "schemaVersion": "$rawVersion" '
+        '(expected $currentSchemaVersion).',
+      );
+    }
+    return version;
   }
 
   /// Parses a raw JSON string representing a single FormLab workout object.
@@ -170,6 +230,8 @@ class FormLabWorkoutSummary {
   /// Serializes this summary back to FormLab's canonical JSON format.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
+      'source': source,
+      'schemaVersion': schemaVersion,
       'fecha': fecha,
       'tipoEntreno': tipoEntreno,
       'duracionMinutos': duracionMinutos,
@@ -238,7 +300,8 @@ class FormLabWorkoutSummary {
             other.volumenKg == volumenKg &&
             other.caloriasEstimadas == caloriasEstimadas &&
             other.readinessScore == readinessScore &&
-            other.source == source);
+            other.source == source &&
+            other.schemaVersion == schemaVersion);
   }
 
   @override
@@ -251,6 +314,7 @@ class FormLabWorkoutSummary {
         caloriasEstimadas,
         readinessScore,
         source,
+        schemaVersion,
       );
 }
 

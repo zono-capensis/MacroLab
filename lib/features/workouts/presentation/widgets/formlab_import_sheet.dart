@@ -53,8 +53,9 @@ class _FormLabImportSheetState extends ConsumerState<FormLabImportSheet> {
   bool _isImporting = false;
 
   static const String _exampleHint =
-      '{"fecha":"2026-12-19","tipoEntreno":"fuerza","duracionMinutos":55,'
-      '"volumenKg":4200,"caloriasEstimadas":350,"readinessScore":82}';
+      '{"source":"formlab","schemaVersion":1,"fecha":"2026-12-19",'
+      '"tipoEntreno":"fuerza","duracionMinutos":55,"volumenKg":4200,'
+      '"caloriasEstimadas":350,"readinessScore":82}';
 
   @override
   void dispose() {

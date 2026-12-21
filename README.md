@@ -88,10 +88,12 @@ adb shell am start -a android.intent.action.VIEW -d "macrolab://add-food?name=Aj
 
 MacroLab imports daily training summaries exported from **FormLab** so workout energy expenditure and readiness context are reflected directly inside the daily calorie budget — with optional synchronization to Android **Health Connect** (`WORKOUT`).
 
-### Supported JSON Format
+### Supported JSON Format (`schemaVersion: 1`)
 
 ```json
 {
+  "source": "formlab",
+  "schemaVersion": 1,
   "fecha": "2026-12-19",
   "tipoEntreno": "fuerza",
   "duracionMinutos": 55,
@@ -103,6 +105,8 @@ MacroLab imports daily training summaries exported from **FormLab** so workout e
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `source` | `String` | No | Optional contract origin identifier. When present, must be `"formlab"` (defaults to `"formlab"` for backwards compatibility). |
+| `schemaVersion` | `int` | No | Optional integration contract version. When present, must be `1` (defaults to `1` for backwards compatibility). |
 | `fecha` | `String` (`YYYY-MM-DD`) | Yes | Local ISO-8601 workout date. |
 | `tipoEntreno` | `String` | No | Workout modality (e.g. `fuerza`, `hipertrofia`, `cardio`; defaults to `fuerza`). |
 | `duracionMinutos` | `int` | No | Session duration in minutes (defaults to `0`). |
@@ -113,10 +117,10 @@ MacroLab imports daily training summaries exported from **FormLab** so workout e
 ### How to Import from FormLab
 1. **From Dashboard or Settings:** Tap the dumbbell icon in the **Dashboard** AppBar or open **Settings → Import FormLab workout**, then tap **Paste from clipboard** (or paste the JSON manually) and confirm. Duplicate imports of the exact same session are automatically detected and skipped.
 2. **Goal-Aware Calorie Budget:** Imported training expenditure is surfaced directly in `CalorieAndMacrosCard`, adding a conservative **50%** recovery buffer during **Deficit / Body Recomposition**, **75%** during **Maintenance**, and **100%** during **Muscle Gain**, alongside the optional **Readiness** badge.
-3. **Via Deep Link (`macrolab://sync?payload=...`):** Accepts URL-encoded or Base64URL-encoded FormLab JSON payloads:
+3. **Via Deep Link (`macrolab://sync?payload=...`):** Accepts URL-encoded or Base64URL-encoded FormLab JSON payloads directly via `app_links` and GoRouter (`/sync`):
 
 ```bash
-adb shell am start -a android.intent.action.VIEW -d "macrolab://sync?payload=%7B%22fecha%22%3A%222026-12-19%22%2C%22tipoEntreno%22%3A%22fuerza%22%2C%22duracionMinutos%22%3A55%2C%22volumenKg%22%3A4200%2C%22caloriasEstimadas%22%3A350%2C%22readinessScore%22%3A82%7D" com.zonocapensis.macrolab
+adb shell am start -a android.intent.action.VIEW -d "macrolab://sync?payload=%7B%22source%22%3A%22formlab%22%2C%22schemaVersion%22%3A1%2C%22fecha%22%3A%222026-12-19%22%2C%22tipoEntreno%22%3A%22fuerza%22%2C%22duracionMinutos%22%3A55%2C%22volumenKg%22%3A4200%2C%22caloriasEstimadas%22%3A350%2C%22readinessScore%22%3A82%7D" com.zonocapensis.macrolab
 ```
 
 ---
@@ -238,7 +242,7 @@ Generated APKs are written to `build/app/outputs/flutter-apk/`.
 
 ## Testing & Quality
 
-All domain engines, Drift v1→v8 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, ChefLab & FormLab deep-link/JSON sync, OCR/voice parsers, PDF generation, and widget flows are covered by **19 test files (116 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
+All domain engines, Drift v1→v8 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, ChefLab & FormLab deep-link/JSON sync, OCR/voice parsers, PDF generation, and widget flows are covered by **19 test files (118 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
 
 ```bash
 # Static analysis (must report zero issues)
