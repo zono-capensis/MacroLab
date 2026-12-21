@@ -1,6 +1,6 @@
 {
-    "name": "macrolab",
-    "short_name": "macrolab",
+    "name": "MacroLab",
+    "short_name": "MacroLab",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
