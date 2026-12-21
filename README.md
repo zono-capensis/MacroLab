@@ -232,11 +232,27 @@ flutter run -d linux
 # Run on a connected Android device/emulator
 flutter run -d android
 
-# Build ABI-split release APKs
+# Build a release Android App Bundle (.aab) for Google Play
+flutter build appbundle --release
+
+# Build a universal release APK (or ABI-split APKs)
+flutter build apk --release
 flutter build apk --split-per-abi
 ```
 
-Generated APKs are written to `build/app/outputs/flutter-apk/`.
+Generated artifacts are written to `build/app/outputs/bundle/release/` and `build/app/outputs/flutter-apk/`.
+
+#### Release Signing Setup (`android/key.properties`)
+
+1. Generate an upload keystore (store it outside the repository; `*.jks`, `*.keystore`, and `android/key.properties` are gitignored):
+
+```bash
+keytool -genkey -v -keystore ~/upload-keystore.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+2. Copy [`android/key.properties.example`](android/key.properties.example) to `android/key.properties` and fill in `storePassword`, `keyPassword`, `keyAlias`, and `storeFile`.
+3. Run `flutter build appbundle --release` or `flutter build apk --release`. When `android/key.properties` is absent, Gradle safely falls back to the `debug` signing config so local builds keep working.
 
 ---
 
