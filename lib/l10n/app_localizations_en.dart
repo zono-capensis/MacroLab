@@ -1451,11 +1451,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get potassiumMgOptional => 'Potassium (mg, optional)';
 
   @override
-  String get importFromChefIaTitle => 'Import from ChefIA';
+  String get importFromChefLabTitle => 'Import from ChefLab';
 
   @override
-  String get importFromChefIaHint =>
-      'Prefilled from ChefIA. Choose a meal and confirm to log.';
+  String get importFromChefLabHint =>
+      'Prefilled from ChefLab. Choose a meal and confirm to log.';
 
   @override
   String get selectMealLabel => 'Log to meal';

@@ -1464,11 +1464,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get potassiumMgOptional => 'Potasio (mg, opcional)';
 
   @override
-  String get importFromChefIaTitle => 'Importar desde ChefIA';
+  String get importFromChefLabTitle => 'Importar desde ChefLab';
 
   @override
-  String get importFromChefIaHint =>
-      'Prellenado desde ChefIA. Elige la comida y confirma para registrar.';
+  String get importFromChefLabHint =>
+      'Prellenado desde ChefLab. Elige la comida y confirma para registrar.';
 
   @override
   String get selectMealLabel => 'Registrar en comida';

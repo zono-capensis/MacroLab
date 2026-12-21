@@ -2753,17 +2753,17 @@ abstract class AppLocalizations {
   /// **'Potassium (mg, optional)'**
   String get potassiumMgOptional;
 
-  /// AppBar title when CreateFoodScreen is opened via a ChefIA deep link
+  /// AppBar title when CreateFoodScreen is opened via a ChefLab deep link
   ///
   /// In en, this message translates to:
-  /// **'Import from ChefIA'**
-  String get importFromChefIaTitle;
+  /// **'Import from ChefLab'**
+  String get importFromChefLabTitle;
 
-  /// Banner hint shown when food fields are prefilled from a ChefIA deep link
+  /// Banner hint shown when food fields are prefilled from a ChefLab deep link
   ///
   /// In en, this message translates to:
-  /// **'Prefilled from ChefIA. Choose a meal and confirm to log.'**
-  String get importFromChefIaHint;
+  /// **'Prefilled from ChefLab. Choose a meal and confirm to log.'**
+  String get importFromChefLabHint;
 
   /// Label above the meal selector chips when logging an imported food
   ///

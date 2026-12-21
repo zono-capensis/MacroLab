@@ -50,15 +50,15 @@ MacroLab keeps all user biometrics, food catalogs, daily diaries, recipes, hydra
 - **Android Health Connect Sync (`health`):** Optional Android-only integration to read daily steps and active calories into the dashboard and write logged weight, hydration (`ml → L`), and nutrition entries to Health Connect.
 - **Android Home Screen Widget (`home_widget`):** Native Kotlin `AppWidgetProvider` (`MacroLabWidgetProvider.kt`) showing remaining daily calories and live P / C / G progress bars directly on the Android launcher.
 - **Biometric App Lock & Offline Reminders:** Optional fingerprint/biometric gate (`local_auth` + `FlutterFragmentActivity`) and local offline meal, hydration, and weekly weigh-in notifications (`flutter_local_notifications`).
-- **ChefIA Deep Link Integration (`app_links`):** Receives recipes and nutrition data directly from the sister app **ChefIA** via `macrolab://add-food`, prefilling the food logging form in one tap.
+- **ChefLab Deep Link Integration (`app_links`):** Receives recipes and nutrition data directly from the sister app **ChefLab** via `macrolab://add-food`, prefilling the food logging form in one tap.
 - **FormLab Workout Sync (JSON, Deep Link & Health Connect):** Imports training summaries from **FormLab** via clipboard/manual JSON or `macrolab://sync?payload=...`, deduplicates sessions in SQLite (`WorkoutLogs`), reflects training expenditure & goal-aware daily calorie budget adjustments alongside a discrete **Readiness** badge, and optionally writes sessions to Android Health Connect.
 - **Bilingual & Fitia-Inspired Material 3 UI:** Zero hardcoded UI strings (`lib/l10n/app_en.arb` & `lib/l10n/app_es.arb`), instant language switching, high-contrast Light/Dark palettes with semantic `MacroColors`, and tabular numeric figures (`FontFeature.tabularFigures()`).
 
 ---
 
-## ChefIA Integration (Deep Link)
+## ChefLab Integration (Deep Link)
 
-MacroLab integrates directly with its sister app **ChefIA** through the custom Android URI scheme `macrolab://add-food`, allowing users to send recipes together with their nutritional breakdown (scaled per serving or per 100 g) straight into MacroLab's food logging form in a single tap. Once opened, the form comes prefilled with the recipe's macros and serving weight — automatically assigned to the **Complete Meals** (`Comidas completas`) category — ready to pick the meal (**Breakfast**, **Lunch**, **Dinner**, or **Snack**) and confirm.
+MacroLab integrates directly with its sister app **ChefLab** through the custom Android URI scheme `macrolab://add-food`, allowing users to send recipes together with their nutritional breakdown (scaled per serving or per 100 g) straight into MacroLab's food logging form in a single tap. Once opened, the form comes prefilled with the recipe's macros and serving weight — automatically assigned to the **Complete Meals** (`Comidas completas`) category — ready to pick the meal (**Breakfast**, **Lunch**, **Dinner**, or **Snack**) and confirm.
 
 ### URI Scheme & Query Parameters
 
@@ -140,7 +140,7 @@ Domain (Pure Dart engines — zero Flutter UI imports)
 Data (Drift SQLite v8 + Reactive DAOs + Offline Services)
   • 12 Tables, 9 DAOs        • BackupService (JSON)
   • BarcodeLookupService     • NutritionLabelOcrService
-  • FormLabImportService     • DeepLinkService (ChefIA & FormLab)
+  • FormLabImportService     • DeepLinkService (ChefLab & FormLab)
   • PdfReportGenerator       • HealthConnectService / HomeWidgetService
 ```
 
@@ -238,7 +238,7 @@ Generated APKs are written to `build/app/outputs/flutter-apk/`.
 
 ## Testing & Quality
 
-All domain engines, Drift v1→v8 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, ChefIA & FormLab deep-link/JSON sync, OCR/voice parsers, PDF generation, and widget flows are covered by **19 test files (116 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
+All domain engines, Drift v1→v8 schema migrations, DAOs, JSON backup/restore round-trips, live Nutrition Facts scaling, ChefLab & FormLab deep-link/JSON sync, OCR/voice parsers, PDF generation, and widget flows are covered by **19 test files (116 tests)** using in-memory SQLite (`NativeDatabase.memory()`).
 
 ```bash
 # Static analysis (must report zero issues)

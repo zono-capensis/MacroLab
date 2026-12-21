@@ -24,7 +24,7 @@ Widget _wrapWithApp(Widget child, {Locale locale = const Locale('es')}) {
 
 void main() {
   group('DeepLinkService.parseAddFoodUri', () {
-    test('parses complete ChefIA URI with URL-decoded strings and weight', () {
+    test('parses complete ChefLab URI with URL-decoded strings and weight', () {
       final Uri uri = Uri.parse(
         'macrolab://add-food?name=Ajiaco%20Santafere%C3%B1o&calories=420&protein=28&carbs=45&fat=12&serving=1%20porcion&weight=350',
       );
@@ -121,7 +121,7 @@ void main() {
 
   group('CreateFoodScreen deep-link prefill & meal logging', () {
     testWidgets(
-      'prefills ChefIA payload, lets user pick meal, normalizes per 100 g, and logs serving',
+      'prefills ChefLab payload, lets user pick meal, normalizes per 100 g, and logs serving',
       (WidgetTester tester) async {
         final DeepLinkFoodPayload payload = DeepLinkService.parseAddFoodUri(
           Uri.parse(
@@ -154,7 +154,7 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 50));
 
-        expect(find.text('Importar desde ChefIA'), findsOneWidget);
+        expect(find.text('Importar desde ChefLab'), findsOneWidget);
         expect(find.text('Comidas completas'), findsOneWidget);
         expect(find.text('Ajiaco'), findsWidgets);
         expect(find.text('420'), findsOneWidget);

@@ -1889,13 +1889,13 @@
   "@potassiumMgOptional": {
     "description": "Optional potassium input label in CreateFoodScreen"
   },
-  "importFromChefIaTitle": "Import from ChefIA",
-  "@importFromChefIaTitle": {
-    "description": "AppBar title when CreateFoodScreen is opened via a ChefIA deep link"
+  "importFromChefLabTitle": "Import from ChefLab",
+  "@importFromChefLabTitle": {
+    "description": "AppBar title when CreateFoodScreen is opened via a ChefLab deep link"
   },
-  "importFromChefIaHint": "Prefilled from ChefIA. Choose a meal and confirm to log.",
-  "@importFromChefIaHint": {
-    "description": "Banner hint shown when food fields are prefilled from a ChefIA deep link"
+  "importFromChefLabHint": "Prefilled from ChefLab. Choose a meal and confirm to log.",
+  "@importFromChefLabHint": {
+    "description": "Banner hint shown when food fields are prefilled from a ChefLab deep link"
   },
   "selectMealLabel": "Log to meal",
   "@selectMealLabel": {

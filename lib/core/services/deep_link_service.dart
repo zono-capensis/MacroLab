@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 
-/// Parsed nutritional payload received from ChefIA via a
+/// Parsed nutritional payload received from ChefLab via a
 /// `macrolab://add-food?...` deep link.
 class DeepLinkFoodPayload {
   const DeepLinkFoodPayload({
@@ -369,7 +369,7 @@ final Provider<DeepLinkService> deepLinkServiceProvider =
   return service;
 });
 
-/// Holds a pending ChefIA deep-link payload until the router is ready
+/// Holds a pending ChefLab deep-link payload until the router is ready
 /// (e.g. after onboarding completes) and is cleared immediately once opened.
 final StateProvider<DeepLinkFoodPayload?> pendingDeepLinkFoodProvider =
     StateProvider<DeepLinkFoodPayload?>((Ref ref) => null);

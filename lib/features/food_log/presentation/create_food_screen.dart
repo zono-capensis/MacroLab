@@ -571,7 +571,7 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       appBar: AppBar(
         title: Text(
           _isDeepLinkImport
-              ? l10n.importFromChefIaTitle
+              ? l10n.importFromChefLabTitle
               : l10n.createCustomFood,
         ),
       ),
@@ -600,7 +600,7 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  l10n.importFromChefIaHint,
+                                  l10n.importFromChefLabHint,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                     fontWeight: FontWeight.w600,

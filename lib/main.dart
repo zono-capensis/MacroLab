@@ -21,7 +21,7 @@ void main() {
 }
 
 /// Root widget configuring Riverpod routing, Material 3 themes, preferences,
-/// ChefIA deep-link listening, and EN/ES localization.
+/// ChefLab deep-link listening, and EN/ES localization.
 class MacroLabApp extends ConsumerStatefulWidget {
   const MacroLabApp({super.key, this.locale});
 
