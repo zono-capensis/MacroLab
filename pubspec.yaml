@@ -1,7 +1,7 @@
 name: macrolab
 description: "Offline-first cross-platform calorie and macronutrient tracker."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.6.0+6
 
 environment:
   sdk: ^3.14.3
