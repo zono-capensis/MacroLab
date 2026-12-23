@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/database/daos/meal_goal_dao.dart';
 import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/home_widget_service.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
@@ -73,9 +75,15 @@ final StreamProvider<List<FormLabWorkoutSummary>> workoutsForDateProvider =
   return ref.watch(workoutLogDaoProvider).watchWorkoutsForDate(dateIso);
 });
 
+/// Reactively observes optional per-meal calorie and minimum protein goals.
+final StreamProvider<Map<MealType, MealGoalTarget>> mealGoalsProvider =
+    StreamProvider<Map<MealType, MealGoalTarget>>((Ref ref) {
+  return ref.watch(mealGoalDaoProvider).watchMealGoals();
+});
+
 /// Reactively combines [userProfileProvider], [waterLogsForDateProvider],
-/// [workoutsForDateProvider], and [DailyLogDao.watchLogsForDate] to emit a
-/// [DailyDashboardSummary].
+/// [workoutsForDateProvider], [mealGoalsProvider], [appPreferencesProvider],
+/// and [DailyLogDao.watchLogsForDate] to emit a [DailyDashboardSummary].
 final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
     StreamProvider<DailyDashboardSummary>((Ref ref) {
   final String dateIso = ref.watch(selectedDateIsoProvider);
@@ -85,6 +93,12 @@ final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
   final List<FormLabWorkoutSummary> workouts =
       ref.watch(workoutsForDateProvider).valueOrNull ??
           const <FormLabWorkoutSummary>[];
+  final Map<MealType, MealGoalTarget> mealGoals =
+      ref.watch(mealGoalsProvider).valueOrNull ??
+          const <MealType, MealGoalTarget>{};
+  final bool useNetCarbs = ref.watch(
+    appPreferencesProvider.select((AppPreferences prefs) => prefs.useNetCarbs),
+  );
   final DailyLogDao logDao = ref.watch(dailyLogDaoProvider);
 
   return logDao.watchLogsForDate(dateIso).map((List<DailyLogWithFood> logs) {
@@ -94,6 +108,8 @@ final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
       logs: logs,
       waterLogs: waterLogs,
       workouts: workouts,
+      mealGoals: mealGoals,
+      useNetCarbs: useNetCarbs,
     );
     if (dateIso == formatIsoDate(DateTime.now())) {
       unawaited(HomeWidgetService.syncDashboardSummary(summary));

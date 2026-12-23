@@ -6880,6 +6880,348 @@ class WorkoutLogsCompanion extends UpdateCompanion<WorkoutLog> {
   }
 }
 
+class $MealGoalsTable extends MealGoals
+    with TableInfo<$MealGoalsTable, MealGoal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MealGoalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _mealTypeMeta = const VerificationMeta(
+    'mealType',
+  );
+  @override
+  late final GeneratedColumn<String> mealType = GeneratedColumn<String>(
+    'meal_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetCaloriesMeta = const VerificationMeta(
+    'targetCalories',
+  );
+  @override
+  late final GeneratedColumn<double> targetCalories = GeneratedColumn<double>(
+    'target_calories',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _minProteinGramsMeta = const VerificationMeta(
+    'minProteinGrams',
+  );
+  @override
+  late final GeneratedColumn<double> minProteinGrams = GeneratedColumn<double>(
+    'min_protein_grams',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    mealType,
+    targetCalories,
+    minProteinGrams,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meal_goals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MealGoal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('meal_type')) {
+      context.handle(
+        _mealTypeMeta,
+        mealType.isAcceptableOrUnknown(data['meal_type']!, _mealTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mealTypeMeta);
+    }
+    if (data.containsKey('target_calories')) {
+      context.handle(
+        _targetCaloriesMeta,
+        targetCalories.isAcceptableOrUnknown(
+          data['target_calories']!,
+          _targetCaloriesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('min_protein_grams')) {
+      context.handle(
+        _minProteinGramsMeta,
+        minProteinGrams.isAcceptableOrUnknown(
+          data['min_protein_grams']!,
+          _minProteinGramsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {mealType};
+  @override
+  MealGoal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MealGoal(
+      mealType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meal_type'],
+      )!,
+      targetCalories: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_calories'],
+      ),
+      minProteinGrams: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}min_protein_grams'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MealGoalsTable createAlias(String alias) {
+    return $MealGoalsTable(attachedDatabase, alias);
+  }
+}
+
+class MealGoal extends DataClass implements Insertable<MealGoal> {
+  /// Meal slot identifier (`breakfast`, `lunch`, `dinner`, `snack`).
+  final String mealType;
+
+  /// Optional calorie ceiling/target for this meal in kcal.
+  final double? targetCalories;
+
+  /// Optional minimum protein target for this meal in grams.
+  final double? minProteinGrams;
+
+  /// Last update timestamp.
+  final DateTime updatedAt;
+  const MealGoal({
+    required this.mealType,
+    this.targetCalories,
+    this.minProteinGrams,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['meal_type'] = Variable<String>(mealType);
+    if (!nullToAbsent || targetCalories != null) {
+      map['target_calories'] = Variable<double>(targetCalories);
+    }
+    if (!nullToAbsent || minProteinGrams != null) {
+      map['min_protein_grams'] = Variable<double>(minProteinGrams);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  MealGoalsCompanion toCompanion(bool nullToAbsent) {
+    return MealGoalsCompanion(
+      mealType: Value(mealType),
+      targetCalories: targetCalories == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetCalories),
+      minProteinGrams: minProteinGrams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minProteinGrams),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory MealGoal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MealGoal(
+      mealType: serializer.fromJson<String>(json['mealType']),
+      targetCalories: serializer.fromJson<double?>(json['targetCalories']),
+      minProteinGrams: serializer.fromJson<double?>(json['minProteinGrams']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'mealType': serializer.toJson<String>(mealType),
+      'targetCalories': serializer.toJson<double?>(targetCalories),
+      'minProteinGrams': serializer.toJson<double?>(minProteinGrams),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  MealGoal copyWith({
+    String? mealType,
+    Value<double?> targetCalories = const Value.absent(),
+    Value<double?> minProteinGrams = const Value.absent(),
+    DateTime? updatedAt,
+  }) => MealGoal(
+    mealType: mealType ?? this.mealType,
+    targetCalories: targetCalories.present
+        ? targetCalories.value
+        : this.targetCalories,
+    minProteinGrams: minProteinGrams.present
+        ? minProteinGrams.value
+        : this.minProteinGrams,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  MealGoal copyWithCompanion(MealGoalsCompanion data) {
+    return MealGoal(
+      mealType: data.mealType.present ? data.mealType.value : this.mealType,
+      targetCalories: data.targetCalories.present
+          ? data.targetCalories.value
+          : this.targetCalories,
+      minProteinGrams: data.minProteinGrams.present
+          ? data.minProteinGrams.value
+          : this.minProteinGrams,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MealGoal(')
+          ..write('mealType: $mealType, ')
+          ..write('targetCalories: $targetCalories, ')
+          ..write('minProteinGrams: $minProteinGrams, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(mealType, targetCalories, minProteinGrams, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MealGoal &&
+          other.mealType == this.mealType &&
+          other.targetCalories == this.targetCalories &&
+          other.minProteinGrams == this.minProteinGrams &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MealGoalsCompanion extends UpdateCompanion<MealGoal> {
+  final Value<String> mealType;
+  final Value<double?> targetCalories;
+  final Value<double?> minProteinGrams;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const MealGoalsCompanion({
+    this.mealType = const Value.absent(),
+    this.targetCalories = const Value.absent(),
+    this.minProteinGrams = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MealGoalsCompanion.insert({
+    required String mealType,
+    this.targetCalories = const Value.absent(),
+    this.minProteinGrams = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : mealType = Value(mealType);
+  static Insertable<MealGoal> custom({
+    Expression<String>? mealType,
+    Expression<double>? targetCalories,
+    Expression<double>? minProteinGrams,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (mealType != null) 'meal_type': mealType,
+      if (targetCalories != null) 'target_calories': targetCalories,
+      if (minProteinGrams != null) 'min_protein_grams': minProteinGrams,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MealGoalsCompanion copyWith({
+    Value<String>? mealType,
+    Value<double?>? targetCalories,
+    Value<double?>? minProteinGrams,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return MealGoalsCompanion(
+      mealType: mealType ?? this.mealType,
+      targetCalories: targetCalories ?? this.targetCalories,
+      minProteinGrams: minProteinGrams ?? this.minProteinGrams,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (mealType.present) {
+      map['meal_type'] = Variable<String>(mealType.value);
+    }
+    if (targetCalories.present) {
+      map['target_calories'] = Variable<double>(targetCalories.value);
+    }
+    if (minProteinGrams.present) {
+      map['min_protein_grams'] = Variable<double>(minProteinGrams.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MealGoalsCompanion(')
+          ..write('mealType: $mealType, ')
+          ..write('targetCalories: $targetCalories, ')
+          ..write('minProteinGrams: $minProteinGrams, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6897,6 +7239,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SupplementsTable supplements = $SupplementsTable(this);
   late final $SupplementLogsTable supplementLogs = $SupplementLogsTable(this);
   late final $WorkoutLogsTable workoutLogs = $WorkoutLogsTable(this);
+  late final $MealGoalsTable mealGoals = $MealGoalsTable(this);
   late final UserProfileDao userProfileDao = UserProfileDao(
     this as AppDatabase,
   );
@@ -6910,6 +7253,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final SupplementDao supplementDao = SupplementDao(this as AppDatabase);
   late final WorkoutLogDao workoutLogDao = WorkoutLogDao(this as AppDatabase);
+  late final MealGoalDao mealGoalDao = MealGoalDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6927,6 +7271,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     supplements,
     supplementLogs,
     workoutLogs,
+    mealGoals,
   ];
 }
 
@@ -10246,6 +10591,185 @@ typedef $$WorkoutLogsTableProcessedTableManager =
       WorkoutLog,
       PrefetchHooks Function()
     >;
+typedef $$MealGoalsTableCreateCompanionBuilder =
+    MealGoalsCompanion Function({
+      required String mealType,
+      Value<double?> targetCalories,
+      Value<double?> minProteinGrams,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$MealGoalsTableUpdateCompanionBuilder =
+    MealGoalsCompanion Function({
+      Value<String> mealType,
+      Value<double?> targetCalories,
+      Value<double?> minProteinGrams,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$MealGoalsTableFilterComposer
+    extends Composer<_$AppDatabase, $MealGoalsTable> {
+  $$MealGoalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get mealType => $composableBuilder(
+    column: $table.mealType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetCalories => $composableBuilder(
+    column: $table.targetCalories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get minProteinGrams => $composableBuilder(
+    column: $table.minProteinGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MealGoalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MealGoalsTable> {
+  $$MealGoalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get mealType => $composableBuilder(
+    column: $table.mealType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetCalories => $composableBuilder(
+    column: $table.targetCalories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get minProteinGrams => $composableBuilder(
+    column: $table.minProteinGrams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MealGoalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MealGoalsTable> {
+  $$MealGoalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get mealType =>
+      $composableBuilder(column: $table.mealType, builder: (column) => column);
+
+  GeneratedColumn<double> get targetCalories => $composableBuilder(
+    column: $table.targetCalories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get minProteinGrams => $composableBuilder(
+    column: $table.minProteinGrams,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MealGoalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MealGoalsTable,
+          MealGoal,
+          $$MealGoalsTableFilterComposer,
+          $$MealGoalsTableOrderingComposer,
+          $$MealGoalsTableAnnotationComposer,
+          $$MealGoalsTableCreateCompanionBuilder,
+          $$MealGoalsTableUpdateCompanionBuilder,
+          (MealGoal, BaseReferences<_$AppDatabase, $MealGoalsTable, MealGoal>),
+          MealGoal,
+          PrefetchHooks Function()
+        > {
+  $$MealGoalsTableTableManager(_$AppDatabase db, $MealGoalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MealGoalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MealGoalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MealGoalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> mealType = const Value.absent(),
+                Value<double?> targetCalories = const Value.absent(),
+                Value<double?> minProteinGrams = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealGoalsCompanion(
+                mealType: mealType,
+                targetCalories: targetCalories,
+                minProteinGrams: minProteinGrams,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String mealType,
+                Value<double?> targetCalories = const Value.absent(),
+                Value<double?> minProteinGrams = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealGoalsCompanion.insert(
+                mealType: mealType,
+                targetCalories: targetCalories,
+                minProteinGrams: minProteinGrams,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MealGoalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MealGoalsTable,
+      MealGoal,
+      $$MealGoalsTableFilterComposer,
+      $$MealGoalsTableOrderingComposer,
+      $$MealGoalsTableAnnotationComposer,
+      $$MealGoalsTableCreateCompanionBuilder,
+      $$MealGoalsTableUpdateCompanionBuilder,
+      (MealGoal, BaseReferences<_$AppDatabase, $MealGoalsTable, MealGoal>),
+      MealGoal,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10274,4 +10798,6 @@ class $AppDatabaseManager {
       $$SupplementLogsTableTableManager(_db, _db.supplementLogs);
   $$WorkoutLogsTableTableManager get workoutLogs =>
       $$WorkoutLogsTableTableManager(_db, _db.workoutLogs);
+  $$MealGoalsTableTableManager get mealGoals =>
+      $$MealGoalsTableTableManager(_db, _db.mealGoals);
 }

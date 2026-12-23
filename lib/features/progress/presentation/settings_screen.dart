@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/backup_service.dart';
+import 'package:macrolab/core/database/daos/meal_goal_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/biometric_lock_service.dart';
@@ -16,9 +17,12 @@ import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/notification_service.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
+import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/calorie_cycling_sheet.dart';
+import 'package:macrolab/features/progress/presentation/widgets/meal_goals_sheet.dart';
 import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
 import 'package:macrolab/features/workouts/presentation/widgets/formlab_import_sheet.dart';
 import 'package:macrolab/features/workouts/presentation/widgets/formlab_profile_sync_sheet.dart';
@@ -395,6 +399,29 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _openMealGoalsSheet(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final Map<MealType, MealGoalTarget> current =
+        ref.read(mealGoalsProvider).valueOrNull ??
+            await ref.read(mealGoalDaoProvider).getMealGoals();
+    if (!context.mounted) {
+      return;
+    }
+
+    final bool saved = await showMealGoalsSheet(
+      context,
+      initialGoals: current,
+    );
+    if (saved && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.mealGoalsSavedMessage)));
+    }
+  }
+
   Future<void> _openFormLabImportSheet(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final FormLabImportResult? result = await showFormLabImportSheet(context);
@@ -601,6 +628,37 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: profile == null
                       ? null
                       : () => _openCalorieCyclingSheet(context, ref, profile),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.restaurant_menu_rounded),
+                  title: Text(l10n.perMealGoals),
+                  subtitle: Text(l10n.perMealGoalsDesc),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _openMealGoalsSheet(context, ref),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.grain_rounded),
+                  title: Text(
+                    '${l10n.carbsDisplayMode}: '
+                    '${preferences.useNetCarbs ? l10n.netCarbs : l10n.totalCarbs}',
+                  ),
+                  subtitle: Text(l10n.netCarbsDesc),
+                  value: preferences.useNetCarbs,
+                  onChanged: (bool enabled) {
+                    prefsNotifier.setUseNetCarbs(enabled);
+                  },
                 ),
                 if (profile != null &&
                     profile.adaptiveCalorieAdjustment.abs() >= 1.0) ...<Widget>[

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
-  <a href="https://drift.simonbinder.eu"><img src="https://img.shields.io/badge/Drift-SQLite%20v8-003B57?logo=sqlite&logoColor=white" alt="Drift" /></a>
+  <a href="https://drift.simonbinder.eu"><img src="https://img.shields.io/badge/Drift-SQLite%20v9-003B57?logo=sqlite&logoColor=white" alt="Drift" /></a>
   <a href="https://riverpod.dev"><img src="https://img.shields.io/badge/State-Riverpod-00B4AB" alt="Riverpod" /></a>
   <a href="https://pub.dev/packages/go_router"><img src="https://img.shields.io/badge/Routing-GoRouter-6366F1" alt="GoRouter" /></a>
   <a href="https://github.com/zono-capensis/MacroLab/releases/tag/v1.3.0"><img src="https://img.shields.io/badge/Release-v1.3.0-10B981" alt="Release v1.3.0" /></a>
@@ -42,7 +42,7 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 ## Key Features
 
 ### Nutrition & Macro Tracking
-- **High-Contrast Daily Dashboard:** Animated hero calorie ring, 7-day weekly adherence carousel with mini-rings, tabular numeric figures (`FontFeature.tabularFigures()`), and structured **Breakfast / Lunch / Dinner / Snack** cards.
+- **High-Contrast Daily Dashboard:** Animated hero calorie ring, 7-day weekly adherence carousel with mini-rings, tabular numeric figures (`FontFeature.tabularFigures()`), structured **Breakfast / Lunch / Dinner / Snack** cards with optional **Per-Meal Calorie & Min-Protein Goals** (subtle header progress bars), and a local **Total vs. Net Carbs** (`carbs − fiber`, floored at `0 g`) display toggle.
 - **High-Speed Food Logging:** 4-tab diary search (**Recent**, **Frequent**, **My Foods**, **My Meals**), one-tap `+` quick logging with Undo SnackBars, **Quick Add** standalone macros (auto-calculating `P×4 + C×4 + F×9`), transactional meal/day copy, offline voice meal logging (`speech_to_text`), and reverse **Macro Gap Matcher** (*"What can I eat?"*).
 - **Full Official Nutrition Facts & Kitchen Ergonomics:** Live-scaled `NutritionFactsTable` with `% Daily Value` (saturated/trans fat, cholesterol, sodium, fiber, total & added sugars, Vitamin D, calcium, iron, potassium), **Raw vs. Cooked** yield conversion, composite recipes with **Batch Meal Prep** by final cooked weight, and an offline 4-meal **Smart Planner** with 1–7 day shopping lists.
 
@@ -54,17 +54,17 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 ### Body Recomposition & Weight Projection
 - **Mifflin-St Jeor Metabolic Engine:** Supports **Lose**, **Maintain**, **Gain**, and **Body Recomposition** (`TDEE × 0.88`, `2.2 g/kg` protein, `35 ml/kg` hydration) alongside weekly **Calorie & Carb Cycling** for training vs. rest days.
 - **Dedicated Target Weight Projection Chart (`fl_chart`):** Combines exponential smoothing, recency-weighted linear regression, and a TDEE calorie-balance fallback to plot historical weight (solid), target weight (horizontal dashed), and a dotted projected curve intercepting `targetWeightKg` with estimated arrival date, weeks remaining, and live `±200 kcal/day` what-if simulation.
-- **Adaptive Coaching & Analytics:** 14-day adaptive weekly calorie recommendations, U.S. Navy body fat % and lean mass tracking, daily Nutrition Quality Index (`0–100`), 30-day local correlation insights, intermittent fasting timer (`14:10` / `16:8` / `18:6`), 7/30-day adherence stats, and 1-page A4 **PDF report export**.
+- **Adaptive Coaching, Top Contributors & Analytics:** 14-day adaptive weekly calorie recommendations, SQL-aggregated **Top 5 Contributors by Nutrient** (Protein, Carbs, Fats, Sodium, Fiber, Sugar over 7/30 days with share %), U.S. Navy body fat % and lean mass tracking, daily Nutrition Quality Index (`0–100`), 30-day local correlation insights, intermittent fasting timer (`14:10` / `16:8` / `18:6`), 7/30-day adherence stats, and 1-page A4 **PDF report export**.
 
 ### Hydration & Sodium Tracking
 - **One-Tap Hydration Tracker:** Weight-based daily water goal (`35 ml/kg`) with `+250 ml`, `+500 ml`, and custom intake buttons directly on the dashboard.
 - **Sodium & Micronutrient Monitor:** Expandable daily micronutrients panel inside `CalorieAndMacrosCard` tracking sodium intake against a configurable `2,300 mg` limit alongside fiber, sugars, and saturated fat, plus daily supplement check-offs and local offline reminders (`flutter_local_notifications`).
 
-### FormLab Sync (`macrolab://sync?payload=...` & `formlab://profile?...`)
-- **Inbound Workout JSON & Deep Link:** Receives training summaries exported from **FormLab** (`"source": "formlab"`, `"schemaVersion": 1`) via `macrolab://sync?payload=...` (URL-encoded or Base64URL JSON), system clipboard, or manual JSON paste, with deterministic deduplication in SQLite (`WorkoutLogs`).
+### FormLab Sync (`macrolab://sync?payload=...` & `formlab://profile?...`) & ChefLab (`macrolab://add-food`)
+- **Inbound FormLab Workout JSON & Deep Link:** Receives training summaries exported from **FormLab** using the shared JSON contract (`"source": "formlab"`, `"schemaVersion": 1`, `fecha`, `tipoEntreno`, `duracionMinutos`, optional `volumenKg`, `caloriasEstimadas`, optional `readinessScore`) via `macrolab://sync?payload=...` (URL-encoded or Base64URL JSON), system clipboard, or manual JSON paste, with deterministic deduplication in SQLite (`WorkoutLogs`).
 - **Outbound Biometric Profile Export (`v1.3`):** From **Progress** or **Settings → Ecosystem & Privacy → Send profile to FormLab**, exports your latest weight (`bodyWeightKg`), height (`heightCm`), optional U.S. Navy body fat (`bodyFatPercent`), mapped goal (`fat_loss`, `recomposition`, `muscle_gain`, `maintenance`), optional training level (`muscleLevel`), and ISO-8601 `updatedAt` via `formlab://profile?...` (`url_launcher`) or clipboard JSON — showing the timestamp of the last sync and gracefully falling back to JSON copy if FormLab is not installed.
 - **Goal-Aware Calorie Budget & Readiness:** Surfaces workout energy expenditure (`caloriasEstimadas`) inside the daily calorie budget — applying a conservative **50%** recovery buffer for Deficit/Recomposition, **75%** for Maintenance, and **100%** for Muscle Gain — displays a discrete **`Readiness`** badge when `readinessScore` is included, and optionally writes sessions to Android **Health Connect**.
-- **ChefLab Deep Link (`macrolab://add-food`):** Also receives prefilled recipe nutrition directly from **ChefLab**, automatically categorized under **Complete Meals** (`Comidas completas`).
+- **ChefLab Deep Link (`macrolab://add-food`):** Receives prefilled recipe nutrition (`name`, `calories`, `protein`, `carbs`, `fat`, `serving`, `weight`) directly from **ChefLab**, automatically categorized under **Complete Meals** (`Comidas completas`).
 
 ### EN/ES Localization
 - **100% Bilingual Architecture:** Zero hardcoded UI strings (`lib/l10n/app_en.arb` and `lib/l10n/app_es.arb`), instant in-app switching between System, English, and Spanish, active-locale-only food listings, Light/Dark Material 3 themes, Android home screen widget (`home_widget`), biometric app lock (`local_auth`), and full versioned offline JSON backup & restore.
@@ -93,7 +93,7 @@ Domain        →  NutritionCalculator · PhysiologyEngine · SmartMealPlanner
                  AdherenceAnalyticsEngine · PredictiveAnalyticsEngine
                  FormLabWorkoutSummary · FormLabProfileSync · WorkoutBudgetImpact
      │
-Data          →  Drift SQLite (schema v8: 12 tables, 9 reactive DAOs)
+Data          →  Drift SQLite (schema v9: 13 tables, 10 reactive DAOs)
                  BarcodeLookupService · NutritionLabelOcrService
                  FormLabImportService · FormLabProfileSyncService · DeepLinkService
                  BackupService · HealthConnectService · PdfReportGenerator · HomeWidgetService
@@ -103,7 +103,7 @@ Data          →  Drift SQLite (schema v8: 12 tables, 9 reactive DAOs)
 | --- | --- |
 | **Framework & UI** | Flutter (Material 3, `material_ui`), `fl_chart`, `intl`, `flutter_localizations` |
 | **State & Navigation** | `flutter_riverpod`, `go_router` (`StatefulShellRoute` + onboarding guard + `/add-food` & `/sync` routes) |
-| **Local Database** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider` (normalized per 100 g, local ISO `YYYY-MM-DD` dates) |
+| **Local Database** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider` (schema v9: normalized per 100 g, local ISO `YYYY-MM-DD` dates, SQL Top Contributors & per-meal goals) |
 | **Scanning, Sync & Ecosystem** | `mobile_scanner`, `google_mlkit_text_recognition`, `app_links`, `url_launcher`, `health`, `home_widget`, `local_auth`, `speech_to_text`, `flutter_local_notifications`, `pdf`, `printing` |
 | **Android Release Hardening** | `minSdk 26` (Android 8.0+), JDK 17, and custom R8/ProGuard keep rules in [`android/app/proguard-rules.pro`](android/app/proguard-rules.pro) for **Google ML Kit** text recognition and **WorkManager / Room** compatibility |
 
@@ -140,7 +140,7 @@ flutter run -d linux
 
 ## Testing
 
-MacroLab includes an automated suite of **20 test files (124 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering Drift `v1→v8` migrations, DAOs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links, OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+MacroLab includes an automated suite of **21 test files (128 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering Drift `v1→v9` migrations, DAOs, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links (`macrolab://add-food`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)

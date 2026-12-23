@@ -1577,4 +1577,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileRequiredForSync =>
       'Complete your profile first to export biometrics to FormLab';
+
+  @override
+  String get topContributorsTitle => 'Top Contributors by Nutrient';
+
+  @override
+  String get noContributorsForNutrient =>
+      'No foods contributed to this nutrient in the selected period.';
+
+  @override
+  String totalInPeriodLabel(String amount) {
+    return 'Period total: $amount';
+  }
+
+  @override
+  String get perMealGoals => 'Per-meal goals';
+
+  @override
+  String get perMealGoalsDesc =>
+      'Optional calorie target and minimum protein per meal';
+
+  @override
+  String get perMealGoalsHint =>
+      'Leave any field blank to disable the goal for that meal.';
+
+  @override
+  String get mealGoalCaloriesLabel => 'Calories (kcal)';
+
+  @override
+  String get mealGoalMinProteinLabel => 'Min. protein (g)';
+
+  @override
+  String get mealGoalsSavedMessage => 'Per-meal goals updated';
+
+  @override
+  String get minProteinShort => 'Min. P';
+
+  @override
+  String get carbsDisplayMode => 'Carbohydrates display';
+
+  @override
+  String get totalCarbs => 'Total Carbs';
+
+  @override
+  String get netCarbs => 'Net Carbs';
+
+  @override
+  String get netCarbsDesc =>
+      'Calculate carbs as total carbs minus fiber (floored at 0 g)';
 }

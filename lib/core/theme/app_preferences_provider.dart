@@ -241,6 +241,7 @@ class AppPreferences {
     this.biometricLockEnabled = false,
     this.lastFormLabProfileSyncIso,
     this.formLabMuscleLevel,
+    this.useNetCarbs = false,
   });
 
   final ThemeMode themeMode;
@@ -265,6 +266,9 @@ class AppPreferences {
   /// Optional FormLab training level (`beginner`, `intermediate`, `advanced`).
   final String? formLabMuscleLevel;
 
+  /// When `true`, displays Net Carbs (`max(0, carbs - fiber)`) instead of Total Carbs.
+  final bool useNetCarbs;
+
   DateTime? get lastFormLabProfileSyncAt => lastFormLabProfileSyncIso != null
       ? DateTime.tryParse(lastFormLabProfileSyncIso!)
       : null;
@@ -279,6 +283,7 @@ class AppPreferences {
     bool? biometricLockEnabled,
     String? Function()? lastFormLabProfileSyncIso,
     String? Function()? formLabMuscleLevel,
+    bool? useNetCarbs,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -294,6 +299,7 @@ class AppPreferences {
       formLabMuscleLevel: formLabMuscleLevel != null
           ? formLabMuscleLevel()
           : this.formLabMuscleLevel,
+      useNetCarbs: useNetCarbs ?? this.useNetCarbs,
     );
   }
 
@@ -308,6 +314,7 @@ class AppPreferences {
       'biometricLockEnabled': biometricLockEnabled,
       'lastFormLabProfileSyncIso': lastFormLabProfileSyncIso,
       'formLabMuscleLevel': formLabMuscleLevel,
+      'useNetCarbs': useNetCarbs,
     };
   }
 
@@ -362,6 +369,7 @@ class AppPreferences {
       biometricLockEnabled: json['biometricLockEnabled'] == true,
       lastFormLabProfileSyncIso: lastFormLabProfileSyncIso,
       formLabMuscleLevel: formLabMuscleLevel,
+      useNetCarbs: json['useNetCarbs'] == true,
     );
   }
 
@@ -379,7 +387,8 @@ class AppPreferences {
         other.healthConnectEnabled == healthConnectEnabled &&
         other.biometricLockEnabled == biometricLockEnabled &&
         other.lastFormLabProfileSyncIso == lastFormLabProfileSyncIso &&
-        other.formLabMuscleLevel == formLabMuscleLevel;
+        other.formLabMuscleLevel == formLabMuscleLevel &&
+        other.useNetCarbs == useNetCarbs;
   }
 
   @override
@@ -393,6 +402,7 @@ class AppPreferences {
         biometricLockEnabled,
         lastFormLabProfileSyncIso,
         formLabMuscleLevel,
+        useNetCarbs,
       );
 }
 
@@ -578,6 +588,13 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
     final AppPreferences next = state.copyWith(
       formLabMuscleLevel: () => normalized,
     );
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setUseNetCarbs(bool enabled) async {
+    _hasLocalOverride = true;
+    final AppPreferences next = state.copyWith(useNetCarbs: enabled);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

@@ -478,5 +478,19 @@
   "muscleLevelBeginner": "Principiante",
   "muscleLevelIntermediate": "Intermedio",
   "muscleLevelAdvanced": "Avanzado",
-  "profileRequiredForSync": "Completa tu perfil primero para exportar tus datos a FormLab"
+  "profileRequiredForSync": "Completa tu perfil primero para exportar tus datos a FormLab",
+  "topContributorsTitle": "Top Contribuyentes por Nutriente",
+  "noContributorsForNutrient": "No hay alimentos que aporten a este nutriente en el período seleccionado.",
+  "totalInPeriodLabel": "Total del período: {amount}",
+  "perMealGoals": "Metas por comida",
+  "perMealGoalsDesc": "Calorías objetivo y/o proteína mínima opcional por comida",
+  "perMealGoalsHint": "Deja cualquier campo vacío para desactivar la meta de esa comida.",
+  "mealGoalCaloriesLabel": "Calorías (kcal)",
+  "mealGoalMinProteinLabel": "Proteína mín. (g)",
+  "mealGoalsSavedMessage": "Metas por comida actualizadas",
+  "minProteinShort": "P mín.",
+  "carbsDisplayMode": "Visualización de carbohidratos",
+  "totalCarbs": "Totales",
+  "netCarbs": "Carbos Netos",
+  "netCarbsDesc": "Calcula los carbohidratos como totales menos fibra (piso en 0 g)"
 }

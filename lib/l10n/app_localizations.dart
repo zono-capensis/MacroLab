@@ -2968,6 +2968,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete your profile first to export biometrics to FormLab'**
   String get profileRequiredForSync;
+
+  /// Section title in ProgressScreen showing top 5 foods per selected nutrient
+  ///
+  /// In en, this message translates to:
+  /// **'Top Contributors by Nutrient'**
+  String get topContributorsTitle;
+
+  /// Empty state inside TopContributorsCard when total is zero
+  ///
+  /// In en, this message translates to:
+  /// **'No foods contributed to this nutrient in the selected period.'**
+  String get noContributorsForNutrient;
+
+  /// Subtitle showing total nutrient intake across the selected window
+  ///
+  /// In en, this message translates to:
+  /// **'Period total: {amount}'**
+  String totalInPeriodLabel(String amount);
+
+  /// Settings list tile and bottom sheet title for configuring individual meal goals
+  ///
+  /// In en, this message translates to:
+  /// **'Per-meal goals'**
+  String get perMealGoals;
+
+  /// Subtitle for per-meal goals tile in SettingsScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Optional calorie target and minimum protein per meal'**
+  String get perMealGoalsDesc;
+
+  /// Helper text inside MealGoalsSheet
+  ///
+  /// In en, this message translates to:
+  /// **'Leave any field blank to disable the goal for that meal.'**
+  String get perMealGoalsHint;
+
+  /// Input label for optional per-meal calorie target
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get mealGoalCaloriesLabel;
+
+  /// Input label for optional per-meal minimum protein goal
+  ///
+  /// In en, this message translates to:
+  /// **'Min. protein (g)'**
+  String get mealGoalMinProteinLabel;
+
+  /// SnackBar confirmation after saving per-meal goals
+  ///
+  /// In en, this message translates to:
+  /// **'Per-meal goals updated'**
+  String get mealGoalsSavedMessage;
+
+  /// Compact label for minimum protein goal in meal header progress indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Min. P'**
+  String get minProteinShort;
+
+  /// Settings label for choosing between Total Carbs and Net Carbs
+  ///
+  /// In en, this message translates to:
+  /// **'Carbohydrates display'**
+  String get carbsDisplayMode;
+
+  /// Segmented option label for total carbohydrates
+  ///
+  /// In en, this message translates to:
+  /// **'Total Carbs'**
+  String get totalCarbs;
+
+  /// Label for net carbohydrates (total carbs minus fiber, floored at 0)
+  ///
+  /// In en, this message translates to:
+  /// **'Net Carbs'**
+  String get netCarbs;
+
+  /// Helper description for the Net Carbs toggle in SettingsScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate carbs as total carbs minus fiber (floored at 0 g)'**
+  String get netCarbsDesc;
 }
 
 class _AppLocalizationsDelegate

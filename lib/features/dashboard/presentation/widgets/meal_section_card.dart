@@ -161,11 +161,15 @@ class MealSectionCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${section.totals.calories.round()} ${l10n.kcalUnit}',
+                        section.hasCalorieGoal
+                            ? '${section.totals.calories.round()} / ${section.targetCalories!.round()} ${l10n.kcalUnit}'
+                            : '${section.totals.calories.round()} ${l10n.kcalUnit}',
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: section.totals.calories > 0
-                              ? macroColors.calories
-                              : colorScheme.onSurfaceVariant,
+                          color: section.isOverCalorieGoal
+                              ? macroColors.excess
+                              : (section.totals.calories > 0
+                                  ? macroColors.calories
+                                  : colorScheme.onSurfaceVariant),
                           fontWeight: FontWeight.w700,
                           fontFeatures: kTabularFigures,
                         ),
@@ -244,6 +248,14 @@ class MealSectionCard extends StatelessWidget {
               ],
             ),
           ),
+          if (section.hasGoal)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: _MealGoalProgressStrip(
+                section: section,
+                macroColors: macroColors,
+              ),
+            ),
           Divider(height: 1, color: colorScheme.outlineVariant),
           if (section.items.isEmpty)
             Padding(
@@ -281,6 +293,76 @@ class MealSectionCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _MealGoalProgressStrip extends StatelessWidget {
+  const _MealGoalProgressStrip({
+    required this.section,
+    required this.macroColors,
+  });
+
+  final MealSectionSummary section;
+  final MacroColors macroColors;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (section.hasCalorieGoal) ...<Widget>[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: section.calorieGoalProgress,
+              minHeight: 4,
+              backgroundColor: colorScheme.outlineVariant.withValues(alpha: 0.7),
+              color: section.isOverCalorieGoal
+                  ? macroColors.excess
+                  : macroColors.calories,
+            ),
+          ),
+        ],
+        if (section.hasMinProteinGoal) ...<Widget>[
+          if (section.hasCalorieGoal) const SizedBox(height: 6),
+          Row(
+            children: <Widget>[
+              Text(
+                '${l10n.minProteinShort}: '
+                '${section.totals.proteinGrams.round()} / '
+                '${section.minProteinGrams!.round()}${l10n.gramsShort}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: section.metMinProteinGoal
+                      ? macroColors.calories
+                      : macroColors.protein,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: kTabularFigures,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: section.proteinGoalProgress,
+                    minHeight: 4,
+                    backgroundColor:
+                        colorScheme.outlineVariant.withValues(alpha: 0.7),
+                    color: section.metMinProteinGoal
+                        ? macroColors.calories
+                        : macroColors.protein,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

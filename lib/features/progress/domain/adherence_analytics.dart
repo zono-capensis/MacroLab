@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 
@@ -11,6 +13,7 @@ class AnalyticsWindowStats {
     required this.avgCarbsGrams,
     required this.avgFatsGrams,
     required this.avgSodiumMg,
+    this.avgFiberGrams = 0.0,
   });
 
   final int windowDays;
@@ -20,6 +23,9 @@ class AnalyticsWindowStats {
   final double avgCarbsGrams;
   final double avgFatsGrams;
   final double avgSodiumMg;
+  final double avgFiberGrams;
+
+  double get avgNetCarbsGrams => math.max(0.0, avgCarbsGrams - avgFiberGrams);
 
   double get adherenceRatio => windowDays > 0 ? loggedDays / windowDays : 0.0;
 }
@@ -96,6 +102,7 @@ abstract final class AdherenceAnalyticsEngine {
       bucket.protein += entry.protein;
       bucket.carbs += entry.carbs;
       bucket.fats += entry.fats;
+      bucket.fiber += entry.fiber;
       bucket.sodiumMg += entry.sodiumMg;
 
       final String key;
@@ -207,6 +214,7 @@ abstract final class AdherenceAnalyticsEngine {
     double pro = 0.0;
     double carb = 0.0;
     double fat = 0.0;
+    double fiber = 0.0;
     double sodium = 0.0;
 
     for (int i = 0; i < windowDays; i++) {
@@ -218,6 +226,7 @@ abstract final class AdherenceAnalyticsEngine {
         pro += bucket.protein;
         carb += bucket.carbs;
         fat += bucket.fats;
+        fiber += bucket.fiber;
         sodium += bucket.sodiumMg;
       }
     }
@@ -231,6 +240,7 @@ abstract final class AdherenceAnalyticsEngine {
         avgCarbsGrams: 0.0,
         avgFatsGrams: 0.0,
         avgSodiumMg: 0.0,
+        avgFiberGrams: 0.0,
       );
     }
 
@@ -242,6 +252,7 @@ abstract final class AdherenceAnalyticsEngine {
       avgCarbsGrams: carb / loggedDays,
       avgFatsGrams: fat / loggedDays,
       avgSodiumMg: sodium / loggedDays,
+      avgFiberGrams: fiber / loggedDays,
     );
   }
 }
@@ -251,6 +262,7 @@ class _DayBucket {
   double protein = 0.0;
   double carbs = 0.0;
   double fats = 0.0;
+  double fiber = 0.0;
   double sodiumMg = 0.0;
 }
 

@@ -1591,4 +1591,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get profileRequiredForSync =>
       'Completa tu perfil primero para exportar tus datos a FormLab';
+
+  @override
+  String get topContributorsTitle => 'Top Contribuyentes por Nutriente';
+
+  @override
+  String get noContributorsForNutrient =>
+      'No hay alimentos que aporten a este nutriente en el período seleccionado.';
+
+  @override
+  String totalInPeriodLabel(String amount) {
+    return 'Total del período: $amount';
+  }
+
+  @override
+  String get perMealGoals => 'Metas por comida';
+
+  @override
+  String get perMealGoalsDesc =>
+      'Calorías objetivo y/o proteína mínima opcional por comida';
+
+  @override
+  String get perMealGoalsHint =>
+      'Deja cualquier campo vacío para desactivar la meta de esa comida.';
+
+  @override
+  String get mealGoalCaloriesLabel => 'Calorías (kcal)';
+
+  @override
+  String get mealGoalMinProteinLabel => 'Proteína mín. (g)';
+
+  @override
+  String get mealGoalsSavedMessage => 'Metas por comida actualizadas';
+
+  @override
+  String get minProteinShort => 'P mín.';
+
+  @override
+  String get carbsDisplayMode => 'Visualización de carbohidratos';
+
+  @override
+  String get totalCarbs => 'Totales';
+
+  @override
+  String get netCarbs => 'Carbos Netos';
+
+  @override
+  String get netCarbsDesc =>
+      'Calcula los carbohidratos como totales menos fibra (piso en 0 g)';
 }

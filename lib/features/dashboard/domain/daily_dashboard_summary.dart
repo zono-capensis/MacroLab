@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/database/daos/meal_goal_dao.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
@@ -51,6 +54,13 @@ class MacroTotals {
   final double sodiumMg;
   final double sugarGrams;
   final double saturatedFatGrams;
+
+  /// Net carbohydrates calculated as `max(0, carbsGrams - fiberGrams)`.
+  double get netCarbsGrams => math.max(0.0, carbsGrams - fiberGrams);
+
+  /// Returns either net carbs or total carbs according to [useNetCarbs].
+  double displayedCarbsGrams({required bool useNetCarbs}) =>
+      useNetCarbs ? netCarbsGrams : carbsGrams;
 
   MacroTotals operator +(MacroTotals other) {
     return MacroTotals(
@@ -107,6 +117,13 @@ class LoggedFoodItem {
   final double sugarGrams;
   final double saturatedFatGrams;
 
+  /// Net carbohydrates calculated as `max(0, carbsGrams - fiberGrams)`.
+  double get netCarbsGrams => math.max(0.0, carbsGrams - fiberGrams);
+
+  /// Returns either net carbs or total carbs according to [useNetCarbs].
+  double displayedCarbsGrams({required bool useNetCarbs}) =>
+      useNetCarbs ? netCarbsGrams : carbsGrams;
+
   bool get isQuickAdd => log.foodId == null || food == null;
 
   MacroTotals get totals => MacroTotals(
@@ -143,17 +160,42 @@ class LoggedFoodItem {
       languageCode == 'es' ? log.unitLabelEs : log.unitLabelEn;
 }
 
-/// All logged food items and nutritional subtotals for one [MealType].
+/// All logged food items, nutritional subtotals, and optional per-meal goals
+/// for one [MealType].
 class MealSectionSummary {
   const MealSectionSummary({
     required this.mealType,
     required this.items,
     required this.totals,
+    this.targetCalories,
+    this.minProteinGrams,
   });
 
   final MealType mealType;
   final List<LoggedFoodItem> items;
   final MacroTotals totals;
+  final double? targetCalories;
+  final double? minProteinGrams;
+
+  bool get hasCalorieGoal => targetCalories != null && targetCalories! > 0;
+
+  bool get hasMinProteinGoal => minProteinGrams != null && minProteinGrams! > 0;
+
+  bool get hasGoal => hasCalorieGoal || hasMinProteinGoal;
+
+  double get calorieGoalProgress => hasCalorieGoal
+      ? (totals.calories / targetCalories!).clamp(0.0, 1.0)
+      : 0.0;
+
+  bool get isOverCalorieGoal =>
+      hasCalorieGoal && totals.calories > targetCalories!;
+
+  double get proteinGoalProgress => hasMinProteinGoal
+      ? (totals.proteinGrams / minProteinGrams!).clamp(0.0, 1.0)
+      : 0.0;
+
+  bool get metMinProteinGoal =>
+      hasMinProteinGoal && totals.proteinGrams >= minProteinGrams!;
 }
 
 /// Complete daily nutrition, hydration, and FormLab workout snapshot combining
@@ -170,6 +212,7 @@ class DailyDashboardSummary {
     this.isTrainingDay = false,
     this.workouts = const <FormLabWorkoutSummary>[],
     this.workoutBudgetImpact,
+    this.useNetCarbs = false,
   });
 
   final String dateIso;
@@ -182,6 +225,7 @@ class DailyDashboardSummary {
   final bool isTrainingDay;
   final List<FormLabWorkoutSummary> workouts;
   final WorkoutBudgetImpact? workoutBudgetImpact;
+  final bool useNetCarbs;
 
   /// Total estimated calories burned across imported FormLab workouts on this day.
   double get workoutBurnedCalories =>
@@ -224,8 +268,12 @@ class DailyDashboardSummary {
       ? (consumed.proteinGrams / target.proteinGrams).clamp(0.0, 1.0)
       : 0.0;
 
+  /// Displayed carbohydrate grams (`net` when [useNetCarbs] is enabled, else `total`).
+  double get displayedCarbsGrams =>
+      consumed.displayedCarbsGrams(useNetCarbs: useNetCarbs);
+
   double get carbsProgress => target.carbsGrams > 0
-      ? (consumed.carbsGrams / target.carbsGrams).clamp(0.0, 1.0)
+      ? (displayedCarbsGrams / target.carbsGrams).clamp(0.0, 1.0)
       : 0.0;
 
   double get fatsProgress => target.fatsGrams > 0
@@ -250,6 +298,8 @@ DailyDashboardSummary buildDailyDashboardSummary({
   required List<DailyLogWithFood> logs,
   List<WaterLog> waterLogs = const <WaterLog>[],
   List<FormLabWorkoutSummary> workouts = const <FormLabWorkoutSummary>[],
+  Map<MealType, MealGoalTarget> mealGoals = const <MealType, MealGoalTarget>{},
+  bool useNetCarbs = false,
 }) {
   final Map<MealType, List<LoggedFoodItem>> grouped =
       <MealType, List<LoggedFoodItem>>{
@@ -272,10 +322,13 @@ DailyDashboardSummary buildDailyDashboardSummary({
     for (final LoggedFoodItem item in items) {
       mealTotals = mealTotals + item.totals;
     }
+    final MealGoalTarget? mealGoal = mealGoals[meal];
     meals[meal] = MealSectionSummary(
       mealType: meal,
       items: items,
       totals: mealTotals,
+      targetCalories: mealGoal?.targetCalories,
+      minProteinGrams: mealGoal?.minProteinGrams,
     );
     dailyConsumed = dailyConsumed + mealTotals;
   }
@@ -325,6 +378,7 @@ DailyDashboardSummary buildDailyDashboardSummary({
     isTrainingDay: (effective?.isTrainingDay ?? false) || workouts.isNotEmpty,
     workouts: List<FormLabWorkoutSummary>.unmodifiable(workouts),
     workoutBudgetImpact: budgetImpact,
+    useNetCarbs: useNetCarbs,
   );
 }
 

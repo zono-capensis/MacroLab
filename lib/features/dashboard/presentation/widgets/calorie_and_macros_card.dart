@@ -162,8 +162,8 @@ class CalorieAndMacrosCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _CompactMacroTile(
-                    label: l10n.carbs,
-                    consumedGrams: summary.consumed.carbsGrams,
+                    label: summary.useNetCarbs ? l10n.netCarbs : l10n.carbs,
+                    consumedGrams: summary.displayedCarbsGrams,
                     targetGrams: summary.target.carbsGrams,
                     progress: summary.carbsProgress,
                     color: macroColors.carbs,

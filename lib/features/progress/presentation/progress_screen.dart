@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/health_connect_service.dart';
@@ -29,6 +30,7 @@ import 'package:macrolab/features/progress/presentation/widgets/adherence_analyt
 import 'package:macrolab/features/progress/presentation/widgets/body_measurements_section.dart';
 import 'package:macrolab/features/progress/presentation/widgets/goal_projection_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/pattern_insights_card.dart';
+import 'package:macrolab/features/progress/presentation/widgets/top_contributors_card.dart';
 import 'package:macrolab/features/workouts/presentation/widgets/formlab_profile_sync_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -204,6 +206,14 @@ class ProgressScreen extends ConsumerWidget {
         (AppPreferences prefs) => prefs.lastFormLabProfileSyncAt,
       ),
     );
+    final bool useNetCarbs = ref.watch(
+      appPreferencesProvider.select((AppPreferences prefs) => prefs.useNetCarbs),
+    );
+    final int contributorsWindow = ref.watch(topContributorsWindowProvider);
+    final ContributorNutrient contributorsNutrient =
+        ref.watch(topContributorsNutrientProvider);
+    final TopNutrientContributorsReport? contributorsReport =
+        ref.watch(topContributorsProvider).valueOrNull;
     final UserProfile? profile = profileAsync.valueOrNull;
 
     final List<WeightLog> currentList =
@@ -337,6 +347,25 @@ class ProgressScreen extends ConsumerWidget {
                   child: AdherenceAnalyticsSection(
                     report: analyticsReport,
                     profile: profile,
+                    useNetCarbs: useNetCarbs,
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(
+                  child: TopContributorsCard(
+                    windowDays: contributorsWindow,
+                    selectedNutrient: contributorsNutrient,
+                    report: contributorsReport,
+                    onWindowChanged: (int days) {
+                      ref.read(topContributorsWindowProvider.notifier).state =
+                          days;
+                    },
+                    onNutrientChanged: (ContributorNutrient nutrient) {
+                      ref.read(topContributorsNutrientProvider.notifier).state =
+                          nutrient;
+                    },
                   ),
                 ),
               ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
+import 'package:macrolab/core/database/daos/meal_goal_dao.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/router/app_router.dart';
@@ -13,6 +14,8 @@ import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart'
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
+import 'package:macrolab/features/progress/presentation/progress_screen.dart';
+import 'package:macrolab/features/progress/presentation/settings_screen.dart';
 import 'package:macrolab/main.dart';
 
 UserProfile _sampleProfile() {
@@ -85,6 +88,21 @@ List<Override> _authenticatedOverrides(UserProfile profile) {
     last30DaysLogsProvider.overrideWith(
       (Ref ref) => Stream<List<DailyLogWithFood>>.value(
         const <DailyLogWithFood>[],
+      ),
+    ),
+    mealGoalsProvider.overrideWith(
+      (Ref ref) => Stream<Map<MealType, MealGoalTarget>>.value(
+        const <MealType, MealGoalTarget>{},
+      ),
+    ),
+    topContributorsProvider.overrideWith(
+      (Ref ref) => Stream<TopNutrientContributorsReport>.value(
+        const TopNutrientContributorsReport(
+          nutrient: ContributorNutrient.protein,
+          windowDays: 7,
+          totalAmount: 0,
+          items: <NutrientContributorItem>[],
+        ),
       ),
     ),
     weeklyAdherenceProvider.overrideWith(
@@ -193,10 +211,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Log weight'), findsOneWidget);
+      final Finder progressScrollable = find
+          .descendant(
+            of: find.byType(ProgressScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         find.text('Weight history'),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: progressScrollable,
       );
       expect(find.text('Weight history'), findsOneWidget);
 
@@ -209,17 +233,29 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Profile & Goals'), findsOneWidget);
+      expect(find.text('Per-meal goals'), findsOneWidget);
+      final Finder settingsScrollable = find
+          .descendant(
+            of: find.byType(SettingsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('Intermittent Fasting'),
+        120,
+        scrollable: settingsScrollable,
+      );
       expect(find.text('Intermittent Fasting'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Appearance & Language'),
-        200,
-        scrollable: find.byType(Scrollable).last,
+        120,
+        scrollable: settingsScrollable,
       );
       expect(find.text('Appearance & Language'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Backup & Restore'),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: settingsScrollable,
       );
       expect(find.text('Backup & Restore'), findsOneWidget);
     },

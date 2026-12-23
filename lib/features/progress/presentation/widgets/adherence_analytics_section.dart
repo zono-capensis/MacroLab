@@ -13,10 +13,12 @@ class AdherenceAnalyticsSection extends StatefulWidget {
     super.key,
     required this.report,
     required this.profile,
+    this.useNetCarbs = false,
   });
 
   final AdherenceAnalyticsReport report;
   final UserProfile? profile;
+  final bool useNetCarbs;
 
   @override
   State<AdherenceAnalyticsSection> createState() =>
@@ -141,8 +143,10 @@ class _AdherenceAnalyticsSectionState extends State<AdherenceAnalyticsSection> {
                 color: macroColors.protein,
               ),
               _AverageRow(
-                label: l10n.carbs,
-                actual: stats.avgCarbsGrams,
+                label: widget.useNetCarbs ? l10n.netCarbs : l10n.carbs,
+                actual: widget.useNetCarbs
+                    ? stats.avgNetCarbsGrams
+                    : stats.avgCarbsGrams,
                 target: widget.profile?.carbsGrams ?? 0.0,
                 unit: l10n.gramsShort,
                 color: macroColors.carbs,

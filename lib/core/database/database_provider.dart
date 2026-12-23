@@ -4,6 +4,7 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/body_measurement_dao.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
+import 'package:macrolab/core/database/daos/meal_goal_dao.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/daos/user_profile_dao.dart';
@@ -66,4 +67,9 @@ final Provider<SupplementDao> supplementDaoProvider = Provider<SupplementDao>(
 /// Provider exposing [WorkoutLogDao].
 final Provider<WorkoutLogDao> workoutLogDaoProvider = Provider<WorkoutLogDao>(
   (Ref ref) => ref.watch(appDatabaseProvider).workoutLogDao,
+);
+
+/// Provider exposing [MealGoalDao].
+final Provider<MealGoalDao> mealGoalDaoProvider = Provider<MealGoalDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).mealGoalDao,
 );

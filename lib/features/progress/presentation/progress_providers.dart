@@ -120,3 +120,34 @@ final Provider<List<LocalPatternInsight>> localPatternInsightsProvider =
     referenceToday: DateTime.now(),
   );
 });
+
+/// Selected rolling window (`7` or `30` days) for Top Contributors by Nutrient.
+final StateProvider<int> topContributorsWindowProvider = StateProvider<int>(
+  (Ref ref) => 7,
+);
+
+/// Selected nutrient for Top Contributors by Nutrient in `ProgressScreen`.
+final StateProvider<ContributorNutrient> topContributorsNutrientProvider =
+    StateProvider<ContributorNutrient>(
+  (Ref ref) => ContributorNutrient.protein,
+);
+
+/// Reactively queries the Top 5 food contributors for the active nutrient and
+/// date window directly via SQL aggregation in [DailyLogDao].
+final StreamProvider<TopNutrientContributorsReport> topContributorsProvider =
+    StreamProvider<TopNutrientContributorsReport>((Ref ref) {
+  final int windowDays = ref.watch(topContributorsWindowProvider);
+  final ContributorNutrient nutrient =
+      ref.watch(topContributorsNutrientProvider);
+  final DateTime today = normalizeLocalDate(DateTime.now());
+  final DateTime start =
+      DateTime(today.year, today.month, today.day - (windowDays - 1));
+
+  return ref.watch(dailyLogDaoProvider).watchTopNutrientContributors(
+        nutrient: nutrient,
+        startDateIso: formatIsoDate(start),
+        endDateIso: formatIsoDate(today),
+        windowDays: windowDays,
+        limit: 5,
+      );
+});
