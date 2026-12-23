@@ -12,6 +12,11 @@ Future<bool> showQuickAddMacrosSheet(
   BuildContext context, {
   required MealType mealType,
   required String dateIso,
+  String? initialTitle,
+  double? initialCalories,
+  double? initialProtein,
+  double? initialCarbs,
+  double? initialFats,
 }) async {
   final bool? saved = await showModalBottomSheet<bool>(
     context: context,
@@ -21,6 +26,11 @@ Future<bool> showQuickAddMacrosSheet(
       return QuickAddMacrosSheet(
         mealType: mealType,
         dateIso: dateIso,
+        initialTitle: initialTitle,
+        initialCalories: initialCalories,
+        initialProtein: initialProtein,
+        initialCarbs: initialCarbs,
+        initialFats: initialFats,
       );
     },
   );
@@ -56,11 +66,21 @@ class QuickAddMacrosSheet extends ConsumerStatefulWidget {
     super.key,
     required this.mealType,
     required this.dateIso,
+    this.initialTitle,
+    this.initialCalories,
+    this.initialProtein,
+    this.initialCarbs,
+    this.initialFats,
     this.onSaveQuickAdd,
   });
 
   final MealType mealType;
   final String dateIso;
+  final String? initialTitle;
+  final double? initialCalories;
+  final double? initialProtein;
+  final double? initialCarbs;
+  final double? initialFats;
 
   /// Optional override callback for widget testing without a live Drift DB.
   final Future<void> Function(QuickAddMacroPayload payload)? onSaveQuickAdd;
@@ -81,6 +101,35 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
 
   bool _isSaving = false;
   String? _formError;
+
+  String _fmtInitial(double? value) {
+    if (value == null) {
+      return '';
+    }
+    return value == value.roundToDouble()
+        ? value.round().toString()
+        : value.toStringAsFixed(1);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialTitle != null && widget.initialTitle!.isNotEmpty) {
+      _titleController.text = widget.initialTitle!;
+    }
+    if (widget.initialCalories != null) {
+      _caloriesController.text = _fmtInitial(widget.initialCalories);
+    }
+    if (widget.initialProtein != null) {
+      _proteinController.text = _fmtInitial(widget.initialProtein);
+    }
+    if (widget.initialCarbs != null) {
+      _carbsController.text = _fmtInitial(widget.initialCarbs);
+    }
+    if (widget.initialFats != null) {
+      _fatsController.text = _fmtInitial(widget.initialFats);
+    }
+  }
 
   @override
   void dispose() {

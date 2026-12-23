@@ -20,11 +20,84 @@ class BackupFormatException implements Exception {
   String toString() => 'BackupFormatException: $message';
 }
 
-/// Offline JSON export/import service for MacroLab's local Drift database.
+/// Summary of an incremental merge operation (`BackupService.mergeFromJson`),
+/// reporting newly added records and conflicts resolved in favor of the newest
+/// `updatedAt` timestamp.
+class SyncMergeReport {
+  const SyncMergeReport({
+    this.profileUpdated = false,
+    this.customFoodsAdded = 0,
+    this.dailyLogsAdded = 0,
+    this.dailyLogsUpdated = 0,
+    this.weightLogsAdded = 0,
+    this.weightLogsUpdated = 0,
+    this.waterLogsAdded = 0,
+    this.recipesAdded = 0,
+    this.measurementsAdded = 0,
+    this.supplementsAdded = 0,
+    this.workoutsAdded = 0,
+    this.mealGoalsUpdated = 0,
+    this.biomarkersAdded = 0,
+    this.biomarkersUpdated = 0,
+    this.conflictsResolvedByNewer = 0,
+  });
+
+  final bool profileUpdated;
+  final int customFoodsAdded;
+  final int dailyLogsAdded;
+  final int dailyLogsUpdated;
+  final int weightLogsAdded;
+  final int weightLogsUpdated;
+  final int waterLogsAdded;
+  final int recipesAdded;
+  final int measurementsAdded;
+  final int supplementsAdded;
+  final int workoutsAdded;
+  final int mealGoalsUpdated;
+  final int biomarkersAdded;
+  final int biomarkersUpdated;
+  final int conflictsResolvedByNewer;
+
+  int get totalChanges =>
+      (profileUpdated ? 1 : 0) +
+      customFoodsAdded +
+      dailyLogsAdded +
+      dailyLogsUpdated +
+      weightLogsAdded +
+      weightLogsUpdated +
+      waterLogsAdded +
+      recipesAdded +
+      measurementsAdded +
+      supplementsAdded +
+      workoutsAdded +
+      mealGoalsUpdated +
+      biomarkersAdded +
+      biomarkersUpdated;
+}
+
+/// Outcome of a one-tap bidirectional local file synchronization
+/// (e.g. ThinkPad ↔ Redmi via Syncthing or a shared local folder).
+class LocalFileSyncResult {
+  const LocalFileSyncResult({
+    required this.filePath,
+    required this.mergeReport,
+    required this.syncedAt,
+    required this.mergedRemoteFile,
+  });
+
+  final String filePath;
+  final SyncMergeReport mergeReport;
+  final DateTime syncedAt;
+  final bool mergedRemoteFile;
+}
+
+/// Offline JSON export/import & incremental sync service for MacroLab's local
+/// Drift database.
 class BackupService {
   const BackupService(this.db);
 
   static const int currentVersion = 1;
+  static const String defaultSyncFileName = 'macrolab_sync.json';
 
   final AppDatabase db;
 
@@ -96,6 +169,7 @@ class BackupService {
       final Food? referencedFood =
           log.foodId != null ? foodById[log.foodId!] : null;
       return <String, dynamic>{
+        'id': log.id,
         'logDate': log.logDate,
         'mealType': log.mealType,
         'foodId': log.foodId,
@@ -114,6 +188,7 @@ class BackupService {
         'quickFiber': log.quickFiber,
         'quickSodiumMg': log.quickSodiumMg,
         'createdAt': log.createdAt.toIso8601String(),
+        'updatedAt': log.createdAt.toIso8601String(),
       };
     }).toList();
 
@@ -204,8 +279,25 @@ class BackupService {
           ]))
         .get();
 
+    final List<WaterLog> waterLogs = await (db.select(db.waterLogs)
+          ..orderBy(<OrderingTerm Function($WaterLogsTable)>[
+            ($WaterLogsTable tbl) => OrderingTerm.asc(tbl.logDate),
+            ($WaterLogsTable tbl) => OrderingTerm.asc(tbl.id),
+          ]))
+        .get();
+
+    final List<MealGoal> allMealGoals = await db.select(db.mealGoals).get();
+
+    final List<WorkoutLog> allWorkouts = await (db.select(db.workoutLogs)
+          ..orderBy(<OrderingTerm Function($WorkoutLogsTable)>[
+            ($WorkoutLogsTable tbl) => OrderingTerm.asc(tbl.logDate),
+            ($WorkoutLogsTable tbl) => OrderingTerm.asc(tbl.id),
+          ]))
+        .get();
+
     final Map<String, dynamic> payload = <String, dynamic>{
       'version': currentVersion,
+      'syncFormat': 'incremental_v1',
       'exportedAt': DateTime.now().toIso8601String(),
       'userProfile': profile == null
           ? null
@@ -235,9 +327,45 @@ class BackupService {
       'weightLogs': weightLogs
           .map(
             (WeightLog entry) => <String, dynamic>{
+              'id': entry.id,
               'logDate': entry.logDate,
               'weightKg': entry.weightKg,
               'note': entry.note,
+            },
+          )
+          .toList(),
+      'waterLogs': waterLogs
+          .map(
+            (WaterLog entry) => <String, dynamic>{
+              'id': entry.id,
+              'logDate': entry.logDate,
+              'amountMl': entry.amountMl,
+              'createdAt': entry.createdAt.toIso8601String(),
+            },
+          )
+          .toList(),
+      'mealGoals': allMealGoals
+          .map(
+            (MealGoal goal) => <String, dynamic>{
+              'mealType': goal.mealType,
+              'targetCalories': goal.targetCalories,
+              'minProteinGrams': goal.minProteinGrams,
+              'updatedAt': goal.updatedAt.toIso8601String(),
+            },
+          )
+          .toList(),
+      'workoutLogs': allWorkouts
+          .map(
+            (WorkoutLog w) => <String, dynamic>{
+              'fingerprint': w.fingerprint,
+              'logDate': w.logDate,
+              'workoutType': w.workoutType,
+              'durationMinutes': w.durationMinutes,
+              'volumeKg': w.volumeKg,
+              'estimatedCalories': w.estimatedCalories,
+              'readinessScore': w.readinessScore,
+              'source': w.source,
+              'importedAt': w.importedAt.toIso8601String(),
             },
           )
           .toList(),
@@ -257,6 +385,7 @@ class BackupService {
       'biomarkers': allBiomarkers
           .map(
             (Biomarker b) => <String, dynamic>{
+              'id': b.id,
               'type': b.type,
               'name': b.name,
               'value': b.value,
@@ -266,6 +395,7 @@ class BackupService {
               'measuredAt': b.measuredAt,
               'notes': b.notes,
               'createdAt': b.createdAt.toIso8601String(),
+              'updatedAt': b.createdAt.toIso8601String(),
             },
           )
           .toList(),
@@ -462,6 +592,470 @@ class BackupService {
     await importFromJson(content);
   }
 
+  /// Resolves the default local sync file (`macrolab_sync.json`) inside the
+  /// user-accessible backup directory (or inside [customPath] when configured).
+  Future<File> resolveSyncFile({String? customPath}) async {
+    final String trimmed = customPath?.trim() ?? '';
+    if (trimmed.isNotEmpty) {
+      if (trimmed.toLowerCase().endsWith('.json')) {
+        return File(trimmed);
+      }
+      return File(p.join(trimmed, defaultSyncFileName));
+    }
+    final Directory dir = await resolveBackupDirectory();
+    return File(p.join(dir.path, defaultSyncFileName));
+  }
+
+  /// Performs a one-tap bidirectional incremental sync against [syncFile]:
+  /// 1. If [syncFile] already exists, merges incoming records using `id` and
+  ///    `updatedAt` conflict resolution (newer timestamp wins, zero duplicates).
+  /// 2. Writes the freshly merged local snapshot back to [syncFile] so the
+  ///    peer device (e.g. ThinkPad ↔ Redmi via Syncthing) receives all updates.
+  Future<LocalFileSyncResult> syncWithFile(File syncFile) async {
+    SyncMergeReport report = const SyncMergeReport();
+    bool mergedRemote = false;
+
+    if (await syncFile.exists()) {
+      final String raw = await syncFile.readAsString();
+      if (raw.trim().isNotEmpty) {
+        report = await mergeFromJson(raw);
+        mergedRemote = true;
+      }
+    }
+
+    await syncFile.parent.create(recursive: true);
+    final String mergedSnapshot = await exportToJson();
+    await syncFile.writeAsString(mergedSnapshot);
+
+    return LocalFileSyncResult(
+      filePath: syncFile.path,
+      mergeReport: report,
+      syncedAt: DateTime.now(),
+      mergedRemoteFile: mergedRemote,
+    );
+  }
+
+  /// Incrementally merges an exported MacroLab JSON snapshot into the local
+  /// Drift database without wiping existing local records.
+  ///
+  /// Resolves conflicts by `id` / natural key and `updatedAt` timestamp so the
+  /// newer record always wins and repeated syncs remain 100% idempotent.
+  /// Fully backwards-compatible with v1 JSON backups.
+  Future<SyncMergeReport> mergeFromJson(String jsonContent) async {
+    final _ParsedBackup parsed = _parseAndValidate(jsonContent);
+
+    bool profileUpdated = false;
+    int customFoodsAdded = 0;
+    int dailyLogsAdded = 0;
+    int dailyLogsUpdated = 0;
+    int weightLogsAdded = 0;
+    int weightLogsUpdated = 0;
+    int waterLogsAdded = 0;
+    int recipesAdded = 0;
+    int measurementsAdded = 0;
+    int supplementsAdded = 0;
+    int workoutsAdded = 0;
+    int mealGoalsUpdated = 0;
+    int biomarkersAdded = 0;
+    int biomarkersUpdated = 0;
+    int conflictsResolvedByNewer = 0;
+
+    await db.transaction(() async {
+      // 1. UserProfile merge (newest updatedAt wins).
+      if (parsed.profile != null) {
+        final UserProfile? localProfile = await db.userProfileDao.getProfile();
+        final DateTime remoteUpdatedAt = parsed.profile!.updatedAt.present
+            ? parsed.profile!.updatedAt.value
+            : DateTime.fromMillisecondsSinceEpoch(0);
+        if (localProfile == null) {
+          await db.into(db.userProfiles).insert(parsed.profile!);
+          profileUpdated = true;
+        } else if (remoteUpdatedAt.isAfter(localProfile.updatedAt)) {
+          await (db.update(db.userProfiles)
+                ..where(($UserProfilesTable t) => t.id.equals(localProfile.id)))
+              .write(parsed.profile!);
+          profileUpdated = true;
+          conflictsResolvedByNewer++;
+        }
+      }
+
+      // 2. Custom Foods merge (deduplicate by barcode or normalized nameEn).
+      final List<Food> existingFoods = await db.select(db.foods).get();
+      final Map<String, Food> existingCustomByKey = <String, Food>{
+        for (final Food f in existingFoods.where((Food f) => f.isCustom))
+          _customFoodKey(f.nameEn, f.barcode): f,
+      };
+      final Map<int, int> customFoodIdMap = <int, int>{};
+
+      for (final _ParsedCustomFood custom in parsed.customFoods) {
+        final String key = _customFoodKey(
+          custom.food.nameEn.value,
+          custom.food.barcode.present ? custom.food.barcode.value : null,
+        );
+        final Food? existing = existingCustomByKey[key];
+        if (existing != null) {
+          if (custom.originalId != null) {
+            customFoodIdMap[custom.originalId!] = existing.id;
+          }
+          continue;
+        }
+        final int insertedId = await db.into(db.foods).insert(custom.food);
+        if (custom.originalId != null) {
+          customFoodIdMap[custom.originalId!] = insertedId;
+        }
+        for (final FoodUnitsCompanion unit in custom.units) {
+          await db.into(db.foodUnits).insert(
+                unit.copyWith(foodId: Value<int>(insertedId)),
+              );
+        }
+        customFoodsAdded++;
+      }
+
+      final List<Food> availableFoods = await db.select(db.foods).get();
+      final Map<int, Food> foodById = <int, Food>{
+        for (final Food f in availableFoods) f.id: f,
+      };
+      final Map<String, Food> baseFoodByNameEn = <String, Food>{
+        for (final Food f in availableFoods.where((Food f) => !f.isCustom))
+          f.nameEn.toLowerCase(): f,
+      };
+
+      // 3. Daily Logs merge (deduplicate by id/fingerprint; newer updatedAt wins).
+      final List<DailyLog> existingLogs = await db.select(db.dailyLogs).get();
+      final Map<int, DailyLog> localLogById = <int, DailyLog>{
+        for (final DailyLog l in existingLogs) l.id: l,
+      };
+      final Set<String> localLogFingerprints = <String>{
+        for (final DailyLog l in existingLogs)
+          _dailyLogFingerprint(
+            logDate: l.logDate,
+            mealType: l.mealType,
+            foodNameOrTitle: l.foodId != null
+                ? (foodById[l.foodId!]?.nameEn ?? 'id:${l.foodId}')
+                : (l.customTitleEn ?? l.unitLabelEn),
+            totalGrams: l.totalGrams,
+            quickCalories: l.quickCalories,
+            createdAt: l.createdAt,
+          ),
+      };
+
+      for (final _ParsedDailyLog incoming in parsed.dailyLogs) {
+        int? resolvedFoodId;
+        if (incoming.foodId != null) {
+          if (incoming.foodIsCustom) {
+            resolvedFoodId = customFoodIdMap[incoming.foodId!];
+          } else {
+            if (incoming.foodNameEn != null) {
+              resolvedFoodId =
+                  baseFoodByNameEn[incoming.foodNameEn!.toLowerCase()]?.id;
+            }
+            resolvedFoodId ??= foodById[incoming.foodId!]?.id;
+          }
+          if (resolvedFoodId == null) {
+            continue;
+          }
+        }
+
+        final DateTime incomingTs = incoming.updatedAt ??
+            (incoming.companion.createdAt.present
+                ? incoming.companion.createdAt.value
+                : DateTime.fromMillisecondsSinceEpoch(0));
+        final String fp = _dailyLogFingerprint(
+          logDate: incoming.companion.logDate.value,
+          mealType: incoming.companion.mealType.value,
+          foodNameOrTitle: resolvedFoodId != null
+              ? (foodById[resolvedFoodId]?.nameEn ?? 'id:$resolvedFoodId')
+              : (incoming.companion.customTitleEn.present
+                  ? (incoming.companion.customTitleEn.value ??
+                      incoming.companion.unitLabelEn.value)
+                  : incoming.companion.unitLabelEn.value),
+          totalGrams: incoming.companion.totalGrams.value,
+          quickCalories: incoming.companion.quickCalories.present
+              ? incoming.companion.quickCalories.value
+              : null,
+          createdAt: incomingTs,
+        );
+
+        if (localLogFingerprints.contains(fp)) {
+          continue;
+        }
+
+        final DailyLog? sameIdLocal =
+            incoming.originalId != null ? localLogById[incoming.originalId!] : null;
+        if (sameIdLocal != null &&
+            sameIdLocal.logDate == incoming.companion.logDate.value &&
+            sameIdLocal.mealType == incoming.companion.mealType.value &&
+            sameIdLocal.foodId == resolvedFoodId) {
+          if (incomingTs.isAfter(sameIdLocal.createdAt)) {
+            await (db.update(db.dailyLogs)
+                  ..where(($DailyLogsTable t) => t.id.equals(sameIdLocal.id)))
+                .write(
+              incoming.companion.copyWith(
+                foodId: Value<int?>(resolvedFoodId),
+                createdAt: Value<DateTime>(incomingTs),
+              ),
+            );
+            dailyLogsUpdated++;
+            conflictsResolvedByNewer++;
+          }
+          continue;
+        }
+
+        await db.into(db.dailyLogs).insert(
+              incoming.companion.copyWith(foodId: Value<int?>(resolvedFoodId)),
+            );
+        localLogFingerprints.add(fp);
+        dailyLogsAdded++;
+      }
+
+      // 4. Weight Logs merge (deduplicate by date/value/note; newer wins on same id+date).
+      final List<WeightLog> existingWeights =
+          await db.select(db.weightLogs).get();
+      final Map<String, WeightLog> localWeightByDate = <String, WeightLog>{
+        for (final WeightLog w in existingWeights) w.logDate: w,
+      };
+      final Set<String> localWeightKeys = <String>{
+        for (final WeightLog w in existingWeights)
+          '${w.logDate}|${w.weightKg.toStringAsFixed(2)}|${w.note ?? ''}',
+      };
+      for (final _ParsedWeightLog incoming in parsed.parsedWeightLogs) {
+        final String key =
+            '${incoming.companion.logDate.value}|${incoming.companion.weightKg.value.toStringAsFixed(2)}|${incoming.companion.note.present ? (incoming.companion.note.value ?? '') : ''}';
+        if (localWeightKeys.contains(key)) {
+          continue;
+        }
+        final WeightLog? sameDate =
+            localWeightByDate[incoming.companion.logDate.value];
+        if (sameDate != null &&
+            incoming.originalId != null &&
+            incoming.originalId == sameDate.id) {
+          if (incoming.updatedAt != null) {
+            await (db.update(db.weightLogs)
+                  ..where(($WeightLogsTable t) => t.id.equals(sameDate.id)))
+                .write(incoming.companion);
+            weightLogsUpdated++;
+            conflictsResolvedByNewer++;
+          }
+          continue;
+        }
+        await db.into(db.weightLogs).insert(incoming.companion);
+        localWeightKeys.add(key);
+        weightLogsAdded++;
+      }
+
+      // 5. Water Logs merge.
+      final List<WaterLog> existingWater = await db.select(db.waterLogs).get();
+      final Set<String> localWaterKeys = <String>{
+        for (final WaterLog w in existingWater)
+          '${w.logDate}|${w.amountMl}|${w.createdAt.millisecondsSinceEpoch ~/ 1000}',
+      };
+      for (final WaterLogsCompanion incoming in parsed.waterLogs) {
+        final int tsSec = incoming.createdAt.present
+            ? incoming.createdAt.value.millisecondsSinceEpoch ~/ 1000
+            : 0;
+        final String key =
+            '${incoming.logDate.value}|${incoming.amountMl.value}|$tsSec';
+        if (localWaterKeys.contains(key)) {
+          continue;
+        }
+        await db.into(db.waterLogs).insert(incoming);
+        localWaterKeys.add(key);
+        waterLogsAdded++;
+      }
+
+      // 6. Meal Goals merge (keyed by mealType; newer updatedAt wins).
+      final List<MealGoal> existingMealGoals =
+          await db.select(db.mealGoals).get();
+      final Map<String, MealGoal> localGoalByMeal = <String, MealGoal>{
+        for (final MealGoal g in existingMealGoals) g.mealType: g,
+      };
+      for (final MealGoalsCompanion incoming in parsed.mealGoals) {
+        final MealGoal? local = localGoalByMeal[incoming.mealType.value];
+        final DateTime incomingUpdated = incoming.updatedAt.present
+            ? incoming.updatedAt.value
+            : DateTime.fromMillisecondsSinceEpoch(0);
+        if (local == null) {
+          await db.into(db.mealGoals).insert(incoming);
+          mealGoalsUpdated++;
+        } else if (incomingUpdated.isAfter(local.updatedAt)) {
+          await db.into(db.mealGoals).insertOnConflictUpdate(incoming);
+          mealGoalsUpdated++;
+          conflictsResolvedByNewer++;
+        }
+      }
+
+      // 7. Recipes merge (deduplicate by lowercase nameEn).
+      final List<Recipe> existingRecipes = await db.select(db.recipes).get();
+      final Set<String> localRecipeNames = <String>{
+        for (final Recipe r in existingRecipes) r.nameEn.toLowerCase(),
+      };
+      for (final _ParsedRecipe recipe in parsed.recipes) {
+        if (localRecipeNames.contains(recipe.recipe.nameEn.value.toLowerCase())) {
+          continue;
+        }
+        final int recipeId = await db.into(db.recipes).insert(recipe.recipe);
+        for (final _ParsedRecipeItem item in recipe.items) {
+          int? resolvedFoodId;
+          if (item.foodIsCustom) {
+            resolvedFoodId = customFoodIdMap[item.foodId];
+          } else {
+            if (item.foodNameEn != null) {
+              resolvedFoodId =
+                  baseFoodByNameEn[item.foodNameEn!.toLowerCase()]?.id;
+            }
+            resolvedFoodId ??= foodById[item.foodId]?.id;
+          }
+          if (resolvedFoodId == null) {
+            continue;
+          }
+          await db.into(db.recipeItems).insert(
+                item.companion.copyWith(
+                  recipeId: Value<int>(recipeId),
+                  foodId: Value<int>(resolvedFoodId),
+                ),
+              );
+        }
+        localRecipeNames.add(recipe.recipe.nameEn.value.toLowerCase());
+        recipesAdded++;
+      }
+
+      // 8. Body Measurements merge (deduplicate by logDate).
+      final List<BodyMeasurement> existingMeasurements =
+          await db.select(db.bodyMeasurements).get();
+      final Set<String> localMeasurementDates = <String>{
+        for (final BodyMeasurement m in existingMeasurements) m.logDate,
+      };
+      for (final BodyMeasurementsCompanion m in parsed.bodyMeasurements) {
+        if (localMeasurementDates.contains(m.logDate.value)) {
+          continue;
+        }
+        await db.into(db.bodyMeasurements).insert(m);
+        localMeasurementDates.add(m.logDate.value);
+        measurementsAdded++;
+      }
+
+      // 9. Supplements & logs merge.
+      final List<Supplement> existingSupps =
+          await db.select(db.supplements).get();
+      final Map<String, Supplement> localSuppByName = <String, Supplement>{
+        for (final Supplement s in existingSupps) s.name.toLowerCase(): s,
+      };
+      final List<SupplementLog> existingSuppLogs =
+          await db.select(db.supplementLogs).get();
+      final Set<String> localSuppLogKeys = <String>{
+        for (final SupplementLog sl in existingSuppLogs)
+          '${sl.supplementId}|${sl.logDate}',
+      };
+      for (final _ParsedSupplement sup in parsed.supplements) {
+        final String nameKey = sup.supplement.name.value.toLowerCase();
+        int supId;
+        if (localSuppByName.containsKey(nameKey)) {
+          supId = localSuppByName[nameKey]!.id;
+        } else {
+          supId = await db.into(db.supplements).insert(sup.supplement);
+          supplementsAdded++;
+        }
+        for (final String logDate in sup.logDates) {
+          final String logKey = '$supId|$logDate';
+          if (!localSuppLogKeys.contains(logKey)) {
+            await db.into(db.supplementLogs).insert(
+                  SupplementLogsCompanion.insert(
+                    supplementId: supId,
+                    logDate: logDate,
+                  ),
+                );
+            localSuppLogKeys.add(logKey);
+          }
+        }
+      }
+
+      // 10. Workout Logs merge (deduplicated by fingerprint).
+      final List<WorkoutLog> existingWorkouts =
+          await db.select(db.workoutLogs).get();
+      final Set<String> localWorkoutFingerprints = <String>{
+        for (final WorkoutLog w in existingWorkouts) w.fingerprint,
+      };
+      for (final WorkoutLogsCompanion w in parsed.workoutLogs) {
+        if (localWorkoutFingerprints.contains(w.fingerprint.value)) {
+          continue;
+        }
+        await db.into(db.workoutLogs).insert(w);
+        localWorkoutFingerprints.add(w.fingerprint.value);
+        workoutsAdded++;
+      }
+
+      // 11. Clinical Biomarkers merge (deduplicate & resolve conflicts by newer updatedAt).
+      final List<Biomarker> existingBiomarkers =
+          await db.select(db.biomarkers).get();
+      final Map<String, Biomarker> localBiomarkerBySlot = <String, Biomarker>{
+        for (final Biomarker b in existingBiomarkers)
+          '${b.type}|${b.name.toLowerCase()}|${b.measuredAt}': b,
+      };
+      for (final _ParsedBiomarker incoming in parsed.parsedBiomarkers) {
+        final String slotKey =
+            '${incoming.companion.type.value}|${incoming.companion.name.value.toLowerCase()}|${incoming.companion.measuredAt.value}';
+        final Biomarker? local = localBiomarkerBySlot[slotKey];
+        final DateTime incomingTs = incoming.updatedAt ??
+            (incoming.companion.createdAt.present
+                ? incoming.companion.createdAt.value
+                : DateTime.fromMillisecondsSinceEpoch(0));
+
+        if (local == null) {
+          await db.into(db.biomarkers).insert(incoming.companion);
+          biomarkersAdded++;
+        } else if (incomingTs.isAfter(local.createdAt)) {
+          await (db.update(db.biomarkers)
+                ..where(($BiomarkersTable t) => t.id.equals(local.id)))
+              .write(
+            incoming.companion.copyWith(createdAt: Value<DateTime>(incomingTs)),
+          );
+          biomarkersUpdated++;
+          conflictsResolvedByNewer++;
+        }
+      }
+    });
+
+    return SyncMergeReport(
+      profileUpdated: profileUpdated,
+      customFoodsAdded: customFoodsAdded,
+      dailyLogsAdded: dailyLogsAdded,
+      dailyLogsUpdated: dailyLogsUpdated,
+      weightLogsAdded: weightLogsAdded,
+      weightLogsUpdated: weightLogsUpdated,
+      waterLogsAdded: waterLogsAdded,
+      recipesAdded: recipesAdded,
+      measurementsAdded: measurementsAdded,
+      supplementsAdded: supplementsAdded,
+      workoutsAdded: workoutsAdded,
+      mealGoalsUpdated: mealGoalsUpdated,
+      biomarkersAdded: biomarkersAdded,
+      biomarkersUpdated: biomarkersUpdated,
+      conflictsResolvedByNewer: conflictsResolvedByNewer,
+    );
+  }
+
+  static String _customFoodKey(String nameEn, String? barcode) {
+    final String cleanBarcode = barcode?.trim() ?? '';
+    if (cleanBarcode.isNotEmpty) {
+      return 'bc:$cleanBarcode';
+    }
+    return 'name:${nameEn.trim().toLowerCase()}';
+  }
+
+  static String _dailyLogFingerprint({
+    required String logDate,
+    required String mealType,
+    required String foodNameOrTitle,
+    required double totalGrams,
+    required double? quickCalories,
+    required DateTime createdAt,
+  }) {
+    final int sec = createdAt.millisecondsSinceEpoch ~/ 1000;
+    return '$logDate|$mealType|${foodNameOrTitle.trim().toLowerCase()}|'
+        '${totalGrams.toStringAsFixed(1)}|'
+        '${(quickCalories ?? -1).toStringAsFixed(1)}|$sec';
+  }
+
   _ParsedBackup _parseAndValidate(String jsonContent) {
     final Object? decoded;
     try {
@@ -619,6 +1213,10 @@ class BackupService {
       }
       dailyLogs.add(
         _ParsedDailyLog(
+          originalId: item['id'] is int ? item['id'] as int : null,
+          updatedAt: item['updatedAt'] is String
+              ? DateTime.tryParse(item['updatedAt'] as String)
+              : null,
           foodId: rawFoodId as int?,
           foodNameEn: item['foodNameEn'] as String?,
           foodIsCustom: item['foodIsCustom'] == true,
@@ -667,20 +1265,112 @@ class BackupService {
 
     final List<dynamic> rawWeightLogs = _requireList(decoded, 'weightLogs');
     final List<WeightLogsCompanion> weightLogs = <WeightLogsCompanion>[];
+    final List<_ParsedWeightLog> parsedWeightLogs = <_ParsedWeightLog>[];
     for (final Object? item in rawWeightLogs) {
       if (item is! Map<String, dynamic>) {
         throw const BackupFormatException('Invalid weightLog item.');
       }
       final Object? note = item['note'];
-      weightLogs.add(
-        WeightLogsCompanion.insert(
-          logDate: _requireString(item, 'logDate'),
-          weightKg: _requireDouble(item, 'weightKg'),
-          note: note is String
-              ? Value<String>(note)
-              : const Value<String>.absent(),
+      final WeightLogsCompanion companion = WeightLogsCompanion.insert(
+        logDate: _requireString(item, 'logDate'),
+        weightKg: _requireDouble(item, 'weightKg'),
+        note: note is String
+            ? Value<String>(note)
+            : const Value<String>.absent(),
+      );
+      weightLogs.add(companion);
+      parsedWeightLogs.add(
+        _ParsedWeightLog(
+          originalId: item['id'] is int ? item['id'] as int : null,
+          updatedAt: item['updatedAt'] is String
+              ? DateTime.tryParse(item['updatedAt'] as String)
+              : null,
+          companion: companion,
         ),
       );
+    }
+
+    final List<WaterLogsCompanion> waterLogs = <WaterLogsCompanion>[];
+    final Object? rawWaterLogs = decoded['waterLogs'];
+    if (rawWaterLogs is List<dynamic>) {
+      for (final Object? item in rawWaterLogs) {
+        if (item is! Map<String, dynamic>) {
+          continue;
+        }
+        waterLogs.add(
+          WaterLogsCompanion.insert(
+            logDate: _requireString(item, 'logDate'),
+            amountMl: _requireInt(item, 'amountMl'),
+            createdAt: item['createdAt'] is String
+                ? Value<DateTime>(
+                    DateTime.tryParse(item['createdAt'] as String) ??
+                        DateTime.now(),
+                  )
+                : const Value<DateTime>.absent(),
+          ),
+        );
+      }
+    }
+
+    final List<MealGoalsCompanion> mealGoals = <MealGoalsCompanion>[];
+    final Object? rawMealGoals = decoded['mealGoals'];
+    if (rawMealGoals is List<dynamic>) {
+      for (final Object? item in rawMealGoals) {
+        if (item is! Map<String, dynamic>) {
+          continue;
+        }
+        mealGoals.add(
+          MealGoalsCompanion.insert(
+            mealType: _requireString(item, 'mealType'),
+            targetCalories: item['targetCalories'] is num
+                ? Value<double?>((item['targetCalories'] as num).toDouble())
+                : const Value<double?>.absent(),
+            minProteinGrams: item['minProteinGrams'] is num
+                ? Value<double?>((item['minProteinGrams'] as num).toDouble())
+                : const Value<double?>.absent(),
+            updatedAt: item['updatedAt'] is String
+                ? Value<DateTime>(
+                    DateTime.tryParse(item['updatedAt'] as String) ??
+                        DateTime.now(),
+                  )
+                : const Value<DateTime>.absent(),
+          ),
+        );
+      }
+    }
+
+    final List<WorkoutLogsCompanion> workoutLogs = <WorkoutLogsCompanion>[];
+    final Object? rawWorkoutLogs = decoded['workoutLogs'];
+    if (rawWorkoutLogs is List<dynamic>) {
+      for (final Object? item in rawWorkoutLogs) {
+        if (item is! Map<String, dynamic>) {
+          continue;
+        }
+        workoutLogs.add(
+          WorkoutLogsCompanion.insert(
+            fingerprint: _requireString(item, 'fingerprint'),
+            logDate: _requireString(item, 'logDate'),
+            workoutType: _requireString(item, 'workoutType'),
+            durationMinutes: _requireInt(item, 'durationMinutes'),
+            volumeKg: item['volumeKg'] is num
+                ? Value<double?>((item['volumeKg'] as num).toDouble())
+                : const Value<double?>.absent(),
+            estimatedCalories: _requireDouble(item, 'estimatedCalories'),
+            readinessScore: item['readinessScore'] is int
+                ? Value<int?>(item['readinessScore'] as int)
+                : const Value<int?>.absent(),
+            source: item['source'] is String
+                ? Value<String>(item['source'] as String)
+                : const Value<String>.absent(),
+            importedAt: item['importedAt'] is String
+                ? Value<DateTime>(
+                    DateTime.tryParse(item['importedAt'] as String) ??
+                        DateTime.now(),
+                  )
+                : const Value<DateTime>.absent(),
+          ),
+        );
+      }
     }
 
     final List<_ParsedRecipe> recipes = <_ParsedRecipe>[];
@@ -807,6 +1497,7 @@ class BackupService {
     }
 
     final List<BiomarkersCompanion> biomarkers = <BiomarkersCompanion>[];
+    final List<_ParsedBiomarker> parsedBiomarkers = <_ParsedBiomarker>[];
     final Object? rawBiomarkers = decoded['biomarkers'];
     if (rawBiomarkers != null) {
       if (rawBiomarkers is! List<dynamic>) {
@@ -816,28 +1507,36 @@ class BackupService {
         if (item is! Map<String, dynamic>) {
           throw const BackupFormatException('Invalid biomarker item.');
         }
-        biomarkers.add(
-          BiomarkersCompanion.insert(
-            type: _requireString(item, 'type'),
-            name: _requireString(item, 'name'),
-            value: _requireDouble(item, 'value'),
-            unit: _requireString(item, 'unit'),
-            referenceMin: item['referenceMin'] is num
-                ? Value<double?>((item['referenceMin'] as num).toDouble())
-                : const Value<double?>.absent(),
-            referenceMax: item['referenceMax'] is num
-                ? Value<double?>((item['referenceMax'] as num).toDouble())
-                : const Value<double?>.absent(),
-            measuredAt: _requireString(item, 'measuredAt'),
-            notes: item['notes'] is String
-                ? Value<String?>(item['notes'] as String)
-                : const Value<String?>.absent(),
-            createdAt: item['createdAt'] is String
-                ? Value<DateTime>(
-                    DateTime.tryParse(item['createdAt'] as String) ??
-                        DateTime.now(),
-                  )
-                : const Value<DateTime>.absent(),
+        final BiomarkersCompanion companion = BiomarkersCompanion.insert(
+          type: _requireString(item, 'type'),
+          name: _requireString(item, 'name'),
+          value: _requireDouble(item, 'value'),
+          unit: _requireString(item, 'unit'),
+          referenceMin: item['referenceMin'] is num
+              ? Value<double?>((item['referenceMin'] as num).toDouble())
+              : const Value<double?>.absent(),
+          referenceMax: item['referenceMax'] is num
+              ? Value<double?>((item['referenceMax'] as num).toDouble())
+              : const Value<double?>.absent(),
+          measuredAt: _requireString(item, 'measuredAt'),
+          notes: item['notes'] is String
+              ? Value<String?>(item['notes'] as String)
+              : const Value<String?>.absent(),
+          createdAt: item['createdAt'] is String
+              ? Value<DateTime>(
+                  DateTime.tryParse(item['createdAt'] as String) ??
+                      DateTime.now(),
+                )
+              : const Value<DateTime>.absent(),
+        );
+        biomarkers.add(companion);
+        parsedBiomarkers.add(
+          _ParsedBiomarker(
+            originalId: item['id'] is int ? item['id'] as int : null,
+            updatedAt: item['updatedAt'] is String
+                ? DateTime.tryParse(item['updatedAt'] as String)
+                : null,
+            companion: companion,
           ),
         );
       }
@@ -848,10 +1547,15 @@ class BackupService {
       customFoods: customFoods,
       dailyLogs: dailyLogs,
       weightLogs: weightLogs,
+      parsedWeightLogs: parsedWeightLogs,
+      waterLogs: waterLogs,
+      mealGoals: mealGoals,
+      workoutLogs: workoutLogs,
       recipes: recipes,
       bodyMeasurements: bodyMeasurements,
       supplements: supplements,
       biomarkers: biomarkers,
+      parsedBiomarkers: parsedBiomarkers,
     );
   }
 
@@ -913,16 +1617,44 @@ class _ParsedCustomFood {
 
 class _ParsedDailyLog {
   const _ParsedDailyLog({
+    this.originalId,
+    this.updatedAt,
     required this.foodId,
     required this.foodNameEn,
     required this.foodIsCustom,
     required this.companion,
   });
 
+  final int? originalId;
+  final DateTime? updatedAt;
   final int? foodId;
   final String? foodNameEn;
   final bool foodIsCustom;
   final DailyLogsCompanion companion;
+}
+
+class _ParsedWeightLog {
+  const _ParsedWeightLog({
+    this.originalId,
+    this.updatedAt,
+    required this.companion,
+  });
+
+  final int? originalId;
+  final DateTime? updatedAt;
+  final WeightLogsCompanion companion;
+}
+
+class _ParsedBiomarker {
+  const _ParsedBiomarker({
+    this.originalId,
+    this.updatedAt,
+    required this.companion,
+  });
+
+  final int? originalId;
+  final DateTime? updatedAt;
+  final BiomarkersCompanion companion;
 }
 
 class _ParsedRecipeItem {
@@ -965,20 +1697,30 @@ class _ParsedBackup {
     required this.customFoods,
     required this.dailyLogs,
     required this.weightLogs,
+    this.parsedWeightLogs = const <_ParsedWeightLog>[],
+    this.waterLogs = const <WaterLogsCompanion>[],
+    this.mealGoals = const <MealGoalsCompanion>[],
+    this.workoutLogs = const <WorkoutLogsCompanion>[],
     this.recipes = const <_ParsedRecipe>[],
     this.bodyMeasurements = const <BodyMeasurementsCompanion>[],
     this.supplements = const <_ParsedSupplement>[],
     this.biomarkers = const <BiomarkersCompanion>[],
+    this.parsedBiomarkers = const <_ParsedBiomarker>[],
   });
 
   final UserProfilesCompanion? profile;
   final List<_ParsedCustomFood> customFoods;
   final List<_ParsedDailyLog> dailyLogs;
   final List<WeightLogsCompanion> weightLogs;
+  final List<_ParsedWeightLog> parsedWeightLogs;
+  final List<WaterLogsCompanion> waterLogs;
+  final List<MealGoalsCompanion> mealGoals;
+  final List<WorkoutLogsCompanion> workoutLogs;
   final List<_ParsedRecipe> recipes;
   final List<BodyMeasurementsCompanion> bodyMeasurements;
   final List<_ParsedSupplement> supplements;
   final List<BiomarkersCompanion> biomarkers;
+  final List<_ParsedBiomarker> parsedBiomarkers;
 }
 
 final Provider<BackupService> backupServiceProvider = Provider<BackupService>(

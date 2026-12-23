@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_water_250"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_water_250_short"
+        android:shortcutLongLabel="@string/shortcut_water_250_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="macrolab://quick-log?action=water&amp;ml=250&amp;source=shortcut"
+            android:targetPackage="com.zonocapensis.macrolab"
+            android:targetClass="com.zonocapensis.macrolab.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="quick_water_500"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_water_500_short"
+        android:shortcutLongLabel="@string/shortcut_water_500_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="macrolab://quick-log?action=water&amp;ml=500&amp;source=shortcut"
+            android:targetPackage="com.zonocapensis.macrolab"
+            android:targetClass="com.zonocapensis.macrolab.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="quick_calories"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_quick_kcal_short"
+        android:shortcutLongLabel="@string/shortcut_quick_kcal_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="macrolab://quick-log?action=calories&amp;source=shortcut"
+            android:targetPackage="com.zonocapensis.macrolab"
+            android:targetClass="com.zonocapensis.macrolab.MainActivity" />
+    </shortcut>
+</shortcuts>

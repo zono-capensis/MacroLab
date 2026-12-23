@@ -584,5 +584,18 @@
   "biomarkerPresetTriglycerides": "Triglicéridos",
   "biomarkerPresetVitaminD": "Vitamina D (25-OH)",
   "biomarkerPresetFerritin": "Ferritina",
-  "biomarkerPresetCustom": "Biomarcador personalizado"
+  "biomarkerPresetCustom": "Biomarcador personalizado",
+  "deviceFileSyncTitle": "Sincronización por Archivo (Escritorio ↔ Móvil)",
+  "deviceFileSyncDesc": "Combina incrementalmente respaldos JSON en una carpeta local compartida (ej. Syncthing o Drive). El registro más reciente gana sin duplicados.",
+  "syncNowButton": "Sincronizar ahora (Merge)",
+  "mergeJsonFileButton": "Combinar archivo JSON",
+  "configureSyncPath": "Carpeta / archivo de sincronización",
+  "syncPathDialogTitle": "Ruta de carpeta o archivo JSON local",
+  "syncPathDialogHint": "/ruta/Syncthing/MacroLab o macrolab_sync.json",
+  "syncPathDefaultHint": "Carpeta predeterminada (macrolab_sync.json)",
+  "syncPathSavedMessage": "Ruta de sincronización actualizada",
+  "lastLocalSyncLabel": "Última sincronización: {dateTime}",
+  "syncCompletedSummary": "Sincronizado: {changes} cambios combinados ({conflicts} conflictos resueltos por fecha)",
+  "quickWaterAddedMessage": "+{ml} ml de agua registrados",
+  "wearOsCompanionNote": "Acciones rápidas de Widget y puente Wear OS listos (+250 ml, +500 ml, Calorías rápidas)."
 }

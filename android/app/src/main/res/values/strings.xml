@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_water_250_short">+250 ml</string>
+    <string name="shortcut_water_250_long">Add 250 ml water</string>
+    <string name="shortcut_water_500_short">+500 ml</string>
+    <string name="shortcut_water_500_long">Add 500 ml water</string>
+    <string name="shortcut_quick_kcal_short">Quick kcal</string>
+    <string name="shortcut_quick_kcal_long">Quick add calories</string>
+</resources>

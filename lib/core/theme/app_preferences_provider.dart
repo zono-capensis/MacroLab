@@ -243,6 +243,8 @@ class AppPreferences {
     this.formLabMuscleLevel,
     this.useNetCarbs = false,
     this.geminiModelId = 'gemini-2.5-flash',
+    this.syncFilePath,
+    this.lastLocalSyncIso,
   });
 
   final ThemeMode themeMode;
@@ -273,6 +275,17 @@ class AppPreferences {
   /// Selected Gemini model ID for optional BYOK meal photo recognition.
   final String geminiModelId;
 
+  /// Optional user-configured local file or folder path (e.g. Syncthing folder)
+  /// for one-tap incremental device synchronization.
+  final String? syncFilePath;
+
+  /// Optional ISO-8601 timestamp of the last local file synchronization.
+  final String? lastLocalSyncIso;
+
+  DateTime? get lastLocalSyncAt => lastLocalSyncIso != null
+      ? DateTime.tryParse(lastLocalSyncIso!)
+      : null;
+
   DateTime? get lastFormLabProfileSyncAt => lastFormLabProfileSyncIso != null
       ? DateTime.tryParse(lastFormLabProfileSyncIso!)
       : null;
@@ -289,6 +302,8 @@ class AppPreferences {
     String? Function()? formLabMuscleLevel,
     bool? useNetCarbs,
     String? geminiModelId,
+    String? Function()? syncFilePath,
+    String? Function()? lastLocalSyncIso,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -306,6 +321,10 @@ class AppPreferences {
           : this.formLabMuscleLevel,
       useNetCarbs: useNetCarbs ?? this.useNetCarbs,
       geminiModelId: geminiModelId ?? this.geminiModelId,
+      syncFilePath: syncFilePath != null ? syncFilePath() : this.syncFilePath,
+      lastLocalSyncIso: lastLocalSyncIso != null
+          ? lastLocalSyncIso()
+          : this.lastLocalSyncIso,
     );
   }
 
@@ -322,6 +341,8 @@ class AppPreferences {
       'formLabMuscleLevel': formLabMuscleLevel,
       'useNetCarbs': useNetCarbs,
       'geminiModelId': geminiModelId,
+      'syncFilePath': syncFilePath,
+      'lastLocalSyncIso': lastLocalSyncIso,
     };
   }
 
@@ -372,6 +393,18 @@ class AppPreferences {
             ? rawGeminiModel.trim()
             : 'gemini-2.5-flash';
 
+    final String? rawSyncPath = json['syncFilePath'] as String?;
+    final String? syncFilePath =
+        rawSyncPath != null && rawSyncPath.trim().isNotEmpty
+            ? rawSyncPath.trim()
+            : null;
+
+    final String? rawLastSync = json['lastLocalSyncIso'] as String?;
+    final String? lastLocalSyncIso =
+        rawLastSync != null && rawLastSync.trim().isNotEmpty
+            ? rawLastSync.trim()
+            : null;
+
     return AppPreferences(
       themeMode: mode,
       locale: locale,
@@ -384,6 +417,8 @@ class AppPreferences {
       formLabMuscleLevel: formLabMuscleLevel,
       useNetCarbs: json['useNetCarbs'] == true,
       geminiModelId: geminiModelId,
+      syncFilePath: syncFilePath,
+      lastLocalSyncIso: lastLocalSyncIso,
     );
   }
 
@@ -403,7 +438,9 @@ class AppPreferences {
         other.lastFormLabProfileSyncIso == lastFormLabProfileSyncIso &&
         other.formLabMuscleLevel == formLabMuscleLevel &&
         other.useNetCarbs == useNetCarbs &&
-        other.geminiModelId == geminiModelId;
+        other.geminiModelId == geminiModelId &&
+        other.syncFilePath == syncFilePath &&
+        other.lastLocalSyncIso == lastLocalSyncIso;
   }
 
   @override
@@ -419,6 +456,8 @@ class AppPreferences {
         formLabMuscleLevel,
         useNetCarbs,
         geminiModelId,
+        syncFilePath,
+        lastLocalSyncIso,
       );
 }
 
@@ -620,6 +659,25 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
     final String normalized =
         modelId.trim().isNotEmpty ? modelId.trim() : 'gemini-2.5-flash';
     final AppPreferences next = state.copyWith(geminiModelId: normalized);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setSyncFilePath(String? path) async {
+    _hasLocalOverride = true;
+    final String? normalized =
+        path != null && path.trim().isNotEmpty ? path.trim() : null;
+    final AppPreferences next = state.copyWith(syncFilePath: () => normalized);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> recordLocalFileSync([DateTime? syncedAt]) async {
+    _hasLocalOverride = true;
+    final String iso = (syncedAt ?? DateTime.now()).toIso8601String();
+    final AppPreferences next = state.copyWith(
+      lastLocalSyncIso: () => iso,
+    );
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

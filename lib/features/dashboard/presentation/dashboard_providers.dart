@@ -112,7 +112,13 @@ final StreamProvider<DailyDashboardSummary> dailyDashboardProvider =
       useNetCarbs: useNetCarbs,
     );
     if (dateIso == formatIsoDate(DateTime.now())) {
-      unawaited(HomeWidgetService.syncDashboardSummary(summary));
+      unawaited(
+        HomeWidgetService.syncDashboardSummary(
+          summary,
+          waterConsumedMl: summary.waterConsumedMl,
+          waterGoalMl: summary.waterGoalMl,
+        ),
+      );
     }
     return summary;
   });

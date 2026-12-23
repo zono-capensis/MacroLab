@@ -50,7 +50,11 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="macrolab" android:host="add-food" />
                 <data android:scheme="macrolab" android:host="sync" />
+                <data android:scheme="macrolab" android:host="quick-log" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>

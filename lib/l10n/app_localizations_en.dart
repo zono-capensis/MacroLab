@@ -1942,4 +1942,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get biomarkerPresetCustom => 'Custom biomarker';
+
+  @override
+  String get deviceFileSyncTitle => 'Device File Sync (Desktop ↔ Mobile)';
+
+  @override
+  String get deviceFileSyncDesc =>
+      'Incrementally merge JSON snapshots with a shared local folder (e.g. Syncthing or Drive). Newer timestamps win automatically without duplicates.';
+
+  @override
+  String get syncNowButton => 'Sync now (Merge)';
+
+  @override
+  String get mergeJsonFileButton => 'Merge JSON file';
+
+  @override
+  String get configureSyncPath => 'Sync file / folder';
+
+  @override
+  String get syncPathDialogTitle => 'Local sync folder or JSON path';
+
+  @override
+  String get syncPathDialogHint =>
+      '/path/to/Syncthing/MacroLab or macrolab_sync.json';
+
+  @override
+  String get syncPathDefaultHint => 'Default folder (macrolab_sync.json)';
+
+  @override
+  String get syncPathSavedMessage => 'Sync path updated';
+
+  @override
+  String lastLocalSyncLabel(String dateTime) {
+    return 'Last sync: $dateTime';
+  }
+
+  @override
+  String syncCompletedSummary(int changes, int conflicts) {
+    return 'Sync complete: $changes merged ($conflicts conflicts resolved by newest)';
+  }
+
+  @override
+  String quickWaterAddedMessage(int ml) {
+    return '+$ml ml water added';
+  }
+
+  @override
+  String get wearOsCompanionNote =>
+      'Widget & Wear OS quick actions ready (+250 ml, +500 ml, Quick kcal).';
 }

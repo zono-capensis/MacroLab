@@ -292,6 +292,156 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _openSyncPathDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String? currentPath,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final TextEditingController controller =
+        TextEditingController(text: currentPath ?? '');
+
+    final String? picked = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.syncPathDialogTitle),
+          content: TextField(
+            controller: controller,
+            decoration: InputDecoration(
+              hintText: l10n.syncPathDialogHint,
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+              child: Text(l10n.save),
+            ),
+          ],
+        );
+      },
+    );
+
+    controller.dispose();
+    if (picked == null) {
+      return;
+    }
+
+    await ref.read(appPreferencesProvider.notifier).setSyncFilePath(picked);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.syncPathSavedMessage)));
+    }
+  }
+
+  Future<void> _runLocalFileSync(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    try {
+      final BackupService backupService = ref.read(backupServiceProvider);
+      final String? customPath = ref.read(appPreferencesProvider).syncFilePath;
+      final File syncFile =
+          await backupService.resolveSyncFile(customPath: customPath);
+      final LocalFileSyncResult result =
+          await backupService.syncWithFile(syncFile);
+
+      await ref
+          .read(appPreferencesProvider.notifier)
+          .recordLocalFileSync(result.syncedAt);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n.syncCompletedSummary(
+                  result.mergeReport.totalChanges,
+                  result.mergeReport.conflictsResolvedByNewer,
+                ),
+              ),
+            ),
+          );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+      }
+    }
+  }
+
+  Future<void> _mergeJsonBackup(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final BackupService backupService = ref.read(backupServiceProvider);
+    final List<File> discoveredFiles = await backupService.listBackupFiles();
+
+    if (!context.mounted) {
+      return;
+    }
+
+    final String? selectedPath = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return _SelectBackupDialog(discoveredFiles: discoveredFiles);
+      },
+    );
+
+    if (selectedPath == null ||
+        selectedPath.trim().isEmpty ||
+        !context.mounted) {
+      return;
+    }
+
+    final File file = File(selectedPath.trim());
+    if (!await file.exists()) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+      }
+      return;
+    }
+
+    try {
+      final String raw = await file.readAsString();
+      final SyncMergeReport report = await backupService.mergeFromJson(raw);
+      await ref.read(appPreferencesProvider.notifier).recordLocalFileSync();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                l10n.syncCompletedSummary(
+                  report.totalChanges,
+                  report.conflictsResolvedByNewer,
+                ),
+              ),
+            ),
+          );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+      }
+    }
+  }
+
   NotificationCopy _buildNotificationCopy(AppLocalizations l10n) {
     return NotificationCopy(
       channelName: l10n.notifications,
@@ -1035,6 +1185,92 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  Text(
+                    l10n.deviceFileSyncTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.deviceFileSyncDesc,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.folder_outlined),
+                    title: Text(l10n.configureSyncPath),
+                    subtitle: Text(
+                      preferences.syncFilePath ?? l10n.syncPathDefaultHint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _openSyncPathDialog(
+                      context,
+                      ref,
+                      preferences.syncFilePath,
+                    ),
+                  ),
+                  if (preferences.lastLocalSyncAt != null) ...<Widget>[
+                    Text(
+                      l10n.lastLocalSyncLabel(
+                        formatFormLabSyncTimestamp(
+                          preferences.lastLocalSyncAt!,
+                          Localizations.localeOf(context).toLanguageTag(),
+                        ),
+                      ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => _runLocalFileSync(context, ref),
+                          icon: const Icon(Icons.sync_rounded, size: 18),
+                          label: Text(l10n.syncNowButton),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 44),
+                    ),
+                    onPressed: () => _mergeJsonBackup(context, ref),
+                    icon: const Icon(Icons.merge_type_rounded, size: 18),
+                    label: Text(l10n.mergeJsonFileButton),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.watch_outlined,
+                        size: 15,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.wearOsCompanionNote,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Divider(height: 1, color: colorScheme.outlineVariant),
+                  const SizedBox(height: 14),
                   Text(
                     l10n.backupSubtitle,
                     style: theme.textTheme.bodySmall?.copyWith(

@@ -2565,5 +2565,75 @@
   "biomarkerPresetCustom": "Custom biomarker",
   "@biomarkerPresetCustom": {
     "description": "Preset option for entering any custom lab biomarker"
+  },
+  "deviceFileSyncTitle": "Device File Sync (Desktop ↔ Mobile)",
+  "@deviceFileSyncTitle": {
+    "description": "Section title for incremental local file sync across devices (e.g. Syncthing)"
+  },
+  "deviceFileSyncDesc": "Incrementally merge JSON snapshots with a shared local folder (e.g. Syncthing or Drive). Newer timestamps win automatically without duplicates.",
+  "@deviceFileSyncDesc": {
+    "description": "Description of incremental file synchronization"
+  },
+  "syncNowButton": "Sync now (Merge)",
+  "@syncNowButton": {
+    "description": "One-tap bidirectional file sync button label"
+  },
+  "mergeJsonFileButton": "Merge JSON file",
+  "@mergeJsonFileButton": {
+    "description": "Button to incrementally merge an existing JSON backup without replacing local data"
+  },
+  "configureSyncPath": "Sync file / folder",
+  "@configureSyncPath": {
+    "description": "ListTile title to configure custom local sync path"
+  },
+  "syncPathDialogTitle": "Local sync folder or JSON path",
+  "@syncPathDialogTitle": {
+    "description": "Dialog title for configuring local sync folder/file"
+  },
+  "syncPathDialogHint": "/path/to/Syncthing/MacroLab or macrolab_sync.json",
+  "@syncPathDialogHint": {
+    "description": "TextField hint for local sync path"
+  },
+  "syncPathDefaultHint": "Default folder (macrolab_sync.json)",
+  "@syncPathDefaultHint": {
+    "description": "Subtitle when no custom sync path is set"
+  },
+  "syncPathSavedMessage": "Sync path updated",
+  "@syncPathSavedMessage": {
+    "description": "SnackBar confirmation after saving local sync path"
+  },
+  "lastLocalSyncLabel": "Last sync: {dateTime}",
+  "@lastLocalSyncLabel": {
+    "description": "Label showing last local file sync timestamp",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "syncCompletedSummary": "Sync complete: {changes} merged ({conflicts} conflicts resolved by newest)",
+  "@syncCompletedSummary": {
+    "description": "SnackBar summary after incremental file sync or JSON merge",
+    "placeholders": {
+      "changes": {
+        "type": "int"
+      },
+      "conflicts": {
+        "type": "int"
+      }
+    }
+  },
+  "quickWaterAddedMessage": "+{ml} ml water added",
+  "@quickWaterAddedMessage": {
+    "description": "SnackBar confirmation when water is logged via widget, shortcut, or Wear OS",
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "wearOsCompanionNote": "Widget & Wear OS quick actions ready (+250 ml, +500 ml, Quick kcal).",
+  "@wearOsCompanionNote": {
+    "description": "Discrete informational note in Settings describing quick actions and Wear OS bridge readiness"
   }
 }

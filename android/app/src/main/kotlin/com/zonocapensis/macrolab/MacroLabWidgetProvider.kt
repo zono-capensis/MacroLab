@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
+import android.net.Uri
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
 import kotlin.math.abs
@@ -31,6 +32,9 @@ class MacroLabWidgetProvider : HomeWidgetProvider() {
                 val fatsConsumed = widgetData.getInt("fats_consumed", 0)
                 val fatsGoal = widgetData.getInt("fats_goal", 60)
 
+                val waterConsumedMl = widgetData.getInt("water_consumed_ml", 0)
+                val waterGoalMl = widgetData.getInt("water_goal_ml", 2500)
+
                 val kcalDisplay = if (isOverCalories) {
                     "+${abs(caloriesRemaining)} kcal"
                 } else {
@@ -45,14 +49,33 @@ class MacroLabWidgetProvider : HomeWidgetProvider() {
                     R.id.widget_kcal_subtitle,
                     "$caloriesConsumed / $caloriesGoal kcal",
                 )
+                setTextViewText(
+                    R.id.widget_water_value,
+                    "$waterConsumedMl / $waterGoalMl ml",
+                )
 
                 setTextViewText(R.id.widget_protein_value, "${proteinConsumed}/${proteinGoal}g")
                 setTextViewText(R.id.widget_carbs_value, "${carbsConsumed}/${carbsGoal}g")
                 setTextViewText(R.id.widget_fats_value, "${fatsConsumed}/${fatsGoal}g")
 
-                setProgressBar(R.id.widget_protein_progress, proteinGoal.coerceAtLeast(1), proteinConsumed.coerceIn(0, proteinGoal.coerceAtLeast(1)), false)
-                setProgressBar(R.id.widget_carbs_progress, carbsGoal.coerceAtLeast(1), carbsConsumed.coerceIn(0, carbsGoal.coerceAtLeast(1)), false)
-                setProgressBar(R.id.widget_fats_progress, fatsGoal.coerceAtLeast(1), fatsConsumed.coerceIn(0, fatsGoal.coerceAtLeast(1)), false)
+                setProgressBar(
+                    R.id.widget_protein_progress,
+                    proteinGoal.coerceAtLeast(1),
+                    proteinConsumed.coerceIn(0, proteinGoal.coerceAtLeast(1)),
+                    false,
+                )
+                setProgressBar(
+                    R.id.widget_carbs_progress,
+                    carbsGoal.coerceAtLeast(1),
+                    carbsConsumed.coerceIn(0, carbsGoal.coerceAtLeast(1)),
+                    false,
+                )
+                setProgressBar(
+                    R.id.widget_fats_progress,
+                    fatsGoal.coerceAtLeast(1),
+                    fatsConsumed.coerceIn(0, fatsGoal.coerceAtLeast(1)),
+                    false,
+                )
 
                 val launchIntent = Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -64,9 +87,50 @@ class MacroLabWidgetProvider : HomeWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
                 setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+                setOnClickPendingIntent(
+                    R.id.widget_action_water_250,
+                    createQuickLogPendingIntent(
+                        context = context,
+                        requestCode = 101,
+                        uri = "macrolab://quick-log?action=water&ml=250&source=widget",
+                    ),
+                )
+                setOnClickPendingIntent(
+                    R.id.widget_action_water_500,
+                    createQuickLogPendingIntent(
+                        context = context,
+                        requestCode = 102,
+                        uri = "macrolab://quick-log?action=water&ml=500&source=widget",
+                    ),
+                )
+                setOnClickPendingIntent(
+                    R.id.widget_action_quick_kcal,
+                    createQuickLogPendingIntent(
+                        context = context,
+                        requestCode = 103,
+                        uri = "macrolab://quick-log?action=calories&source=widget",
+                    ),
+                )
             }
 
             appWidgetManager.updateAppWidget(widgetId, views)
         }
+    }
+
+    private fun createQuickLogPendingIntent(
+        context: Context,
+        requestCode: Int,
+        uri: String,
+    ): PendingIntent {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri), context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return PendingIntent.getActivity(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 }

@@ -62,9 +62,79 @@ class DeepLinkFoodPayload {
       );
 }
 
-/// Handles incoming `macrolab://add-food` deep links on cold start
-/// (`getInitialLink`) and while running in the background (`uriLinkStream`),
-/// safely parsing parameters and deduplicating repeated deliveries.
+/// Action type carried by a `macrolab://quick-log?...` deep link, home widget
+/// button, launcher shortcut, or Wear OS watch tile.
+enum QuickLogActionType {
+  addWater,
+  quickCalories,
+}
+
+/// Parsed payload received from `macrolab://quick-log?...` or Wear OS companion
+/// actions (`+250 ml`, `+500 ml`, or Quick Add calories).
+class DeepLinkQuickLogPayload {
+  const DeepLinkQuickLogPayload({
+    required this.type,
+    this.waterMl,
+    this.calories,
+    this.protein,
+    this.carbs,
+    this.fats,
+    this.title,
+    this.mealType,
+    this.autoSave = false,
+    this.source = 'deeplink',
+    this.sourceUri = '',
+  });
+
+  final QuickLogActionType type;
+  final int? waterMl;
+  final double? calories;
+  final double? protein;
+  final double? carbs;
+  final double? fats;
+  final String? title;
+  final String? mealType;
+  final bool autoSave;
+  final String source;
+  final String sourceUri;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other is DeepLinkQuickLogPayload &&
+            other.type == type &&
+            other.waterMl == waterMl &&
+            other.calories == calories &&
+            other.protein == protein &&
+            other.carbs == carbs &&
+            other.fats == fats &&
+            other.title == title &&
+            other.mealType == mealType &&
+            other.autoSave == autoSave &&
+            other.source == source &&
+            other.sourceUri == sourceUri);
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        type,
+        waterMl,
+        calories,
+        protein,
+        carbs,
+        fats,
+        title,
+        mealType,
+        autoSave,
+        source,
+        sourceUri,
+      );
+}
+
+/// Handles incoming `macrolab://add-food`, `macrolab://sync`, and
+/// `macrolab://quick-log` deep links on cold start (`getInitialLink`) and while
+/// running in the background (`uriLinkStream`), safely parsing parameters and
+/// deduplicating repeated deliveries.
 class DeepLinkService {
   DeepLinkService({
     this.appLinks,
@@ -76,6 +146,7 @@ class DeepLinkService {
   static const String scheme = 'macrolab';
   static const String addFoodHost = 'add-food';
   static const String syncHost = 'sync';
+  static const String quickLogHost = 'quick-log';
   static const String defaultFoodCategory = 'complete_meals';
   static const Duration _duplicateWindow = Duration(seconds: 2);
 
@@ -171,6 +242,83 @@ class DeepLinkService {
     }
   }
 
+  /// Parses a quick-log deep link (`macrolab://quick-log?...`) triggered from
+  /// the Android home screen widget, launcher shortcuts, or Wear OS companion.
+  ///
+  /// Supported shapes:
+  /// - `macrolab://quick-log?action=water&ml=250` (or `?water=500`)
+  /// - `macrolab://quick-log?action=calories&meal=snack&calories=220&protein=20`
+  /// - `macrolab://quick-log` (opens Quick Add calories dialog)
+  static DeepLinkQuickLogPayload? parseQuickLogUri(Uri uri) {
+    if (uri.scheme.toLowerCase() != scheme) {
+      return null;
+    }
+
+    final String normalizedHost = uri.host.toLowerCase();
+    final String normalizedPath = uri.path.toLowerCase();
+    final bool isQuickLog = normalizedHost == quickLogHost ||
+        (normalizedHost.isEmpty && normalizedPath == '/$quickLogHost');
+    if (!isQuickLog) {
+      return null;
+    }
+
+    final Map<String, String> params = _safeQueryParameters(uri);
+    final String action = (params['action'] ?? params['type'] ?? '')
+        .trim()
+        .toLowerCase();
+    final String rawSource = _safeDecodeText(params['source']);
+    final String source = rawSource.isNotEmpty ? rawSource : 'deeplink';
+
+    final double? waterParam = _parsePositiveDouble(
+      params['ml'] ?? params['water'] ?? params['amountMl'],
+    );
+
+    if (action == 'water' ||
+        action == 'hydration' ||
+        (action.isEmpty && waterParam != null)) {
+      final int ml = (waterParam ?? 250.0).round().clamp(1, 5000);
+      return DeepLinkQuickLogPayload(
+        type: QuickLogActionType.addWater,
+        waterMl: ml,
+        source: source,
+        sourceUri: uri.toString(),
+      );
+    }
+
+    final double? calories = _parseNonNegativeDouble(
+      params['calories'] ?? params['kcal'],
+    );
+    final double? protein = _parseNonNegativeDouble(params['protein']);
+    final double? carbs = _parseNonNegativeDouble(params['carbs']);
+    final double? fats = _parseNonNegativeDouble(
+      params['fat'] ?? params['fats'],
+    );
+    final String title = _safeDecodeText(params['title'] ?? params['name']);
+    final String rawMeal = _safeDecodeText(params['meal'] ?? params['mealType'])
+        .toLowerCase();
+    final String? mealType =
+        const <String>{'breakfast', 'lunch', 'dinner', 'snack'}
+                .contains(rawMeal)
+            ? rawMeal
+            : null;
+    final bool autoSave =
+        (params['autoSave'] ?? params['autosave'] ?? '').toLowerCase() ==
+            'true';
+
+    return DeepLinkQuickLogPayload(
+      type: QuickLogActionType.quickCalories,
+      calories: calories,
+      protein: protein,
+      carbs: carbs,
+      fats: fats,
+      title: title.isNotEmpty ? title : null,
+      mealType: mealType,
+      autoSave: autoSave,
+      source: source,
+      sourceUri: uri.toString(),
+    );
+  }
+
   static Map<String, String> _safeQueryParameters(Uri uri) {
     try {
       return uri.queryParameters;
@@ -264,6 +412,7 @@ class DeepLinkService {
   Future<void> start(
     void Function(DeepLinkFoodPayload payload) onAddFood, {
     void Function(FormLabWorkoutSummary summary)? onFormLabSync,
+    void Function(DeepLinkQuickLogPayload payload)? onQuickLog,
   }) async {
     if (_started) {
       return;
@@ -279,6 +428,7 @@ class DeepLinkService {
           uri,
           onAddFood: onAddFood,
           onFormLabSync: onFormLabSync,
+          onQuickLog: onQuickLog,
         ),
         onError: (Object error) {
           debugPrint('DeepLinkService stream error: $error');
@@ -310,6 +460,7 @@ class DeepLinkService {
           initialUri,
           onAddFood: onAddFood,
           onFormLabSync: onFormLabSync,
+          onQuickLog: onQuickLog,
         );
       }
     } on MissingPluginException {
@@ -325,6 +476,7 @@ class DeepLinkService {
     Uri uri, {
     required void Function(DeepLinkFoodPayload payload) onAddFood,
     void Function(FormLabWorkoutSummary summary)? onFormLabSync,
+    void Function(DeepLinkQuickLogPayload payload)? onQuickLog,
   }) {
     final String rawUri = uri.toString();
     final DateTime now = _now();
@@ -348,6 +500,16 @@ class DeepLinkService {
         _lastHandledUri = rawUri;
         _lastHandledAt = now;
         onFormLabSync(workoutSummary);
+        return;
+      }
+    }
+
+    if (onQuickLog != null) {
+      final DeepLinkQuickLogPayload? quickLog = parseQuickLogUri(uri);
+      if (quickLog != null) {
+        _lastHandledUri = rawUri;
+        _lastHandledAt = now;
+        onQuickLog(quickLog);
       }
     }
   }
@@ -378,3 +540,9 @@ final StateProvider<DeepLinkFoodPayload?> pendingDeepLinkFoodProvider =
 /// until it is imported and acknowledged on the dashboard.
 final StateProvider<FormLabWorkoutSummary?> pendingFormLabSyncProvider =
     StateProvider<FormLabWorkoutSummary?>((Ref ref) => null);
+
+/// Holds a pending quick-log payload (`macrolab://quick-log?...`, widget
+/// buttons, launcher shortcuts, or Wear OS actions) until processed on the
+/// dashboard.
+final StateProvider<DeepLinkQuickLogPayload?> pendingQuickLogProvider =
+    StateProvider<DeepLinkQuickLogPayload?>((Ref ref) => null);

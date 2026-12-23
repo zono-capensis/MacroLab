@@ -30,6 +30,7 @@ abstract final class AppRoutes {
   static const String createFood = '/create-food';
   static const String addFood = '/add-food';
   static const String sync = '/sync';
+  static const String quickLog = '/quick-log';
   static const String createRecipe = '/create-recipe';
   static const String smartPlan = '/smart-plan';
   static const String biomarkers = '/biomarkers';
@@ -151,6 +152,27 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           if (summary != null) {
             Future<void>.microtask(() {
               ref.read(pendingFormLabSyncProvider.notifier).state = summary;
+            });
+          }
+          return AppRoutes.dashboard;
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.quickLog,
+        redirect: (BuildContext context, GoRouterState state) {
+          final DeepLinkQuickLogPayload? payload =
+              state.extra is DeepLinkQuickLogPayload
+                  ? state.extra as DeepLinkQuickLogPayload
+                  : DeepLinkService.parseQuickLogUri(
+                      Uri(
+                        scheme: DeepLinkService.scheme,
+                        host: DeepLinkService.quickLogHost,
+                        queryParameters: state.uri.queryParameters,
+                      ),
+                    );
+          if (payload != null) {
+            Future<void>.microtask(() {
+              ref.read(pendingQuickLogProvider.notifier).state = payload;
             });
           }
           return AppRoutes.dashboard;

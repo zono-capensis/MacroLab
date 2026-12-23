@@ -3604,6 +3604,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom biomarker'**
   String get biomarkerPresetCustom;
+
+  /// Section title for incremental local file sync across devices (e.g. Syncthing)
+  ///
+  /// In en, this message translates to:
+  /// **'Device File Sync (Desktop ↔ Mobile)'**
+  String get deviceFileSyncTitle;
+
+  /// Description of incremental file synchronization
+  ///
+  /// In en, this message translates to:
+  /// **'Incrementally merge JSON snapshots with a shared local folder (e.g. Syncthing or Drive). Newer timestamps win automatically without duplicates.'**
+  String get deviceFileSyncDesc;
+
+  /// One-tap bidirectional file sync button label
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now (Merge)'**
+  String get syncNowButton;
+
+  /// Button to incrementally merge an existing JSON backup without replacing local data
+  ///
+  /// In en, this message translates to:
+  /// **'Merge JSON file'**
+  String get mergeJsonFileButton;
+
+  /// ListTile title to configure custom local sync path
+  ///
+  /// In en, this message translates to:
+  /// **'Sync file / folder'**
+  String get configureSyncPath;
+
+  /// Dialog title for configuring local sync folder/file
+  ///
+  /// In en, this message translates to:
+  /// **'Local sync folder or JSON path'**
+  String get syncPathDialogTitle;
+
+  /// TextField hint for local sync path
+  ///
+  /// In en, this message translates to:
+  /// **'/path/to/Syncthing/MacroLab or macrolab_sync.json'**
+  String get syncPathDialogHint;
+
+  /// Subtitle when no custom sync path is set
+  ///
+  /// In en, this message translates to:
+  /// **'Default folder (macrolab_sync.json)'**
+  String get syncPathDefaultHint;
+
+  /// SnackBar confirmation after saving local sync path
+  ///
+  /// In en, this message translates to:
+  /// **'Sync path updated'**
+  String get syncPathSavedMessage;
+
+  /// Label showing last local file sync timestamp
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {dateTime}'**
+  String lastLocalSyncLabel(String dateTime);
+
+  /// SnackBar summary after incremental file sync or JSON merge
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete: {changes} merged ({conflicts} conflicts resolved by newest)'**
+  String syncCompletedSummary(int changes, int conflicts);
+
+  /// SnackBar confirmation when water is logged via widget, shortcut, or Wear OS
+  ///
+  /// In en, this message translates to:
+  /// **'+{ml} ml water added'**
+  String quickWaterAddedMessage(int ml);
+
+  /// Discrete informational note in Settings describing quick actions and Wear OS bridge readiness
+  ///
+  /// In en, this message translates to:
+  /// **'Widget & Wear OS quick actions ready (+250 ml, +500 ml, Quick kcal).'**
+  String get wearOsCompanionNote;
 }
 
 class _AppLocalizationsDelegate

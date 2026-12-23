@@ -8,6 +8,7 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/services/deep_link_service.dart';
 import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
@@ -131,18 +132,41 @@ class DashboardScreen extends ConsumerWidget {
     BuildContext context, {
     required MealType mealType,
     required String dateIso,
+    String? initialTitle,
+    double? initialCalories,
+    double? initialProtein,
+    double? initialCarbs,
+    double? initialFats,
   }) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final bool saved = await showQuickAddMacrosSheet(
       context,
       mealType: mealType,
       dateIso: dateIso,
+      initialTitle: initialTitle,
+      initialCalories: initialCalories,
+      initialProtein: initialProtein,
+      initialCarbs: initialCarbs,
+      initialFats: initialFats,
     );
     if (saved && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.quickAddAddedMessage)));
     }
+  }
+
+  static MealType _defaultMealForHour(int hour) {
+    if (hour < 11) {
+      return MealType.breakfast;
+    }
+    if (hour < 16) {
+      return MealType.lunch;
+    }
+    if (hour < 19) {
+      return MealType.snack;
+    }
+    return MealType.dinner;
   }
 
   Future<void> _openFormLabImportSheet(BuildContext context) async {
@@ -190,6 +214,41 @@ class DashboardScreen extends ConsumerWidget {
         ref.watch(appPreferencesProvider).fasting;
     final DailyActivityMetrics? activityMetrics =
         ref.watch(dailyActivityMetricsProvider).valueOrNull;
+
+    final DeepLinkQuickLogPayload? pendingQuickLog =
+        ref.watch(pendingQuickLogProvider);
+    if (pendingQuickLog != null &&
+        pendingQuickLog.type == QuickLogActionType.quickCalories &&
+        !pendingQuickLog.autoSave) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) {
+          return;
+        }
+        final DeepLinkQuickLogPayload? current =
+            ref.read(pendingQuickLogProvider);
+        if (current == null ||
+            current.type != QuickLogActionType.quickCalories ||
+            current.autoSave) {
+          return;
+        }
+        ref.read(pendingQuickLogProvider.notifier).state = null;
+        final MealType meal = current.mealType != null
+            ? MealType.fromStorage(current.mealType!)
+            : _defaultMealForHour(DateTime.now().hour);
+        unawaited(
+          _openQuickAddSheet(
+            context,
+            mealType: meal,
+            dateIso: formatIsoDate(DateTime.now()),
+            initialTitle: current.title,
+            initialCalories: current.calories,
+            initialProtein: current.protein,
+            initialCarbs: current.carbs,
+            initialFats: current.fats,
+          ),
+        );
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(

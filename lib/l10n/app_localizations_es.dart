@@ -1956,4 +1956,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get biomarkerPresetCustom => 'Biomarcador personalizado';
+
+  @override
+  String get deviceFileSyncTitle =>
+      'Sincronización por Archivo (Escritorio ↔ Móvil)';
+
+  @override
+  String get deviceFileSyncDesc =>
+      'Combina incrementalmente respaldos JSON en una carpeta local compartida (ej. Syncthing o Drive). El registro más reciente gana sin duplicados.';
+
+  @override
+  String get syncNowButton => 'Sincronizar ahora (Merge)';
+
+  @override
+  String get mergeJsonFileButton => 'Combinar archivo JSON';
+
+  @override
+  String get configureSyncPath => 'Carpeta / archivo de sincronización';
+
+  @override
+  String get syncPathDialogTitle => 'Ruta de carpeta o archivo JSON local';
+
+  @override
+  String get syncPathDialogHint =>
+      '/ruta/Syncthing/MacroLab o macrolab_sync.json';
+
+  @override
+  String get syncPathDefaultHint =>
+      'Carpeta predeterminada (macrolab_sync.json)';
+
+  @override
+  String get syncPathSavedMessage => 'Ruta de sincronización actualizada';
+
+  @override
+  String lastLocalSyncLabel(String dateTime) {
+    return 'Última sincronización: $dateTime';
+  }
+
+  @override
+  String syncCompletedSummary(int changes, int conflicts) {
+    return 'Sincronizado: $changes cambios combinados ($conflicts conflictos resueltos por fecha)';
+  }
+
+  @override
+  String quickWaterAddedMessage(int ml) {
+    return '+$ml ml de agua registrados';
+  }
+
+  @override
+  String get wearOsCompanionNote =>
+      'Acciones rápidas de Widget y puente Wear OS listos (+250 ml, +500 ml, Calorías rápidas).';
 }

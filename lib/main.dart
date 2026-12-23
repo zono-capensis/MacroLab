@@ -5,12 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/biometric_lock_service.dart';
 import 'package:macrolab/core/services/deep_link_service.dart';
+import 'package:macrolab/core/services/health_connect_service.dart';
+import 'package:macrolab/core/services/wear_os_bridge_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/home_widget_service.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
 import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
@@ -57,7 +61,21 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
             }
             ref.read(pendingFormLabSyncProvider.notifier).state = summary;
           },
+          onQuickLog: (DeepLinkQuickLogPayload payload) {
+            if (!mounted) {
+              return;
+            }
+            ref.read(pendingQuickLogProvider.notifier).state = payload;
+          },
         ),
+      );
+      ref.read(wearOsBridgeServiceProvider).startListening(
+        (DeepLinkQuickLogPayload payload) {
+          if (!mounted) {
+            return;
+          }
+          ref.read(pendingQuickLogProvider.notifier).state = payload;
+        },
       );
     });
   }
@@ -131,6 +149,114 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
     });
   }
 
+  Future<void> _consumePendingQuickLogIfReady() async {
+    final DeepLinkQuickLogPayload? pending = ref.read(pendingQuickLogProvider);
+    if (pending == null) {
+      return;
+    }
+
+    final UserProfile? profile = ref.read(userProfileProvider).valueOrNull;
+    if (profile == null) {
+      return;
+    }
+
+    final DateTime today = normalizeLocalDate(DateTime.now());
+    final String todayIso = formatIsoDate(today);
+
+    if (pending.type == QuickLogActionType.addWater) {
+      ref.read(pendingQuickLogProvider.notifier).state = null;
+      final int ml = pending.waterMl ?? 250;
+      await ref.read(waterLogDaoProvider).addWater(
+            date: todayIso,
+            amountMl: ml,
+          );
+
+      if (ref.read(appPreferencesProvider).healthConnectEnabled) {
+        unawaited(
+          ref
+              .read(healthConnectServiceProvider)
+              .writeWaterMl(ml, DateTime.now()),
+        );
+      }
+
+      final List<WaterLog> todayWater =
+          await ref.read(waterLogDaoProvider).watchWaterForDate(todayIso).first;
+      final int totalMl = todayWater.fold<int>(
+        0,
+        (int sum, WaterLog entry) => sum + entry.amountMl,
+      );
+      unawaited(
+        HomeWidgetService.syncWaterTotals(
+          waterConsumedMl: totalMl,
+          waterGoalMl: profile.dailyWaterGoalMl,
+        ),
+      );
+
+      if (!mounted) {
+        return;
+      }
+      ref.read(selectedDateProvider.notifier).state = today;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        ref.read(appRouterProvider).go(AppRoutes.dashboard);
+      });
+      return;
+    }
+
+    if (pending.autoSave && (pending.calories ?? 0) > 0) {
+      ref.read(pendingQuickLogProvider.notifier).state = null;
+      final String meal = pending.mealType ?? _defaultMealForHour(DateTime.now().hour);
+      final String title = pending.title ??
+          (pending.source == 'wearos' ? 'Wear OS Quick Log' : 'Quick Calories');
+      await ref.read(dailyLogDaoProvider).addQuickMacroLog(
+            logDate: todayIso,
+            mealType: meal,
+            titleEn: title,
+            titleEs: title,
+            calories: pending.calories,
+            proteinGrams: pending.protein ?? 0.0,
+            carbsGrams: pending.carbs ?? 0.0,
+            fatsGrams: pending.fats ?? 0.0,
+          );
+      if (!mounted) {
+        return;
+      }
+      ref.read(selectedDateProvider.notifier).state = today;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        ref.read(appRouterProvider).go(AppRoutes.dashboard);
+      });
+      return;
+    }
+
+    // Interactive quick-calories action: route to Dashboard where
+    // DashboardScreen opens the prefilled QuickAddMacrosSheet.
+    ref.read(selectedDateProvider.notifier).state = today;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      ref.read(appRouterProvider).go(AppRoutes.dashboard);
+    });
+  }
+
+  static String _defaultMealForHour(int hour) {
+    if (hour < 11) {
+      return 'breakfast';
+    }
+    if (hour < 16) {
+      return 'lunch';
+    }
+    if (hour < 19) {
+      return 'snack';
+    }
+    return 'dinner';
+  }
+
   @override
   Widget build(BuildContext context) {
     final GoRouter router = ref.watch(appRouterProvider);
@@ -154,6 +280,15 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
       },
     );
 
+    ref.listen<DeepLinkQuickLogPayload?>(
+      pendingQuickLogProvider,
+      (DeepLinkQuickLogPayload? previous, DeepLinkQuickLogPayload? next) {
+        if (next != null) {
+          unawaited(_consumePendingQuickLogIfReady());
+        }
+      },
+    );
+
     ref.listen<AsyncValue<UserProfile?>>(
       userProfileProvider,
       (AsyncValue<UserProfile?>? previous, AsyncValue<UserProfile?> next) {
@@ -163,6 +298,9 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
           }
           if (ref.read(pendingFormLabSyncProvider) != null) {
             unawaited(_consumePendingFormLabSyncIfReady());
+          }
+          if (ref.read(pendingQuickLogProvider) != null) {
+            unawaited(_consumePendingQuickLogIfReady());
           }
         }
       },
