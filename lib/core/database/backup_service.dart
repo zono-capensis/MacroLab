@@ -107,6 +107,7 @@ class BackupService {
         'quickProtein': log.quickProtein,
         'quickCarbs': log.quickCarbs,
         'quickFats': log.quickFats,
+        'quickFiber': log.quickFiber,
         'quickSodiumMg': log.quickSodiumMg,
         'createdAt': log.createdAt.toIso8601String(),
       };
@@ -603,6 +604,9 @@ class BackupService {
                 : const Value<double?>.absent(),
             quickFats: item['quickFats'] is num
                 ? Value<double?>((item['quickFats'] as num).toDouble())
+                : const Value<double?>.absent(),
+            quickFiber: item['quickFiber'] is num
+                ? Value<double?>((item['quickFiber'] as num).toDouble())
                 : const Value<double?>.absent(),
             quickSodiumMg: item['quickSodiumMg'] is num
                 ? Value<double?>((item['quickSodiumMg'] as num).toDouble())

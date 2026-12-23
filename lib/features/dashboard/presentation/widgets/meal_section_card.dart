@@ -6,6 +6,7 @@ import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart'
 import 'package:macrolab/l10n/app_localizations.dart';
 
 enum _MealCardMenuAction {
+  aiMealPhoto,
   quickAdd,
   copyYesterday,
   copyOtherDate,
@@ -22,6 +23,7 @@ class MealSectionCard extends StatelessWidget {
     required this.onAddFood,
     required this.onUpdateQuantity,
     required this.onDeleteLog,
+    this.onAiMealPhoto,
     this.onQuickAdd,
     this.onCopyFromYesterday,
     this.onCopyFromAnotherDate,
@@ -35,6 +37,7 @@ class MealSectionCard extends StatelessWidget {
     double newTotalGrams,
   ) onUpdateQuantity;
   final Future<void> Function(int logId) onDeleteLog;
+  final VoidCallback? onAiMealPhoto;
   final VoidCallback? onQuickAdd;
   final VoidCallback? onCopyFromYesterday;
   final VoidCallback? onCopyFromAnotherDate;
@@ -177,7 +180,8 @@ class MealSectionCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (onQuickAdd != null ||
+                if (onAiMealPhoto != null ||
+                    onQuickAdd != null ||
                     onCopyFromYesterday != null ||
                     onCopyFromAnotherDate != null)
                   PopupMenuButton<_MealCardMenuAction>(
@@ -189,6 +193,8 @@ class MealSectionCard extends StatelessWidget {
                     ),
                     onSelected: (_MealCardMenuAction action) {
                       switch (action) {
+                        case _MealCardMenuAction.aiMealPhoto:
+                          onAiMealPhoto?.call();
                         case _MealCardMenuAction.quickAdd:
                           onQuickAdd?.call();
                         case _MealCardMenuAction.copyYesterday:
@@ -199,6 +205,17 @@ class MealSectionCard extends StatelessWidget {
                     },
                     itemBuilder: (BuildContext menuContext) =>
                         <PopupMenuEntry<_MealCardMenuAction>>[
+                      if (onAiMealPhoto != null)
+                        PopupMenuItem<_MealCardMenuAction>(
+                          value: _MealCardMenuAction.aiMealPhoto,
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.photo_camera_outlined, size: 18),
+                              const SizedBox(width: 10),
+                              Text(l10n.aiMealPhotoTitle),
+                            ],
+                          ),
+                        ),
                       if (onQuickAdd != null)
                         PopupMenuItem<_MealCardMenuAction>(
                           value: _MealCardMenuAction.quickAdd,

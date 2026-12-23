@@ -92,8 +92,9 @@ class DailyLogWithFood {
       ? food!.fatsPer100g * (log.totalGrams / 100.0)
       : (log.quickFats ?? 0.0);
 
-  double get fiber =>
-      food != null ? food!.fiberPer100g * (log.totalGrams / 100.0) : 0.0;
+  double get fiber => food != null
+      ? food!.fiberPer100g * (log.totalGrams / 100.0)
+      : (log.quickFiber ?? 0.0);
 
   double get sodiumMg => food != null
       ? food!.sodiumMgPer100g * (log.totalGrams / 100.0)
@@ -173,9 +174,9 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
     return into(dailyLogs).insert(entry);
   }
 
-  /// Inserts a standalone Quick Add macro log (`foodId = null`) without
-  /// polluting the main [Foods] catalog. If [calories] is omitted, calculates
-  /// `protein * 4 + carbs * 4 + fats * 9`.
+  /// Inserts a standalone Quick Add or AI-detected macro log (`foodId = null`)
+  /// without polluting the main [Foods] catalog. If [calories] is omitted,
+  /// calculates `protein * 4 + carbs * 4 + fats * 9`.
   Future<int> addQuickMacroLog({
     required String logDate,
     required String mealType,
@@ -185,7 +186,11 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
     double proteinGrams = 0.0,
     double carbsGrams = 0.0,
     double fatsGrams = 0.0,
+    double fiberGrams = 0.0,
     double sodiumMg = 0.0,
+    double totalGrams = 0.0,
+    String unitLabelEn = 'Quick Add',
+    String unitLabelEs = 'Entrada rápida',
   }) {
     final double resolvedCalories = calories ??
         (proteinGrams * 4.0) + (carbsGrams * 4.0) + (fatsGrams * 9.0);
@@ -196,15 +201,16 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
         mealType: mealType,
         foodId: const Value<int?>(null),
         quantity: 1.0,
-        unitLabelEn: 'Quick Add',
-        unitLabelEs: 'Entrada rápida',
-        totalGrams: 0.0,
+        unitLabelEn: unitLabelEn,
+        unitLabelEs: unitLabelEs,
+        totalGrams: totalGrams,
         customTitleEn: Value<String?>(titleEn.trim()),
         customTitleEs: Value<String?>(titleEs.trim()),
         quickCalories: Value<double?>(resolvedCalories),
         quickProtein: Value<double?>(proteinGrams),
         quickCarbs: Value<double?>(carbsGrams),
         quickFats: Value<double?>(fatsGrams),
+        quickFiber: Value<double?>(fiberGrams > 0 ? fiberGrams : null),
         quickSodiumMg: Value<double?>(sodiumMg),
       ),
     );
@@ -272,6 +278,7 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
       quickProtein: Value<double?>(source.quickProtein),
       quickCarbs: Value<double?>(source.quickCarbs),
       quickFats: Value<double?>(source.quickFats),
+      quickFiber: Value<double?>(source.quickFiber),
       quickSodiumMg: Value<double?>(source.quickSodiumMg),
     );
   }
@@ -329,7 +336,7 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
             'ELSE COALESCE(dl.quick_sodium_mg, 0.0) END',
       ContributorNutrient.fiber =>
         'CASE WHEN f.id IS NOT NULL THEN f.fiber_per100g * (dl.total_grams / 100.0) '
-            'ELSE 0.0 END',
+            'ELSE COALESCE(dl.quick_fiber, 0.0) END',
       ContributorNutrient.sugar =>
         'CASE WHEN f.id IS NOT NULL THEN f.sugar_per100g * (dl.total_grams / 100.0) '
             'ELSE 0.0 END',

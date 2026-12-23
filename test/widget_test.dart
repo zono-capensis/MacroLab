@@ -8,6 +8,7 @@ import 'package:macrolab/core/database/daos/meal_goal_dao.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/router/app_router.dart';
+import 'package:macrolab/core/services/ai_credentials_store.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
@@ -45,6 +46,7 @@ UserProfile _sampleProfile() {
 List<Override> _authenticatedOverrides(UserProfile profile) {
   return <Override>[
     preferencesStoreProvider.overrideWithValue(InMemoryPreferencesStore()),
+    secureKeyStoreProvider.overrideWithValue(InMemorySecureKeyStore()),
     userProfileProvider.overrideWith(
       (Ref ref) => Stream<UserProfile?>.value(profile),
     ),

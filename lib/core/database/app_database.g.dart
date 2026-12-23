@@ -2989,6 +2989,17 @@ class $DailyLogsTable extends DailyLogs
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _quickFiberMeta = const VerificationMeta(
+    'quickFiber',
+  );
+  @override
+  late final GeneratedColumn<double> quickFiber = GeneratedColumn<double>(
+    'quick_fiber',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _quickSodiumMgMeta = const VerificationMeta(
     'quickSodiumMg',
   );
@@ -3028,6 +3039,7 @@ class $DailyLogsTable extends DailyLogs
     quickProtein,
     quickCarbs,
     quickFats,
+    quickFiber,
     quickSodiumMg,
     createdAt,
   ];
@@ -3154,6 +3166,12 @@ class $DailyLogsTable extends DailyLogs
         quickFats.isAcceptableOrUnknown(data['quick_fats']!, _quickFatsMeta),
       );
     }
+    if (data.containsKey('quick_fiber')) {
+      context.handle(
+        _quickFiberMeta,
+        quickFiber.isAcceptableOrUnknown(data['quick_fiber']!, _quickFiberMeta),
+      );
+    }
     if (data.containsKey('quick_sodium_mg')) {
       context.handle(
         _quickSodiumMgMeta,
@@ -3234,6 +3252,10 @@ class $DailyLogsTable extends DailyLogs
         DriftSqlType.double,
         data['${effectivePrefix}quick_fats'],
       ),
+      quickFiber: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quick_fiber'],
+      ),
       quickSodiumMg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}quick_sodium_mg'],
@@ -3276,6 +3298,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   final double? quickProtein;
   final double? quickCarbs;
   final double? quickFats;
+  final double? quickFiber;
   final double? quickSodiumMg;
   final DateTime createdAt;
   const DailyLog({
@@ -3293,6 +3316,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     this.quickProtein,
     this.quickCarbs,
     this.quickFats,
+    this.quickFiber,
     this.quickSodiumMg,
     required this.createdAt,
   });
@@ -3326,6 +3350,9 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     }
     if (!nullToAbsent || quickFats != null) {
       map['quick_fats'] = Variable<double>(quickFats);
+    }
+    if (!nullToAbsent || quickFiber != null) {
+      map['quick_fiber'] = Variable<double>(quickFiber);
     }
     if (!nullToAbsent || quickSodiumMg != null) {
       map['quick_sodium_mg'] = Variable<double>(quickSodiumMg);
@@ -3364,6 +3391,9 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       quickFats: quickFats == null && nullToAbsent
           ? const Value.absent()
           : Value(quickFats),
+      quickFiber: quickFiber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quickFiber),
       quickSodiumMg: quickSodiumMg == null && nullToAbsent
           ? const Value.absent()
           : Value(quickSodiumMg),
@@ -3391,6 +3421,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       quickProtein: serializer.fromJson<double?>(json['quickProtein']),
       quickCarbs: serializer.fromJson<double?>(json['quickCarbs']),
       quickFats: serializer.fromJson<double?>(json['quickFats']),
+      quickFiber: serializer.fromJson<double?>(json['quickFiber']),
       quickSodiumMg: serializer.fromJson<double?>(json['quickSodiumMg']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -3413,6 +3444,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       'quickProtein': serializer.toJson<double?>(quickProtein),
       'quickCarbs': serializer.toJson<double?>(quickCarbs),
       'quickFats': serializer.toJson<double?>(quickFats),
+      'quickFiber': serializer.toJson<double?>(quickFiber),
       'quickSodiumMg': serializer.toJson<double?>(quickSodiumMg),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -3433,6 +3465,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     Value<double?> quickProtein = const Value.absent(),
     Value<double?> quickCarbs = const Value.absent(),
     Value<double?> quickFats = const Value.absent(),
+    Value<double?> quickFiber = const Value.absent(),
     Value<double?> quickSodiumMg = const Value.absent(),
     DateTime? createdAt,
   }) => DailyLog(
@@ -3456,6 +3489,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     quickProtein: quickProtein.present ? quickProtein.value : this.quickProtein,
     quickCarbs: quickCarbs.present ? quickCarbs.value : this.quickCarbs,
     quickFats: quickFats.present ? quickFats.value : this.quickFats,
+    quickFiber: quickFiber.present ? quickFiber.value : this.quickFiber,
     quickSodiumMg: quickSodiumMg.present
         ? quickSodiumMg.value
         : this.quickSodiumMg,
@@ -3493,6 +3527,9 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
           ? data.quickCarbs.value
           : this.quickCarbs,
       quickFats: data.quickFats.present ? data.quickFats.value : this.quickFats,
+      quickFiber: data.quickFiber.present
+          ? data.quickFiber.value
+          : this.quickFiber,
       quickSodiumMg: data.quickSodiumMg.present
           ? data.quickSodiumMg.value
           : this.quickSodiumMg,
@@ -3517,6 +3554,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
           ..write('quickProtein: $quickProtein, ')
           ..write('quickCarbs: $quickCarbs, ')
           ..write('quickFats: $quickFats, ')
+          ..write('quickFiber: $quickFiber, ')
           ..write('quickSodiumMg: $quickSodiumMg, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -3539,6 +3577,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     quickProtein,
     quickCarbs,
     quickFats,
+    quickFiber,
     quickSodiumMg,
     createdAt,
   );
@@ -3560,6 +3599,7 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
           other.quickProtein == this.quickProtein &&
           other.quickCarbs == this.quickCarbs &&
           other.quickFats == this.quickFats &&
+          other.quickFiber == this.quickFiber &&
           other.quickSodiumMg == this.quickSodiumMg &&
           other.createdAt == this.createdAt);
 }
@@ -3579,6 +3619,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   final Value<double?> quickProtein;
   final Value<double?> quickCarbs;
   final Value<double?> quickFats;
+  final Value<double?> quickFiber;
   final Value<double?> quickSodiumMg;
   final Value<DateTime> createdAt;
   const DailyLogsCompanion({
@@ -3596,6 +3637,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     this.quickProtein = const Value.absent(),
     this.quickCarbs = const Value.absent(),
     this.quickFats = const Value.absent(),
+    this.quickFiber = const Value.absent(),
     this.quickSodiumMg = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -3614,6 +3656,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     this.quickProtein = const Value.absent(),
     this.quickCarbs = const Value.absent(),
     this.quickFats = const Value.absent(),
+    this.quickFiber = const Value.absent(),
     this.quickSodiumMg = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : logDate = Value(logDate),
@@ -3637,6 +3680,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     Expression<double>? quickProtein,
     Expression<double>? quickCarbs,
     Expression<double>? quickFats,
+    Expression<double>? quickFiber,
     Expression<double>? quickSodiumMg,
     Expression<DateTime>? createdAt,
   }) {
@@ -3655,6 +3699,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
       if (quickProtein != null) 'quick_protein': quickProtein,
       if (quickCarbs != null) 'quick_carbs': quickCarbs,
       if (quickFats != null) 'quick_fats': quickFats,
+      if (quickFiber != null) 'quick_fiber': quickFiber,
       if (quickSodiumMg != null) 'quick_sodium_mg': quickSodiumMg,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -3675,6 +3720,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     Value<double?>? quickProtein,
     Value<double?>? quickCarbs,
     Value<double?>? quickFats,
+    Value<double?>? quickFiber,
     Value<double?>? quickSodiumMg,
     Value<DateTime>? createdAt,
   }) {
@@ -3693,6 +3739,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
       quickProtein: quickProtein ?? this.quickProtein,
       quickCarbs: quickCarbs ?? this.quickCarbs,
       quickFats: quickFats ?? this.quickFats,
+      quickFiber: quickFiber ?? this.quickFiber,
       quickSodiumMg: quickSodiumMg ?? this.quickSodiumMg,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -3743,6 +3790,9 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     if (quickFats.present) {
       map['quick_fats'] = Variable<double>(quickFats.value);
     }
+    if (quickFiber.present) {
+      map['quick_fiber'] = Variable<double>(quickFiber.value);
+    }
     if (quickSodiumMg.present) {
       map['quick_sodium_mg'] = Variable<double>(quickSodiumMg.value);
     }
@@ -3769,6 +3819,7 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
           ..write('quickProtein: $quickProtein, ')
           ..write('quickCarbs: $quickCarbs, ')
           ..write('quickFats: $quickFats, ')
+          ..write('quickFiber: $quickFiber, ')
           ..write('quickSodiumMg: $quickSodiumMg, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -8547,6 +8598,7 @@ typedef $$DailyLogsTableCreateCompanionBuilder =
       Value<double?> quickProtein,
       Value<double?> quickCarbs,
       Value<double?> quickFats,
+      Value<double?> quickFiber,
       Value<double?> quickSodiumMg,
       Value<DateTime> createdAt,
     });
@@ -8566,6 +8618,7 @@ typedef $$DailyLogsTableUpdateCompanionBuilder =
       Value<double?> quickProtein,
       Value<double?> quickCarbs,
       Value<double?> quickFats,
+      Value<double?> quickFiber,
       Value<double?> quickSodiumMg,
       Value<DateTime> createdAt,
     });
@@ -8646,6 +8699,11 @@ class $$DailyLogsTableFilterComposer
 
   ColumnFilters<double> get quickFats => $composableBuilder(
     column: $table.quickFats,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get quickFiber => $composableBuilder(
+    column: $table.quickFiber,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8739,6 +8797,11 @@ class $$DailyLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get quickFiber => $composableBuilder(
+    column: $table.quickFiber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get quickSodiumMg => $composableBuilder(
     column: $table.quickSodiumMg,
     builder: (column) => ColumnOrderings(column),
@@ -8817,6 +8880,11 @@ class $$DailyLogsTableAnnotationComposer
   GeneratedColumn<double> get quickFats =>
       $composableBuilder(column: $table.quickFats, builder: (column) => column);
 
+  GeneratedColumn<double> get quickFiber => $composableBuilder(
+    column: $table.quickFiber,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<double> get quickSodiumMg => $composableBuilder(
     column: $table.quickSodiumMg,
     builder: (column) => column,
@@ -8868,6 +8936,7 @@ class $$DailyLogsTableTableManager
                 Value<double?> quickProtein = const Value.absent(),
                 Value<double?> quickCarbs = const Value.absent(),
                 Value<double?> quickFats = const Value.absent(),
+                Value<double?> quickFiber = const Value.absent(),
                 Value<double?> quickSodiumMg = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => DailyLogsCompanion(
@@ -8885,6 +8954,7 @@ class $$DailyLogsTableTableManager
                 quickProtein: quickProtein,
                 quickCarbs: quickCarbs,
                 quickFats: quickFats,
+                quickFiber: quickFiber,
                 quickSodiumMg: quickSodiumMg,
                 createdAt: createdAt,
               ),
@@ -8904,6 +8974,7 @@ class $$DailyLogsTableTableManager
                 Value<double?> quickProtein = const Value.absent(),
                 Value<double?> quickCarbs = const Value.absent(),
                 Value<double?> quickFats = const Value.absent(),
+                Value<double?> quickFiber = const Value.absent(),
                 Value<double?> quickSodiumMg = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => DailyLogsCompanion.insert(
@@ -8921,6 +8992,7 @@ class $$DailyLogsTableTableManager
                 quickProtein: quickProtein,
                 quickCarbs: quickCarbs,
                 quickFats: quickFats,
+                quickFiber: quickFiber,
                 quickSodiumMg: quickSodiumMg,
                 createdAt: createdAt,
               ),

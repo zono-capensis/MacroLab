@@ -242,6 +242,7 @@ class AppPreferences {
     this.lastFormLabProfileSyncIso,
     this.formLabMuscleLevel,
     this.useNetCarbs = false,
+    this.geminiModelId = 'gemini-2.5-flash',
   });
 
   final ThemeMode themeMode;
@@ -269,6 +270,9 @@ class AppPreferences {
   /// When `true`, displays Net Carbs (`max(0, carbs - fiber)`) instead of Total Carbs.
   final bool useNetCarbs;
 
+  /// Selected Gemini model ID for optional BYOK meal photo recognition.
+  final String geminiModelId;
+
   DateTime? get lastFormLabProfileSyncAt => lastFormLabProfileSyncIso != null
       ? DateTime.tryParse(lastFormLabProfileSyncIso!)
       : null;
@@ -284,6 +288,7 @@ class AppPreferences {
     String? Function()? lastFormLabProfileSyncIso,
     String? Function()? formLabMuscleLevel,
     bool? useNetCarbs,
+    String? geminiModelId,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -300,6 +305,7 @@ class AppPreferences {
           ? formLabMuscleLevel()
           : this.formLabMuscleLevel,
       useNetCarbs: useNetCarbs ?? this.useNetCarbs,
+      geminiModelId: geminiModelId ?? this.geminiModelId,
     );
   }
 
@@ -315,6 +321,7 @@ class AppPreferences {
       'lastFormLabProfileSyncIso': lastFormLabProfileSyncIso,
       'formLabMuscleLevel': formLabMuscleLevel,
       'useNetCarbs': useNetCarbs,
+      'geminiModelId': geminiModelId,
     };
   }
 
@@ -359,6 +366,12 @@ class AppPreferences {
             ? rawMuscleLevel.trim()
             : null;
 
+    final String? rawGeminiModel = json['geminiModelId'] as String?;
+    final String geminiModelId =
+        rawGeminiModel != null && rawGeminiModel.trim().isNotEmpty
+            ? rawGeminiModel.trim()
+            : 'gemini-2.5-flash';
+
     return AppPreferences(
       themeMode: mode,
       locale: locale,
@@ -370,6 +383,7 @@ class AppPreferences {
       lastFormLabProfileSyncIso: lastFormLabProfileSyncIso,
       formLabMuscleLevel: formLabMuscleLevel,
       useNetCarbs: json['useNetCarbs'] == true,
+      geminiModelId: geminiModelId,
     );
   }
 
@@ -388,7 +402,8 @@ class AppPreferences {
         other.biometricLockEnabled == biometricLockEnabled &&
         other.lastFormLabProfileSyncIso == lastFormLabProfileSyncIso &&
         other.formLabMuscleLevel == formLabMuscleLevel &&
-        other.useNetCarbs == useNetCarbs;
+        other.useNetCarbs == useNetCarbs &&
+        other.geminiModelId == geminiModelId;
   }
 
   @override
@@ -403,6 +418,7 @@ class AppPreferences {
         lastFormLabProfileSyncIso,
         formLabMuscleLevel,
         useNetCarbs,
+        geminiModelId,
       );
 }
 
@@ -595,6 +611,15 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
   Future<void> setUseNetCarbs(bool enabled) async {
     _hasLocalOverride = true;
     final AppPreferences next = state.copyWith(useNetCarbs: enabled);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setGeminiModelId(String modelId) async {
+    _hasLocalOverride = true;
+    final String normalized =
+        modelId.trim().isNotEmpty ? modelId.trim() : 'gemini-2.5-flash';
+    final AppPreferences next = state.copyWith(geminiModelId: normalized);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

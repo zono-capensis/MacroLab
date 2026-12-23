@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
-  <a href="https://drift.simonbinder.eu"><img src="https://img.shields.io/badge/Drift-SQLite%20v9-003B57?logo=sqlite&logoColor=white" alt="Drift" /></a>
+  <a href="https://drift.simonbinder.eu"><img src="https://img.shields.io/badge/Drift-SQLite%20v10-003B57?logo=sqlite&logoColor=white" alt="Drift" /></a>
   <a href="https://riverpod.dev"><img src="https://img.shields.io/badge/State-Riverpod-00B4AB" alt="Riverpod" /></a>
   <a href="https://pub.dev/packages/go_router"><img src="https://img.shields.io/badge/Routing-GoRouter-6366F1" alt="GoRouter" /></a>
   <a href="https://github.com/zono-capensis/MacroLab/releases/tag/v1.3.0"><img src="https://img.shields.io/badge/Release-v1.3.0-10B981" alt="Release v1.3.0" /></a>
@@ -50,6 +50,11 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 - **Pre-Seeded Local Catalog:** Ships with **146 bilingual foods** in [`assets/data/colombia_foods.json`](assets/data/colombia_foods.json), including **48 Colombian EAN-13 commercial products** (Alpina, Alquería, Colanta, Bimbo, Noel, Zenú, Diana, Roa, Quaker, Doria, Van Camp's) with household units and cooking ratios.
 - **Cascading Barcode Lookup (`mobile_scanner`):** Resolves EAN/UPC scans in order: **Local SQLite (`FoodDao`) → Open Food Facts Colombia (`co.openfoodfacts.org`) → Open Food Facts World → USDA FoodData Central (Branded Foods)**, converting `kJ → kcal` and `g → mg` sodium and caching every hit locally for permanent offline reuse.
 - **Offline Nutrition Label OCR (`google_mlkit_text_recognition`):** Captures printed Colombian INVIMA or US FDA nutrition tables on-device and autofills `CreateFoodScreen` with per-serving-to-100 g normalization.
+
+### Optional AI Meal Photo Recognition (BYOK Gemini)
+- **Bring Your Own Key (100% Offline-First Core):** Configure your own Gemini API key optionally in **Settings → AI / Gemini API Key (Optional)**. Keys are persisted locally in encrypted device storage (`flutter_secure_storage`), are never included in JSON backups, and require zero cloud accounts. Without a key, MacroLab runs completely offline and guides users to Settings if they tap the photo analyzer.
+- **Model Selector, Key Validation & Automatic Fallback:** Pick your default Gemini model (`Gemini 2.5 Flash`, `Gemini 2.0 Flash`, or `Gemini 2.5 Pro`), validate or delete your key anytime, and rely on automatic fallback across available Gemini models on HTTP `404` or `503` errors.
+- **Strict JSON Analysis & Editable Review:** Capture a photo via camera or gallery (`image_picker`) to detect foods, estimated grams, calories, protein, carbs, fats, and fiber with clear EN/ES error handling (`429` quota, `503` unavailable, network, empty/malformed responses). Every detected item can be edited (with optional proportional macro rescaling when adjusting grams), removed, or reassigned to **Breakfast / Lunch / Dinner / Snack** before saving into Drift (`DailyLogs`).
 
 ### Body Recomposition & Weight Projection
 - **Mifflin-St Jeor Metabolic Engine:** Supports **Lose**, **Maintain**, **Gain**, and **Body Recomposition** (`TDEE × 0.88`, `2.2 g/kg` protein, `35 ml/kg` hydration) alongside weekly **Calorie & Carb Cycling** for training vs. rest days.
@@ -93,8 +98,9 @@ Domain        →  NutritionCalculator · PhysiologyEngine · SmartMealPlanner
                  AdherenceAnalyticsEngine · PredictiveAnalyticsEngine
                  FormLabWorkoutSummary · FormLabProfileSync · WorkoutBudgetImpact
      │
-Data          →  Drift SQLite (schema v9: 13 tables, 10 reactive DAOs)
-                 BarcodeLookupService · NutritionLabelOcrService
+Data          →  Drift SQLite (schema v10: 13 tables, 10 reactive DAOs)
+                 BarcodeLookupService · NutritionLabelOcrService · AiMealPhotoService
+                 AiCredentialsStore (flutter_secure_storage)
                  FormLabImportService · FormLabProfileSyncService · DeepLinkService
                  BackupService · HealthConnectService · PdfReportGenerator · HomeWidgetService
 ```
@@ -102,9 +108,9 @@ Data          →  Drift SQLite (schema v9: 13 tables, 10 reactive DAOs)
 | Layer | Key Packages & Details |
 | --- | --- |
 | **Framework & UI** | Flutter (Material 3, `material_ui`), `fl_chart`, `intl`, `flutter_localizations` |
-| **State & Navigation** | `flutter_riverpod`, `go_router` (`StatefulShellRoute` + onboarding guard + `/add-food` & `/sync` routes) |
-| **Local Database** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider` (schema v9: normalized per 100 g, local ISO `YYYY-MM-DD` dates, SQL Top Contributors & per-meal goals) |
-| **Scanning, Sync & Ecosystem** | `mobile_scanner`, `google_mlkit_text_recognition`, `app_links`, `url_launcher`, `health`, `home_widget`, `local_auth`, `speech_to_text`, `flutter_local_notifications`, `pdf`, `printing` |
+| **State & Navigation** | `flutter_riverpod`, `go_router` (`StatefulShellRoute` + onboarding guard + `/add-food`, `/sync` & `/ai-meal-photo` routes) |
+| **Local Database** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider` (schema v10: normalized per 100 g, local ISO `YYYY-MM-DD` dates, SQL Top Contributors, per-meal goals & quick fiber) |
+| **Scanning, AI (BYOK) & Ecosystem** | `mobile_scanner`, `google_mlkit_text_recognition`, `image_picker`, `flutter_secure_storage`, `http`, `app_links`, `url_launcher`, `health`, `home_widget`, `local_auth`, `speech_to_text`, `flutter_local_notifications`, `pdf`, `printing` |
 | **Android Release Hardening** | `minSdk 26` (Android 8.0+), JDK 17, and custom R8/ProGuard keep rules in [`android/app/proguard-rules.pro`](android/app/proguard-rules.pro) for **Google ML Kit** text recognition and **WorkManager / Room** compatibility |
 
 ---
@@ -140,7 +146,7 @@ flutter run -d linux
 
 ## Testing
 
-MacroLab includes an automated suite of **21 test files (128 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering Drift `v1→v9` migrations, DAOs, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links (`macrolab://add-food`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+MacroLab includes an automated suite of **22 test files (142 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering Drift `v1→v10` migrations, DAOs, optional BYOK Gemini meal photo JSON parsing, HTTP error/fallback handling & editable review UI, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links (`macrolab://add-food`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)

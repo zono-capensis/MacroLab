@@ -478,6 +478,20 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
             onPressed: () => _onQuickAddMacrosPressed(targetDateIso),
           ),
           IconButton(
+            tooltip: l10n.aiMealPhotoTitle,
+            icon: const Icon(Icons.photo_camera_outlined),
+            onPressed: () {
+              final Uri uri = Uri(
+                path: AppRoutes.aiMealPhoto,
+                queryParameters: <String, String>{
+                  'mealType': _selectedMealType.storageValue,
+                  'date': targetDateIso,
+                },
+              );
+              context.push(uri.toString());
+            },
+          ),
+          IconButton(
             tooltip: l10n.scanBarcode,
             icon: const Icon(Icons.qr_code_scanner_rounded),
             onPressed: () => _onScanBarcodePressed(targetDateIso),

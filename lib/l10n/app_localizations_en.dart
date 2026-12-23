@@ -1625,4 +1625,168 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get netCarbsDesc =>
       'Calculate carbs as total carbs minus fiber (floored at 0 g)';
+
+  @override
+  String get aiGeminiSectionTitle => 'AI / Gemini API Key (Optional)';
+
+  @override
+  String get aiGeminiSectionDesc =>
+      'Bring Your Own Key (BYOK) to analyze meal photos with Gemini. MacroLab remains 100% offline-first without a key.';
+
+  @override
+  String aiApiKeyStatusConfigured(String preview) {
+    return 'API key configured ($preview)';
+  }
+
+  @override
+  String get aiApiKeyStatusNotConfigured =>
+      'Not configured (offline-only mode)';
+
+  @override
+  String get aiApiKeyFieldLabel => 'Gemini API Key';
+
+  @override
+  String get aiApiKeyFieldHint => 'Paste your Gemini API key (AIza...)';
+
+  @override
+  String get aiModelLabel => 'Default Gemini model';
+
+  @override
+  String get aiModelFallbackHint =>
+      'Automatically falls back to an available Gemini model on 404 or 503 errors.';
+
+  @override
+  String get aiSaveKey => 'Save key';
+
+  @override
+  String get aiValidateKey => 'Validate key';
+
+  @override
+  String get aiDeleteKey => 'Delete key';
+
+  @override
+  String get aiKeySavedMessage =>
+      'Gemini API key saved securely on this device';
+
+  @override
+  String get aiKeyDeletedMessage => 'Gemini API key removed';
+
+  @override
+  String get aiKeyValidMessage => 'API key is valid and ready';
+
+  @override
+  String get aiPrivacyNote =>
+      'Stored locally in encrypted device storage. Never included in JSON backups.';
+
+  @override
+  String get aiMealPhotoTitle => 'Analyze meal photo (AI)';
+
+  @override
+  String get aiMealPhotoSubtitle =>
+      'Take a photo or choose from your gallery to estimate foods and macros with your Gemini API key.';
+
+  @override
+  String get aiTakePhoto => 'Take photo';
+
+  @override
+  String get aiChooseFromGallery => 'Gallery';
+
+  @override
+  String get aiCameraUnavailable =>
+      'Camera is not available on this device. Choose an image from your gallery instead.';
+
+  @override
+  String get aiSetupRequiredTitle => 'Gemini API key required';
+
+  @override
+  String get aiSetupRequiredBody =>
+      'MacroLab works 100% offline without AI. To analyze meal photos, add your own Gemini API key in Settings.';
+
+  @override
+  String get aiGoToSettings => 'Open Settings';
+
+  @override
+  String get aiAnalyzingPhoto => 'Analyzing meal photo with Gemini...';
+
+  @override
+  String aiDetectedFoodsTitle(int count) {
+    return 'Detected foods ($count)';
+  }
+
+  @override
+  String get aiReviewEditableHint =>
+      'Review and adjust grams or macros before saving to your diary.';
+
+  @override
+  String aiModelUsedBadge(String model) {
+    return 'Model: $model';
+  }
+
+  @override
+  String aiFallbackUsedBadge(String model) {
+    return 'Fallback model: $model';
+  }
+
+  @override
+  String get aiFoodNameLabel => 'Food name';
+
+  @override
+  String get aiEstimatedGramsLabel => 'Grams (g)';
+
+  @override
+  String get aiAutoScaleMacros => 'Scale macros with grams';
+
+  @override
+  String get aiAddDetectedItem => 'Add item';
+
+  @override
+  String get aiRemoveItem => 'Remove item';
+
+  @override
+  String aiSaveToDiary(int count) {
+    return 'Save $count to diary';
+  }
+
+  @override
+  String aiSavedToDiaryMessage(int count) {
+    return '$count AI-estimated items saved to diary';
+  }
+
+  @override
+  String get aiRetryAnalysis => 'Retry analysis';
+
+  @override
+  String get aiNewPhotoItemDefault => 'Custom food';
+
+  @override
+  String get aiErrorMissingKey =>
+      'Configure your Gemini API key in Settings first.';
+
+  @override
+  String get aiErrorInvalidKey =>
+      'Invalid or unauthorized Gemini API key. Check your key in Settings.';
+
+  @override
+  String get aiErrorQuotaExceeded =>
+      'Gemini API quota exceeded (429). Wait a moment or check your limits.';
+
+  @override
+  String get aiErrorServiceUnavailable =>
+      'Gemini service is temporarily unavailable (503). Please try again shortly.';
+
+  @override
+  String get aiErrorModelNotFound =>
+      'Selected Gemini model was not found (404). Try another model in Settings.';
+
+  @override
+  String get aiErrorNetwork =>
+      'Network error while contacting Gemini. Check your internet connection.';
+
+  @override
+  String get aiErrorEmptyResponse =>
+      'No foods could be detected in this image. Try a clearer photo or add items manually.';
+
+  @override
+  String get aiErrorMalformedResponse =>
+      'Gemini returned an unreadable response. Please retry the analysis.';
 }

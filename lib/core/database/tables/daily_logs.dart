@@ -40,6 +40,8 @@ class DailyLogs extends Table {
 
   RealColumn get quickFats => real().nullable()();
 
+  RealColumn get quickFiber => real().nullable()();
+
   RealColumn get quickSodiumMg => real().nullable()();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();

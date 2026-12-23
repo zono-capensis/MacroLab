@@ -3052,6 +3052,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calculate carbs as total carbs minus fiber (floored at 0 g)'**
   String get netCarbsDesc;
+
+  /// Settings section title for optional BYOK Gemini meal photo recognition
+  ///
+  /// In en, this message translates to:
+  /// **'AI / Gemini API Key (Optional)'**
+  String get aiGeminiSectionTitle;
+
+  /// Settings description explaining optional BYOK Gemini integration
+  ///
+  /// In en, this message translates to:
+  /// **'Bring Your Own Key (BYOK) to analyze meal photos with Gemini. MacroLab remains 100% offline-first without a key.'**
+  String get aiGeminiSectionDesc;
+
+  /// Status chip showing a masked Gemini API key preview
+  ///
+  /// In en, this message translates to:
+  /// **'API key configured ({preview})'**
+  String aiApiKeyStatusConfigured(String preview);
+
+  /// Status label when no Gemini API key is stored
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured (offline-only mode)'**
+  String get aiApiKeyStatusNotConfigured;
+
+  /// Input field label for Gemini API key
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API Key'**
+  String get aiApiKeyFieldLabel;
+
+  /// Input field hint for Gemini API key
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your Gemini API key (AIza...)'**
+  String get aiApiKeyFieldHint;
+
+  /// Dropdown label for selecting the default Gemini model
+  ///
+  /// In en, this message translates to:
+  /// **'Default Gemini model'**
+  String get aiModelLabel;
+
+  /// Helper text describing automatic Gemini model fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically falls back to an available Gemini model on 404 or 503 errors.'**
+  String get aiModelFallbackHint;
+
+  /// Button label to save the Gemini API key securely
+  ///
+  /// In en, this message translates to:
+  /// **'Save key'**
+  String get aiSaveKey;
+
+  /// Button label to validate the configured Gemini API key
+  ///
+  /// In en, this message translates to:
+  /// **'Validate key'**
+  String get aiValidateKey;
+
+  /// Button label to remove the stored Gemini API key
+  ///
+  /// In en, this message translates to:
+  /// **'Delete key'**
+  String get aiDeleteKey;
+
+  /// SnackBar confirmation after saving Gemini API key
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API key saved securely on this device'**
+  String get aiKeySavedMessage;
+
+  /// SnackBar confirmation after deleting Gemini API key
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API key removed'**
+  String get aiKeyDeletedMessage;
+
+  /// SnackBar confirmation when Gemini API key validation succeeds
+  ///
+  /// In en, this message translates to:
+  /// **'API key is valid and ready'**
+  String get aiKeyValidMessage;
+
+  /// Privacy note for local encrypted Gemini API key storage
+  ///
+  /// In en, this message translates to:
+  /// **'Stored locally in encrypted device storage. Never included in JSON backups.'**
+  String get aiPrivacyNote;
+
+  /// Screen title and action tooltip for optional AI meal photo analysis
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze meal photo (AI)'**
+  String get aiMealPhotoTitle;
+
+  /// Subtitle on the AI meal photo capture screen
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo or choose from your gallery to estimate foods and macros with your Gemini API key.'**
+  String get aiMealPhotoSubtitle;
+
+  /// Button to capture a meal photo with the camera
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get aiTakePhoto;
+
+  /// Button to pick a meal photo from the gallery
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get aiChooseFromGallery;
+
+  /// Fallback message when camera capture is unavailable on desktop/device
+  ///
+  /// In en, this message translates to:
+  /// **'Camera is not available on this device. Choose an image from your gallery instead.'**
+  String get aiCameraUnavailable;
+
+  /// Title shown when user opens AI meal photo without configuring a key
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API key required'**
+  String get aiSetupRequiredTitle;
+
+  /// Explanation guiding user to Settings to configure BYOK Gemini key
+  ///
+  /// In en, this message translates to:
+  /// **'MacroLab works 100% offline without AI. To analyze meal photos, add your own Gemini API key in Settings.'**
+  String get aiSetupRequiredBody;
+
+  /// Button navigating to Settings to configure Gemini API key
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get aiGoToSettings;
+
+  /// Loading label while waiting for Gemini meal analysis
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing meal photo with Gemini...'**
+  String get aiAnalyzingPhoto;
+
+  /// Section header showing count of detected foods
+  ///
+  /// In en, this message translates to:
+  /// **'Detected foods ({count})'**
+  String aiDetectedFoodsTitle(int count);
+
+  /// Helper text above editable detected foods list
+  ///
+  /// In en, this message translates to:
+  /// **'Review and adjust grams or macros before saving to your diary.'**
+  String get aiReviewEditableHint;
+
+  /// Badge showing which Gemini model answered
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model}'**
+  String aiModelUsedBadge(String model);
+
+  /// Badge showing that an automatic fallback Gemini model answered
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback model: {model}'**
+  String aiFallbackUsedBadge(String model);
+
+  /// Editable text field label for a detected food name
+  ///
+  /// In en, this message translates to:
+  /// **'Food name'**
+  String get aiFoodNameLabel;
+
+  /// Editable numeric field label for estimated portion weight in grams
+  ///
+  /// In en, this message translates to:
+  /// **'Grams (g)'**
+  String get aiEstimatedGramsLabel;
+
+  /// Toggle to rescale detected food macros proportionally when editing grams
+  ///
+  /// In en, this message translates to:
+  /// **'Scale macros with grams'**
+  String get aiAutoScaleMacros;
+
+  /// Button to add a manual item row in the AI photo review list
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get aiAddDetectedItem;
+
+  /// Tooltip to remove a detected item from the AI review list
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get aiRemoveItem;
+
+  /// Primary CTA button to log detected items into the diary
+  ///
+  /// In en, this message translates to:
+  /// **'Save {count} to diary'**
+  String aiSaveToDiary(int count);
+
+  /// SnackBar confirmation after saving reviewed AI photo items
+  ///
+  /// In en, this message translates to:
+  /// **'{count} AI-estimated items saved to diary'**
+  String aiSavedToDiaryMessage(int count);
+
+  /// Button to retry analyzing the selected meal photo
+  ///
+  /// In en, this message translates to:
+  /// **'Retry analysis'**
+  String get aiRetryAnalysis;
+
+  /// Default name for a newly added item in the AI review list
+  ///
+  /// In en, this message translates to:
+  /// **'Custom food'**
+  String get aiNewPhotoItemDefault;
+
+  /// Error message when API key is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Configure your Gemini API key in Settings first.'**
+  String get aiErrorMissingKey;
+
+  /// Error message for 401/403 invalid Gemini key
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or unauthorized Gemini API key. Check your key in Settings.'**
+  String get aiErrorInvalidKey;
+
+  /// Error message for HTTP 429 quota exceeded
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini API quota exceeded (429). Wait a moment or check your limits.'**
+  String get aiErrorQuotaExceeded;
+
+  /// Error message for HTTP 503 service unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini service is temporarily unavailable (503). Please try again shortly.'**
+  String get aiErrorServiceUnavailable;
+
+  /// Error message for HTTP 404 model not found
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Gemini model was not found (404). Try another model in Settings.'**
+  String get aiErrorModelNotFound;
+
+  /// Error message for network or timeout failures
+  ///
+  /// In en, this message translates to:
+  /// **'Network error while contacting Gemini. Check your internet connection.'**
+  String get aiErrorNetwork;
+
+  /// Error message when Gemini returns no detected food items
+  ///
+  /// In en, this message translates to:
+  /// **'No foods could be detected in this image. Try a clearer photo or add items manually.'**
+  String get aiErrorEmptyResponse;
+
+  /// Error message when Gemini response JSON is malformed
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini returned an unreadable response. Please retry the analysis.'**
+  String get aiErrorMalformedResponse;
 }
 
 class _AppLocalizationsDelegate

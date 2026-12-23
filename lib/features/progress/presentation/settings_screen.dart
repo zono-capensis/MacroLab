@@ -21,6 +21,7 @@ import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart'
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
+import 'package:macrolab/features/progress/presentation/widgets/ai_gemini_settings_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/calorie_cycling_sheet.dart';
 import 'package:macrolab/features/progress/presentation/widgets/meal_goals_sheet.dart';
 import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
@@ -1007,6 +1008,10 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 20),
+          _SettingsSectionTitle(title: l10n.aiGeminiSectionTitle),
+          const SizedBox(height: 8),
+          const AiGeminiSettingsCard(),
           const SizedBox(height: 20),
           _SettingsSectionTitle(title: l10n.backupAndRestore),
           const SizedBox(height: 8),

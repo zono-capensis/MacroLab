@@ -53,6 +53,21 @@ class DashboardScreen extends ConsumerWidget {
     context.go(uri.toString());
   }
 
+  void _navigateToAiMealPhoto(
+    BuildContext context, {
+    required MealType mealType,
+    required String dateIso,
+  }) {
+    final Uri uri = Uri(
+      path: AppRoutes.aiMealPhoto,
+      queryParameters: <String, String>{
+        'mealType': mealType.storageValue,
+        'date': dateIso,
+      },
+    );
+    context.push(uri.toString());
+  }
+
   void _showCopyResultSnackBar(BuildContext context, int copiedCount) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final String message = copiedCount > 0
@@ -405,6 +420,11 @@ class DashboardScreen extends ConsumerWidget {
                     return MealSectionCard(
                       section: section,
                       onAddFood: () => _navigateToFoodSearch(
+                        context,
+                        mealType: mealType,
+                        dateIso: summary.dateIso,
+                      ),
+                      onAiMealPhoto: () => _navigateToAiMealPhoto(
                         context,
                         mealType: mealType,
                         dateIso: summary.dateIso,

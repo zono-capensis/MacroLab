@@ -7,6 +7,7 @@ import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/services/deep_link_service.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:macrolab/features/food_log/presentation/ai_meal_photo_screen.dart';
 import 'package:macrolab/features/food_log/presentation/barcode_scanner_screen.dart';
 import 'package:macrolab/features/food_log/presentation/create_food_screen.dart';
 import 'package:macrolab/features/food_log/presentation/create_recipe_screen.dart';
@@ -23,6 +24,7 @@ abstract final class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String dashboard = '/dashboard';
   static const String foodSearch = '/food-search';
+  static const String aiMealPhoto = '/ai-meal-photo';
   static const String scanBarcode = '/scan-barcode';
   static const String createFood = '/create-food';
   static const String addFood = '/add-food';
@@ -90,6 +92,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.scanBarcode,
         builder: (BuildContext context, GoRouterState state) {
           return const BarcodeScannerScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.aiMealPhoto,
+        builder: (BuildContext context, GoRouterState state) {
+          return AiMealPhotoScreen(
+            initialMealType: state.uri.queryParameters['mealType'],
+            initialDateIso: state.uri.queryParameters['date'],
+          );
         },
       ),
       GoRoute(
