@@ -67,6 +67,10 @@ class BackupService {
         'calciumMg': food.calciumMg,
         'ironMg': food.ironMg,
         'potassiumMg': food.potassiumMg,
+        'vitaminB12Mcg': food.vitaminB12Mcg,
+        'magnesiumMg': food.magnesiumMg,
+        'zincMg': food.zincMg,
+        'omega3Grams': food.omega3Grams,
         'units': units
             .map(
               (FoodUnit unit) => <String, dynamic>{
@@ -193,6 +197,13 @@ class BackupService {
       };
     }).toList();
 
+    final List<Biomarker> allBiomarkers = await (db.select(db.biomarkers)
+          ..orderBy(<OrderingTerm Function($BiomarkersTable)>[
+            ($BiomarkersTable tbl) => OrderingTerm.asc(tbl.measuredAt),
+            ($BiomarkersTable tbl) => OrderingTerm.asc(tbl.id),
+          ]))
+        .get();
+
     final Map<String, dynamic> payload = <String, dynamic>{
       'version': currentVersion,
       'exportedAt': DateTime.now().toIso8601String(),
@@ -243,6 +254,21 @@ class BackupService {
           )
           .toList(),
       'supplements': serializedSupplements,
+      'biomarkers': allBiomarkers
+          .map(
+            (Biomarker b) => <String, dynamic>{
+              'type': b.type,
+              'name': b.name,
+              'value': b.value,
+              'unit': b.unit,
+              'referenceMin': b.referenceMin,
+              'referenceMax': b.referenceMax,
+              'measuredAt': b.measuredAt,
+              'notes': b.notes,
+              'createdAt': b.createdAt.toIso8601String(),
+            },
+          )
+          .toList(),
     };
 
     return const JsonEncoder.withIndent('  ').convert(payload);
@@ -262,6 +288,7 @@ class BackupService {
       await db.delete(db.bodyMeasurements).go();
       await db.delete(db.supplementLogs).go();
       await db.delete(db.supplements).go();
+      await db.delete(db.biomarkers).go();
       await db.delete(db.userProfiles).go();
       await (db.delete(db.foods)
             ..where(($FoodsTable tbl) => tbl.isCustom.equals(true)))
@@ -367,6 +394,10 @@ class BackupService {
                 ),
               );
         }
+      }
+
+      for (final BiomarkersCompanion biomarker in parsed.biomarkers) {
+        await db.into(db.biomarkers).insert(biomarker);
       }
     });
   }
@@ -557,6 +588,18 @@ class BackupService {
             calciumMg: Value<double>(_optionalDouble(item, 'calciumMg')),
             ironMg: Value<double>(_optionalDouble(item, 'ironMg')),
             potassiumMg: Value<double>(_optionalDouble(item, 'potassiumMg')),
+            vitaminB12Mcg: item['vitaminB12Mcg'] is num
+                ? Value<double?>((item['vitaminB12Mcg'] as num).toDouble())
+                : const Value<double?>.absent(),
+            magnesiumMg: item['magnesiumMg'] is num
+                ? Value<double?>((item['magnesiumMg'] as num).toDouble())
+                : const Value<double?>.absent(),
+            zincMg: item['zincMg'] is num
+                ? Value<double?>((item['zincMg'] as num).toDouble())
+                : const Value<double?>.absent(),
+            omega3Grams: item['omega3Grams'] is num
+                ? Value<double?>((item['omega3Grams'] as num).toDouble())
+                : const Value<double?>.absent(),
             isCustom: const Value<bool>(true),
           ),
           units: units,
@@ -763,6 +806,43 @@ class BackupService {
       }
     }
 
+    final List<BiomarkersCompanion> biomarkers = <BiomarkersCompanion>[];
+    final Object? rawBiomarkers = decoded['biomarkers'];
+    if (rawBiomarkers != null) {
+      if (rawBiomarkers is! List<dynamic>) {
+        throw const BackupFormatException('biomarkers must be a list.');
+      }
+      for (final Object? item in rawBiomarkers) {
+        if (item is! Map<String, dynamic>) {
+          throw const BackupFormatException('Invalid biomarker item.');
+        }
+        biomarkers.add(
+          BiomarkersCompanion.insert(
+            type: _requireString(item, 'type'),
+            name: _requireString(item, 'name'),
+            value: _requireDouble(item, 'value'),
+            unit: _requireString(item, 'unit'),
+            referenceMin: item['referenceMin'] is num
+                ? Value<double?>((item['referenceMin'] as num).toDouble())
+                : const Value<double?>.absent(),
+            referenceMax: item['referenceMax'] is num
+                ? Value<double?>((item['referenceMax'] as num).toDouble())
+                : const Value<double?>.absent(),
+            measuredAt: _requireString(item, 'measuredAt'),
+            notes: item['notes'] is String
+                ? Value<String?>(item['notes'] as String)
+                : const Value<String?>.absent(),
+            createdAt: item['createdAt'] is String
+                ? Value<DateTime>(
+                    DateTime.tryParse(item['createdAt'] as String) ??
+                        DateTime.now(),
+                  )
+                : const Value<DateTime>.absent(),
+          ),
+        );
+      }
+    }
+
     return _ParsedBackup(
       profile: profile,
       customFoods: customFoods,
@@ -771,6 +851,7 @@ class BackupService {
       recipes: recipes,
       bodyMeasurements: bodyMeasurements,
       supplements: supplements,
+      biomarkers: biomarkers,
     );
   }
 
@@ -887,6 +968,7 @@ class _ParsedBackup {
     this.recipes = const <_ParsedRecipe>[],
     this.bodyMeasurements = const <BodyMeasurementsCompanion>[],
     this.supplements = const <_ParsedSupplement>[],
+    this.biomarkers = const <BiomarkersCompanion>[],
   });
 
   final UserProfilesCompanion? profile;
@@ -896,6 +978,7 @@ class _ParsedBackup {
   final List<_ParsedRecipe> recipes;
   final List<BodyMeasurementsCompanion> bodyMeasurements;
   final List<_ParsedSupplement> supplements;
+  final List<BiomarkersCompanion> biomarkers;
 }
 
 final Provider<BackupService> backupServiceProvider = Provider<BackupService>(

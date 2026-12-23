@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'package:macrolab/core/database/daos/biomarker_dao.dart';
 import 'package:macrolab/core/database/daos/body_measurement_dao.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
@@ -12,6 +13,7 @@ import 'package:macrolab/core/database/daos/water_log_dao.dart';
 import 'package:macrolab/core/database/daos/weight_log_dao.dart';
 import 'package:macrolab/core/database/daos/workout_log_dao.dart';
 import 'package:macrolab/core/database/database_seeder.dart';
+import 'package:macrolab/core/database/tables/biomarkers.dart';
 import 'package:macrolab/core/database/tables/body_measurements.dart';
 import 'package:macrolab/core/database/tables/daily_logs.dart';
 import 'package:macrolab/core/database/tables/food_units.dart';
@@ -44,6 +46,7 @@ part 'app_database.g.dart';
     SupplementLogs,
     WorkoutLogs,
     MealGoals,
+    Biomarkers,
   ],
   daos: <Type>[
     UserProfileDao,
@@ -56,6 +59,7 @@ part 'app_database.g.dart';
     SupplementDao,
     WorkoutLogDao,
     MealGoalDao,
+    BiomarkerDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -63,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -180,6 +184,13 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 10) {
             await m.addColumn(dailyLogs, dailyLogs.quickFiber);
+          }
+          if (from < 11) {
+            await m.createTable(biomarkers);
+            await m.addColumn(foods, foods.vitaminB12Mcg);
+            await m.addColumn(foods, foods.magnesiumMg);
+            await m.addColumn(foods, foods.zincMg);
+            await m.addColumn(foods, foods.omega3Grams);
           }
         },
         beforeOpen: (OpeningDetails details) async {

@@ -56,6 +56,16 @@ class Foods extends Table {
   RealColumn get potassiumMg =>
       real().withDefault(const Constant<double>(0.0))();
 
+  /// Optional advanced micronutrients per 100g (nullable for full backwards
+  /// compatibility with existing rows and JSON imports).
+  RealColumn get vitaminB12Mcg => real().nullable()();
+
+  RealColumn get magnesiumMg => real().nullable()();
+
+  RealColumn get zincMg => real().nullable()();
+
+  RealColumn get omega3Grams => real().nullable()();
+
   /// Yield ratio `cookedWeight / rawWeight` (e.g., `2.5` for rice, `2.2` for
   /// pasta, `0.75` for chicken breast, `2.4` for lentils; `1.0` when unchanged).
   RealColumn get rawToCookedRatio =>

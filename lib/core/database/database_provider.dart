@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/biomarker_dao.dart';
 import 'package:macrolab/core/database/daos/body_measurement_dao.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
@@ -72,4 +73,9 @@ final Provider<WorkoutLogDao> workoutLogDaoProvider = Provider<WorkoutLogDao>(
 /// Provider exposing [MealGoalDao].
 final Provider<MealGoalDao> mealGoalDaoProvider = Provider<MealGoalDao>(
   (Ref ref) => ref.watch(appDatabaseProvider).mealGoalDao,
+);
+
+/// Provider exposing [BiomarkerDao].
+final Provider<BiomarkerDao> biomarkerDaoProvider = Provider<BiomarkerDao>(
+  (Ref ref) => ref.watch(appDatabaseProvider).biomarkerDao,
 );

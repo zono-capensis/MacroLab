@@ -71,6 +71,10 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
   final TextEditingController _calciumController = TextEditingController();
   final TextEditingController _ironController = TextEditingController();
   final TextEditingController _potassiumController = TextEditingController();
+  final TextEditingController _vitaminB12Controller = TextEditingController();
+  final TextEditingController _magnesiumController = TextEditingController();
+  final TextEditingController _zincController = TextEditingController();
+  final TextEditingController _omega3Controller = TextEditingController();
   final TextEditingController _unitNameEnController = TextEditingController();
   final TextEditingController _unitNameEsController = TextEditingController();
   final TextEditingController _unitGramsController = TextEditingController();
@@ -189,6 +193,10 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     _calciumController.dispose();
     _ironController.dispose();
     _potassiumController.dispose();
+    _vitaminB12Controller.dispose();
+    _magnesiumController.dispose();
+    _zincController.dispose();
+    _omega3Controller.dispose();
     _unitNameEnController.dispose();
     _unitNameEsController.dispose();
     _unitGramsController.dispose();
@@ -403,6 +411,21 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
     final double ironInput = _parseDecimal(_ironController.text) ?? 0.0;
     final double potassiumInput =
         _parseDecimal(_potassiumController.text) ?? 0.0;
+    final double? vitaminB12Raw = _parseDecimal(_vitaminB12Controller.text);
+    final double? magnesiumRaw = _parseDecimal(_magnesiumController.text);
+    final double? zincRaw = _parseDecimal(_zincController.text);
+    final double? omega3Raw = _parseDecimal(_omega3Controller.text);
+    final double advancedScale = _basis == NutritionBasis.per100g
+        ? 1.0
+        : 100.0 / _parseDecimal(_servingSizeController.text)!;
+    final double? vitaminB12Per100g =
+        vitaminB12Raw != null ? vitaminB12Raw * advancedScale : null;
+    final double? magnesiumPer100g =
+        magnesiumRaw != null ? magnesiumRaw * advancedScale : null;
+    final double? zincPer100g =
+        zincRaw != null ? zincRaw * advancedScale : null;
+    final double? omega3Per100g =
+        omega3Raw != null ? omega3Raw * advancedScale : null;
 
     final NormalizedNutrition normalized = _basis == NutritionBasis.per100g
         ? NormalizedNutrition(
@@ -481,6 +504,18 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       calciumMg: Value<double>(normalized.calciumMgPer100g),
       ironMg: Value<double>(normalized.ironMgPer100g),
       potassiumMg: Value<double>(normalized.potassiumMgPer100g),
+      vitaminB12Mcg: vitaminB12Per100g != null
+          ? Value<double?>(vitaminB12Per100g)
+          : const Value<double?>.absent(),
+      magnesiumMg: magnesiumPer100g != null
+          ? Value<double?>(magnesiumPer100g)
+          : const Value<double?>.absent(),
+      zincMg: zincPer100g != null
+          ? Value<double?>(zincPer100g)
+          : const Value<double?>.absent(),
+      omega3Grams: omega3Per100g != null
+          ? Value<double?>(omega3Per100g)
+          : const Value<double?>.absent(),
       isCustom: const Value<bool>(true),
     );
 
@@ -1039,6 +1074,76 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
                         ),
                         validator: (String? v) =>
                             _validateOptionalNonNegative(v, l10n),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: TextFormField(
+                              controller: _vitaminB12Controller,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.vitaminB12McgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _magnesiumController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.magnesiumMgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: TextFormField(
+                              controller: _zincController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.zincMgOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _omega3Controller,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              decoration: InputDecoration(
+                                labelText: l10n.omega3GramsOptional,
+                              ),
+                              validator: (String? v) =>
+                                  _validateOptionalNonNegative(v, l10n),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

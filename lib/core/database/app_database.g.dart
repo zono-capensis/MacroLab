@@ -1430,6 +1430,48 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     requiredDuringInsert: false,
     defaultValue: const Constant<double>(0.0),
   );
+  static const VerificationMeta _vitaminB12McgMeta = const VerificationMeta(
+    'vitaminB12Mcg',
+  );
+  @override
+  late final GeneratedColumn<double> vitaminB12Mcg = GeneratedColumn<double>(
+    'vitamin_b12_mcg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _magnesiumMgMeta = const VerificationMeta(
+    'magnesiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> magnesiumMg = GeneratedColumn<double>(
+    'magnesium_mg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _zincMgMeta = const VerificationMeta('zincMg');
+  @override
+  late final GeneratedColumn<double> zincMg = GeneratedColumn<double>(
+    'zinc_mg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _omega3GramsMeta = const VerificationMeta(
+    'omega3Grams',
+  );
+  @override
+  late final GeneratedColumn<double> omega3Grams = GeneratedColumn<double>(
+    'omega3_grams',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _rawToCookedRatioMeta = const VerificationMeta(
     'rawToCookedRatio',
   );
@@ -1480,6 +1522,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     calciumMg,
     ironMg,
     potassiumMg,
+    vitaminB12Mcg,
+    magnesiumMg,
+    zincMg,
+    omega3Grams,
     rawToCookedRatio,
     isCustom,
   ];
@@ -1671,6 +1717,39 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         ),
       );
     }
+    if (data.containsKey('vitamin_b12_mcg')) {
+      context.handle(
+        _vitaminB12McgMeta,
+        vitaminB12Mcg.isAcceptableOrUnknown(
+          data['vitamin_b12_mcg']!,
+          _vitaminB12McgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('magnesium_mg')) {
+      context.handle(
+        _magnesiumMgMeta,
+        magnesiumMg.isAcceptableOrUnknown(
+          data['magnesium_mg']!,
+          _magnesiumMgMeta,
+        ),
+      );
+    }
+    if (data.containsKey('zinc_mg')) {
+      context.handle(
+        _zincMgMeta,
+        zincMg.isAcceptableOrUnknown(data['zinc_mg']!, _zincMgMeta),
+      );
+    }
+    if (data.containsKey('omega3_grams')) {
+      context.handle(
+        _omega3GramsMeta,
+        omega3Grams.isAcceptableOrUnknown(
+          data['omega3_grams']!,
+          _omega3GramsMeta,
+        ),
+      );
+    }
     if (data.containsKey('raw_to_cooked_ratio')) {
       context.handle(
         _rawToCookedRatioMeta,
@@ -1779,6 +1858,22 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.double,
         data['${effectivePrefix}potassium_mg'],
       )!,
+      vitaminB12Mcg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vitamin_b12_mcg'],
+      ),
+      magnesiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}magnesium_mg'],
+      ),
+      zincMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}zinc_mg'],
+      ),
+      omega3Grams: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}omega3_grams'],
+      ),
       rawToCookedRatio: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}raw_to_cooked_ratio'],
@@ -1821,6 +1916,13 @@ class Food extends DataClass implements Insertable<Food> {
   final double ironMg;
   final double potassiumMg;
 
+  /// Optional advanced micronutrients per 100g (nullable for full backwards
+  /// compatibility with existing rows and JSON imports).
+  final double? vitaminB12Mcg;
+  final double? magnesiumMg;
+  final double? zincMg;
+  final double? omega3Grams;
+
   /// Yield ratio `cookedWeight / rawWeight` (e.g., `2.5` for rice, `2.2` for
   /// pasta, `0.75` for chicken breast, `2.4` for lentils; `1.0` when unchanged).
   final double rawToCookedRatio;
@@ -1847,6 +1949,10 @@ class Food extends DataClass implements Insertable<Food> {
     required this.calciumMg,
     required this.ironMg,
     required this.potassiumMg,
+    this.vitaminB12Mcg,
+    this.magnesiumMg,
+    this.zincMg,
+    this.omega3Grams,
     required this.rawToCookedRatio,
     required this.isCustom,
   });
@@ -1878,6 +1984,18 @@ class Food extends DataClass implements Insertable<Food> {
     map['calcium_mg'] = Variable<double>(calciumMg);
     map['iron_mg'] = Variable<double>(ironMg);
     map['potassium_mg'] = Variable<double>(potassiumMg);
+    if (!nullToAbsent || vitaminB12Mcg != null) {
+      map['vitamin_b12_mcg'] = Variable<double>(vitaminB12Mcg);
+    }
+    if (!nullToAbsent || magnesiumMg != null) {
+      map['magnesium_mg'] = Variable<double>(magnesiumMg);
+    }
+    if (!nullToAbsent || zincMg != null) {
+      map['zinc_mg'] = Variable<double>(zincMg);
+    }
+    if (!nullToAbsent || omega3Grams != null) {
+      map['omega3_grams'] = Variable<double>(omega3Grams);
+    }
     map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio);
     map['is_custom'] = Variable<bool>(isCustom);
     return map;
@@ -1910,6 +2028,18 @@ class Food extends DataClass implements Insertable<Food> {
       calciumMg: Value(calciumMg),
       ironMg: Value(ironMg),
       potassiumMg: Value(potassiumMg),
+      vitaminB12Mcg: vitaminB12Mcg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminB12Mcg),
+      magnesiumMg: magnesiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(magnesiumMg),
+      zincMg: zincMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(zincMg),
+      omega3Grams: omega3Grams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(omega3Grams),
       rawToCookedRatio: Value(rawToCookedRatio),
       isCustom: Value(isCustom),
     );
@@ -1944,6 +2074,10 @@ class Food extends DataClass implements Insertable<Food> {
       calciumMg: serializer.fromJson<double>(json['calciumMg']),
       ironMg: serializer.fromJson<double>(json['ironMg']),
       potassiumMg: serializer.fromJson<double>(json['potassiumMg']),
+      vitaminB12Mcg: serializer.fromJson<double?>(json['vitaminB12Mcg']),
+      magnesiumMg: serializer.fromJson<double?>(json['magnesiumMg']),
+      zincMg: serializer.fromJson<double?>(json['zincMg']),
+      omega3Grams: serializer.fromJson<double?>(json['omega3Grams']),
       rawToCookedRatio: serializer.fromJson<double>(json['rawToCookedRatio']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
     );
@@ -1973,6 +2107,10 @@ class Food extends DataClass implements Insertable<Food> {
       'calciumMg': serializer.toJson<double>(calciumMg),
       'ironMg': serializer.toJson<double>(ironMg),
       'potassiumMg': serializer.toJson<double>(potassiumMg),
+      'vitaminB12Mcg': serializer.toJson<double?>(vitaminB12Mcg),
+      'magnesiumMg': serializer.toJson<double?>(magnesiumMg),
+      'zincMg': serializer.toJson<double?>(zincMg),
+      'omega3Grams': serializer.toJson<double?>(omega3Grams),
       'rawToCookedRatio': serializer.toJson<double>(rawToCookedRatio),
       'isCustom': serializer.toJson<bool>(isCustom),
     };
@@ -2000,6 +2138,10 @@ class Food extends DataClass implements Insertable<Food> {
     double? calciumMg,
     double? ironMg,
     double? potassiumMg,
+    Value<double?> vitaminB12Mcg = const Value.absent(),
+    Value<double?> magnesiumMg = const Value.absent(),
+    Value<double?> zincMg = const Value.absent(),
+    Value<double?> omega3Grams = const Value.absent(),
     double? rawToCookedRatio,
     bool? isCustom,
   }) => Food(
@@ -2024,6 +2166,12 @@ class Food extends DataClass implements Insertable<Food> {
     calciumMg: calciumMg ?? this.calciumMg,
     ironMg: ironMg ?? this.ironMg,
     potassiumMg: potassiumMg ?? this.potassiumMg,
+    vitaminB12Mcg: vitaminB12Mcg.present
+        ? vitaminB12Mcg.value
+        : this.vitaminB12Mcg,
+    magnesiumMg: magnesiumMg.present ? magnesiumMg.value : this.magnesiumMg,
+    zincMg: zincMg.present ? zincMg.value : this.zincMg,
+    omega3Grams: omega3Grams.present ? omega3Grams.value : this.omega3Grams,
     rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
     isCustom: isCustom ?? this.isCustom,
   );
@@ -2076,6 +2224,16 @@ class Food extends DataClass implements Insertable<Food> {
       potassiumMg: data.potassiumMg.present
           ? data.potassiumMg.value
           : this.potassiumMg,
+      vitaminB12Mcg: data.vitaminB12Mcg.present
+          ? data.vitaminB12Mcg.value
+          : this.vitaminB12Mcg,
+      magnesiumMg: data.magnesiumMg.present
+          ? data.magnesiumMg.value
+          : this.magnesiumMg,
+      zincMg: data.zincMg.present ? data.zincMg.value : this.zincMg,
+      omega3Grams: data.omega3Grams.present
+          ? data.omega3Grams.value
+          : this.omega3Grams,
       rawToCookedRatio: data.rawToCookedRatio.present
           ? data.rawToCookedRatio.value
           : this.rawToCookedRatio,
@@ -2107,6 +2265,10 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('calciumMg: $calciumMg, ')
           ..write('ironMg: $ironMg, ')
           ..write('potassiumMg: $potassiumMg, ')
+          ..write('vitaminB12Mcg: $vitaminB12Mcg, ')
+          ..write('magnesiumMg: $magnesiumMg, ')
+          ..write('zincMg: $zincMg, ')
+          ..write('omega3Grams: $omega3Grams, ')
           ..write('rawToCookedRatio: $rawToCookedRatio, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
@@ -2136,6 +2298,10 @@ class Food extends DataClass implements Insertable<Food> {
     calciumMg,
     ironMg,
     potassiumMg,
+    vitaminB12Mcg,
+    magnesiumMg,
+    zincMg,
+    omega3Grams,
     rawToCookedRatio,
     isCustom,
   ]);
@@ -2164,6 +2330,10 @@ class Food extends DataClass implements Insertable<Food> {
           other.calciumMg == this.calciumMg &&
           other.ironMg == this.ironMg &&
           other.potassiumMg == this.potassiumMg &&
+          other.vitaminB12Mcg == this.vitaminB12Mcg &&
+          other.magnesiumMg == this.magnesiumMg &&
+          other.zincMg == this.zincMg &&
+          other.omega3Grams == this.omega3Grams &&
           other.rawToCookedRatio == this.rawToCookedRatio &&
           other.isCustom == this.isCustom);
 }
@@ -2190,6 +2360,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double> calciumMg;
   final Value<double> ironMg;
   final Value<double> potassiumMg;
+  final Value<double?> vitaminB12Mcg;
+  final Value<double?> magnesiumMg;
+  final Value<double?> zincMg;
+  final Value<double?> omega3Grams;
   final Value<double> rawToCookedRatio;
   final Value<bool> isCustom;
   const FoodsCompanion({
@@ -2214,6 +2388,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.calciumMg = const Value.absent(),
     this.ironMg = const Value.absent(),
     this.potassiumMg = const Value.absent(),
+    this.vitaminB12Mcg = const Value.absent(),
+    this.magnesiumMg = const Value.absent(),
+    this.zincMg = const Value.absent(),
+    this.omega3Grams = const Value.absent(),
     this.rawToCookedRatio = const Value.absent(),
     this.isCustom = const Value.absent(),
   });
@@ -2239,6 +2417,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.calciumMg = const Value.absent(),
     this.ironMg = const Value.absent(),
     this.potassiumMg = const Value.absent(),
+    this.vitaminB12Mcg = const Value.absent(),
+    this.magnesiumMg = const Value.absent(),
+    this.zincMg = const Value.absent(),
+    this.omega3Grams = const Value.absent(),
     this.rawToCookedRatio = const Value.absent(),
     this.isCustom = const Value.absent(),
   }) : nameEn = Value(nameEn),
@@ -2270,6 +2452,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<double>? calciumMg,
     Expression<double>? ironMg,
     Expression<double>? potassiumMg,
+    Expression<double>? vitaminB12Mcg,
+    Expression<double>? magnesiumMg,
+    Expression<double>? zincMg,
+    Expression<double>? omega3Grams,
     Expression<double>? rawToCookedRatio,
     Expression<bool>? isCustom,
   }) {
@@ -2296,6 +2482,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (calciumMg != null) 'calcium_mg': calciumMg,
       if (ironMg != null) 'iron_mg': ironMg,
       if (potassiumMg != null) 'potassium_mg': potassiumMg,
+      if (vitaminB12Mcg != null) 'vitamin_b12_mcg': vitaminB12Mcg,
+      if (magnesiumMg != null) 'magnesium_mg': magnesiumMg,
+      if (zincMg != null) 'zinc_mg': zincMg,
+      if (omega3Grams != null) 'omega3_grams': omega3Grams,
       if (rawToCookedRatio != null) 'raw_to_cooked_ratio': rawToCookedRatio,
       if (isCustom != null) 'is_custom': isCustom,
     });
@@ -2323,6 +2513,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double>? calciumMg,
     Value<double>? ironMg,
     Value<double>? potassiumMg,
+    Value<double?>? vitaminB12Mcg,
+    Value<double?>? magnesiumMg,
+    Value<double?>? zincMg,
+    Value<double?>? omega3Grams,
     Value<double>? rawToCookedRatio,
     Value<bool>? isCustom,
   }) {
@@ -2348,6 +2542,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       calciumMg: calciumMg ?? this.calciumMg,
       ironMg: ironMg ?? this.ironMg,
       potassiumMg: potassiumMg ?? this.potassiumMg,
+      vitaminB12Mcg: vitaminB12Mcg ?? this.vitaminB12Mcg,
+      magnesiumMg: magnesiumMg ?? this.magnesiumMg,
+      zincMg: zincMg ?? this.zincMg,
+      omega3Grams: omega3Grams ?? this.omega3Grams,
       rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
       isCustom: isCustom ?? this.isCustom,
     );
@@ -2421,6 +2619,18 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (potassiumMg.present) {
       map['potassium_mg'] = Variable<double>(potassiumMg.value);
     }
+    if (vitaminB12Mcg.present) {
+      map['vitamin_b12_mcg'] = Variable<double>(vitaminB12Mcg.value);
+    }
+    if (magnesiumMg.present) {
+      map['magnesium_mg'] = Variable<double>(magnesiumMg.value);
+    }
+    if (zincMg.present) {
+      map['zinc_mg'] = Variable<double>(zincMg.value);
+    }
+    if (omega3Grams.present) {
+      map['omega3_grams'] = Variable<double>(omega3Grams.value);
+    }
     if (rawToCookedRatio.present) {
       map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio.value);
     }
@@ -2454,6 +2664,10 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('calciumMg: $calciumMg, ')
           ..write('ironMg: $ironMg, ')
           ..write('potassiumMg: $potassiumMg, ')
+          ..write('vitaminB12Mcg: $vitaminB12Mcg, ')
+          ..write('magnesiumMg: $magnesiumMg, ')
+          ..write('zincMg: $zincMg, ')
+          ..write('omega3Grams: $omega3Grams, ')
           ..write('rawToCookedRatio: $rawToCookedRatio, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
@@ -7273,6 +7487,619 @@ class MealGoalsCompanion extends UpdateCompanion<MealGoal> {
   }
 }
 
+class $BiomarkersTable extends Biomarkers
+    with TableInfo<$BiomarkersTable, Biomarker> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BiomarkersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<double> value = GeneratedColumn<double>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceMinMeta = const VerificationMeta(
+    'referenceMin',
+  );
+  @override
+  late final GeneratedColumn<double> referenceMin = GeneratedColumn<double>(
+    'reference_min',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _referenceMaxMeta = const VerificationMeta(
+    'referenceMax',
+  );
+  @override
+  late final GeneratedColumn<double> referenceMax = GeneratedColumn<double>(
+    'reference_max',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _measuredAtMeta = const VerificationMeta(
+    'measuredAt',
+  );
+  @override
+  late final GeneratedColumn<String> measuredAt = GeneratedColumn<String>(
+    'measured_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    name,
+    value,
+    unit,
+    referenceMin,
+    referenceMax,
+    measuredAt,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'biomarkers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Biomarker> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitMeta);
+    }
+    if (data.containsKey('reference_min')) {
+      context.handle(
+        _referenceMinMeta,
+        referenceMin.isAcceptableOrUnknown(
+          data['reference_min']!,
+          _referenceMinMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reference_max')) {
+      context.handle(
+        _referenceMaxMeta,
+        referenceMax.isAcceptableOrUnknown(
+          data['reference_max']!,
+          _referenceMaxMeta,
+        ),
+      );
+    }
+    if (data.containsKey('measured_at')) {
+      context.handle(
+        _measuredAtMeta,
+        measuredAt.isAcceptableOrUnknown(data['measured_at']!, _measuredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_measuredAtMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Biomarker map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Biomarker(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
+      referenceMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}reference_min'],
+      ),
+      referenceMax: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}reference_max'],
+      ),
+      measuredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}measured_at'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BiomarkersTable createAlias(String alias) {
+    return $BiomarkersTable(attachedDatabase, alias);
+  }
+}
+
+class Biomarker extends DataClass implements Insertable<Biomarker> {
+  final int id;
+
+  /// Canonical preset key (e.g. `'fasting_glucose'`, `'hba1c'`, `'ldl'`,
+  /// `'hdl'`, `'total_cholesterol'`, `'triglycerides'`, `'vitamin_d'`,
+  /// `'ferritin'`, or `'custom'`).
+  final String type;
+
+  /// Human-readable display label (preset label or custom lab marker name).
+  final String name;
+  final double value;
+  final String unit;
+
+  /// Optional lower bound of the reference range (inclusive).
+  final double? referenceMin;
+
+  /// Optional upper bound of the reference range (inclusive).
+  final double? referenceMax;
+
+  /// Local ISO-8601 date (`YYYY-MM-DD`) when the lab test was taken.
+  final String measuredAt;
+  final String? notes;
+  final DateTime createdAt;
+  const Biomarker({
+    required this.id,
+    required this.type,
+    required this.name,
+    required this.value,
+    required this.unit,
+    this.referenceMin,
+    this.referenceMax,
+    required this.measuredAt,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['type'] = Variable<String>(type);
+    map['name'] = Variable<String>(name);
+    map['value'] = Variable<double>(value);
+    map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || referenceMin != null) {
+      map['reference_min'] = Variable<double>(referenceMin);
+    }
+    if (!nullToAbsent || referenceMax != null) {
+      map['reference_max'] = Variable<double>(referenceMax);
+    }
+    map['measured_at'] = Variable<String>(measuredAt);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BiomarkersCompanion toCompanion(bool nullToAbsent) {
+    return BiomarkersCompanion(
+      id: Value(id),
+      type: Value(type),
+      name: Value(name),
+      value: Value(value),
+      unit: Value(unit),
+      referenceMin: referenceMin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceMin),
+      referenceMax: referenceMax == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceMax),
+      measuredAt: Value(measuredAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory Biomarker.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Biomarker(
+      id: serializer.fromJson<int>(json['id']),
+      type: serializer.fromJson<String>(json['type']),
+      name: serializer.fromJson<String>(json['name']),
+      value: serializer.fromJson<double>(json['value']),
+      unit: serializer.fromJson<String>(json['unit']),
+      referenceMin: serializer.fromJson<double?>(json['referenceMin']),
+      referenceMax: serializer.fromJson<double?>(json['referenceMax']),
+      measuredAt: serializer.fromJson<String>(json['measuredAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'type': serializer.toJson<String>(type),
+      'name': serializer.toJson<String>(name),
+      'value': serializer.toJson<double>(value),
+      'unit': serializer.toJson<String>(unit),
+      'referenceMin': serializer.toJson<double?>(referenceMin),
+      'referenceMax': serializer.toJson<double?>(referenceMax),
+      'measuredAt': serializer.toJson<String>(measuredAt),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  Biomarker copyWith({
+    int? id,
+    String? type,
+    String? name,
+    double? value,
+    String? unit,
+    Value<double?> referenceMin = const Value.absent(),
+    Value<double?> referenceMax = const Value.absent(),
+    String? measuredAt,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+  }) => Biomarker(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    name: name ?? this.name,
+    value: value ?? this.value,
+    unit: unit ?? this.unit,
+    referenceMin: referenceMin.present ? referenceMin.value : this.referenceMin,
+    referenceMax: referenceMax.present ? referenceMax.value : this.referenceMax,
+    measuredAt: measuredAt ?? this.measuredAt,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  Biomarker copyWithCompanion(BiomarkersCompanion data) {
+    return Biomarker(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      name: data.name.present ? data.name.value : this.name,
+      value: data.value.present ? data.value.value : this.value,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      referenceMin: data.referenceMin.present
+          ? data.referenceMin.value
+          : this.referenceMin,
+      referenceMax: data.referenceMax.present
+          ? data.referenceMax.value
+          : this.referenceMax,
+      measuredAt: data.measuredAt.present
+          ? data.measuredAt.value
+          : this.measuredAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Biomarker(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('name: $name, ')
+          ..write('value: $value, ')
+          ..write('unit: $unit, ')
+          ..write('referenceMin: $referenceMin, ')
+          ..write('referenceMax: $referenceMax, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    type,
+    name,
+    value,
+    unit,
+    referenceMin,
+    referenceMax,
+    measuredAt,
+    notes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Biomarker &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.name == this.name &&
+          other.value == this.value &&
+          other.unit == this.unit &&
+          other.referenceMin == this.referenceMin &&
+          other.referenceMax == this.referenceMax &&
+          other.measuredAt == this.measuredAt &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class BiomarkersCompanion extends UpdateCompanion<Biomarker> {
+  final Value<int> id;
+  final Value<String> type;
+  final Value<String> name;
+  final Value<double> value;
+  final Value<String> unit;
+  final Value<double?> referenceMin;
+  final Value<double?> referenceMax;
+  final Value<String> measuredAt;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  const BiomarkersCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.name = const Value.absent(),
+    this.value = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.referenceMin = const Value.absent(),
+    this.referenceMax = const Value.absent(),
+    this.measuredAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  BiomarkersCompanion.insert({
+    this.id = const Value.absent(),
+    required String type,
+    required String name,
+    required double value,
+    required String unit,
+    this.referenceMin = const Value.absent(),
+    this.referenceMax = const Value.absent(),
+    required String measuredAt,
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : type = Value(type),
+       name = Value(name),
+       value = Value(value),
+       unit = Value(unit),
+       measuredAt = Value(measuredAt);
+  static Insertable<Biomarker> custom({
+    Expression<int>? id,
+    Expression<String>? type,
+    Expression<String>? name,
+    Expression<double>? value,
+    Expression<String>? unit,
+    Expression<double>? referenceMin,
+    Expression<double>? referenceMax,
+    Expression<String>? measuredAt,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (name != null) 'name': name,
+      if (value != null) 'value': value,
+      if (unit != null) 'unit': unit,
+      if (referenceMin != null) 'reference_min': referenceMin,
+      if (referenceMax != null) 'reference_max': referenceMax,
+      if (measuredAt != null) 'measured_at': measuredAt,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  BiomarkersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? type,
+    Value<String>? name,
+    Value<double>? value,
+    Value<String>? unit,
+    Value<double?>? referenceMin,
+    Value<double?>? referenceMax,
+    Value<String>? measuredAt,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+  }) {
+    return BiomarkersCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      name: name ?? this.name,
+      value: value ?? this.value,
+      unit: unit ?? this.unit,
+      referenceMin: referenceMin ?? this.referenceMin,
+      referenceMax: referenceMax ?? this.referenceMax,
+      measuredAt: measuredAt ?? this.measuredAt,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<double>(value.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (referenceMin.present) {
+      map['reference_min'] = Variable<double>(referenceMin.value);
+    }
+    if (referenceMax.present) {
+      map['reference_max'] = Variable<double>(referenceMax.value);
+    }
+    if (measuredAt.present) {
+      map['measured_at'] = Variable<String>(measuredAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BiomarkersCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('name: $name, ')
+          ..write('value: $value, ')
+          ..write('unit: $unit, ')
+          ..write('referenceMin: $referenceMin, ')
+          ..write('referenceMax: $referenceMax, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7291,6 +8118,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SupplementLogsTable supplementLogs = $SupplementLogsTable(this);
   late final $WorkoutLogsTable workoutLogs = $WorkoutLogsTable(this);
   late final $MealGoalsTable mealGoals = $MealGoalsTable(this);
+  late final $BiomarkersTable biomarkers = $BiomarkersTable(this);
   late final UserProfileDao userProfileDao = UserProfileDao(
     this as AppDatabase,
   );
@@ -7305,6 +8133,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SupplementDao supplementDao = SupplementDao(this as AppDatabase);
   late final WorkoutLogDao workoutLogDao = WorkoutLogDao(this as AppDatabase);
   late final MealGoalDao mealGoalDao = MealGoalDao(this as AppDatabase);
+  late final BiomarkerDao biomarkerDao = BiomarkerDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7323,6 +8152,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     supplementLogs,
     workoutLogs,
     mealGoals,
+    biomarkers,
   ];
 }
 
@@ -7854,6 +8684,10 @@ typedef $$FoodsTableCreateCompanionBuilder =
       Value<double> calciumMg,
       Value<double> ironMg,
       Value<double> potassiumMg,
+      Value<double?> vitaminB12Mcg,
+      Value<double?> magnesiumMg,
+      Value<double?> zincMg,
+      Value<double?> omega3Grams,
       Value<double> rawToCookedRatio,
       Value<bool> isCustom,
     });
@@ -7880,6 +8714,10 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<double> calciumMg,
       Value<double> ironMg,
       Value<double> potassiumMg,
+      Value<double?> vitaminB12Mcg,
+      Value<double?> magnesiumMg,
+      Value<double?> zincMg,
+      Value<double?> omega3Grams,
       Value<double> rawToCookedRatio,
       Value<bool> isCustom,
     });
@@ -7994,6 +8832,26 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
 
   ColumnFilters<double> get potassiumMg => $composableBuilder(
     column: $table.potassiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vitaminB12Mcg => $composableBuilder(
+    column: $table.vitaminB12Mcg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get zincMg => $composableBuilder(
+    column: $table.zincMg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get omega3Grams => $composableBuilder(
+    column: $table.omega3Grams,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8122,6 +8980,26 @@ class $$FoodsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get vitaminB12Mcg => $composableBuilder(
+    column: $table.vitaminB12Mcg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get zincMg => $composableBuilder(
+    column: $table.zincMg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get omega3Grams => $composableBuilder(
+    column: $table.omega3Grams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get rawToCookedRatio => $composableBuilder(
     column: $table.rawToCookedRatio,
     builder: (column) => ColumnOrderings(column),
@@ -8231,6 +9109,24 @@ class $$FoodsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get vitaminB12Mcg => $composableBuilder(
+    column: $table.vitaminB12Mcg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get magnesiumMg => $composableBuilder(
+    column: $table.magnesiumMg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get zincMg =>
+      $composableBuilder(column: $table.zincMg, builder: (column) => column);
+
+  GeneratedColumn<double> get omega3Grams => $composableBuilder(
+    column: $table.omega3Grams,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<double> get rawToCookedRatio => $composableBuilder(
     column: $table.rawToCookedRatio,
     builder: (column) => column,
@@ -8289,6 +9185,10 @@ class $$FoodsTableTableManager
                 Value<double> calciumMg = const Value.absent(),
                 Value<double> ironMg = const Value.absent(),
                 Value<double> potassiumMg = const Value.absent(),
+                Value<double?> vitaminB12Mcg = const Value.absent(),
+                Value<double?> magnesiumMg = const Value.absent(),
+                Value<double?> zincMg = const Value.absent(),
+                Value<double?> omega3Grams = const Value.absent(),
                 Value<double> rawToCookedRatio = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion(
@@ -8313,6 +9213,10 @@ class $$FoodsTableTableManager
                 calciumMg: calciumMg,
                 ironMg: ironMg,
                 potassiumMg: potassiumMg,
+                vitaminB12Mcg: vitaminB12Mcg,
+                magnesiumMg: magnesiumMg,
+                zincMg: zincMg,
+                omega3Grams: omega3Grams,
                 rawToCookedRatio: rawToCookedRatio,
                 isCustom: isCustom,
               ),
@@ -8339,6 +9243,10 @@ class $$FoodsTableTableManager
                 Value<double> calciumMg = const Value.absent(),
                 Value<double> ironMg = const Value.absent(),
                 Value<double> potassiumMg = const Value.absent(),
+                Value<double?> vitaminB12Mcg = const Value.absent(),
+                Value<double?> magnesiumMg = const Value.absent(),
+                Value<double?> zincMg = const Value.absent(),
+                Value<double?> omega3Grams = const Value.absent(),
                 Value<double> rawToCookedRatio = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion.insert(
@@ -8363,6 +9271,10 @@ class $$FoodsTableTableManager
                 calciumMg: calciumMg,
                 ironMg: ironMg,
                 potassiumMg: potassiumMg,
+                vitaminB12Mcg: vitaminB12Mcg,
+                magnesiumMg: magnesiumMg,
+                zincMg: zincMg,
+                omega3Grams: omega3Grams,
                 rawToCookedRatio: rawToCookedRatio,
                 isCustom: isCustom,
               ),
@@ -10842,6 +11754,298 @@ typedef $$MealGoalsTableProcessedTableManager =
       MealGoal,
       PrefetchHooks Function()
     >;
+typedef $$BiomarkersTableCreateCompanionBuilder =
+    BiomarkersCompanion Function({
+      Value<int> id,
+      required String type,
+      required String name,
+      required double value,
+      required String unit,
+      Value<double?> referenceMin,
+      Value<double?> referenceMax,
+      required String measuredAt,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+typedef $$BiomarkersTableUpdateCompanionBuilder =
+    BiomarkersCompanion Function({
+      Value<int> id,
+      Value<String> type,
+      Value<String> name,
+      Value<double> value,
+      Value<String> unit,
+      Value<double?> referenceMin,
+      Value<double?> referenceMax,
+      Value<String> measuredAt,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+
+class $$BiomarkersTableFilterComposer
+    extends Composer<_$AppDatabase, $BiomarkersTable> {
+  $$BiomarkersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get referenceMin => $composableBuilder(
+    column: $table.referenceMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get referenceMax => $composableBuilder(
+    column: $table.referenceMax,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BiomarkersTableOrderingComposer
+    extends Composer<_$AppDatabase, $BiomarkersTable> {
+  $$BiomarkersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get referenceMin => $composableBuilder(
+    column: $table.referenceMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get referenceMax => $composableBuilder(
+    column: $table.referenceMax,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BiomarkersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BiomarkersTable> {
+  $$BiomarkersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<double> get referenceMin => $composableBuilder(
+    column: $table.referenceMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get referenceMax => $composableBuilder(
+    column: $table.referenceMax,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$BiomarkersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BiomarkersTable,
+          Biomarker,
+          $$BiomarkersTableFilterComposer,
+          $$BiomarkersTableOrderingComposer,
+          $$BiomarkersTableAnnotationComposer,
+          $$BiomarkersTableCreateCompanionBuilder,
+          $$BiomarkersTableUpdateCompanionBuilder,
+          (
+            Biomarker,
+            BaseReferences<_$AppDatabase, $BiomarkersTable, Biomarker>,
+          ),
+          Biomarker,
+          PrefetchHooks Function()
+        > {
+  $$BiomarkersTableTableManager(_$AppDatabase db, $BiomarkersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BiomarkersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BiomarkersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BiomarkersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<double> value = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<double?> referenceMin = const Value.absent(),
+                Value<double?> referenceMax = const Value.absent(),
+                Value<String> measuredAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BiomarkersCompanion(
+                id: id,
+                type: type,
+                name: name,
+                value: value,
+                unit: unit,
+                referenceMin: referenceMin,
+                referenceMax: referenceMax,
+                measuredAt: measuredAt,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String type,
+                required String name,
+                required double value,
+                required String unit,
+                Value<double?> referenceMin = const Value.absent(),
+                Value<double?> referenceMax = const Value.absent(),
+                required String measuredAt,
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BiomarkersCompanion.insert(
+                id: id,
+                type: type,
+                name: name,
+                value: value,
+                unit: unit,
+                referenceMin: referenceMin,
+                referenceMax: referenceMax,
+                measuredAt: measuredAt,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BiomarkersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BiomarkersTable,
+      Biomarker,
+      $$BiomarkersTableFilterComposer,
+      $$BiomarkersTableOrderingComposer,
+      $$BiomarkersTableAnnotationComposer,
+      $$BiomarkersTableCreateCompanionBuilder,
+      $$BiomarkersTableUpdateCompanionBuilder,
+      (Biomarker, BaseReferences<_$AppDatabase, $BiomarkersTable, Biomarker>),
+      Biomarker,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10872,4 +12076,6 @@ class $AppDatabaseManager {
       $$WorkoutLogsTableTableManager(_db, _db.workoutLogs);
   $$MealGoalsTableTableManager get mealGoals =>
       $$MealGoalsTableTableManager(_db, _db.mealGoals);
+  $$BiomarkersTableTableManager get biomarkers =>
+      $$BiomarkersTableTableManager(_db, _db.biomarkers);
 }

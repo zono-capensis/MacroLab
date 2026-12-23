@@ -2351,5 +2351,219 @@
   "aiErrorMalformedResponse": "Gemini returned an unreadable response. Please retry the analysis.",
   "@aiErrorMalformedResponse": {
     "description": "Error message when Gemini response JSON is malformed"
+  },
+  "vitaminB12": "Vitamin B12",
+  "@vitaminB12": {
+    "description": "Advanced micronutrient label for Vitamin B12"
+  },
+  "magnesium": "Magnesium",
+  "@magnesium": {
+    "description": "Advanced micronutrient label for Magnesium"
+  },
+  "zinc": "Zinc",
+  "@zinc": {
+    "description": "Advanced micronutrient label for Zinc"
+  },
+  "omega3": "Omega-3",
+  "@omega3": {
+    "description": "Advanced micronutrient label for Omega-3 fatty acids"
+  },
+  "vitaminB12McgOptional": "Vitamin B12 mcg (opt.)",
+  "@vitaminB12McgOptional": {
+    "description": "Optional input label for Vitamin B12 in micrograms"
+  },
+  "magnesiumMgOptional": "Magnesium mg (opt.)",
+  "@magnesiumMgOptional": {
+    "description": "Optional input label for Magnesium in milligrams"
+  },
+  "zincMgOptional": "Zinc mg (opt.)",
+  "@zincMgOptional": {
+    "description": "Optional input label for Zinc in milligrams"
+  },
+  "omega3GramsOptional": "Omega-3 g (opt.)",
+  "@omega3GramsOptional": {
+    "description": "Optional input label for Omega-3 in grams"
+  },
+  "clinicalBiomarkersTitle": "Clinical Biomarkers",
+  "@clinicalBiomarkersTitle": {
+    "description": "Title for the local clinical laboratory biomarkers section and screen"
+  },
+  "clinicalBiomarkersSubtitle": "Track local lab results and compare trends against nutrition & weight.",
+  "@clinicalBiomarkersSubtitle": {
+    "description": "Subtitle describing the clinical biomarkers tracking module"
+  },
+  "manageBiomarkers": "Manage & compare",
+  "@manageBiomarkers": {
+    "description": "Action button to open the full clinical biomarkers screen"
+  },
+  "addBiomarker": "Add lab result",
+  "@addBiomarker": {
+    "description": "Button label to log a new laboratory biomarker measurement"
+  },
+  "editBiomarker": "Edit lab result",
+  "@editBiomarker": {
+    "description": "Sheet title when editing an existing laboratory biomarker"
+  },
+  "noBiomarkersYet": "No lab results logged yet. Add fasting glucose, HbA1c, lipids, Vitamin D, or ferritin locally.",
+  "@noBiomarkersYet": {
+    "description": "Empty state message when no biomarkers have been recorded"
+  },
+  "biomarkerTypeLabel": "Biomarker preset",
+  "@biomarkerTypeLabel": {
+    "description": "Dropdown label for selecting a standard biomarker preset"
+  },
+  "biomarkerNameLabel": "Biomarker name",
+  "@biomarkerNameLabel": {
+    "description": "Input label for biomarker display name"
+  },
+  "biomarkerValueLabel": "Result value",
+  "@biomarkerValueLabel": {
+    "description": "Input label for measured biomarker numerical value"
+  },
+  "biomarkerUnitLabel": "Unit",
+  "@biomarkerUnitLabel": {
+    "description": "Input label for biomarker measurement unit"
+  },
+  "biomarkerRefMinLabel": "Ref. min (opt.)",
+  "@biomarkerRefMinLabel": {
+    "description": "Optional input label for reference range lower bound"
+  },
+  "biomarkerRefMaxLabel": "Ref. max (opt.)",
+  "@biomarkerRefMaxLabel": {
+    "description": "Optional input label for reference range upper bound"
+  },
+  "biomarkerDateLabel": "Measured date",
+  "@biomarkerDateLabel": {
+    "description": "Label for selecting the lab measurement date"
+  },
+  "biomarkerNotesLabel": "Lab / Notes (optional)",
+  "@biomarkerNotesLabel": {
+    "description": "Optional input label for lab name or clinical notes"
+  },
+  "biomarkerSavedMessage": "Lab result saved",
+  "@biomarkerSavedMessage": {
+    "description": "SnackBar confirmation after saving a biomarker result"
+  },
+  "biomarkerDeletedMessage": "Lab result deleted",
+  "@biomarkerDeletedMessage": {
+    "description": "SnackBar confirmation after deleting a biomarker result"
+  },
+  "deleteBiomarkerTitle": "Delete lab result?",
+  "@deleteBiomarkerTitle": {
+    "description": "Confirmation dialog title when deleting a biomarker reading"
+  },
+  "deleteBiomarkerConfirm": "This will remove this biomarker measurement from your local history.",
+  "@deleteBiomarkerConfirm": {
+    "description": "Confirmation dialog body when deleting a biomarker reading"
+  },
+  "biomarkerStatusLow": "Low",
+  "@biomarkerStatusLow": {
+    "description": "Status badge when a biomarker is below referenceMin"
+  },
+  "biomarkerStatusInRange": "In range",
+  "@biomarkerStatusInRange": {
+    "description": "Status badge when a biomarker is within its reference range"
+  },
+  "biomarkerStatusHigh": "High",
+  "@biomarkerStatusHigh": {
+    "description": "Status badge when a biomarker is above referenceMax"
+  },
+  "biomarkerStatusUnclassified": "No ref.",
+  "@biomarkerStatusUnclassified": {
+    "description": "Status badge when no reference bounds are defined"
+  },
+  "biomarkerReferenceRangeLabel": "Ref: {range}",
+  "@biomarkerReferenceRangeLabel": {
+    "description": "Formatted reference range subtitle",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "biomarkerCrossChartTitle": "Biomarker vs. Nutrition / Weight",
+  "@biomarkerCrossChartTitle": {
+    "description": "Card title for the dual-series biomarker vs nutrition/weight chart"
+  },
+  "biomarkerCrossChartHint": "Both series are scaled to compare trends over the same date window.",
+  "@biomarkerCrossChartHint": {
+    "description": "Helper note explaining normalized dual-series trend overlay"
+  },
+  "biomarkerSelectSeriesLabel": "Biomarker",
+  "@biomarkerSelectSeriesLabel": {
+    "description": "Selector label for choosing which biomarker series to plot"
+  },
+  "biomarkerCompareMetricLabel": "Compare with",
+  "@biomarkerCompareMetricLabel": {
+    "description": "Selector label for choosing the nutrition or weight metric to overlay"
+  },
+  "biomarkerNoMetricLogsInPeriod": "No {metric} logs recorded during this biomarker window yet.",
+  "@biomarkerNoMetricLogsInPeriod": {
+    "description": "Note shown when no nutrition/weight logs exist in the biomarker date span",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "biomarkerPeriodAvgLabel": "Period avg: {value} {unit}",
+  "@biomarkerPeriodAvgLabel": {
+    "description": "Legend subtitle showing average nutrition/weight metric in period",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "biomarkerLatestValueLabel": "Latest: {value} {unit}",
+  "@biomarkerLatestValueLabel": {
+    "description": "Legend subtitle showing the latest biomarker value",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "biomarkerPresetFastingGlucose": "Fasting Glucose",
+  "@biomarkerPresetFastingGlucose": {
+    "description": "Preset name for fasting blood glucose"
+  },
+  "biomarkerPresetHba1c": "HbA1c",
+  "@biomarkerPresetHba1c": {
+    "description": "Preset name for glycated hemoglobin HbA1c"
+  },
+  "biomarkerPresetTotalCholesterol": "Total Cholesterol",
+  "@biomarkerPresetTotalCholesterol": {
+    "description": "Preset name for total serum cholesterol"
+  },
+  "biomarkerPresetLdl": "LDL Cholesterol",
+  "@biomarkerPresetLdl": {
+    "description": "Preset name for LDL cholesterol"
+  },
+  "biomarkerPresetHdl": "HDL Cholesterol",
+  "@biomarkerPresetHdl": {
+    "description": "Preset name for HDL cholesterol"
+  },
+  "biomarkerPresetTriglycerides": "Triglycerides",
+  "@biomarkerPresetTriglycerides": {
+    "description": "Preset name for serum triglycerides"
+  },
+  "biomarkerPresetVitaminD": "Vitamin D (25-OH)",
+  "@biomarkerPresetVitaminD": {
+    "description": "Preset name for 25-hydroxy Vitamin D"
+  },
+  "biomarkerPresetFerritin": "Ferritin",
+  "@biomarkerPresetFerritin": {
+    "description": "Preset name for serum ferritin"
+  },
+  "biomarkerPresetCustom": "Custom biomarker",
+  "@biomarkerPresetCustom": {
+    "description": "Preset option for entering any custom lab biomarker"
   }
 }

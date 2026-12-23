@@ -3322,6 +3322,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gemini returned an unreadable response. Please retry the analysis.'**
   String get aiErrorMalformedResponse;
+
+  /// Advanced micronutrient label for Vitamin B12
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin B12'**
+  String get vitaminB12;
+
+  /// Advanced micronutrient label for Magnesium
+  ///
+  /// In en, this message translates to:
+  /// **'Magnesium'**
+  String get magnesium;
+
+  /// Advanced micronutrient label for Zinc
+  ///
+  /// In en, this message translates to:
+  /// **'Zinc'**
+  String get zinc;
+
+  /// Advanced micronutrient label for Omega-3 fatty acids
+  ///
+  /// In en, this message translates to:
+  /// **'Omega-3'**
+  String get omega3;
+
+  /// Optional input label for Vitamin B12 in micrograms
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin B12 mcg (opt.)'**
+  String get vitaminB12McgOptional;
+
+  /// Optional input label for Magnesium in milligrams
+  ///
+  /// In en, this message translates to:
+  /// **'Magnesium mg (opt.)'**
+  String get magnesiumMgOptional;
+
+  /// Optional input label for Zinc in milligrams
+  ///
+  /// In en, this message translates to:
+  /// **'Zinc mg (opt.)'**
+  String get zincMgOptional;
+
+  /// Optional input label for Omega-3 in grams
+  ///
+  /// In en, this message translates to:
+  /// **'Omega-3 g (opt.)'**
+  String get omega3GramsOptional;
+
+  /// Title for the local clinical laboratory biomarkers section and screen
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical Biomarkers'**
+  String get clinicalBiomarkersTitle;
+
+  /// Subtitle describing the clinical biomarkers tracking module
+  ///
+  /// In en, this message translates to:
+  /// **'Track local lab results and compare trends against nutrition & weight.'**
+  String get clinicalBiomarkersSubtitle;
+
+  /// Action button to open the full clinical biomarkers screen
+  ///
+  /// In en, this message translates to:
+  /// **'Manage & compare'**
+  String get manageBiomarkers;
+
+  /// Button label to log a new laboratory biomarker measurement
+  ///
+  /// In en, this message translates to:
+  /// **'Add lab result'**
+  String get addBiomarker;
+
+  /// Sheet title when editing an existing laboratory biomarker
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lab result'**
+  String get editBiomarker;
+
+  /// Empty state message when no biomarkers have been recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No lab results logged yet. Add fasting glucose, HbA1c, lipids, Vitamin D, or ferritin locally.'**
+  String get noBiomarkersYet;
+
+  /// Dropdown label for selecting a standard biomarker preset
+  ///
+  /// In en, this message translates to:
+  /// **'Biomarker preset'**
+  String get biomarkerTypeLabel;
+
+  /// Input label for biomarker display name
+  ///
+  /// In en, this message translates to:
+  /// **'Biomarker name'**
+  String get biomarkerNameLabel;
+
+  /// Input label for measured biomarker numerical value
+  ///
+  /// In en, this message translates to:
+  /// **'Result value'**
+  String get biomarkerValueLabel;
+
+  /// Input label for biomarker measurement unit
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get biomarkerUnitLabel;
+
+  /// Optional input label for reference range lower bound
+  ///
+  /// In en, this message translates to:
+  /// **'Ref. min (opt.)'**
+  String get biomarkerRefMinLabel;
+
+  /// Optional input label for reference range upper bound
+  ///
+  /// In en, this message translates to:
+  /// **'Ref. max (opt.)'**
+  String get biomarkerRefMaxLabel;
+
+  /// Label for selecting the lab measurement date
+  ///
+  /// In en, this message translates to:
+  /// **'Measured date'**
+  String get biomarkerDateLabel;
+
+  /// Optional input label for lab name or clinical notes
+  ///
+  /// In en, this message translates to:
+  /// **'Lab / Notes (optional)'**
+  String get biomarkerNotesLabel;
+
+  /// SnackBar confirmation after saving a biomarker result
+  ///
+  /// In en, this message translates to:
+  /// **'Lab result saved'**
+  String get biomarkerSavedMessage;
+
+  /// SnackBar confirmation after deleting a biomarker result
+  ///
+  /// In en, this message translates to:
+  /// **'Lab result deleted'**
+  String get biomarkerDeletedMessage;
+
+  /// Confirmation dialog title when deleting a biomarker reading
+  ///
+  /// In en, this message translates to:
+  /// **'Delete lab result?'**
+  String get deleteBiomarkerTitle;
+
+  /// Confirmation dialog body when deleting a biomarker reading
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove this biomarker measurement from your local history.'**
+  String get deleteBiomarkerConfirm;
+
+  /// Status badge when a biomarker is below referenceMin
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get biomarkerStatusLow;
+
+  /// Status badge when a biomarker is within its reference range
+  ///
+  /// In en, this message translates to:
+  /// **'In range'**
+  String get biomarkerStatusInRange;
+
+  /// Status badge when a biomarker is above referenceMax
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get biomarkerStatusHigh;
+
+  /// Status badge when no reference bounds are defined
+  ///
+  /// In en, this message translates to:
+  /// **'No ref.'**
+  String get biomarkerStatusUnclassified;
+
+  /// Formatted reference range subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Ref: {range}'**
+  String biomarkerReferenceRangeLabel(String range);
+
+  /// Card title for the dual-series biomarker vs nutrition/weight chart
+  ///
+  /// In en, this message translates to:
+  /// **'Biomarker vs. Nutrition / Weight'**
+  String get biomarkerCrossChartTitle;
+
+  /// Helper note explaining normalized dual-series trend overlay
+  ///
+  /// In en, this message translates to:
+  /// **'Both series are scaled to compare trends over the same date window.'**
+  String get biomarkerCrossChartHint;
+
+  /// Selector label for choosing which biomarker series to plot
+  ///
+  /// In en, this message translates to:
+  /// **'Biomarker'**
+  String get biomarkerSelectSeriesLabel;
+
+  /// Selector label for choosing the nutrition or weight metric to overlay
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with'**
+  String get biomarkerCompareMetricLabel;
+
+  /// Note shown when no nutrition/weight logs exist in the biomarker date span
+  ///
+  /// In en, this message translates to:
+  /// **'No {metric} logs recorded during this biomarker window yet.'**
+  String biomarkerNoMetricLogsInPeriod(String metric);
+
+  /// Legend subtitle showing average nutrition/weight metric in period
+  ///
+  /// In en, this message translates to:
+  /// **'Period avg: {value} {unit}'**
+  String biomarkerPeriodAvgLabel(String value, String unit);
+
+  /// Legend subtitle showing the latest biomarker value
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {value} {unit}'**
+  String biomarkerLatestValueLabel(String value, String unit);
+
+  /// Preset name for fasting blood glucose
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting Glucose'**
+  String get biomarkerPresetFastingGlucose;
+
+  /// Preset name for glycated hemoglobin HbA1c
+  ///
+  /// In en, this message translates to:
+  /// **'HbA1c'**
+  String get biomarkerPresetHba1c;
+
+  /// Preset name for total serum cholesterol
+  ///
+  /// In en, this message translates to:
+  /// **'Total Cholesterol'**
+  String get biomarkerPresetTotalCholesterol;
+
+  /// Preset name for LDL cholesterol
+  ///
+  /// In en, this message translates to:
+  /// **'LDL Cholesterol'**
+  String get biomarkerPresetLdl;
+
+  /// Preset name for HDL cholesterol
+  ///
+  /// In en, this message translates to:
+  /// **'HDL Cholesterol'**
+  String get biomarkerPresetHdl;
+
+  /// Preset name for serum triglycerides
+  ///
+  /// In en, this message translates to:
+  /// **'Triglycerides'**
+  String get biomarkerPresetTriglycerides;
+
+  /// Preset name for 25-hydroxy Vitamin D
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin D (25-OH)'**
+  String get biomarkerPresetVitaminD;
+
+  /// Preset name for serum ferritin
+  ///
+  /// In en, this message translates to:
+  /// **'Ferritin'**
+  String get biomarkerPresetFerritin;
+
+  /// Preset option for entering any custom lab biomarker
+  ///
+  /// In en, this message translates to:
+  /// **'Custom biomarker'**
+  String get biomarkerPresetCustom;
 }
 
 class _AppLocalizationsDelegate

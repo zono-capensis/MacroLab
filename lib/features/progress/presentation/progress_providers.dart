@@ -21,6 +21,23 @@ final StreamProvider<List<BodyMeasurement>> bodyMeasurementsProvider =
   return ref.watch(bodyMeasurementDaoProvider).watchMeasurements();
 });
 
+/// Reactively streams local clinical laboratory biomarkers (newest first).
+final StreamProvider<List<Biomarker>> biomarkersProvider =
+    StreamProvider<List<Biomarker>>((Ref ref) {
+  return ref.watch(biomarkerDaoProvider).watchAllBiomarkers();
+});
+
+/// Reactively streams up to 365 days of daily food logs for cross-charting
+/// against multi-month clinical biomarker lab trends.
+final StreamProvider<List<DailyLogWithFood>> biomarkerNutritionLogsProvider =
+    StreamProvider<List<DailyLogWithFood>>((Ref ref) {
+  final DateTime today = normalizeLocalDate(DateTime.now());
+  final DateTime start = DateTime(today.year, today.month, today.day - 365);
+  return ref
+      .watch(dailyLogDaoProvider)
+      .watchLogsForDateRange(formatIsoDate(start), formatIsoDate(today));
+});
+
 /// Reactively streams the last 30 days of food logs for adaptive coaching and
 /// adherence analytics.
 final StreamProvider<List<DailyLogWithFood>> last30DaysLogsProvider =

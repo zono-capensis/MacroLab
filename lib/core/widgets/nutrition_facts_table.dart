@@ -24,6 +24,10 @@ class ScaledNutritionFacts {
     required this.calciumMg,
     required this.ironMg,
     required this.potassiumMg,
+    this.vitaminB12Mcg,
+    this.magnesiumMg,
+    this.zincMg,
+    this.omega3Grams,
   });
 
   /// Standard 2,000 kcal daily reference values (FDA / INVIMA nutrition facts).
@@ -39,6 +43,9 @@ class ScaledNutritionFacts {
   static const double dvCalciumMg = 1300.0;
   static const double dvIronMg = 18.0;
   static const double dvPotassiumMg = 4700.0;
+  static const double dvVitaminB12Mcg = 2.4;
+  static const double dvMagnesiumMg = 420.0;
+  static const double dvZincMg = 11.0;
 
   factory ScaledNutritionFacts.fromFood(Food food, double totalGrams) {
     final double factor = totalGrams > 0 ? totalGrams / 100.0 : 0.0;
@@ -59,6 +66,11 @@ class ScaledNutritionFacts {
       calciumMg: food.calciumMg * factor,
       ironMg: food.ironMg * factor,
       potassiumMg: food.potassiumMg * factor,
+      vitaminB12Mcg:
+          food.vitaminB12Mcg != null ? food.vitaminB12Mcg! * factor : null,
+      magnesiumMg: food.magnesiumMg != null ? food.magnesiumMg! * factor : null,
+      zincMg: food.zincMg != null ? food.zincMg! * factor : null,
+      omega3Grams: food.omega3Grams != null ? food.omega3Grams! * factor : null,
     );
   }
 
@@ -78,6 +90,10 @@ class ScaledNutritionFacts {
   final double calciumMg;
   final double ironMg;
   final double potassiumMg;
+  final double? vitaminB12Mcg;
+  final double? magnesiumMg;
+  final double? zincMg;
+  final double? omega3Grams;
 
   static int dailyValuePercent(double value, double reference) {
     if (reference <= 0 || value <= 0) {
@@ -100,6 +116,20 @@ class ScaledNutritionFacts {
   int get calciumDv => dailyValuePercent(calciumMg, dvCalciumMg);
   int get ironDv => dailyValuePercent(ironMg, dvIronMg);
   int get potassiumDv => dailyValuePercent(potassiumMg, dvPotassiumMg);
+  int? get vitaminB12Dv => vitaminB12Mcg != null
+      ? dailyValuePercent(vitaminB12Mcg!, dvVitaminB12Mcg)
+      : null;
+  int? get magnesiumDv => magnesiumMg != null
+      ? dailyValuePercent(magnesiumMg!, dvMagnesiumMg)
+      : null;
+  int? get zincDv =>
+      zincMg != null ? dailyValuePercent(zincMg!, dvZincMg) : null;
+
+  bool get hasAdvancedMicronutrients =>
+      (vitaminB12Mcg != null && vitaminB12Mcg! > 0) ||
+      (magnesiumMg != null && magnesiumMg! > 0) ||
+      (zincMg != null && zincMg! > 0) ||
+      (omega3Grams != null && omega3Grams! > 0);
 }
 
 /// Official-style Nutrition Facts label widget scaling all values in real time
@@ -305,8 +335,45 @@ class NutritionFactsTable extends StatelessWidget {
             amount: _fmtWhole(facts.potassiumMg, mg),
             dvPercent: showDailyValue ? facts.potassiumDv : null,
             dividerColor: dividerColor,
-            showBottomDivider: false,
+            showBottomDivider: facts.hasAdvancedMicronutrients,
           ),
+          if (facts.vitaminB12Mcg != null && facts.vitaminB12Mcg! > 0)
+            _NutrientRow(
+              label: l10n.vitaminB12,
+              amount: _fmtGrams(facts.vitaminB12Mcg!, mcg),
+              dvPercent: showDailyValue ? facts.vitaminB12Dv : null,
+              dividerColor: dividerColor,
+              showBottomDivider:
+                  (facts.magnesiumMg != null && facts.magnesiumMg! > 0) ||
+                      (facts.zincMg != null && facts.zincMg! > 0) ||
+                      (facts.omega3Grams != null && facts.omega3Grams! > 0),
+            ),
+          if (facts.magnesiumMg != null && facts.magnesiumMg! > 0)
+            _NutrientRow(
+              label: l10n.magnesium,
+              amount: _fmtWhole(facts.magnesiumMg!, mg),
+              dvPercent: showDailyValue ? facts.magnesiumDv : null,
+              dividerColor: dividerColor,
+              showBottomDivider:
+                  (facts.zincMg != null && facts.zincMg! > 0) ||
+                      (facts.omega3Grams != null && facts.omega3Grams! > 0),
+            ),
+          if (facts.zincMg != null && facts.zincMg! > 0)
+            _NutrientRow(
+              label: l10n.zinc,
+              amount: _fmtGrams(facts.zincMg!, mg),
+              dvPercent: showDailyValue ? facts.zincDv : null,
+              dividerColor: dividerColor,
+              showBottomDivider:
+                  facts.omega3Grams != null && facts.omega3Grams! > 0,
+            ),
+          if (facts.omega3Grams != null && facts.omega3Grams! > 0)
+            _NutrientRow(
+              label: l10n.omega3,
+              amount: _fmtGrams(facts.omega3Grams!, g),
+              dividerColor: dividerColor,
+              showBottomDivider: false,
+            ),
           if (showDailyValue) ...<Widget>[
             const SizedBox(height: 6),
             Container(height: 2, color: borderColor),

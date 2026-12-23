@@ -27,6 +27,7 @@ import 'package:macrolab/features/progress/domain/predictive_analytics_engine.da
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adherence_analytics_section.dart';
+import 'package:macrolab/features/progress/presentation/widgets/biomarkers_summary_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/body_measurements_section.dart';
 import 'package:macrolab/features/progress/presentation/widgets/goal_projection_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/pattern_insights_card.dart';
@@ -193,6 +194,8 @@ class ProgressScreen extends ConsumerWidget {
     final List<BodyMeasurement> measurements =
         ref.watch(bodyMeasurementsProvider).valueOrNull ??
             const <BodyMeasurement>[];
+    final List<Biomarker> biomarkers =
+        ref.watch(biomarkersProvider).valueOrNull ?? const <Biomarker>[];
     final AdaptiveCoachingRecommendation? coaching =
         ref.watch(adaptiveCoachingProvider);
     final AdherenceAnalyticsReport analyticsReport =
@@ -321,6 +324,15 @@ class ProgressScreen extends ConsumerWidget {
                   child: BodyMeasurementsSection(
                     profile: profile,
                     measurements: measurements,
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(
+                  child: BiomarkersSummaryCard(
+                    biomarkers: biomarkers,
+                    onOpenBiomarkers: () => context.push(AppRoutes.biomarkers),
                   ),
                 ),
               ),

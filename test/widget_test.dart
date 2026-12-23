@@ -87,6 +87,9 @@ List<Override> _authenticatedOverrides(UserProfile profile) {
         const <BodyMeasurement>[],
       ),
     ),
+    biomarkersProvider.overrideWith(
+      (Ref ref) => Stream<List<Biomarker>>.value(const <Biomarker>[]),
+    ),
     last30DaysLogsProvider.overrideWith(
       (Ref ref) => Stream<List<DailyLogWithFood>>.value(
         const <DailyLogWithFood>[],

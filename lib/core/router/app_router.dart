@@ -13,6 +13,7 @@ import 'package:macrolab/features/food_log/presentation/create_food_screen.dart'
 import 'package:macrolab/features/food_log/presentation/create_recipe_screen.dart';
 import 'package:macrolab/features/food_log/presentation/food_search_screen.dart';
 import 'package:macrolab/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:macrolab/features/progress/presentation/biomarkers_screen.dart';
 import 'package:macrolab/features/progress/presentation/progress_screen.dart';
 import 'package:macrolab/features/progress/presentation/settings_screen.dart';
 import 'package:macrolab/features/smart_plan/presentation/smart_plan_screen.dart';
@@ -31,6 +32,7 @@ abstract final class AppRoutes {
   static const String sync = '/sync';
   static const String createRecipe = '/create-recipe';
   static const String smartPlan = '/smart-plan';
+  static const String biomarkers = '/biomarkers';
   static const String progress = '/progress';
   static const String settings = '/settings';
 }
@@ -166,6 +168,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.smartPlan,
         builder: (BuildContext context, GoRouterState state) {
           return const SmartPlanScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.biomarkers,
+        builder: (BuildContext context, GoRouterState state) {
+          return const BiomarkersScreen();
         },
       ),
       StatefulShellRoute.indexedStack(

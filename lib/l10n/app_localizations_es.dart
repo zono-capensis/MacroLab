@@ -1803,4 +1803,157 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiErrorMalformedResponse =>
       'Gemini devolvió una respuesta con formato inválido. Por favor reintenta el análisis.';
+
+  @override
+  String get vitaminB12 => 'Vitamina B12';
+
+  @override
+  String get magnesium => 'Magnesio';
+
+  @override
+  String get zinc => 'Zinc';
+
+  @override
+  String get omega3 => 'Omega-3';
+
+  @override
+  String get vitaminB12McgOptional => 'Vitamina B12 mcg (opc.)';
+
+  @override
+  String get magnesiumMgOptional => 'Magnesio mg (opc.)';
+
+  @override
+  String get zincMgOptional => 'Zinc mg (opc.)';
+
+  @override
+  String get omega3GramsOptional => 'Omega-3 g (opc.)';
+
+  @override
+  String get clinicalBiomarkersTitle => 'Biomarcadores Clínicos';
+
+  @override
+  String get clinicalBiomarkersSubtitle =>
+      'Registra analíticas de laboratorio locales y cruza tendencias con tu nutrición y peso.';
+
+  @override
+  String get manageBiomarkers => 'Gestionar y comparar';
+
+  @override
+  String get addBiomarker => 'Registrar analítica';
+
+  @override
+  String get editBiomarker => 'Editar analítica';
+
+  @override
+  String get noBiomarkersYet =>
+      'Aún no hay analíticas registradas. Agrega glucosa en ayunas, HbA1c, perfil lipídico, vitamina D o ferritina.';
+
+  @override
+  String get biomarkerTypeLabel => 'Tipo de biomarcador';
+
+  @override
+  String get biomarkerNameLabel => 'Nombre del biomarcador';
+
+  @override
+  String get biomarkerValueLabel => 'Resultado';
+
+  @override
+  String get biomarkerUnitLabel => 'Unidad';
+
+  @override
+  String get biomarkerRefMinLabel => 'Ref. mín (opc.)';
+
+  @override
+  String get biomarkerRefMaxLabel => 'Ref. máx (opc.)';
+
+  @override
+  String get biomarkerDateLabel => 'Fecha del examen';
+
+  @override
+  String get biomarkerNotesLabel => 'Laboratorio / Notas (opcional)';
+
+  @override
+  String get biomarkerSavedMessage => 'Analítica guardada';
+
+  @override
+  String get biomarkerDeletedMessage => 'Analítica eliminada';
+
+  @override
+  String get deleteBiomarkerTitle => '¿Eliminar resultado?';
+
+  @override
+  String get deleteBiomarkerConfirm =>
+      'Esto eliminará este registro de tu historial local.';
+
+  @override
+  String get biomarkerStatusLow => 'Bajo';
+
+  @override
+  String get biomarkerStatusInRange => 'En rango';
+
+  @override
+  String get biomarkerStatusHigh => 'Alto';
+
+  @override
+  String get biomarkerStatusUnclassified => 'Sin ref.';
+
+  @override
+  String biomarkerReferenceRangeLabel(String range) {
+    return 'Ref: $range';
+  }
+
+  @override
+  String get biomarkerCrossChartTitle => 'Biomarcador vs. Nutrición / Peso';
+
+  @override
+  String get biomarkerCrossChartHint =>
+      'Ambas series se escalan para comparar tendencias en el mismo período.';
+
+  @override
+  String get biomarkerSelectSeriesLabel => 'Biomarcador';
+
+  @override
+  String get biomarkerCompareMetricLabel => 'Comparar con';
+
+  @override
+  String biomarkerNoMetricLogsInPeriod(String metric) {
+    return 'Aún no hay registros de $metric en el período de este biomarcador.';
+  }
+
+  @override
+  String biomarkerPeriodAvgLabel(String value, String unit) {
+    return 'Prom. período: $value $unit';
+  }
+
+  @override
+  String biomarkerLatestValueLabel(String value, String unit) {
+    return 'Último: $value $unit';
+  }
+
+  @override
+  String get biomarkerPresetFastingGlucose => 'Glucosa en ayunas';
+
+  @override
+  String get biomarkerPresetHba1c => 'HbA1c';
+
+  @override
+  String get biomarkerPresetTotalCholesterol => 'Colesterol total';
+
+  @override
+  String get biomarkerPresetLdl => 'Colesterol LDL';
+
+  @override
+  String get biomarkerPresetHdl => 'Colesterol HDL';
+
+  @override
+  String get biomarkerPresetTriglycerides => 'Triglicéridos';
+
+  @override
+  String get biomarkerPresetVitaminD => 'Vitamina D (25-OH)';
+
+  @override
+  String get biomarkerPresetFerritin => 'Ferritina';
+
+  @override
+  String get biomarkerPresetCustom => 'Biomarcador personalizado';
 }

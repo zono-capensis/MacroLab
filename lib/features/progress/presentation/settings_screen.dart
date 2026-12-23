@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -1004,6 +1005,19 @@ class SettingsScreen extends ConsumerWidget {
                   value: preferences.biometricLockEnabled,
                   onChanged: (bool enabled) =>
                       _toggleBiometricLock(context, ref, enabled),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.biotech_rounded),
+                  title: Text(l10n.clinicalBiomarkersTitle),
+                  subtitle: Text(l10n.clinicalBiomarkersSubtitle),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.biomarkers),
                 ),
               ],
             ),
