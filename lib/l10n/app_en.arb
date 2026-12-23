@@ -2019,5 +2019,66 @@
   "deleteWorkoutConfirm": "Remove this imported FormLab workout?",
   "@deleteWorkoutConfirm": {
     "description": "Confirmation message before deleting an imported workout"
+  },
+  "sendProfileToFormLab": "Send profile to FormLab",
+  "@sendProfileToFormLab": {
+    "description": "Button and tile label to export biometric profile to FormLab"
+  },
+  "sendProfileToFormLabDesc": "Share weight, height, body fat %, and goal so FormLab adapts exercise recommendations",
+  "@sendProfileToFormLabDesc": {
+    "description": "Subtitle explaining outbound biometric profile sync to FormLab"
+  },
+  "openInFormLab": "Open in FormLab",
+  "@openInFormLab": {
+    "description": "Primary action button launching the formlab://profile deep link"
+  },
+  "copyProfileJson": "Copy JSON",
+  "@copyProfileJson": {
+    "description": "Secondary action button copying the FormLab profile JSON payload to clipboard"
+  },
+  "formLabProfileSentSuccess": "Profile sent to FormLab",
+  "@formLabProfileSentSuccess": {
+    "description": "Confirmation SnackBar after opening FormLab via deep link"
+  },
+  "formLabProfileJsonCopied": "FormLab profile JSON copied to clipboard",
+  "@formLabProfileJsonCopied": {
+    "description": "Confirmation SnackBar after copying FormLab profile JSON"
+  },
+  "formLabNotInstalledFallback": "Could not open FormLab. Copy the JSON to import it manually.",
+  "@formLabNotInstalledFallback": {
+    "description": "Friendly fallback SnackBar when FormLab is not installed or cannot handle formlab://profile"
+  },
+  "lastFormLabSyncLabel": "Last sync: {dateTime}",
+  "@lastFormLabSyncLabel": {
+    "description": "Discrete label showing the date and time of the most recent FormLab profile export",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleLevelOptional": "Training level (optional)",
+  "@muscleLevelOptional": {
+    "description": "Optional selector label for FormLab muscleLevel export"
+  },
+  "muscleLevelUnset": "Not set",
+  "@muscleLevelUnset": {
+    "description": "Option omitting muscleLevel from the exported FormLab profile"
+  },
+  "muscleLevelBeginner": "Beginner",
+  "@muscleLevelBeginner": {
+    "description": "Beginner training level label for FormLab export"
+  },
+  "muscleLevelIntermediate": "Intermediate",
+  "@muscleLevelIntermediate": {
+    "description": "Intermediate training level label for FormLab export"
+  },
+  "muscleLevelAdvanced": "Advanced",
+  "@muscleLevelAdvanced": {
+    "description": "Advanced training level label for FormLab export"
+  },
+  "profileRequiredForSync": "Complete your profile first to export biometrics to FormLab",
+  "@profileRequiredForSync": {
+    "description": "Message shown if user triggers profile export before creating a UserProfile"
   }
 }

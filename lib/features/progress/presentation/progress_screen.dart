@@ -29,6 +29,7 @@ import 'package:macrolab/features/progress/presentation/widgets/adherence_analyt
 import 'package:macrolab/features/progress/presentation/widgets/body_measurements_section.dart';
 import 'package:macrolab/features/progress/presentation/widgets/goal_projection_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/pattern_insights_card.dart';
+import 'package:macrolab/features/workouts/presentation/widgets/formlab_profile_sync_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Progress tracking screen with weight summary, interactive `fl_chart` trend,
@@ -198,6 +199,11 @@ class ProgressScreen extends ConsumerWidget {
     final int simulatedDelta = ref.watch(simulatedCalorieDeltaProvider);
     final List<LocalPatternInsight> patternInsights =
         ref.watch(localPatternInsightsProvider);
+    final DateTime? lastFormLabProfileSyncAt = ref.watch(
+      appPreferencesProvider.select(
+        (AppPreferences prefs) => prefs.lastFormLabProfileSyncAt,
+      ),
+    );
     final UserProfile? profile = profileAsync.valueOrNull;
 
     final List<WeightLog> currentList =
@@ -308,6 +314,23 @@ class ProgressScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (profile != null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: FormLabProfileSyncCard(
+                      lastSyncedAt: lastFormLabProfileSyncAt,
+                      onSendTap: () {
+                        showFormLabProfileSyncSheet(
+                          context,
+                          profile: profile,
+                          weightHistory: history,
+                          measurements: measurements,
+                        );
+                      },
+                    ),
+                  ),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 sliver: SliverToBoxAdapter(

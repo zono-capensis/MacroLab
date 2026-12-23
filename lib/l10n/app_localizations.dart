@@ -2884,6 +2884,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove this imported FormLab workout?'**
   String get deleteWorkoutConfirm;
+
+  /// Button and tile label to export biometric profile to FormLab
+  ///
+  /// In en, this message translates to:
+  /// **'Send profile to FormLab'**
+  String get sendProfileToFormLab;
+
+  /// Subtitle explaining outbound biometric profile sync to FormLab
+  ///
+  /// In en, this message translates to:
+  /// **'Share weight, height, body fat %, and goal so FormLab adapts exercise recommendations'**
+  String get sendProfileToFormLabDesc;
+
+  /// Primary action button launching the formlab://profile deep link
+  ///
+  /// In en, this message translates to:
+  /// **'Open in FormLab'**
+  String get openInFormLab;
+
+  /// Secondary action button copying the FormLab profile JSON payload to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON'**
+  String get copyProfileJson;
+
+  /// Confirmation SnackBar after opening FormLab via deep link
+  ///
+  /// In en, this message translates to:
+  /// **'Profile sent to FormLab'**
+  String get formLabProfileSentSuccess;
+
+  /// Confirmation SnackBar after copying FormLab profile JSON
+  ///
+  /// In en, this message translates to:
+  /// **'FormLab profile JSON copied to clipboard'**
+  String get formLabProfileJsonCopied;
+
+  /// Friendly fallback SnackBar when FormLab is not installed or cannot handle formlab://profile
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open FormLab. Copy the JSON to import it manually.'**
+  String get formLabNotInstalledFallback;
+
+  /// Discrete label showing the date and time of the most recent FormLab profile export
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {dateTime}'**
+  String lastFormLabSyncLabel(String dateTime);
+
+  /// Optional selector label for FormLab muscleLevel export
+  ///
+  /// In en, this message translates to:
+  /// **'Training level (optional)'**
+  String get muscleLevelOptional;
+
+  /// Option omitting muscleLevel from the exported FormLab profile
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get muscleLevelUnset;
+
+  /// Beginner training level label for FormLab export
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get muscleLevelBeginner;
+
+  /// Intermediate training level label for FormLab export
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get muscleLevelIntermediate;
+
+  /// Advanced training level label for FormLab export
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get muscleLevelAdvanced;
+
+  /// Message shown if user triggers profile export before creating a UserProfile
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile first to export biometrics to FormLab'**
+  String get profileRequiredForSync;
 }
 
 class _AppLocalizationsDelegate

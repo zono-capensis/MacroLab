@@ -60,8 +60,9 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 - **One-Tap Hydration Tracker:** Weight-based daily water goal (`35 ml/kg`) with `+250 ml`, `+500 ml`, and custom intake buttons directly on the dashboard.
 - **Sodium & Micronutrient Monitor:** Expandable daily micronutrients panel inside `CalorieAndMacrosCard` tracking sodium intake against a configurable `2,300 mg` limit alongside fiber, sugars, and saturated fat, plus daily supplement check-offs and local offline reminders (`flutter_local_notifications`).
 
-### FormLab Sync (`macrolab://sync?payload=...`)
-- **Workout JSON & Deep Link Integration:** Receives training summaries exported from **FormLab** (`"source": "formlab"`, `"schemaVersion": 1`) via `macrolab://sync?payload=...` (URL-encoded or Base64URL JSON), system clipboard, or manual JSON paste, with deterministic deduplication in SQLite (`WorkoutLogs`).
+### FormLab Sync (`macrolab://sync?payload=...` & `formlab://profile?...`)
+- **Inbound Workout JSON & Deep Link:** Receives training summaries exported from **FormLab** (`"source": "formlab"`, `"schemaVersion": 1`) via `macrolab://sync?payload=...` (URL-encoded or Base64URL JSON), system clipboard, or manual JSON paste, with deterministic deduplication in SQLite (`WorkoutLogs`).
+- **Outbound Biometric Profile Export (`v1.3`):** From **Progress** or **Settings → Ecosystem & Privacy → Send profile to FormLab**, exports your latest weight (`bodyWeightKg`), height (`heightCm`), optional U.S. Navy body fat (`bodyFatPercent`), mapped goal (`fat_loss`, `recomposition`, `muscle_gain`, `maintenance`), optional training level (`muscleLevel`), and ISO-8601 `updatedAt` via `formlab://profile?...` (`url_launcher`) or clipboard JSON — showing the timestamp of the last sync and gracefully falling back to JSON copy if FormLab is not installed.
 - **Goal-Aware Calorie Budget & Readiness:** Surfaces workout energy expenditure (`caloriasEstimadas`) inside the daily calorie budget — applying a conservative **50%** recovery buffer for Deficit/Recomposition, **75%** for Maintenance, and **100%** for Muscle Gain — displays a discrete **`Readiness`** badge when `readinessScore` is included, and optionally writes sessions to Android **Health Connect**.
 - **ChefLab Deep Link (`macrolab://add-food`):** Also receives prefilled recipe nutrition directly from **ChefLab**, automatically categorized under **Complete Meals** (`Comidas completas`).
 
@@ -90,12 +91,12 @@ Presentation  →  Flutter (Material 3) · flutter_riverpod · go_router · fl_c
 Domain        →  NutritionCalculator · PhysiologyEngine · SmartMealPlanner
                  FoodPortionCalculator · MacroGapMatcher · VoiceMealParser
                  AdherenceAnalyticsEngine · PredictiveAnalyticsEngine
-                 FormLabWorkoutSummary · WorkoutBudgetImpact
+                 FormLabWorkoutSummary · FormLabProfileSync · WorkoutBudgetImpact
      │
 Data          →  Drift SQLite (schema v8: 12 tables, 9 reactive DAOs)
                  BarcodeLookupService · NutritionLabelOcrService
-                 FormLabImportService · DeepLinkService · BackupService
-                 HealthConnectService · PdfReportGenerator · HomeWidgetService
+                 FormLabImportService · FormLabProfileSyncService · DeepLinkService
+                 BackupService · HealthConnectService · PdfReportGenerator · HomeWidgetService
 ```
 
 | Layer | Key Packages & Details |
@@ -103,7 +104,7 @@ Data          →  Drift SQLite (schema v8: 12 tables, 9 reactive DAOs)
 | **Framework & UI** | Flutter (Material 3, `material_ui`), `fl_chart`, `intl`, `flutter_localizations` |
 | **State & Navigation** | `flutter_riverpod`, `go_router` (`StatefulShellRoute` + onboarding guard + `/add-food` & `/sync` routes) |
 | **Local Database** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider` (normalized per 100 g, local ISO `YYYY-MM-DD` dates) |
-| **Scanning, Sync & Ecosystem** | `mobile_scanner`, `google_mlkit_text_recognition`, `app_links`, `health`, `home_widget`, `local_auth`, `speech_to_text`, `flutter_local_notifications`, `pdf`, `printing` |
+| **Scanning, Sync & Ecosystem** | `mobile_scanner`, `google_mlkit_text_recognition`, `app_links`, `url_launcher`, `health`, `home_widget`, `local_auth`, `speech_to_text`, `flutter_local_notifications`, `pdf`, `printing` |
 | **Android Release Hardening** | `minSdk 26` (Android 8.0+), JDK 17, and custom R8/ProGuard keep rules in [`android/app/proguard-rules.pro`](android/app/proguard-rules.pro) for **Google ML Kit** text recognition and **WorkManager / Room** compatibility |
 
 ---
@@ -139,7 +140,7 @@ flutter run -d linux
 
 ## Testing
 
-MacroLab includes an automated suite of **19 test files (118 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering Drift `v1→v8` migrations, DAOs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab JSON/deep-link sync, ChefLab deep links, OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+MacroLab includes an automated suite of **20 test files (124 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering Drift `v1→v8` migrations, DAOs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links, OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)

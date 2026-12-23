@@ -464,5 +464,19 @@
   "workoutBudgetImpactGain": "+{bonus} kcal añadidas ({pct}% de {burned} kcal quemadas) para cuidar tu superávit.",
   "minutesShort": "min",
   "volumeLabel": "Vol.",
-  "deleteWorkoutConfirm": "¿Eliminar este entrenamiento importado de FormLab?"
+  "deleteWorkoutConfirm": "¿Eliminar este entrenamiento importado de FormLab?",
+  "sendProfileToFormLab": "Enviar perfil a FormLab",
+  "sendProfileToFormLabDesc": "Comparte peso, altura, % de grasa y objetivo para que FormLab adapte los ejercicios",
+  "openInFormLab": "Abrir en FormLab",
+  "copyProfileJson": "Copiar JSON",
+  "formLabProfileSentSuccess": "Perfil enviado a FormLab",
+  "formLabProfileJsonCopied": "JSON del perfil copiado al portapapeles",
+  "formLabNotInstalledFallback": "No se pudo abrir FormLab. Copia el JSON para importarlo manualmente.",
+  "lastFormLabSyncLabel": "Última sincronización: {dateTime}",
+  "muscleLevelOptional": "Nivel de entrenamiento (opcional)",
+  "muscleLevelUnset": "Sin definir",
+  "muscleLevelBeginner": "Principiante",
+  "muscleLevelIntermediate": "Intermedio",
+  "muscleLevelAdvanced": "Avanzado",
+  "profileRequiredForSync": "Completa tu perfil primero para exportar tus datos a FormLab"
 }

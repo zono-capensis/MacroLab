@@ -1529,4 +1529,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteWorkoutConfirm => 'Remove this imported FormLab workout?';
+
+  @override
+  String get sendProfileToFormLab => 'Send profile to FormLab';
+
+  @override
+  String get sendProfileToFormLabDesc =>
+      'Share weight, height, body fat %, and goal so FormLab adapts exercise recommendations';
+
+  @override
+  String get openInFormLab => 'Open in FormLab';
+
+  @override
+  String get copyProfileJson => 'Copy JSON';
+
+  @override
+  String get formLabProfileSentSuccess => 'Profile sent to FormLab';
+
+  @override
+  String get formLabProfileJsonCopied =>
+      'FormLab profile JSON copied to clipboard';
+
+  @override
+  String get formLabNotInstalledFallback =>
+      'Could not open FormLab. Copy the JSON to import it manually.';
+
+  @override
+  String lastFormLabSyncLabel(String dateTime) {
+    return 'Last sync: $dateTime';
+  }
+
+  @override
+  String get muscleLevelOptional => 'Training level (optional)';
+
+  @override
+  String get muscleLevelUnset => 'Not set';
+
+  @override
+  String get muscleLevelBeginner => 'Beginner';
+
+  @override
+  String get muscleLevelIntermediate => 'Intermediate';
+
+  @override
+  String get muscleLevelAdvanced => 'Advanced';
+
+  @override
+  String get profileRequiredForSync =>
+      'Complete your profile first to export biometrics to FormLab';
 }

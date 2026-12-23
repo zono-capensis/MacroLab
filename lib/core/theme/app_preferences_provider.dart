@@ -239,6 +239,8 @@ class AppPreferences {
     this.usdaApiKey,
     this.healthConnectEnabled = false,
     this.biometricLockEnabled = false,
+    this.lastFormLabProfileSyncIso,
+    this.formLabMuscleLevel,
   });
 
   final ThemeMode themeMode;
@@ -257,6 +259,16 @@ class AppPreferences {
 
   final bool biometricLockEnabled;
 
+  /// Optional ISO-8601 timestamp of the last biometric profile export to FormLab.
+  final String? lastFormLabProfileSyncIso;
+
+  /// Optional FormLab training level (`beginner`, `intermediate`, `advanced`).
+  final String? formLabMuscleLevel;
+
+  DateTime? get lastFormLabProfileSyncAt => lastFormLabProfileSyncIso != null
+      ? DateTime.tryParse(lastFormLabProfileSyncIso!)
+      : null;
+
   AppPreferences copyWith({
     ThemeMode? themeMode,
     Locale? Function()? locale,
@@ -265,6 +277,8 @@ class AppPreferences {
     String? Function()? usdaApiKey,
     bool? healthConnectEnabled,
     bool? biometricLockEnabled,
+    String? Function()? lastFormLabProfileSyncIso,
+    String? Function()? formLabMuscleLevel,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
@@ -274,6 +288,12 @@ class AppPreferences {
       usdaApiKey: usdaApiKey != null ? usdaApiKey() : this.usdaApiKey,
       healthConnectEnabled: healthConnectEnabled ?? this.healthConnectEnabled,
       biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled,
+      lastFormLabProfileSyncIso: lastFormLabProfileSyncIso != null
+          ? lastFormLabProfileSyncIso()
+          : this.lastFormLabProfileSyncIso,
+      formLabMuscleLevel: formLabMuscleLevel != null
+          ? formLabMuscleLevel()
+          : this.formLabMuscleLevel,
     );
   }
 
@@ -286,6 +306,8 @@ class AppPreferences {
       'usdaApiKey': usdaApiKey,
       'healthConnectEnabled': healthConnectEnabled,
       'biometricLockEnabled': biometricLockEnabled,
+      'lastFormLabProfileSyncIso': lastFormLabProfileSyncIso,
+      'formLabMuscleLevel': formLabMuscleLevel,
     };
   }
 
@@ -317,6 +339,19 @@ class AppPreferences {
             ? rawUsdaKey.trim()
             : null;
 
+    final String? rawLastFormLabSync =
+        json['lastFormLabProfileSyncIso'] as String?;
+    final String? lastFormLabProfileSyncIso =
+        rawLastFormLabSync != null && rawLastFormLabSync.trim().isNotEmpty
+            ? rawLastFormLabSync.trim()
+            : null;
+
+    final String? rawMuscleLevel = json['formLabMuscleLevel'] as String?;
+    final String? formLabMuscleLevel =
+        rawMuscleLevel != null && rawMuscleLevel.trim().isNotEmpty
+            ? rawMuscleLevel.trim()
+            : null;
+
     return AppPreferences(
       themeMode: mode,
       locale: locale,
@@ -325,6 +360,8 @@ class AppPreferences {
       usdaApiKey: usdaApiKey,
       healthConnectEnabled: json['healthConnectEnabled'] == true,
       biometricLockEnabled: json['biometricLockEnabled'] == true,
+      lastFormLabProfileSyncIso: lastFormLabProfileSyncIso,
+      formLabMuscleLevel: formLabMuscleLevel,
     );
   }
 
@@ -340,7 +377,9 @@ class AppPreferences {
         other.fasting == fasting &&
         other.usdaApiKey == usdaApiKey &&
         other.healthConnectEnabled == healthConnectEnabled &&
-        other.biometricLockEnabled == biometricLockEnabled;
+        other.biometricLockEnabled == biometricLockEnabled &&
+        other.lastFormLabProfileSyncIso == lastFormLabProfileSyncIso &&
+        other.formLabMuscleLevel == formLabMuscleLevel;
   }
 
   @override
@@ -352,6 +391,8 @@ class AppPreferences {
         usdaApiKey,
         healthConnectEnabled,
         biometricLockEnabled,
+        lastFormLabProfileSyncIso,
+        formLabMuscleLevel,
       );
 }
 
@@ -516,6 +557,27 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
   Future<void> setBiometricLockEnabled(bool enabled) async {
     _hasLocalOverride = true;
     final AppPreferences next = state.copyWith(biometricLockEnabled: enabled);
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> recordFormLabProfileSync([DateTime? syncedAt]) async {
+    _hasLocalOverride = true;
+    final String iso = (syncedAt ?? DateTime.now()).toIso8601String();
+    final AppPreferences next = state.copyWith(
+      lastFormLabProfileSyncIso: () => iso,
+    );
+    state = next;
+    await ref.read(preferencesStoreProvider).save(next);
+  }
+
+  Future<void> setFormLabMuscleLevel(String? level) async {
+    _hasLocalOverride = true;
+    final String? normalized =
+        level != null && level.trim().isNotEmpty ? level.trim() : null;
+    final AppPreferences next = state.copyWith(
+      formLabMuscleLevel: () => normalized,
+    );
     state = next;
     await ref.read(preferencesStoreProvider).save(next);
   }

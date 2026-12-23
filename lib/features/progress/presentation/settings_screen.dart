@@ -17,9 +17,11 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/notification_service.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
+import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/calorie_cycling_sheet.dart';
 import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
 import 'package:macrolab/features/workouts/presentation/widgets/formlab_import_sheet.dart';
+import 'package:macrolab/features/workouts/presentation/widgets/formlab_profile_sync_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Settings screen providing profile/goal recalculation, manual macro editing,
@@ -413,6 +415,33 @@ class SettingsScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openFormLabProfileSyncSheet(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile? profile,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    if (profile == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.profileRequiredForSync)));
+      return;
+    }
+
+    final List<WeightLog> history =
+        ref.read(weightHistoryProvider).valueOrNull ?? const <WeightLog>[];
+    final List<BodyMeasurement> measurements =
+        ref.read(bodyMeasurementsProvider).valueOrNull ??
+            const <BodyMeasurement>[];
+
+    await showFormLabProfileSyncSheet(
+      context,
+      profile: profile,
+      weightHistory: history,
+      measurements: measurements,
+    );
   }
 
   Future<void> _toggleHealthConnect(
@@ -862,6 +891,32 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: Text(l10n.importFormLabDesc),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => _openFormLabImportSheet(context),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: colorScheme.outlineVariant,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.sync_alt_rounded),
+                  title: Text(l10n.sendProfileToFormLab),
+                  subtitle: Text(
+                    preferences.lastFormLabProfileSyncAt != null
+                        ? l10n.lastFormLabSyncLabel(
+                            formatFormLabSyncTimestamp(
+                              preferences.lastFormLabProfileSyncAt!,
+                              Localizations.localeOf(context).toLanguageTag(),
+                            ),
+                          )
+                        : l10n.sendProfileToFormLabDesc,
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _openFormLabProfileSyncSheet(
+                    context,
+                    ref,
+                    profile,
+                  ),
                 ),
                 Divider(
                   height: 1,
