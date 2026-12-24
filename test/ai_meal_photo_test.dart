@@ -216,17 +216,83 @@ void main() {
   group('AiMealPhotoService HTTP fallback and error handling', () {
     final Uint8List fakeJpeg = Uint8List.fromList(<int>[0xFF, 0xD8, 0xFF, 0xD9]);
 
-    test('falls back cleanly to next Gemini model when preferred returns 404 or 503', () async {
+    test('uses Gemini 3.5 Flash-Lite as default model aligned with ChefLab headers and v1beta endpoint', () async {
+      expect(GeminiModelOption.defaultModelId, equals('gemini-3.5-flash-lite'));
+      expect(
+        const AppPreferences().geminiModelId,
+        equals('gemini-3.5-flash-lite'),
+      );
+      expect(
+        GeminiModelOption.fromModelId(null),
+        equals(GeminiModelOption.gemini35FlashLite),
+      );
+
+      late http.Request capturedRequest;
+      final MockClient client = MockClient((http.Request request) async {
+        capturedRequest = request;
+        return http.Response(
+          _wrapGeminiText(
+            jsonEncode(<String, dynamic>{
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'name': 'Huevos revueltos',
+                  'estimated_grams': 120,
+                  'calories': 185,
+                  'protein_grams': 13.0,
+                  'carbs_grams': 1.5,
+                  'fats_grams': 14.0,
+                  'fiber_grams': 0.0,
+                },
+              ],
+            }),
+          ),
+          200,
+        );
+      });
+
+      final AiMealPhotoService service = AiMealPhotoService(httpClient: client);
+      final AiMealAnalysisResult result = await service.analyzeMealImage(
+        imageBytes: fakeJpeg,
+        mimeType: 'image/jpeg',
+        apiKey: 'AIzaChefLabAlignedKey',
+        languageCode: 'es',
+      );
+
+      expect(
+        capturedRequest.url.toString(),
+        equals(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+        ),
+      );
+      expect(
+        capturedRequest.headers['x-goog-api-key'],
+        equals('AIzaChefLabAlignedKey'),
+      );
+      expect(capturedRequest.headers['Accept'], equals('application/json'));
+      final Map<String, dynamic> sentBody =
+          jsonDecode(capturedRequest.body) as Map<String, dynamic>;
+      final Map<String, dynamic> genConfig =
+          sentBody['generationConfig'] as Map<String, dynamic>;
+      expect(genConfig['responseMimeType'], equals('application/json'));
+      expect(genConfig['temperature'], equals(0.2));
+      expect(genConfig.containsKey('responseSchema'), isFalse);
+
+      expect(result.modelUsed, equals('gemini-3.5-flash-lite'));
+      expect(result.usedFallbackModel, isFalse);
+      expect(result.items.first.name, equals('Huevos revueltos'));
+    });
+
+    test('falls back cleanly from Gemini 3.5 to remaining ChefLab vision models on 404 or 503', () async {
       final List<String> requestedUrls = <String>[];
       final MockClient client = MockClient((http.Request request) async {
         requestedUrls.add(request.url.toString());
         expect(request.headers['x-goog-api-key'], equals('AIzaTestKey1234'));
 
-        if (request.url.path.contains('gemini-2.5-flash:generateContent')) {
-          return http.Response('{"error":{"message":"Model unavailable"}}', 503);
+        if (request.url.path.contains('gemini-3.5-flash-lite:generateContent')) {
+          return http.Response('{"error":{"message":"Model not found"}}', 404);
         }
-        if (request.url.path.contains('gemini-2.0-flash:generateContent')) {
-          return http.Response('{"error":{"message":"Not found"}}', 404);
+        if (request.url.path.contains('gemini-3.5-flash:generateContent')) {
+          return http.Response('{"error":{"message":"Model unavailable"}}', 503);
         }
         return http.Response(
           _wrapGeminiText(
@@ -253,13 +319,13 @@ void main() {
         imageBytes: fakeJpeg,
         mimeType: 'image/jpeg',
         apiKey: 'AIzaTestKey1234',
-        preferredModel: GeminiModelOption.gemini25Flash,
+        preferredModel: GeminiModelOption.gemini35FlashLite,
         languageCode: 'es',
       );
 
       expect(requestedUrls, hasLength(3));
       expect(result.usedFallbackModel, isTrue);
-      expect(result.modelUsed, equals('gemini-2.0-flash-lite'));
+      expect(result.modelUsed, equals('gemini-2.5-flash'));
       expect(result.items, hasLength(1));
       expect(result.items.first.name, equals('Arepa con queso'));
     });
@@ -289,34 +355,90 @@ void main() {
       expect(calls, equals(1));
     });
 
-    test('maps HTTP 503 across all fallback models to serviceUnavailable', () async {
-      final MockClient client = MockClient((http.Request request) async {
-        return http.Response('{"error":{"message":"Overloaded"}}', 503);
+    test('reports attempted models and API error body when all fallback models fail with 404 or 503', () async {
+      final MockClient client404 = MockClient((http.Request request) async {
+        return http.Response(
+          '{"error":{"message":"models/custom is not found for API version v1beta"}}',
+          404,
+        );
       });
 
-      final AiMealPhotoService service = AiMealPhotoService(httpClient: client);
+      final AiMealPhotoService service404 =
+          AiMealPhotoService(httpClient: client404);
       await expectLater(
-        service.analyzeMealImage(
+        service404.analyzeMealImage(
           imageBytes: fakeJpeg,
           mimeType: 'image/jpeg',
           apiKey: 'AIzaTestKey',
         ),
         throwsA(
-          isA<AiMealPhotoException>().having(
-            (AiMealPhotoException e) => e.type,
-            'type',
-            AiMealPhotoErrorType.serviceUnavailable,
-          ),
+          isA<AiMealPhotoException>()
+              .having(
+                (AiMealPhotoException e) => e.type,
+                'type',
+                AiMealPhotoErrorType.modelNotFound,
+              )
+              .having(
+                (AiMealPhotoException e) => e.attemptedModels,
+                'attemptedModels',
+                containsAllInOrder(<String>[
+                  'gemini-3.5-flash-lite',
+                  'gemini-3.5-flash',
+                  'gemini-2.5-flash',
+                ]),
+              )
+              .having(
+                (AiMealPhotoException e) => e.detail,
+                'detail',
+                allOf(
+                  contains('gemini-3.5-flash-lite'),
+                  contains('not found for API version v1beta'),
+                ),
+              )
+              .having(
+                (AiMealPhotoException e) => e.responseBody,
+                'responseBody',
+                contains('not found for API version v1beta'),
+              ),
+        ),
+      );
+
+      final MockClient client503 = MockClient((http.Request request) async {
+        return http.Response('{"error":{"message":"Overloaded"}}', 503);
+      });
+
+      final AiMealPhotoService service503 =
+          AiMealPhotoService(httpClient: client503);
+      await expectLater(
+        service503.analyzeMealImage(
+          imageBytes: fakeJpeg,
+          mimeType: 'image/jpeg',
+          apiKey: 'AIzaTestKey',
+        ),
+        throwsA(
+          isA<AiMealPhotoException>()
+              .having(
+                (AiMealPhotoException e) => e.type,
+                'type',
+                AiMealPhotoErrorType.serviceUnavailable,
+              )
+              .having(
+                (AiMealPhotoException e) => e.detail,
+                'detail',
+                contains('Overloaded'),
+              ),
         ),
       );
     });
 
-    test('validates Gemini API key using zero-token metadata endpoint and handles 401/404', () async {
+    test('validates Gemini API key starting with Gemini 3.5 and handles 404 fallback & 403', () async {
+      final List<String> checkedPaths = <String>[];
       final MockClient validClient = MockClient((http.Request request) async {
-        if (request.url.path.endsWith('/models/gemini-2.5-flash')) {
+        checkedPaths.add(request.url.path);
+        if (request.url.path.endsWith('/models/gemini-3.5-flash-lite')) {
           return http.Response('{"error":{"message":"not found"}}', 404);
         }
-        return http.Response('{"models":[]}', 200);
+        return http.Response('{"name":"models/gemini-3.5-flash"}', 200);
       });
 
       final AiMealPhotoService validService =
@@ -325,6 +447,11 @@ void main() {
         apiKey: 'AIzaValidFallback',
       );
       expect(ok.isValid, isTrue);
+      expect(ok.modelUsed, equals('gemini-3.5-flash'));
+      expect(
+        checkedPaths.first,
+        endsWith('/v1beta/models/gemini-3.5-flash-lite'),
+      );
 
       final MockClient invalidClient = MockClient((http.Request request) async {
         return http.Response('{"error":{"message":"API key not valid"}}', 403);
@@ -489,7 +616,8 @@ void main() {
     testWidgets('AiGeminiSettingsCard saves, validates, and deletes API key in SecureKeyStore', (WidgetTester tester) async {
       final InMemorySecureKeyStore keyStore = InMemorySecureKeyStore();
       final MockClient mockClient = MockClient(
-        (http.Request request) async => http.Response('{"name":"models/gemini-2.5-flash"}', 200),
+        (http.Request request) async =>
+            http.Response('{"name":"models/gemini-3.5-flash-lite"}', 200),
       );
 
       await tester.pumpWidget(
@@ -517,6 +645,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(find.text('Not configured (offline-only mode)'), findsOneWidget);
+      expect(find.text('Gemini 3.5 Flash-Lite'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'AIzaTestSecretKey9876');
       await tester.tap(find.text('Save key'));
@@ -542,6 +671,7 @@ void main() {
         isNull,
       );
       expect(find.text('Not configured (offline-only mode)'), findsOneWidget);
+      expect(find.text('Gemini 3.5 Flash-Lite'), findsOneWidget);
     });
 
     testWidgets('AiMealPhotoScreen guides user to Settings when no key is configured', (WidgetTester tester) async {

@@ -54,6 +54,7 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
   bool _isSaving = false;
   bool _autoScaleMacros = true;
   AiMealPhotoErrorType? _errorType;
+  String? _errorDetail;
 
   String? _modelUsed;
   bool _usedFallbackModel = false;
@@ -147,6 +148,7 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
       _imageBytes = bytes;
       _imageMimeType = _inferMimeType(picked!.path);
       _errorType = null;
+      _errorDetail = null;
     });
 
     await _analyzeCurrentImage();
@@ -173,6 +175,7 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
     setState(() {
       _isAnalyzing = true;
       _errorType = null;
+      _errorDetail = null;
     });
 
     try {
@@ -195,6 +198,7 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
         _analysisNotes = result.notes;
         _isAnalyzing = false;
         _errorType = null;
+        _errorDetail = null;
       });
     } on AiMealPhotoException catch (e) {
       if (!mounted) {
@@ -203,6 +207,7 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
       setState(() {
         _isAnalyzing = false;
         _errorType = e.type;
+        _errorDetail = e.detail;
       });
     } catch (_) {
       if (!mounted) {
@@ -211,6 +216,7 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
       setState(() {
         _isAnalyzing = false;
         _errorType = AiMealPhotoErrorType.malformedResponse;
+        _errorDetail = null;
       });
     }
   }
@@ -492,15 +498,36 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
-                                      child: Text(
-                                        localizedAiPhotoError(
-                                          l10n,
-                                          _errorType!,
-                                        ),
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                          color: colorScheme.onSurface,
-                                        ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            localizedAiPhotoError(
+                                              l10n,
+                                              _errorType!,
+                                            ),
+                                            style: theme.textTheme.bodySmall
+                                                ?.copyWith(
+                                              color: colorScheme.onSurface,
+                                            ),
+                                          ),
+                                          if (_errorDetail != null &&
+                                              _errorDetail!.trim().isNotEmpty)
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.only(top: 6),
+                                              child: Text(
+                                                _errorDetail!,
+                                                style: theme
+                                                    .textTheme.labelSmall
+                                                    ?.copyWith(
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
                                   ],

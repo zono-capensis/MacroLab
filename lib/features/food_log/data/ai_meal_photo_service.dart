@@ -26,15 +26,19 @@ class AiMealPhotoException implements Exception {
     this.type, {
     this.statusCode,
     this.detail,
+    this.attemptedModels = const <String>[],
+    this.responseBody,
   });
 
   final AiMealPhotoErrorType type;
   final int? statusCode;
   final String? detail;
+  final List<String> attemptedModels;
+  final String? responseBody;
 
   @override
-  String toString() =>
-      'AiMealPhotoException($type, statusCode: $statusCode, detail: $detail)';
+  String toString() => 'AiMealPhotoException($type, statusCode: $statusCode, '
+      'attemptedModels: $attemptedModels, detail: $detail)';
 }
 
 /// Single food item returned by Gemini multimodal analysis before user review.
@@ -183,17 +187,21 @@ class AiKeyValidationResult {
     required this.isValid,
     this.errorType,
     this.modelUsed,
+    this.detail,
   });
 
   const AiKeyValidationResult.valid({String? modelUsed})
       : this(isValid: true, modelUsed: modelUsed);
 
-  const AiKeyValidationResult.invalid(AiMealPhotoErrorType errorType)
-      : this(isValid: false, errorType: errorType);
+  const AiKeyValidationResult.invalid(
+    AiMealPhotoErrorType errorType, {
+    String? detail,
+  }) : this(isValid: false, errorType: errorType, detail: detail);
 
   final bool isValid;
   final AiMealPhotoErrorType? errorType;
   final String? modelUsed;
+  final String? detail;
 }
 
 /// Optional BYOK (Bring Your Own Key) service that sends meal photos to the
@@ -214,10 +222,11 @@ class AiMealPhotoService {
   final Duration timeout;
 
   /// Lightweight validation against the Gemini Models metadata endpoint
-  /// (consumes zero generation tokens).
+  /// (consumes zero generation tokens), aligned with ChefLab (`v1beta` +
+  /// `x-goog-api-key` header) with automatic fallback across active models.
   Future<AiKeyValidationResult> validateApiKey({
     required String apiKey,
-    GeminiModelOption preferredModel = GeminiModelOption.gemini25Flash,
+    GeminiModelOption preferredModel = GeminiModelOption.gemini35FlashLite,
   }) async {
     final String trimmed = apiKey.trim();
     if (trimmed.isEmpty) {
@@ -226,39 +235,59 @@ class AiMealPhotoService {
       );
     }
 
+    final Map<String, String> headers = <String, String>{
+      'Accept': 'application/json',
+      'x-goog-api-key': trimmed,
+    };
+
     try {
-      final Uri modelUri = Uri.parse('$_baseUrl/${preferredModel.modelId}');
-      final http.Response response = await _client
-          .get(
-            modelUri,
-            headers: <String, String>{'x-goog-api-key': trimmed},
-          )
-          .timeout(timeout);
+      final List<String> modelsToCheck = preferredModel.fallbackChain();
+      String? lastFailureDetail;
 
-      if (response.statusCode == 200) {
-        return AiKeyValidationResult.valid(modelUsed: preferredModel.modelId);
-      }
+      for (final String modelId in modelsToCheck) {
+        final Uri modelUri = Uri.parse('$_baseUrl/$modelId');
+        final http.Response response =
+            await _client.get(modelUri, headers: headers).timeout(timeout);
 
-      if (response.statusCode == 404) {
-        // Selected model might not be available for this key/region; verify the
-        // key itself against the generic models listing endpoint.
-        final Uri listUri = Uri.parse('$_baseUrl?pageSize=1');
-        final http.Response listResp = await _client
-            .get(
-              listUri,
-              headers: <String, String>{'x-goog-api-key': trimmed},
-            )
-            .timeout(timeout);
-        if (listResp.statusCode == 200) {
-          return const AiKeyValidationResult.valid();
+        if (response.statusCode == 200) {
+          return AiKeyValidationResult.valid(modelUsed: modelId);
         }
+
+        final String snippet = _summarizeApiError(response.body);
+        debugPrint(
+          '[AiMealPhotoService] Key validation on $modelId failed '
+          '(HTTP ${response.statusCode}): $snippet',
+        );
+
+        if (response.statusCode == 404 ||
+            response.statusCode == 503 ||
+            response.statusCode == 500) {
+          lastFailureDetail = '$modelId (HTTP ${response.statusCode}): $snippet';
+          continue;
+        }
+
         return AiKeyValidationResult.invalid(
-          _mapHttpErrorStatus(listResp.statusCode),
+          _mapHttpErrorStatus(response.statusCode, response.body),
+          detail: '$modelId (HTTP ${response.statusCode}): $snippet',
         );
       }
 
+      // Final fallback: verify the key itself against the models list endpoint.
+      final Uri listUri = Uri.parse('$_baseUrl?pageSize=1');
+      final http.Response listResp =
+          await _client.get(listUri, headers: headers).timeout(timeout);
+      if (listResp.statusCode == 200) {
+        return const AiKeyValidationResult.valid();
+      }
+      final String listSnippet = _summarizeApiError(listResp.body);
+      debugPrint(
+        '[AiMealPhotoService] Key validation models list failed '
+        '(HTTP ${listResp.statusCode}): $listSnippet',
+      );
       return AiKeyValidationResult.invalid(
-        _mapHttpErrorStatus(response.statusCode),
+        _mapHttpErrorStatus(listResp.statusCode, listResp.body),
+        detail: lastFailureDetail ??
+            'models?pageSize=1 (HTTP ${listResp.statusCode}): $listSnippet',
       );
     } on TimeoutException {
       return const AiKeyValidationResult.invalid(
@@ -278,12 +307,14 @@ class AiMealPhotoService {
   /// Sends [imageBytes] to Gemini requesting a strict JSON breakdown of
   /// detected foods, estimated grams, calories, protein, carbs, fats, and fiber.
   ///
-  /// Automatically falls back to alternative Gemini models on HTTP `404` or `503`.
+  /// Uses ChefLab's `v1beta` REST endpoint and `x-goog-api-key` header,
+  /// automatically falling back across all active vision-compatible models on
+  /// HTTP `404` or `503`.
   Future<AiMealAnalysisResult> analyzeMealImage({
     required Uint8List imageBytes,
     required String mimeType,
     required String apiKey,
-    GeminiModelOption preferredModel = GeminiModelOption.gemini25Flash,
+    GeminiModelOption preferredModel = GeminiModelOption.gemini35FlashLite,
     String languageCode = 'en',
   }) async {
     final String trimmedKey = apiKey.trim();
@@ -307,10 +338,16 @@ class AiMealPhotoService {
     );
     final String serializedBody = jsonEncode(requestBody);
 
-    AiMealPhotoException? lastRetryableError;
+    final List<String> attemptedModels = <String>[];
+    final List<String> attemptDiagnostics = <String>[];
+    AiMealPhotoErrorType lastRetryableType =
+        AiMealPhotoErrorType.serviceUnavailable;
+    int? lastStatusCode;
+    String? lastResponseBody;
 
     for (int i = 0; i < modelsToTry.length; i++) {
       final String modelId = modelsToTry[i];
+      attemptedModels.add(modelId);
       final Uri uri = Uri.parse('$_baseUrl/$modelId:generateContent');
 
       http.Response response;
@@ -320,6 +357,7 @@ class AiMealPhotoService {
               uri,
               headers: <String, String>{
                 'Content-Type': 'application/json',
+                'Accept': 'application/json',
                 'x-goog-api-key': trimmedKey,
               },
               body: serializedBody,
@@ -328,17 +366,20 @@ class AiMealPhotoService {
       } on TimeoutException catch (e) {
         throw AiMealPhotoException(
           AiMealPhotoErrorType.networkError,
-          detail: e.message,
+          detail: 'Model $modelId timeout: ${e.message ?? 'request timed out'}',
+          attemptedModels: List<String>.unmodifiable(attemptedModels),
         );
       } on SocketException catch (e) {
         throw AiMealPhotoException(
           AiMealPhotoErrorType.networkError,
-          detail: e.message,
+          detail: 'Model $modelId network error: ${e.message}',
+          attemptedModels: List<String>.unmodifiable(attemptedModels),
         );
       } on http.ClientException catch (e) {
         throw AiMealPhotoException(
           AiMealPhotoErrorType.networkError,
-          detail: e.message,
+          detail: 'Model $modelId client error: ${e.message}',
+          attemptedModels: List<String>.unmodifiable(attemptedModels),
         );
       }
 
@@ -353,33 +394,49 @@ class AiMealPhotoService {
         );
       }
 
-      if (response.statusCode == 404) {
-        lastRetryableError = AiMealPhotoException(
-          AiMealPhotoErrorType.modelNotFound,
-          statusCode: 404,
-          detail: 'Model $modelId returned 404.',
-        );
-        continue;
-      }
+      final String errorSnippet = _summarizeApiError(response.body);
+      debugPrint(
+        '[AiMealPhotoService] Model $modelId failed '
+        '(HTTP ${response.statusCode}): $errorSnippet',
+      );
 
-      if (response.statusCode == 503 || response.statusCode == 500) {
-        lastRetryableError = AiMealPhotoException(
-          AiMealPhotoErrorType.serviceUnavailable,
-          statusCode: response.statusCode,
-          detail: 'Model $modelId returned ${response.statusCode}.',
+      if (response.statusCode == 404 ||
+          response.statusCode == 503 ||
+          response.statusCode == 500) {
+        lastStatusCode = response.statusCode;
+        lastResponseBody = response.body;
+        lastRetryableType = response.statusCode == 404
+            ? AiMealPhotoErrorType.modelNotFound
+            : AiMealPhotoErrorType.serviceUnavailable;
+        attemptDiagnostics.add(
+          '$modelId (HTTP ${response.statusCode}): $errorSnippet',
         );
         continue;
       }
 
       throw AiMealPhotoException(
-        _mapHttpErrorStatus(response.statusCode),
+        _mapHttpErrorStatus(response.statusCode, response.body),
         statusCode: response.statusCode,
-        detail: _extractApiErrorMessage(response.body),
+        detail: '$modelId (HTTP ${response.statusCode}): $errorSnippet',
+        attemptedModels: List<String>.unmodifiable(attemptedModels),
+        responseBody: response.body,
       );
     }
 
-    throw lastRetryableError ??
-        const AiMealPhotoException(AiMealPhotoErrorType.serviceUnavailable);
+    final String lastAttemptSummary = attemptDiagnostics.isNotEmpty
+        ? attemptDiagnostics.last
+        : 'No models succeeded';
+    final String summaryDetail =
+        'Tried [${attemptedModels.join(', ')}]. Last error: $lastAttemptSummary';
+    debugPrint('[AiMealPhotoService] All fallback models failed: $summaryDetail');
+
+    throw AiMealPhotoException(
+      lastRetryableType,
+      statusCode: lastStatusCode,
+      detail: summaryDetail,
+      attemptedModels: List<String>.unmodifiable(attemptedModels),
+      responseBody: lastResponseBody,
+    );
   }
 
   /// Parses the full HTTP response body from Gemini `generateContent` into
@@ -699,8 +756,18 @@ class AiMealPhotoService {
     return 'image/jpeg';
   }
 
-  static AiMealPhotoErrorType _mapHttpErrorStatus(int statusCode) {
-    if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
+  static AiMealPhotoErrorType _mapHttpErrorStatus(
+    int statusCode, [
+    String? responseBody,
+  ]) {
+    final String lowerMsg =
+        (_extractApiErrorMessage(responseBody ?? '') ?? responseBody ?? '')
+            .toLowerCase();
+    if (statusCode == 401 ||
+        statusCode == 403 ||
+        (statusCode == 400 &&
+            (lowerMsg.contains('api key') ||
+                lowerMsg.contains('api_key_invalid')))) {
       return AiMealPhotoErrorType.invalidApiKey;
     }
     if (statusCode == 404) {
@@ -713,6 +780,18 @@ class AiMealPhotoService {
       return AiMealPhotoErrorType.serviceUnavailable;
     }
     return AiMealPhotoErrorType.malformedResponse;
+  }
+
+  static String _summarizeApiError(String body) {
+    final String? extracted = _extractApiErrorMessage(body);
+    if (extracted != null && extracted.trim().isNotEmpty) {
+      return extracted.trim();
+    }
+    final String compact = body.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (compact.isEmpty) {
+      return 'Empty error body';
+    }
+    return compact.length <= 220 ? compact : '${compact.substring(0, 220)}…';
   }
 
   static String? _extractApiErrorMessage(String body) {
@@ -741,11 +820,24 @@ class AiMealPhotoService {
     final String prompt =
         'Analyze this meal photo and identify each distinct visible food item '
         'with realistic nutrition estimates for the visible portion shown on '
-        'the plate/bowl/cup. Write every food "name" in $targetLanguage. '
-        'Return ONLY valid JSON matching the requested schema with: '
-        '"items" (array of objects with "name", "estimated_grams", "calories", '
-        '"protein_grams", "carbs_grams", "fats_grams", "fiber_grams") and '
-        'optional "notes". If no food is visible, return {"items": []}.';
+        'the plate/bowl/cup. Write every food "name" in $targetLanguage.\n'
+        'Return ONLY valid JSON (no markdown fences, no commentary) matching '
+        'this exact structure:\n'
+        '{\n'
+        '  "items": [\n'
+        '    {\n'
+        '      "name": "Food name",\n'
+        '      "estimated_grams": 150,\n'
+        '      "calories": 240,\n'
+        '      "protein_grams": 32.0,\n'
+        '      "carbs_grams": 12.0,\n'
+        '      "fats_grams": 6.5,\n'
+        '      "fiber_grams": 2.0\n'
+        '    }\n'
+        '  ],\n'
+        '  "notes": "Optional brief portion note"\n'
+        '}\n'
+        'If no food is visible, return {"items": []}.';
 
     return <String, dynamic>{
       'contents': <Map<String, dynamic>>[
@@ -764,37 +856,6 @@ class AiMealPhotoService {
       'generationConfig': <String, dynamic>{
         'temperature': 0.2,
         'responseMimeType': 'application/json',
-        'responseSchema': <String, dynamic>{
-          'type': 'OBJECT',
-          'properties': <String, dynamic>{
-            'items': <String, dynamic>{
-              'type': 'ARRAY',
-              'items': <String, dynamic>{
-                'type': 'OBJECT',
-                'properties': <String, dynamic>{
-                  'name': <String, String>{'type': 'STRING'},
-                  'estimated_grams': <String, String>{'type': 'NUMBER'},
-                  'calories': <String, String>{'type': 'NUMBER'},
-                  'protein_grams': <String, String>{'type': 'NUMBER'},
-                  'carbs_grams': <String, String>{'type': 'NUMBER'},
-                  'fats_grams': <String, String>{'type': 'NUMBER'},
-                  'fiber_grams': <String, String>{'type': 'NUMBER'},
-                },
-                'required': <String>[
-                  'name',
-                  'estimated_grams',
-                  'calories',
-                  'protein_grams',
-                  'carbs_grams',
-                  'fats_grams',
-                  'fiber_grams',
-                ],
-              },
-            },
-            'notes': <String, String>{'type': 'STRING'},
-          },
-          'required': <String>['items'],
-        },
       },
     };
   }

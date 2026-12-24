@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:macrolab/core/services/ai_credentials_store.dart';
+
 /// Persisted local reminder toggles and schedules for offline notifications.
 @immutable
 class NotificationPreferences {
@@ -242,7 +244,7 @@ class AppPreferences {
     this.lastFormLabProfileSyncIso,
     this.formLabMuscleLevel,
     this.useNetCarbs = false,
-    this.geminiModelId = 'gemini-2.5-flash',
+    this.geminiModelId = GeminiModelOption.defaultModelId,
     this.syncFilePath,
     this.lastLocalSyncIso,
   });
@@ -390,8 +392,8 @@ class AppPreferences {
     final String? rawGeminiModel = json['geminiModelId'] as String?;
     final String geminiModelId =
         rawGeminiModel != null && rawGeminiModel.trim().isNotEmpty
-            ? rawGeminiModel.trim()
-            : 'gemini-2.5-flash';
+            ? GeminiModelOption.fromModelId(rawGeminiModel.trim()).modelId
+            : GeminiModelOption.defaultModelId;
 
     final String? rawSyncPath = json['syncFilePath'] as String?;
     final String? syncFilePath =
@@ -656,8 +658,9 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
 
   Future<void> setGeminiModelId(String modelId) async {
     _hasLocalOverride = true;
-    final String normalized =
-        modelId.trim().isNotEmpty ? modelId.trim() : 'gemini-2.5-flash';
+    final String normalized = modelId.trim().isNotEmpty
+        ? GeminiModelOption.fromModelId(modelId.trim()).modelId
+        : GeminiModelOption.defaultModelId;
     final AppPreferences next = state.copyWith(geminiModelId: normalized);
     state = next;
     await ref.read(preferencesStoreProvider).save(next);

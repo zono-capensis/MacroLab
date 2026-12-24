@@ -5,13 +5,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Supported Gemini multimodal models for optional BYOK meal photo recognition.
+/// Supported Gemini multimodal models for optional BYOK meal photo recognition,
+/// aligned with ChefLab's active Gemini 3.5 & 2.5 vision configuration.
 enum GeminiModelOption {
+  gemini35FlashLite('gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite'),
+  gemini35Flash('gemini-3.5-flash', 'Gemini 3.5 Flash'),
   gemini25Flash('gemini-2.5-flash', 'Gemini 2.5 Flash'),
-  gemini20Flash('gemini-2.0-flash', 'Gemini 2.0 Flash'),
   gemini25Pro('gemini-2.5-pro', 'Gemini 2.5 Pro');
 
   const GeminiModelOption(this.modelId, this.displayName);
+
+  /// Default Gemini model ID matching ChefLab (`DEFAULT_GEMINI_MODEL`).
+  static const String defaultModelId = 'gemini-3.5-flash-lite';
 
   final String modelId;
   final String displayName;
@@ -19,7 +24,7 @@ enum GeminiModelOption {
   static GeminiModelOption fromModelId(String? modelId) {
     return GeminiModelOption.values.firstWhere(
       (GeminiModelOption option) => option.modelId == modelId,
-      orElse: () => GeminiModelOption.gemini25Flash,
+      orElse: () => GeminiModelOption.gemini35FlashLite,
     );
   }
 
@@ -27,10 +32,12 @@ enum GeminiModelOption {
   /// HTTP `404` (model unavailable) or `503` (transient service overload).
   List<String> fallbackChain() {
     const List<String> defaults = <String>[
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
       'gemini-2.5-flash',
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-lite',
+      'gemini-2.5-flash-lite',
       'gemini-2.5-pro',
+      'gemini-2.0-flash',
     ];
     final List<String> ordered = <String>[modelId];
     for (final String candidate in defaults) {

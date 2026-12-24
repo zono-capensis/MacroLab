@@ -94,12 +94,15 @@ class _AiGeminiSettingsCardState extends ConsumerState<AiGeminiSettingsCard> {
     }
     setState(() => _isValidating = false);
 
+    final String baseError = localizedAiPhotoError(
+      l10n,
+      result.errorType ?? AiMealPhotoErrorType.networkError,
+    );
     final String message = result.isValid
         ? l10n.aiKeyValidMessage
-        : localizedAiPhotoError(
-            l10n,
-            result.errorType ?? AiMealPhotoErrorType.networkError,
-          );
+        : (result.detail != null && result.detail!.trim().isNotEmpty
+            ? '$baseError (${result.detail})'
+            : baseError);
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
