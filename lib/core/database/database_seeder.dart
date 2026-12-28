@@ -296,6 +296,7 @@ class DatabaseSeeder {
                 sugarPer100g: Value<double>(item.sugarPer100g),
                 saturatedFatPer100g: Value<double>(item.saturatedFatPer100g),
                 rawToCookedRatio: Value<double>(item.rawToCookedRatio),
+                source: const Value<String?>('official'),
               ),
             );
 

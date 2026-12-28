@@ -54,6 +54,7 @@ class BackupSchemaSerializer {
         'magnesiumMg': food.magnesiumMg,
         'zincMg': food.zincMg,
         'omega3Grams': food.omega3Grams,
+        'source': food.source,
         'units': units
             .map(
               (FoodUnit unit) => <String, dynamic>{

@@ -2794,5 +2794,80 @@
       "day": { "type": "int" },
       "percent": { "type": "int" }
     }
+  },
+  "aiDescribeMealTitle": "Describe meal (AI)",
+  "@aiDescribeMealTitle": {
+    "description": "Action and title for BYOK Gemini text-based meal nutrition estimation"
+  },
+  "aiModePhotoTab": "Photo",
+  "@aiModePhotoTab": {
+    "description": "Segmented button label for photo analysis mode in AI meal logger"
+  },
+  "aiModeTextTab": "Describe",
+  "@aiModeTextTab": {
+    "description": "Segmented button label for text description mode in AI meal logger"
+  },
+  "aiDescribeMealSubtitle": "Type what you ate in plain language. Gemini estimates each item's grams and macros for you to review before saving.",
+  "@aiDescribeMealSubtitle": {
+    "description": "Helper text for the BYOK AI text meal estimation input"
+  },
+  "aiDescribeMealHint": "e.g. 2 scrambled eggs, 1 cheese arepa, and coffee with milk",
+  "@aiDescribeMealHint": {
+    "description": "Placeholder example for describing a meal to Gemini"
+  },
+  "aiEstimateMealButton": "Estimate with AI",
+  "@aiEstimateMealButton": {
+    "description": "Primary button label to submit a text meal description to Gemini"
+  },
+  "aiAnalyzingText": "Estimating nutrition with Gemini...",
+  "@aiAnalyzingText": {
+    "description": "Loading status while Gemini analyzes a typed meal description"
+  },
+  "aiDescribeMealEmptyError": "Describe at least one food or meal first.",
+  "@aiDescribeMealEmptyError": {
+    "description": "Validation message when submitting an empty meal description"
+  },
+  "foodSourceOfficial": "Official / Label",
+  "@foodSourceOfficial": {
+    "description": "Provenance badge for curated official catalog or OCR nutrition label data"
+  },
+  "foodSourceUsda": "USDA",
+  "@foodSourceUsda": {
+    "description": "Provenance badge for USDA FoodData Central data"
+  },
+  "foodSourceOpenFoodFacts": "Open Food Facts",
+  "@foodSourceOpenFoodFacts": {
+    "description": "Provenance badge for Open Food Facts community data"
+  },
+  "foodSourceUser": "User",
+  "@foodSourceUser": {
+    "description": "Provenance badge for manually created custom foods"
+  },
+  "foodSourceAiEstimate": "AI Estimate",
+  "@foodSourceAiEstimate": {
+    "description": "Provenance badge for BYOK Gemini photo or text estimates"
+  },
+  "foodSourceChefLab": "ChefLab",
+  "@foodSourceChefLab": {
+    "description": "Provenance badge for recipes imported from ChefLab via deep link"
+  },
+  "foodSourceLabel": "Data source: {source}",
+  "@foodSourceLabel": {
+    "description": "Accessible label describing the nutritional data origin",
+    "placeholders": {
+      "source": { "type": "String" }
+    }
+  },
+  "chefLabFindRecipeButton": "Find / suggest recipe in ChefLab",
+  "@chefLabFindRecipeButton": {
+    "description": "Button label that hands off remaining macro targets to ChefLab"
+  },
+  "chefLabHandoffSubtitle": "Recipes & pantry live in ChefLab — send any recipe back via macrolab://add-food.",
+  "@chefLabHandoffSubtitle": {
+    "description": "Brief ecosystem explanation in meal suggestion surfaces"
+  },
+  "chefLabNotInstalledMessage": "ChefLab is not installed on this device. Install ChefLab to browse recipes and send nutrition back to MacroLab.",
+  "@chefLabNotInstalledMessage": {
+    "description": "Friendly fallback SnackBar when ChefLab app cannot be launched"
   }
 }

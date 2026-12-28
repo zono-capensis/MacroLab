@@ -12,7 +12,9 @@ import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart'
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/data/nutrition_label_ocr_parser.dart';
 import 'package:macrolab/features/food_log/data/nutrition_label_ocr_service.dart';
+import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
 import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/nutrition_source_badge.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Nutrition label input basis before normalization to 100 g.
@@ -159,8 +161,19 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
   NutritionBasis _basis = NutritionBasis.per100g;
   bool _isSaving = false;
   bool _isScanningOcr = false;
+  bool _appliedOcr = false;
 
   bool get _isDeepLinkImport => widget.initialDeepLink != null;
+
+  FoodNutritionSource get _resolvedSource {
+    if (_isDeepLinkImport) {
+      return FoodNutritionSource.chefLab;
+    }
+    if (_appliedOcr) {
+      return FoodNutritionSource.official;
+    }
+    return FoodNutritionSource.user;
+  }
 
   String _mealLabel(MealType meal, AppLocalizations l10n) {
     return switch (meal) {
@@ -264,6 +277,7 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
 
   void _applyParsedLabel(ParsedNutritionLabel parsed) {
     setState(() {
+      _appliedOcr = true;
       if (parsed.servingSizeGrams != null && parsed.servingSizeGrams! > 0) {
         if ((parsed.servingSizeGrams! - 100.0).abs() > 0.01) {
           _basis = NutritionBasis.perServing;
@@ -516,6 +530,7 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       omega3Grams: omega3Per100g != null
           ? Value<double?>(omega3Per100g)
           : const Value<double?>.absent(),
+      source: Value<String?>(_resolvedSource.storageValue),
       isCustom: const Value<bool>(true),
     );
 
@@ -618,6 +633,14 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: NutritionSourceBadge(
+                    source: _resolvedSource,
+                    compact: false,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 if (_isDeepLinkImport) ...<Widget>[
                   Card(
                     child: Padding(

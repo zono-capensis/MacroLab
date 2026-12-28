@@ -466,6 +466,17 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
           onMacroGap: () => _onMacroGapPressed(targetDateIso),
           onVoiceLog: () => _onVoiceLogPressed(targetDateIso),
           onQuickAddMacros: () => _onQuickAddMacrosPressed(targetDateIso),
+          onAiMealText: () {
+            final Uri uri = Uri(
+              path: AppRoutes.aiMealPhoto,
+              queryParameters: <String, String>{
+                'mealType': _selectedMealType.storageValue,
+                'date': targetDateIso,
+                'mode': 'text',
+              },
+            );
+            context.push(uri.toString());
+          },
           onAiMealPhoto: () {
             final Uri uri = Uri(
               path: AppRoutes.aiMealPhoto,

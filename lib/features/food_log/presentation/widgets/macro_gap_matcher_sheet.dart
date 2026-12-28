@@ -8,6 +8,7 @@ import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/food_log/data/cheflab_handoff_service.dart';
 import 'package:macrolab/features/food_log/domain/macro_gap_matcher.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -130,6 +131,23 @@ class _MacroGapMatcherSheetState extends ConsumerState<MacroGapMatcherSheet> {
     }
   }
 
+  Future<void> _openChefLab() async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ChefLabLaunchStatus status =
+        await ChefLabHandoffService.openChefLabRecipes(
+      gap: widget.gap,
+      mealType: widget.mealType,
+    );
+    if (!mounted || status == ChefLabLaunchStatus.launched) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l10n.chefLabNotInstalledMessage)),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -165,6 +183,22 @@ class _MacroGapMatcherSheetState extends ConsumerState<MacroGapMatcherSheet> {
                     color: macroColors.calories,
                     fontWeight: FontWeight.w700,
                     fontFeatures: kTabularFigures,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 42),
+                  ),
+                  onPressed: _openChefLab,
+                  icon: const Icon(Icons.restaurant_rounded, size: 18),
+                  label: Text(l10n.chefLabFindRecipeButton),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.chefLabHandoffSubtitle,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

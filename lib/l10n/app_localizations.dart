@@ -3830,6 +3830,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day {day}: {percent} percent of calorie goal'**
   String semanticsDayAdherence(int day, int percent);
+
+  /// Action and title for BYOK Gemini text-based meal nutrition estimation
+  ///
+  /// In en, this message translates to:
+  /// **'Describe meal (AI)'**
+  String get aiDescribeMealTitle;
+
+  /// Segmented button label for photo analysis mode in AI meal logger
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get aiModePhotoTab;
+
+  /// Segmented button label for text description mode in AI meal logger
+  ///
+  /// In en, this message translates to:
+  /// **'Describe'**
+  String get aiModeTextTab;
+
+  /// Helper text for the BYOK AI text meal estimation input
+  ///
+  /// In en, this message translates to:
+  /// **'Type what you ate in plain language. Gemini estimates each item\'s grams and macros for you to review before saving.'**
+  String get aiDescribeMealSubtitle;
+
+  /// Placeholder example for describing a meal to Gemini
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2 scrambled eggs, 1 cheese arepa, and coffee with milk'**
+  String get aiDescribeMealHint;
+
+  /// Primary button label to submit a text meal description to Gemini
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate with AI'**
+  String get aiEstimateMealButton;
+
+  /// Loading status while Gemini analyzes a typed meal description
+  ///
+  /// In en, this message translates to:
+  /// **'Estimating nutrition with Gemini...'**
+  String get aiAnalyzingText;
+
+  /// Validation message when submitting an empty meal description
+  ///
+  /// In en, this message translates to:
+  /// **'Describe at least one food or meal first.'**
+  String get aiDescribeMealEmptyError;
+
+  /// Provenance badge for curated official catalog or OCR nutrition label data
+  ///
+  /// In en, this message translates to:
+  /// **'Official / Label'**
+  String get foodSourceOfficial;
+
+  /// Provenance badge for USDA FoodData Central data
+  ///
+  /// In en, this message translates to:
+  /// **'USDA'**
+  String get foodSourceUsda;
+
+  /// Provenance badge for Open Food Facts community data
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts'**
+  String get foodSourceOpenFoodFacts;
+
+  /// Provenance badge for manually created custom foods
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get foodSourceUser;
+
+  /// Provenance badge for BYOK Gemini photo or text estimates
+  ///
+  /// In en, this message translates to:
+  /// **'AI Estimate'**
+  String get foodSourceAiEstimate;
+
+  /// Provenance badge for recipes imported from ChefLab via deep link
+  ///
+  /// In en, this message translates to:
+  /// **'ChefLab'**
+  String get foodSourceChefLab;
+
+  /// Accessible label describing the nutritional data origin
+  ///
+  /// In en, this message translates to:
+  /// **'Data source: {source}'**
+  String foodSourceLabel(String source);
+
+  /// Button label that hands off remaining macro targets to ChefLab
+  ///
+  /// In en, this message translates to:
+  /// **'Find / suggest recipe in ChefLab'**
+  String get chefLabFindRecipeButton;
+
+  /// Brief ecosystem explanation in meal suggestion surfaces
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes & pantry live in ChefLab — send any recipe back via macrolab://add-food.'**
+  String get chefLabHandoffSubtitle;
+
+  /// Friendly fallback SnackBar when ChefLab app cannot be launched
+  ///
+  /// In en, this message translates to:
+  /// **'ChefLab is not installed on this device. Install ChefLab to browse recipes and send nutrition back to MacroLab.'**
+  String get chefLabNotInstalledMessage;
 }
 
 class _AppLocalizationsDelegate

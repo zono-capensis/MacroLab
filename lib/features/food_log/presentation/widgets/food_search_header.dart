@@ -11,6 +11,7 @@ List<Widget> buildFoodSearchAppBarActions({
   required VoidCallback onMacroGap,
   required VoidCallback onVoiceLog,
   required VoidCallback onQuickAddMacros,
+  required VoidCallback onAiMealText,
   required VoidCallback onAiMealPhoto,
   required VoidCallback onScanBarcode,
 }) {
@@ -40,6 +41,15 @@ List<Widget> buildFoodSearchAppBarActions({
         tooltip: l10n.quickAddMacros,
         icon: const Icon(Icons.bolt_rounded),
         onPressed: onQuickAddMacros,
+      ),
+    ),
+    Semantics(
+      button: true,
+      label: l10n.aiDescribeMealTitle,
+      child: IconButton(
+        tooltip: l10n.aiDescribeMealTitle,
+        icon: const Icon(Icons.edit_note_rounded),
+        onPressed: onAiMealText,
       ),
     ),
     Semantics(

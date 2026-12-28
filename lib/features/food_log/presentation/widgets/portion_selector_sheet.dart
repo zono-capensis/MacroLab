@@ -8,7 +8,9 @@ import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/widgets/nutrition_facts_table.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
 import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/nutrition_source_badge.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Opens the live portion selector modal sheet for [food] and returns `true`
@@ -285,6 +287,17 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                   ),
                 ),
               ],
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: NutritionSourceBadge(
+                  source: FoodNutritionSource.resolve(
+                    rawSource: widget.food.source,
+                    isCustom: widget.food.isCustom,
+                  ),
+                  compact: false,
+                ),
+              ),
               if (_supportsPreparationToggle) ...<Widget>[
                 const SizedBox(height: 14),
                 Text(

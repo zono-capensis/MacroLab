@@ -7,7 +7,7 @@ import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 
 void main() {
-  group('Drift full schema migration chain -> v11', () {
+  group('Drift full schema migration chain -> v12', () {
     test(
       'migrates legacy v1 database through manual daily_logs v4 rebuild all the way to v11 with zero data loss',
       () async {
@@ -339,6 +339,95 @@ void main() {
             await db.dailyLogDao.watchLogsForDate('2026-02-01').first;
         expect(logs, hasLength(1));
         expect(logs.first.food!.nameEn, equals('V3 Oats'));
+
+        final List<QueryRow> integrity =
+            await db.customSelect('PRAGMA integrity_check').get();
+        expect(integrity.first.data.values.first, equals('ok'));
+      },
+    );
+
+    test(
+      'migrates v11 database to v12 adding nullable Foods.source without data loss',
+      () async {
+        final AppDatabase db = AppDatabase(
+          NativeDatabase.memory(
+            setup: (dynamic rawDb) {
+              rawDb.execute('PRAGMA user_version = 11;');
+              rawDb.execute('''
+                CREATE TABLE foods (
+                  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                  name_en TEXT NOT NULL,
+                  name_es TEXT NOT NULL,
+                  brand TEXT NULL,
+                  category TEXT NOT NULL,
+                  barcode TEXT NULL,
+                  calories_per100g REAL NOT NULL,
+                  protein_per100g REAL NOT NULL,
+                  carbs_per100g REAL NOT NULL,
+                  fats_per100g REAL NOT NULL,
+                  fiber_per100g REAL NOT NULL DEFAULT 0.0,
+                  sodium_mg_per100g REAL NOT NULL DEFAULT 0.0,
+                  sugar_per100g REAL NOT NULL DEFAULT 0.0,
+                  saturated_fat_per100g REAL NOT NULL DEFAULT 0.0,
+                  trans_fat_grams REAL NOT NULL DEFAULT 0.0,
+                  cholesterol_mg REAL NOT NULL DEFAULT 0.0,
+                  added_sugar_grams REAL NOT NULL DEFAULT 0.0,
+                  vitamin_d_mcg REAL NOT NULL DEFAULT 0.0,
+                  calcium_mg REAL NOT NULL DEFAULT 0.0,
+                  iron_mg REAL NOT NULL DEFAULT 0.0,
+                  potassium_mg REAL NOT NULL DEFAULT 0.0,
+                  vitamin_b12_mcg REAL NULL,
+                  magnesium_mg REAL NULL,
+                  zinc_mg REAL NULL,
+                  omega3_grams REAL NULL,
+                  raw_to_cooked_ratio REAL NOT NULL DEFAULT 1.0,
+                  is_custom INTEGER NOT NULL DEFAULT 0
+                );
+              ''');
+              rawDb.execute('''
+                CREATE TABLE food_units (
+                  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                  food_id INTEGER NOT NULL,
+                  unit_name_en TEXT NOT NULL,
+                  unit_name_es TEXT NOT NULL,
+                  grams_equivalent REAL NOT NULL,
+                  FOREIGN KEY (food_id) REFERENCES foods (id) ON DELETE CASCADE
+                );
+              ''');
+              rawDb.execute('''
+                INSERT INTO foods (
+                  id, name_en, name_es, category,
+                  calories_per100g, protein_per100g, carbs_per100g, fats_per100g, is_custom
+                ) VALUES (1, 'Legacy V11 Yogurt', 'Yogur V11', 'protein', 95, 10, 4, 3.5, 1);
+              ''');
+            },
+          ),
+        );
+        addTearDown(db.close);
+
+        final Food legacyFood = await (db.select(db.foods)
+              ..where(($FoodsTable t) => t.id.equals(1)))
+            .getSingle();
+        expect(legacyFood.nameEn, equals('Legacy V11 Yogurt'));
+        expect(legacyFood.source, isNull);
+
+        final int newFoodId = await db.into(db.foods).insert(
+              FoodsCompanion.insert(
+                nameEn: 'ChefLab Ajiaco',
+                nameEs: 'Ajiaco ChefLab',
+                category: 'complete_meals',
+                caloriesPer100g: 120.0,
+                proteinPer100g: 8.5,
+                carbsPer100g: 14.0,
+                fatsPer100g: 3.2,
+                source: const Value<String?>('cheflab'),
+                isCustom: const Value<bool>(true),
+              ),
+            );
+        final Food inserted = await (db.select(db.foods)
+              ..where(($FoodsTable t) => t.id.equals(newFoodId)))
+            .getSingle();
+        expect(inserted.source, equals('cheflab'));
 
         final List<QueryRow> integrity =
             await db.customSelect('PRAGMA integrity_check').get();

@@ -1484,6 +1484,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     requiredDuringInsert: false,
     defaultValue: const Constant<double>(1.0),
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isCustomMeta = const VerificationMeta(
     'isCustom',
   );
@@ -1527,6 +1536,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     zincMg,
     omega3Grams,
     rawToCookedRatio,
+    source,
     isCustom,
   ];
   @override
@@ -1759,6 +1769,12 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         ),
       );
     }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
     if (data.containsKey('is_custom')) {
       context.handle(
         _isCustomMeta,
@@ -1878,6 +1894,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.double,
         data['${effectivePrefix}raw_to_cooked_ratio'],
       )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      ),
       isCustom: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_custom'],
@@ -1926,6 +1946,11 @@ class Food extends DataClass implements Insertable<Food> {
   /// Yield ratio `cookedWeight / rawWeight` (e.g., `2.5` for rice, `2.2` for
   /// pasta, `0.75` for chicken breast, `2.4` for lentils; `1.0` when unchanged).
   final double rawToCookedRatio;
+
+  /// Optional provenance tag for the nutritional values (e.g. `'official'`,
+  /// `'usda'`, `'open_food_facts'`, `'user'`, `'ai_estimate'`, `'cheflab'`).
+  /// Nullable for seamless migration of legacy rows.
+  final String? source;
   final bool isCustom;
   const Food({
     required this.id,
@@ -1954,6 +1979,7 @@ class Food extends DataClass implements Insertable<Food> {
     this.zincMg,
     this.omega3Grams,
     required this.rawToCookedRatio,
+    this.source,
     required this.isCustom,
   });
   @override
@@ -1997,6 +2023,9 @@ class Food extends DataClass implements Insertable<Food> {
       map['omega3_grams'] = Variable<double>(omega3Grams);
     }
     map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio);
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
     map['is_custom'] = Variable<bool>(isCustom);
     return map;
   }
@@ -2041,6 +2070,9 @@ class Food extends DataClass implements Insertable<Food> {
           ? const Value.absent()
           : Value(omega3Grams),
       rawToCookedRatio: Value(rawToCookedRatio),
+      source: source == null && nullToAbsent
+          ? const Value.absent()
+          : Value(source),
       isCustom: Value(isCustom),
     );
   }
@@ -2079,6 +2111,7 @@ class Food extends DataClass implements Insertable<Food> {
       zincMg: serializer.fromJson<double?>(json['zincMg']),
       omega3Grams: serializer.fromJson<double?>(json['omega3Grams']),
       rawToCookedRatio: serializer.fromJson<double>(json['rawToCookedRatio']),
+      source: serializer.fromJson<String?>(json['source']),
       isCustom: serializer.fromJson<bool>(json['isCustom']),
     );
   }
@@ -2112,6 +2145,7 @@ class Food extends DataClass implements Insertable<Food> {
       'zincMg': serializer.toJson<double?>(zincMg),
       'omega3Grams': serializer.toJson<double?>(omega3Grams),
       'rawToCookedRatio': serializer.toJson<double>(rawToCookedRatio),
+      'source': serializer.toJson<String?>(source),
       'isCustom': serializer.toJson<bool>(isCustom),
     };
   }
@@ -2143,6 +2177,7 @@ class Food extends DataClass implements Insertable<Food> {
     Value<double?> zincMg = const Value.absent(),
     Value<double?> omega3Grams = const Value.absent(),
     double? rawToCookedRatio,
+    Value<String?> source = const Value.absent(),
     bool? isCustom,
   }) => Food(
     id: id ?? this.id,
@@ -2173,6 +2208,7 @@ class Food extends DataClass implements Insertable<Food> {
     zincMg: zincMg.present ? zincMg.value : this.zincMg,
     omega3Grams: omega3Grams.present ? omega3Grams.value : this.omega3Grams,
     rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
+    source: source.present ? source.value : this.source,
     isCustom: isCustom ?? this.isCustom,
   );
   Food copyWithCompanion(FoodsCompanion data) {
@@ -2237,6 +2273,7 @@ class Food extends DataClass implements Insertable<Food> {
       rawToCookedRatio: data.rawToCookedRatio.present
           ? data.rawToCookedRatio.value
           : this.rawToCookedRatio,
+      source: data.source.present ? data.source.value : this.source,
       isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
     );
   }
@@ -2270,6 +2307,7 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('zincMg: $zincMg, ')
           ..write('omega3Grams: $omega3Grams, ')
           ..write('rawToCookedRatio: $rawToCookedRatio, ')
+          ..write('source: $source, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
         .toString();
@@ -2303,6 +2341,7 @@ class Food extends DataClass implements Insertable<Food> {
     zincMg,
     omega3Grams,
     rawToCookedRatio,
+    source,
     isCustom,
   ]);
   @override
@@ -2335,6 +2374,7 @@ class Food extends DataClass implements Insertable<Food> {
           other.zincMg == this.zincMg &&
           other.omega3Grams == this.omega3Grams &&
           other.rawToCookedRatio == this.rawToCookedRatio &&
+          other.source == this.source &&
           other.isCustom == this.isCustom);
 }
 
@@ -2365,6 +2405,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double?> zincMg;
   final Value<double?> omega3Grams;
   final Value<double> rawToCookedRatio;
+  final Value<String?> source;
   final Value<bool> isCustom;
   const FoodsCompanion({
     this.id = const Value.absent(),
@@ -2393,6 +2434,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.zincMg = const Value.absent(),
     this.omega3Grams = const Value.absent(),
     this.rawToCookedRatio = const Value.absent(),
+    this.source = const Value.absent(),
     this.isCustom = const Value.absent(),
   });
   FoodsCompanion.insert({
@@ -2422,6 +2464,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.zincMg = const Value.absent(),
     this.omega3Grams = const Value.absent(),
     this.rawToCookedRatio = const Value.absent(),
+    this.source = const Value.absent(),
     this.isCustom = const Value.absent(),
   }) : nameEn = Value(nameEn),
        nameEs = Value(nameEs),
@@ -2457,6 +2500,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<double>? zincMg,
     Expression<double>? omega3Grams,
     Expression<double>? rawToCookedRatio,
+    Expression<String>? source,
     Expression<bool>? isCustom,
   }) {
     return RawValuesInsertable({
@@ -2487,6 +2531,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (zincMg != null) 'zinc_mg': zincMg,
       if (omega3Grams != null) 'omega3_grams': omega3Grams,
       if (rawToCookedRatio != null) 'raw_to_cooked_ratio': rawToCookedRatio,
+      if (source != null) 'source': source,
       if (isCustom != null) 'is_custom': isCustom,
     });
   }
@@ -2518,6 +2563,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double?>? zincMg,
     Value<double?>? omega3Grams,
     Value<double>? rawToCookedRatio,
+    Value<String?>? source,
     Value<bool>? isCustom,
   }) {
     return FoodsCompanion(
@@ -2547,6 +2593,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       zincMg: zincMg ?? this.zincMg,
       omega3Grams: omega3Grams ?? this.omega3Grams,
       rawToCookedRatio: rawToCookedRatio ?? this.rawToCookedRatio,
+      source: source ?? this.source,
       isCustom: isCustom ?? this.isCustom,
     );
   }
@@ -2634,6 +2681,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (rawToCookedRatio.present) {
       map['raw_to_cooked_ratio'] = Variable<double>(rawToCookedRatio.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
     if (isCustom.present) {
       map['is_custom'] = Variable<bool>(isCustom.value);
     }
@@ -2669,6 +2719,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('zincMg: $zincMg, ')
           ..write('omega3Grams: $omega3Grams, ')
           ..write('rawToCookedRatio: $rawToCookedRatio, ')
+          ..write('source: $source, ')
           ..write('isCustom: $isCustom')
           ..write(')'))
         .toString();
@@ -8689,6 +8740,7 @@ typedef $$FoodsTableCreateCompanionBuilder =
       Value<double?> zincMg,
       Value<double?> omega3Grams,
       Value<double> rawToCookedRatio,
+      Value<String?> source,
       Value<bool> isCustom,
     });
 typedef $$FoodsTableUpdateCompanionBuilder =
@@ -8719,6 +8771,7 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<double?> zincMg,
       Value<double?> omega3Grams,
       Value<double> rawToCookedRatio,
+      Value<String?> source,
       Value<bool> isCustom,
     });
 
@@ -8857,6 +8910,11 @@ class $$FoodsTableFilterComposer extends Composer<_$AppDatabase, $FoodsTable> {
 
   ColumnFilters<double> get rawToCookedRatio => $composableBuilder(
     column: $table.rawToCookedRatio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9005,6 +9063,11 @@ class $$FoodsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isCustom => $composableBuilder(
     column: $table.isCustom,
     builder: (column) => ColumnOrderings(column),
@@ -9132,6 +9195,9 @@ class $$FoodsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
   GeneratedColumn<bool> get isCustom =>
       $composableBuilder(column: $table.isCustom, builder: (column) => column);
 }
@@ -9190,6 +9256,7 @@ class $$FoodsTableTableManager
                 Value<double?> zincMg = const Value.absent(),
                 Value<double?> omega3Grams = const Value.absent(),
                 Value<double> rawToCookedRatio = const Value.absent(),
+                Value<String?> source = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion(
                 id: id,
@@ -9218,6 +9285,7 @@ class $$FoodsTableTableManager
                 zincMg: zincMg,
                 omega3Grams: omega3Grams,
                 rawToCookedRatio: rawToCookedRatio,
+                source: source,
                 isCustom: isCustom,
               ),
           createCompanionCallback:
@@ -9248,6 +9316,7 @@ class $$FoodsTableTableManager
                 Value<double?> zincMg = const Value.absent(),
                 Value<double?> omega3Grams = const Value.absent(),
                 Value<double> rawToCookedRatio = const Value.absent(),
+                Value<String?> source = const Value.absent(),
                 Value<bool> isCustom = const Value.absent(),
               }) => FoodsCompanion.insert(
                 id: id,
@@ -9276,6 +9345,7 @@ class $$FoodsTableTableManager
                 zincMg: zincMg,
                 omega3Grams: omega3Grams,
                 rawToCookedRatio: rawToCookedRatio,
+                source: source,
                 isCustom: isCustom,
               ),
           withReferenceMapper: (p0) => p0

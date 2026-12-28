@@ -60,12 +60,14 @@ class DashboardScreen extends ConsumerWidget {
     BuildContext context, {
     required MealType mealType,
     required String dateIso,
+    bool textMode = false,
   }) {
     final Uri uri = Uri(
       path: AppRoutes.aiMealPhoto,
       queryParameters: <String, String>{
         'mealType': mealType.storageValue,
         'date': dateIso,
+        if (textMode) 'mode': 'text',
       },
     );
     context.push(uri.toString());
@@ -773,6 +775,12 @@ class DashboardScreen extends ConsumerWidget {
                         context,
                         mealType: mealType,
                         dateIso: summary.dateIso,
+                      ),
+                      onAiMealText: () => _navigateToAiMealPhoto(
+                        context,
+                        mealType: mealType,
+                        dateIso: summary.dateIso,
+                        textMode: true,
                       ),
                       onQuickAdd: () => _openQuickAddSheet(
                         context,

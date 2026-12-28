@@ -71,6 +71,11 @@ class Foods extends Table {
   RealColumn get rawToCookedRatio =>
       real().withDefault(const Constant<double>(1.0))();
 
+  /// Optional provenance tag for the nutritional values (e.g. `'official'`,
+  /// `'usda'`, `'open_food_facts'`, `'user'`, `'ai_estimate'`, `'cheflab'`).
+  /// Nullable for seamless migration of legacy rows.
+  TextColumn get source => text().nullable()();
+
   BoolColumn get isCustom =>
       boolean().withDefault(const Constant<bool>(false))();
 }

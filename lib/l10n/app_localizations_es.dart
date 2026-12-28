@@ -2110,4 +2110,65 @@ class AppLocalizationsEs extends AppLocalizations {
   String semanticsDayAdherence(int day, int percent) {
     return 'Día $day: $percent por ciento de la meta calórica';
   }
+
+  @override
+  String get aiDescribeMealTitle => 'Describir comida (IA)';
+
+  @override
+  String get aiModePhotoTab => 'Foto';
+
+  @override
+  String get aiModeTextTab => 'Describir';
+
+  @override
+  String get aiDescribeMealSubtitle =>
+      'Escribe lo que comiste en lenguaje natural. Gemini estima los gramos y macros de cada alimento para que los revises antes de guardar.';
+
+  @override
+  String get aiDescribeMealHint =>
+      'ej. 2 huevos revueltos, 1 arepa con queso y café con leche';
+
+  @override
+  String get aiEstimateMealButton => 'Estimar con IA';
+
+  @override
+  String get aiAnalyzingText => 'Estimando nutrición con Gemini...';
+
+  @override
+  String get aiDescribeMealEmptyError =>
+      'Describe al menos un alimento o comida primero.';
+
+  @override
+  String get foodSourceOfficial => 'Oficial / Etiqueta';
+
+  @override
+  String get foodSourceUsda => 'USDA';
+
+  @override
+  String get foodSourceOpenFoodFacts => 'Open Food Facts';
+
+  @override
+  String get foodSourceUser => 'Usuario';
+
+  @override
+  String get foodSourceAiEstimate => 'Estimación IA';
+
+  @override
+  String get foodSourceChefLab => 'ChefLab';
+
+  @override
+  String foodSourceLabel(String source) {
+    return 'Origen del dato: $source';
+  }
+
+  @override
+  String get chefLabFindRecipeButton => 'Buscar / sugerir receta en ChefLab';
+
+  @override
+  String get chefLabHandoffSubtitle =>
+      'Las recetas y despensa viven en ChefLab — envía cualquier receta de vuelta vía macrolab://add-food.';
+
+  @override
+  String get chefLabNotInstalledMessage =>
+      'ChefLab no está instalada en este dispositivo. Instala ChefLab para buscar recetas y enviar su tabla nutricional a MacroLab.';
 }

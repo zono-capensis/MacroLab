@@ -76,7 +76,14 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 - **Inbound FormLab Workout JSON & Deep Link:** Receives training summaries exported from **FormLab** using the shared JSON contract (`"source": "formlab"`, `"schemaVersion": 1`, `fecha`, `tipoEntreno`, `duracionMinutos`, optional `volumenKg`, `caloriasEstimadas`, optional `readinessScore`) via `macrolab://sync?payload=...` (URL-encoded or Base64URL JSON), system clipboard, or manual JSON paste, with deterministic deduplication in SQLite (`WorkoutLogs`).
 - **Outbound Biometric Profile Export (`v1.3`):** From **Progress** or **Settings → Ecosystem & Privacy → Send profile to FormLab**, exports your latest weight (`bodyWeightKg`), height (`heightCm`), optional U.S. Navy body fat (`bodyFatPercent`), mapped goal (`fat_loss`, `recomposition`, `muscle_gain`, `maintenance`), optional training level (`muscleLevel`), and ISO-8601 `updatedAt` via `formlab://profile?...` (`url_launcher`) or clipboard JSON — showing the timestamp of the last sync and gracefully falling back to JSON copy if FormLab is not installed.
 - **Goal-Aware Calorie Budget & Readiness:** Surfaces workout energy expenditure (`caloriasEstimadas`) inside the daily calorie budget — applying a conservative **50%** recovery buffer for Deficit/Recomposition, **75%** for Maintenance, and **100%** for Muscle Gain — displays a discrete **`Readiness`** badge when `readinessScore` is included, and optionally writes sessions to Android **Health Connect**.
-- **ChefLab Deep Link (`macrolab://add-food`):** Receives prefilled recipe nutrition (`name`, `calories`, `protein`, `carbs`, `fat`, `serving`, `weight`) directly from **ChefLab**, automatically categorized under **Complete Meals** (`Comidas completas`).
+- **ChefLab Integration (`cheflab://recipes` ↔ `macrolab://add-food`):** From **Macro Gap Matcher** (*"What can I eat?"*) and **Smart Meal Planner**, tap **Find / suggest recipe in ChefLab** to launch the sister app with remaining calorie/macro targets (`cheflab://recipes?source=macrolab&calories=...&protein=...`), or receive prefilled recipe nutrition (`name`, `calories`, `protein`, `carbs`, `fat`, `serving`, `weight`) back from **ChefLab** via `macrolab://add-food`, automatically categorized under **Complete Meals** (`Comidas completas`) and badged as **ChefLab**.
+- **BYOK AI Text & Photo Meal Estimation (`v1.8`):** Alongside meal photos, describe any meal in plain language (**Describe meal (AI)** in Food Search and meal menus) using the same **Gemini 3.5** BYOK service, automatic `404`/`503` fallback chain, and editable review screen before saving to Drift.
+- **Nutrition Data Source Badges (`Foods.source`, Drift v12):** Subtle localized provenance pills on food cards, portion details, and food creation distinguish **Official / Label** (curated catalog / OCR), **USDA**, **Open Food Facts**, **User**, **AI Estimate**, and **ChefLab**.
+
+### Ecosystem Scope Boundaries
+- **MacroLab:** Offline-first nutrition logging, macro targets, body recomposition analytics, hydration, and clinical biomarkers.
+- **ChefLab:** Recipe discovery, cooking workflows, and pantry management (hands nutrition back to MacroLab via `macrolab://add-food`).
+- **FormLab:** Strength/cardio training, workout volume, readiness, and sleep tracking (syncs via `macrolab://sync` and `formlab://profile`).
 
 ### EN/ES Localization
 - **100% Bilingual Architecture:** Zero hardcoded UI strings (`lib/l10n/app_en.arb` and `lib/l10n/app_es.arb`), instant in-app switching between System, English, and Spanish, active-locale-only food listings, Light/Dark Material 3 themes, biometric app lock (`local_auth`), and full versioned offline JSON backup & restore.
@@ -88,7 +95,7 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 
 ---
 
-## Completed Roadmap (`v1.3` → `v1.6`)
+## Completed Roadmap (`v1.3` → `v1.8`)
 
 | Milestone | Key Highlights |
 | --- | --- |
@@ -96,7 +103,8 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 | **`v1.4`** | Optional **BYOK Gemini AI Meal Photo Recognition** (`flutter_secure_storage`, model selector with `404`/`503` fallback, strict JSON extraction, editable review screen, `quickFiber` in Drift v10) |
 | **`v1.5`** | **Clinical Biomarkers** local logbook (Low / In range / High reference badges, dual-series `fl_chart` vs. nutrition/weight) & nullable advanced micronutrients (**Vitamin B12**, **Magnesium**, **Zinc**, **Omega-3** in Drift v11) |
 | **`v1.6`** | **Incremental Local File Sync** (Desktop ↔ Mobile merge by `id` & `updatedAt`), **Home Widget & Launcher Quick Actions** (`+250 ml`, `+500 ml`, `macrolab://quick-log`), and **Wear OS** companion bridge |
-| **`v1.7`** | **Hardening & CI:** External deep-link consent dialogs & **Undo SnackBars**, safe external JSON backups via **SAF (`file_picker`) & `share_plus`**, privacy-redacting `AppLogger` (zero silent `catch (_)`), automated `v1/v3→v11` Drift migration tests, and **GitHub Actions CI** |
+| **`v1.7`** | **Hardening, Refactoring & CI:** External deep-link consent dialogs & **Undo SnackBars**, safe external JSON backups via **SAF (`file_picker`) & `share_plus`**, privacy-redacting `AppLogger` (zero silent `catch (_)`), modularized settings/search/backup architecture, localized `Semantics` accessibility labels, automated Drift migration tests, and **GitHub Actions CI** |
+| **`v1.8`** | **Text Meal Logging, Provenance & ChefLab Handoff:** Optional **BYOK Gemini 3.5 text meal estimation** sharing the editable review flow, nullable `Foods.source` (Drift v12) with localized reliability badges (**Official / Label**, **USDA**, **Open Food Facts**, **User**, **AI Estimate**, **ChefLab**), and **ChefLab** recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`) |
 
 ---
 
@@ -173,7 +181,7 @@ flutter run -d linux
 
 Every push and pull request to `main` runs the automated **GitHub Actions CI** workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) executing `flutter pub get`, `flutter gen-l10n`, `flutter analyze`, and `flutter test --reporter expanded`.
 
-MacroLab includes an automated suite of **26 test files (162 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3→v11` schema migrations (including the manual `daily_logs` rebuild and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, deep-link consent & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, optional BYOK Gemini 3.5 meal photo JSON parsing, HTTP error/fallback handling & editable review UI, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links (`macrolab://add-food`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+MacroLab includes an automated suite of **27 test files (169 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3/v11→v12` schema migrations (including the manual `daily_logs` rebuild, nullable `Foods.source`, and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, BYOK Gemini 3.5 text & photo meal estimation, nutrition provenance badges, ChefLab recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`), deep-link consent & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)

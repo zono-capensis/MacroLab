@@ -7,6 +7,7 @@ import 'package:macrolab/l10n/app_localizations.dart';
 
 enum _MealCardMenuAction {
   aiMealPhoto,
+  aiMealText,
   quickAdd,
   copyYesterday,
   copyOtherDate,
@@ -24,6 +25,7 @@ class MealSectionCard extends StatelessWidget {
     required this.onUpdateQuantity,
     required this.onDeleteLog,
     this.onAiMealPhoto,
+    this.onAiMealText,
     this.onQuickAdd,
     this.onCopyFromYesterday,
     this.onCopyFromAnotherDate,
@@ -38,6 +40,7 @@ class MealSectionCard extends StatelessWidget {
   ) onUpdateQuantity;
   final Future<void> Function(int logId) onDeleteLog;
   final VoidCallback? onAiMealPhoto;
+  final VoidCallback? onAiMealText;
   final VoidCallback? onQuickAdd;
   final VoidCallback? onCopyFromYesterday;
   final VoidCallback? onCopyFromAnotherDate;
@@ -181,6 +184,7 @@ class MealSectionCard extends StatelessWidget {
                   ),
                 ),
                 if (onAiMealPhoto != null ||
+                    onAiMealText != null ||
                     onQuickAdd != null ||
                     onCopyFromYesterday != null ||
                     onCopyFromAnotherDate != null)
@@ -188,37 +192,53 @@ class MealSectionCard extends StatelessWidget {
                     button: true,
                     label: l10n.mealOptions,
                     child: PopupMenuButton<_MealCardMenuAction>(
-                    tooltip: l10n.mealOptions,
-                    icon: Icon(
-                      Icons.more_vert_rounded,
-                      size: 20,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    onSelected: (_MealCardMenuAction action) {
-                      switch (action) {
-                        case _MealCardMenuAction.aiMealPhoto:
-                          onAiMealPhoto?.call();
-                        case _MealCardMenuAction.quickAdd:
-                          onQuickAdd?.call();
-                        case _MealCardMenuAction.copyYesterday:
-                          onCopyFromYesterday?.call();
-                        case _MealCardMenuAction.copyOtherDate:
-                          onCopyFromAnotherDate?.call();
-                      }
-                    },
-                    itemBuilder: (BuildContext menuContext) =>
-                        <PopupMenuEntry<_MealCardMenuAction>>[
-                      if (onAiMealPhoto != null)
-                        PopupMenuItem<_MealCardMenuAction>(
-                          value: _MealCardMenuAction.aiMealPhoto,
-                          child: Row(
-                            children: <Widget>[
-                              const Icon(Icons.photo_camera_outlined, size: 18),
-                              const SizedBox(width: 10),
-                              Text(l10n.aiMealPhotoTitle),
-                            ],
+                      tooltip: l10n.mealOptions,
+                      icon: Icon(
+                        Icons.more_vert_rounded,
+                        size: 20,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      onSelected: (_MealCardMenuAction action) {
+                        switch (action) {
+                          case _MealCardMenuAction.aiMealPhoto:
+                            onAiMealPhoto?.call();
+                          case _MealCardMenuAction.aiMealText:
+                            onAiMealText?.call();
+                          case _MealCardMenuAction.quickAdd:
+                            onQuickAdd?.call();
+                          case _MealCardMenuAction.copyYesterday:
+                            onCopyFromYesterday?.call();
+                          case _MealCardMenuAction.copyOtherDate:
+                            onCopyFromAnotherDate?.call();
+                        }
+                      },
+                      itemBuilder: (BuildContext menuContext) =>
+                          <PopupMenuEntry<_MealCardMenuAction>>[
+                        if (onAiMealPhoto != null)
+                          PopupMenuItem<_MealCardMenuAction>(
+                            value: _MealCardMenuAction.aiMealPhoto,
+                            child: Row(
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.photo_camera_outlined,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 10),
+                                Text(l10n.aiMealPhotoTitle),
+                              ],
+                            ),
                           ),
-                        ),
+                        if (onAiMealText != null)
+                          PopupMenuItem<_MealCardMenuAction>(
+                            value: _MealCardMenuAction.aiMealText,
+                            child: Row(
+                              children: <Widget>[
+                                const Icon(Icons.edit_note_rounded, size: 18),
+                                const SizedBox(width: 10),
+                                Text(l10n.aiDescribeMealTitle),
+                              ],
+                            ),
+                          ),
                       if (onQuickAdd != null)
                         PopupMenuItem<_MealCardMenuAction>(
                           value: _MealCardMenuAction.quickAdd,

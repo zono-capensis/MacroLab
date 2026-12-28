@@ -67,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -191,6 +191,9 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(foods, foods.magnesiumMg);
             await m.addColumn(foods, foods.zincMg);
             await m.addColumn(foods, foods.omega3Grams);
+          }
+          if (from < 12) {
+            await m.addColumn(foods, foods.source);
           }
         },
         beforeOpen: (OpeningDetails details) async {

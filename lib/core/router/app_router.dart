@@ -103,6 +103,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
           return AiMealPhotoScreen(
             initialMealType: state.uri.queryParameters['mealType'],
             initialDateIso: state.uri.queryParameters['date'],
+            initialMode: state.uri.queryParameters['mode'] == 'text'
+                ? AiMealInputMode.text
+                : AiMealInputMode.photo,
           );
         },
       ),

@@ -10,6 +10,7 @@ import 'package:macrolab/core/database/daos/food_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/utils/app_logger.dart';
+import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
 
 /// Origin of a resolved barcode lookup.
 enum BarcodeLookupSource {
@@ -67,6 +68,7 @@ class OnlineFoodCandidate {
     this.saturatedFatPer100g = 0.0,
     this.servingGrams,
     this.servingLabel,
+    this.source = FoodNutritionSource.openFoodFacts,
   });
 
   final String nameEn;
@@ -83,6 +85,7 @@ class OnlineFoodCandidate {
   final double saturatedFatPer100g;
   final double? servingGrams;
   final String? servingLabel;
+  final FoodNutritionSource source;
 
   String localizedName(String languageCode) =>
       languageCode == 'es' ? nameEs : nameEn;
@@ -287,6 +290,7 @@ class BarcodeLookupService {
         sodiumMgPer100g: Value<double>(candidate.sodiumMgPer100g),
         sugarPer100g: Value<double>(candidate.sugarPer100g),
         saturatedFatPer100g: Value<double>(candidate.saturatedFatPer100g),
+        source: Value<String?>(candidate.source.storageValue),
       ),
       units: units,
     );
@@ -552,6 +556,7 @@ class BarcodeLookupService {
       servingGrams:
           servingSize != null && servingSize > 0 && isGramOrMl ? servingSize : null,
       servingLabel: householdServing.isNotEmpty ? householdServing : null,
+      source: FoodNutritionSource.usda,
     );
   }
 

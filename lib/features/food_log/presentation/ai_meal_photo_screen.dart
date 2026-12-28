@@ -16,22 +16,33 @@ import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/data/ai_meal_photo_service.dart';
+import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/nutrition_source_badge.dart';
 import 'package:macrolab/features/progress/presentation/widgets/ai_gemini_settings_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
-/// Optional BYOK meal photo recognition & editable review screen.
+/// Input mode supported by [AiMealPhotoScreen]: meal photo or plain-language
+/// text description, both sharing the same BYOK Gemini 3.5 service and
+/// editable review flow.
+enum AiMealInputMode {
+  photo,
+  text,
+}
+
+/// Optional BYOK meal photo & text estimation + editable review screen.
 ///
 /// If no Gemini API key is configured, cleanly guides the user to Settings
-/// without affecting offline-first functionality. Once an image is analyzed,
-/// displays an editable list of detected foods (grams, calories, protein,
-/// carbs, fats, fiber, item removal, and meal selection) before logging to
-/// Drift's `DailyLogs`.
+/// without affecting offline-first functionality. Once an image or text
+/// description is analyzed, displays an editable list of detected foods (grams,
+/// calories, protein, carbs, fats, fiber, item removal, and meal selection)
+/// before logging to Drift's `DailyLogs`.
 class AiMealPhotoScreen extends ConsumerStatefulWidget {
   const AiMealPhotoScreen({
     super.key,
     this.initialMealType,
     this.initialDateIso,
     this.initialResult,
+    this.initialMode = AiMealInputMode.photo,
   });
 
   final String? initialMealType;
@@ -40,22 +51,30 @@ class AiMealPhotoScreen extends ConsumerStatefulWidget {
   /// Optional preloaded analysis result (useful for resuming review or tests).
   final AiMealAnalysisResult? initialResult;
 
+  /// Starts in photo capture mode by default, or text description mode when
+  /// opened from the "Describe meal (AI)" action.
+  final AiMealInputMode initialMode;
+
   @override
   ConsumerState<AiMealPhotoScreen> createState() => _AiMealPhotoScreenState();
 }
 
 class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
   final ImagePicker _picker = ImagePicker();
+  final TextEditingController _descriptionController = TextEditingController();
 
   late MealType _selectedMealType;
+  late AiMealInputMode _inputMode;
   Uint8List? _imageBytes;
   String _imageMimeType = 'image/jpeg';
 
   bool _isAnalyzing = false;
   bool _isSaving = false;
   bool _autoScaleMacros = true;
+  bool _lastAnalysisWasText = false;
   AiMealPhotoErrorType? _errorType;
   String? _errorDetail;
+  String? _textValidationError;
 
   String? _modelUsed;
   bool _usedFallbackModel = false;
@@ -69,6 +88,8 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
     _selectedMealType = widget.initialMealType != null
         ? MealType.fromStorage(widget.initialMealType!)
         : MealType.lunch;
+    _inputMode = widget.initialMode;
+    _lastAnalysisWasText = widget.initialMode == AiMealInputMode.text;
 
     if (widget.initialResult != null) {
       _items = List<AiDetectedFoodItem>.from(widget.initialResult!.items);
@@ -76,6 +97,12 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
       _usedFallbackModel = widget.initialResult!.usedFallbackModel;
       _analysisNotes = widget.initialResult!.notes;
     }
+  }
+
+  @override
+  void dispose() {
+    _descriptionController.dispose();
+    super.dispose();
   }
 
   bool get _supportsCamera => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
@@ -197,6 +224,7 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
         _modelUsed = result.modelUsed;
         _usedFallbackModel = result.usedFallbackModel;
         _analysisNotes = result.notes;
+        _lastAnalysisWasText = false;
         _isAnalyzing = false;
         _errorType = null;
         _errorDetail = null;
@@ -216,6 +244,82 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
         e,
         st,
         'Unexpected error analyzing meal photo',
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isAnalyzing = false;
+        _errorType = AiMealPhotoErrorType.malformedResponse;
+        _errorDetail = null;
+      });
+    }
+  }
+
+  Future<void> _analyzeCurrentText() async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String description = _descriptionController.text.trim();
+    if (description.isEmpty) {
+      setState(() => _textValidationError = l10n.aiDescribeMealEmptyError);
+      return;
+    }
+
+    final AiCredentialsState credentials = ref.read(aiCredentialsProvider);
+    final String? apiKey = credentials.apiKey;
+    if (apiKey == null || apiKey.trim().isEmpty) {
+      setState(() => _errorType = AiMealPhotoErrorType.missingApiKey);
+      return;
+    }
+
+    final GeminiModelOption preferredModel = GeminiModelOption.fromModelId(
+      ref.read(appPreferencesProvider).geminiModelId,
+    );
+    final String languageCode = Localizations.localeOf(context).languageCode;
+
+    setState(() {
+      _isAnalyzing = true;
+      _errorType = null;
+      _errorDetail = null;
+      _textValidationError = null;
+    });
+
+    try {
+      final AiMealAnalysisResult result = await ref
+          .read(aiMealPhotoServiceProvider)
+          .analyzeMealText(
+            mealDescription: description,
+            apiKey: apiKey,
+            preferredModel: preferredModel,
+            languageCode: languageCode,
+          );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _items = List<AiDetectedFoodItem>.from(result.items);
+        _modelUsed = result.modelUsed;
+        _usedFallbackModel = result.usedFallbackModel;
+        _analysisNotes = result.notes;
+        _lastAnalysisWasText = true;
+        _isAnalyzing = false;
+        _errorType = null;
+        _errorDetail = null;
+      });
+    } on AiMealPhotoException catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isAnalyzing = false;
+        _errorType = e.type;
+        _errorDetail = e.detail;
+      });
+    } catch (e, st) {
+      AppLogger.error(
+        'AiMealPhotoScreen',
+        e,
+        st,
+        'Unexpected error analyzing meal description text',
       );
       if (!mounted) {
         return;
@@ -285,8 +389,12 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
           fatsGrams: item.fatsGrams,
           fiberGrams: item.fiberGrams,
           totalGrams: item.estimatedGrams,
-          unitLabelEn: '$gramsText g (AI Photo)',
-          unitLabelEs: '$gramsText g (Foto IA)',
+          unitLabelEn: _lastAnalysisWasText
+              ? '$gramsText g (AI Text)'
+              : '$gramsText g (AI Photo)',
+          unitLabelEs: _lastAnalysisWasText
+              ? '$gramsText g (Texto IA)'
+              : '$gramsText g (Foto IA)',
         );
       }
 
@@ -354,7 +462,11 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.aiMealPhotoTitle),
+        title: Text(
+          _inputMode == AiMealInputMode.text
+              ? l10n.aiDescribeMealTitle
+              : l10n.aiMealPhotoTitle,
+        ),
       ),
       bottomNavigationBar: _items.isEmpty
           ? null
@@ -409,59 +521,130 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        if (_imageBytes != null) ...<Widget>[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Image.memory(
-                              _imageBytes!,
-                              height: 180,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
+                        SegmentedButton<AiMealInputMode>(
+                          showSelectedIcon: false,
+                          segments: <ButtonSegment<AiMealInputMode>>[
+                            ButtonSegment<AiMealInputMode>(
+                              value: AiMealInputMode.photo,
+                              icon: const Icon(
+                                Icons.photo_camera_outlined,
+                                size: 18,
+                              ),
+                              label: Text(l10n.aiModePhotoTab),
                             ),
+                            ButtonSegment<AiMealInputMode>(
+                              value: AiMealInputMode.text,
+                              icon: const Icon(
+                                Icons.edit_note_rounded,
+                                size: 18,
+                              ),
+                              label: Text(l10n.aiModeTextTab),
+                            ),
+                          ],
+                          selected: <AiMealInputMode>{_inputMode},
+                          onSelectionChanged: (Set<AiMealInputMode> selection) {
+                            setState(() {
+                              _inputMode = selection.first;
+                              _errorType = null;
+                              _errorDetail = null;
+                              _textValidationError = null;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        if (_inputMode == AiMealInputMode.photo) ...<Widget>[
+                          if (_imageBytes != null) ...<Widget>[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.memory(
+                                _imageBytes!,
+                                height: 180,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ] else ...<Widget>[
+                            Text(
+                              l10n.aiMealPhotoSubtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: _isAnalyzing
+                                      ? null
+                                      : () =>
+                                          _pickAndAnalyze(ImageSource.camera),
+                                  icon: const Icon(
+                                    Icons.photo_camera_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(l10n.aiTakePhoto),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(0, 48),
+                                  ),
+                                  onPressed: _isAnalyzing
+                                      ? null
+                                      : () =>
+                                          _pickAndAnalyze(ImageSource.gallery),
+                                  icon: const Icon(
+                                    Icons.photo_library_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(l10n.aiChooseFromGallery),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
                         ] else ...<Widget>[
                           Text(
-                            l10n.aiMealPhotoSubtitle,
+                            l10n.aiDescribeMealSubtitle,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 12),
+                          TextField(
+                            controller: _descriptionController,
+                            maxLines: 3,
+                            minLines: 2,
+                            textInputAction: TextInputAction.done,
+                            decoration: InputDecoration(
+                              hintText: l10n.aiDescribeMealHint,
+                              errorText: _textValidationError,
+                            ),
+                            onChanged: (_) {
+                              if (_textValidationError != null) {
+                                setState(() => _textValidationError = null);
+                              }
+                            },
+                            onSubmitted: (_) {
+                              if (!_isAnalyzing) {
+                                _analyzeCurrentText();
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: _isAnalyzing ? null : _analyzeCurrentText,
+                            icon: const Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 18,
+                            ),
+                            label: Text(l10n.aiEstimateMealButton),
+                          ),
                         ],
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: _isAnalyzing
-                                    ? null
-                                    : () => _pickAndAnalyze(ImageSource.camera),
-                                icon: const Icon(
-                                  Icons.photo_camera_rounded,
-                                  size: 18,
-                                ),
-                                label: Text(l10n.aiTakePhoto),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(0, 48),
-                                ),
-                                onPressed: _isAnalyzing
-                                    ? null
-                                    : () =>
-                                        _pickAndAnalyze(ImageSource.gallery),
-                                icon: const Icon(
-                                  Icons.photo_library_outlined,
-                                  size: 18,
-                                ),
-                                label: Text(l10n.aiChooseFromGallery),
-                              ),
-                            ),
-                          ],
-                        ),
                         if (_isAnalyzing) ...<Widget>[
                           const SizedBox(height: 16),
                           Row(
@@ -476,7 +659,9 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
                               const SizedBox(width: 10),
                               Flexible(
                                 child: Text(
-                                  l10n.aiAnalyzingPhoto,
+                                  _inputMode == AiMealInputMode.text
+                                      ? l10n.aiAnalyzingText
+                                      : l10n.aiAnalyzingPhoto,
                                   style: theme.textTheme.bodyMedium,
                                 ),
                               ),
@@ -539,14 +724,17 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
                                     ),
                                   ],
                                 ),
-                                if (_imageBytes != null) ...<Widget>[
+                                if (_inputMode == AiMealInputMode.text ||
+                                    _imageBytes != null) ...<Widget>[
                                   const SizedBox(height: 8),
                                   Align(
                                     alignment: Alignment.centerRight,
                                     child: TextButton.icon(
                                       onPressed: _isAnalyzing
                                           ? null
-                                          : _analyzeCurrentImage,
+                                          : (_inputMode == AiMealInputMode.text
+                                              ? _analyzeCurrentText
+                                              : _analyzeCurrentImage),
                                       icon: const Icon(
                                         Icons.refresh_rounded,
                                         size: 16,
@@ -565,16 +753,26 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
                 ),
                 if (_items.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 16),
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          l10n.aiDetectedFoodsTitle(_items.length),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                      Text(
+                        l10n.aiDetectedFoodsTitle(_items.length),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
+                      const NutritionSourceBadge(
+                        source: FoodNutritionSource.aiEstimate,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: <Widget>[
+                      const Spacer(),
                       if (_modelUsed != null)
                         Container(
                           padding: const EdgeInsets.symmetric(

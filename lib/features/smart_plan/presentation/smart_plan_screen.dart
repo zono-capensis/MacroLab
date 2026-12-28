@@ -10,6 +10,7 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
+import 'package:macrolab/features/food_log/data/cheflab_handoff_service.dart';
 import 'package:macrolab/features/smart_plan/domain/smart_meal_planner.dart';
 import 'package:macrolab/features/smart_plan/presentation/shopping_list_sheet.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
@@ -209,6 +210,25 @@ class _SmartPlanScreenState extends ConsumerState<SmartPlanScreen> {
     }
   }
 
+  Future<void> _openChefLabForPlan(SmartMealPlan plan) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ChefLabLaunchStatus status =
+        await ChefLabHandoffService.openChefLabRecipes(
+      targetCalories: plan.targets.calories,
+      targetProteinGrams: plan.targets.proteinGrams,
+      targetCarbsGrams: plan.targets.carbsGrams,
+      targetFatsGrams: plan.targets.fatsGrams,
+    );
+    if (!mounted || status == ChefLabLaunchStatus.launched) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l10n.chefLabNotInstalledMessage)),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -291,6 +311,31 @@ class _SmartPlanScreenState extends ConsumerState<SmartPlanScreen> {
                       ),
                       const SizedBox(height: 12),
                     ],
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            Text(
+                              l10n.chefLabHandoffSubtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: () => _openChefLabForPlan(plan),
+                              icon: const Icon(
+                                Icons.restaurant_rounded,
+                                size: 18,
+                              ),
+                              label: Text(l10n.chefLabFindRecipeButton),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
     );

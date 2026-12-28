@@ -4,6 +4,8 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
+import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/nutrition_source_badge.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Card displaying a local catalog food item with macro breakdown per 100 g
@@ -67,6 +69,13 @@ class FoodResultCard extends StatelessWidget {
                         ),
                       ),
                     ],
+                    const SizedBox(height: 4),
+                    NutritionSourceBadge(
+                      source: FoodNutritionSource.resolve(
+                        rawSource: food.source,
+                        isCustom: food.isCustom,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 10,
@@ -298,6 +307,11 @@ class OnlineFoodResultCard extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: NutritionSourceBadge(source: candidate.source),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 12,

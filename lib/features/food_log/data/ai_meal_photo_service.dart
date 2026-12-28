@@ -205,11 +205,14 @@ class AiKeyValidationResult {
   final String? detail;
 }
 
-/// Optional BYOK (Bring Your Own Key) service that sends meal photos to the
-/// user's own Gemini API key and parses strict JSON food estimates.
+/// Optional BYOK (Bring Your Own Key) service that sends meal photos or
+/// natural-language meal descriptions to the user's own Gemini API key and
+/// parses strict JSON food estimates.
 ///
 /// Zero network requests are ever triggered unless the user explicitly invokes
-/// key validation or meal photo analysis.
+/// key validation, meal photo analysis, or text meal estimation.
+typedef AiMealEstimationService = AiMealPhotoService;
+
 class AiMealPhotoService {
   AiMealPhotoService({
     http.Client? httpClient,
@@ -329,7 +332,6 @@ class AiMealPhotoService {
       );
     }
 
-    final List<String> modelsToTry = preferredModel.fallbackChain();
     final String encodedImage = base64Encode(imageBytes);
     final String safeMime = _normalizeMimeType(mimeType);
     final Map<String, dynamic> requestBody = _buildRequestPayload(
@@ -337,6 +339,58 @@ class AiMealPhotoService {
       mimeType: safeMime,
       languageCode: languageCode,
     );
+
+    return _executeGenerateContent(
+      requestBody: requestBody,
+      apiKey: trimmedKey,
+      preferredModel: preferredModel,
+    );
+  }
+
+  /// Sends a plain-language [mealDescription] (e.g. *"2 scrambled eggs, 1
+  /// cheese arepa, and coffee with milk"*) to Gemini requesting the same strict
+  /// JSON breakdown of foods, estimated grams, calories, protein, carbs, fats,
+  /// and fiber.
+  ///
+  /// Reuses the exact same Gemini 3.5 default model, `v1beta` endpoint,
+  /// `x-goog-api-key` header, and `404`/`503`/`500` fallback chain as
+  /// [analyzeMealImage].
+  Future<AiMealAnalysisResult> analyzeMealText({
+    required String mealDescription,
+    required String apiKey,
+    GeminiModelOption preferredModel = GeminiModelOption.gemini35FlashLite,
+    String languageCode = 'en',
+  }) async {
+    final String trimmedKey = apiKey.trim();
+    if (trimmedKey.isEmpty) {
+      throw const AiMealPhotoException(AiMealPhotoErrorType.missingApiKey);
+    }
+    final String cleanDescription = mealDescription.trim();
+    if (cleanDescription.isEmpty) {
+      throw const AiMealPhotoException(
+        AiMealPhotoErrorType.emptyResponse,
+        detail: 'Empty meal description.',
+      );
+    }
+
+    final Map<String, dynamic> requestBody = _buildTextRequestPayload(
+      mealDescription: cleanDescription,
+      languageCode: languageCode,
+    );
+
+    return _executeGenerateContent(
+      requestBody: requestBody,
+      apiKey: trimmedKey,
+      preferredModel: preferredModel,
+    );
+  }
+
+  Future<AiMealAnalysisResult> _executeGenerateContent({
+    required Map<String, dynamic> requestBody,
+    required String apiKey,
+    required GeminiModelOption preferredModel,
+  }) async {
+    final List<String> modelsToTry = preferredModel.fallbackChain();
     final String serializedBody = jsonEncode(requestBody);
 
     final List<String> attemptedModels = <String>[];
@@ -359,7 +413,7 @@ class AiMealPhotoService {
               headers: <String, String>{
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                'x-goog-api-key': trimmedKey,
+                'x-goog-api-key': apiKey,
               },
               body: serializedBody,
             )
@@ -868,6 +922,51 @@ class AiMealPhotoService {
                 'data': encodedImage,
               },
             },
+          ],
+        },
+      ],
+      'generationConfig': <String, dynamic>{
+        'temperature': 0.2,
+        'responseMimeType': 'application/json',
+      },
+    };
+  }
+
+  static Map<String, dynamic> _buildTextRequestPayload({
+    required String mealDescription,
+    required String languageCode,
+  }) {
+    final String targetLanguage =
+        languageCode == 'es' ? 'Spanish' : 'English';
+
+    final String prompt =
+        'Analyze this meal description and break it down into each distinct '
+        'food item with realistic nutrition estimates for the stated or '
+        'typical serving portion. Write every food "name" in $targetLanguage.\n'
+        'Meal description: "$mealDescription"\n'
+        'Return ONLY valid JSON (no markdown fences, no commentary) matching '
+        'this exact structure:\n'
+        '{\n'
+        '  "items": [\n'
+        '    {\n'
+        '      "name": "Food name",\n'
+        '      "estimated_grams": 150,\n'
+        '      "calories": 240,\n'
+        '      "protein_grams": 32.0,\n'
+        '      "carbs_grams": 12.0,\n'
+        '      "fats_grams": 6.5,\n'
+        '      "fiber_grams": 2.0\n'
+        '    }\n'
+        '  ],\n'
+        '  "notes": "Optional brief portion assumption"\n'
+        '}\n'
+        'If the description does not mention any food, return {"items": []}.';
+
+    return <String, dynamic>{
+      'contents': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'parts': <Map<String, dynamic>>[
+            <String, dynamic>{'text': prompt},
           ],
         },
       ],

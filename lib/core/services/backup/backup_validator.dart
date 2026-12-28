@@ -206,6 +206,10 @@ class BackupValidator {
             omega3Grams: item['omega3Grams'] is num
                 ? Value<double?>((item['omega3Grams'] as num).toDouble())
                 : const Value<double?>.absent(),
+            source: item['source'] is String &&
+                    (item['source'] as String).trim().isNotEmpty
+                ? Value<String?>((item['source'] as String).trim())
+                : const Value<String?>.absent(),
             isCustom: const Value<bool>(true),
           ),
           units: units,
