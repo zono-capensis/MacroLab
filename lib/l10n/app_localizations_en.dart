@@ -2037,4 +2037,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupCancelledMessage => 'Backup action cancelled';
+
+  @override
+  String semanticsCalorieRingRemaining(int consumed, int goal, int remaining) {
+    return '$consumed of $goal kcal consumed, $remaining kcal remaining';
+  }
+
+  @override
+  String semanticsCalorieRingOver(int consumed, int goal, int over) {
+    return '$consumed of $goal kcal consumed, $over kcal over goal';
+  }
+
+  @override
+  String semanticsMacroProgress(
+    String macro,
+    int consumed,
+    int goal,
+    int percent,
+  ) {
+    return '$macro: $consumed of $goal grams, $percent percent';
+  }
+
+  @override
+  String semanticsSodiumProgress(String label, int consumed, int limit) {
+    return '$label: $consumed of $limit milligrams';
+  }
+
+  @override
+  String semanticsWeightChart(int count, String latestKg, String targetKg) {
+    return 'Weight history chart with $count records, latest $latestKg kg, target $targetKg kg';
+  }
+
+  @override
+  String semanticsGoalProjectionChart(String currentKg, String targetKg) {
+    return 'Target weight projection chart from $currentKg kg toward $targetKg kg';
+  }
+
+  @override
+  String get semanticsShowApiKey => 'Show API key';
+
+  @override
+  String get semanticsHideApiKey => 'Hide API key';
+
+  @override
+  String semanticsMealAddFood(String meal) {
+    return 'Add food to $meal';
+  }
+
+  @override
+  String semanticsDeleteEntry(String item) {
+    return 'Delete $item';
+  }
+
+  @override
+  String semanticsDayAdherence(int day, int percent) {
+    return 'Day $day: $percent percent of calorie goal';
+  }
 }

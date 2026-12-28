@@ -428,9 +428,14 @@ class _ProjectionCurveChart extends StatelessWidget {
     final double xSpan = maxX - minX;
     final double xInterval = math.max((xSpan / 3).ceilToDouble(), 1.0);
 
-    return SizedBox(
-      height: 196,
-      child: LineChart(
+    return Semantics(
+      label: l10n.semanticsGoalProjectionChart(
+        projection.smoothedCurrentWeightKg.toStringAsFixed(1),
+        projection.targetWeightKg.toStringAsFixed(1),
+      ),
+      child: SizedBox(
+        height: 196,
+        child: LineChart(
         LineChartData(
           minX: minX,
           maxX: maxX,
@@ -602,6 +607,7 @@ class _ProjectionCurveChart extends StatelessWidget {
               ),
           ],
         ),
+      ),
       ),
     );
   }

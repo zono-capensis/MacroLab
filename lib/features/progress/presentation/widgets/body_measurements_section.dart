@@ -315,15 +315,19 @@ class _MeasurementRow extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: l10n.delete,
-            visualDensity: VisualDensity.compact,
-            icon: Icon(
-              Icons.delete_outline_rounded,
-              size: 18,
-              color: theme.colorScheme.onSurfaceVariant,
+          Semantics(
+            button: true,
+            label: l10n.semanticsDeleteEntry(dateLabel),
+            child: IconButton(
+              tooltip: l10n.delete,
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              onPressed: onDelete,
             ),
-            onPressed: onDelete,
           ),
         ],
       ),

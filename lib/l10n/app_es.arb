@@ -609,5 +609,16 @@
   "pickBackupFileButton": "Elegir archivo JSON...",
   "backupSharedSuccess": "Respaldo listo para compartir",
   "backupSavedSafSuccess": "Respaldo guardado fuera del almacenamiento privado",
-  "backupCancelledMessage": "Operación cancelada"
+  "backupCancelledMessage": "Operación cancelada",
+  "semanticsCalorieRingRemaining": "{consumed} de {goal} kcal consumidas, {remaining} kcal restantes",
+  "semanticsCalorieRingOver": "{consumed} de {goal} kcal consumidas, {over} kcal por encima de la meta",
+  "semanticsMacroProgress": "{macro}: {consumed} de {goal} gramos, {percent} por ciento",
+  "semanticsSodiumProgress": "{label}: {consumed} de {limit} miligramos",
+  "semanticsWeightChart": "Gráfica de historial de peso con {count} registros, último {latestKg} kg, meta {targetKg} kg",
+  "semanticsGoalProjectionChart": "Gráfica de proyección de peso objetivo desde {currentKg} kg hacia {targetKg} kg",
+  "semanticsShowApiKey": "Mostrar clave API",
+  "semanticsHideApiKey": "Ocultar clave API",
+  "semanticsMealAddFood": "Agregar alimento a {meal}",
+  "semanticsDeleteEntry": "Eliminar {item}",
+  "semanticsDayAdherence": "Día {day}: {percent} por ciento de la meta calórica"
 }

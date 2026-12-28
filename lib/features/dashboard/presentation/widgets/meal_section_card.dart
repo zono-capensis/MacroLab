@@ -184,7 +184,10 @@ class MealSectionCard extends StatelessWidget {
                     onQuickAdd != null ||
                     onCopyFromYesterday != null ||
                     onCopyFromAnotherDate != null)
-                  PopupMenuButton<_MealCardMenuAction>(
+                  Semantics(
+                    button: true,
+                    label: l10n.mealOptions,
+                    child: PopupMenuButton<_MealCardMenuAction>(
                     tooltip: l10n.mealOptions,
                     icon: Icon(
                       Icons.more_vert_rounded,
@@ -251,16 +254,21 @@ class MealSectionCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                IconButton.filledTonal(
-                  tooltip: l10n.addFood,
-                  onPressed: onAddFood,
-                  style: IconButton.styleFrom(
-                    backgroundColor: badgeColor.withValues(alpha: 0.16),
-                    foregroundColor: badgeColor,
-                    minimumSize: const Size(38, 38),
-                    padding: EdgeInsets.zero,
                   ),
-                  icon: const Icon(Icons.add_rounded, size: 22),
+                Semantics(
+                  button: true,
+                  label: l10n.semanticsMealAddFood(_mealTitle(l10n)),
+                  child: IconButton.filledTonal(
+                    tooltip: l10n.addFood,
+                    onPressed: onAddFood,
+                    style: IconButton.styleFrom(
+                      backgroundColor: badgeColor.withValues(alpha: 0.16),
+                      foregroundColor: badgeColor,
+                      minimumSize: const Size(38, 38),
+                      padding: EdgeInsets.zero,
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 22),
+                  ),
                 ),
               ],
             ),
@@ -478,30 +486,40 @@ class _LoggedFoodRow extends StatelessWidget {
                 ),
               ),
               if (onEdit != null)
-                IconButton(
-                  tooltip: l10n.editQuantity,
+                Semantics(
+                  button: true,
+                  label: l10n.editQuantity,
+                  child: IconButton(
+                    tooltip: l10n.editQuantity,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    onPressed: onEdit,
+                  ),
+                ),
+              Semantics(
+                button: true,
+                label: l10n.semanticsDeleteEntry(
+                  item.localizedName(languageCode),
+                ),
+                child: IconButton(
+                  tooltip: l10n.delete,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(
-                    Icons.edit_outlined,
+                    Icons.delete_outline_rounded,
                     size: 18,
                     color: colorScheme.onSurfaceVariant,
                   ),
-                  onPressed: onEdit,
+                  onPressed: () async {
+                    final bool confirmed = await onConfirmDelete();
+                    if (confirmed) {
+                      await onDelete();
+                    }
+                  },
                 ),
-              IconButton(
-                tooltip: l10n.delete,
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  size: 18,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                onPressed: () async {
-                  final bool confirmed = await onConfirmDelete();
-                  if (confirmed) {
-                    await onDelete();
-                  }
-                },
               ),
             ],
           ),

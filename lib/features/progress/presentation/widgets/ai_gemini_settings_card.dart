@@ -192,6 +192,9 @@ class _AiGeminiSettingsCardState extends ConsumerState<AiGeminiSettingsCard> {
                 hintText: l10n.aiApiKeyFieldHint,
                 prefixIcon: const Icon(Icons.key_rounded),
                 suffixIcon: IconButton(
+                  tooltip: _obscureKey
+                      ? l10n.semanticsShowApiKey
+                      : l10n.semanticsHideApiKey,
                   onPressed: () {
                     setState(() => _obscureKey = !_obscureKey);
                   },

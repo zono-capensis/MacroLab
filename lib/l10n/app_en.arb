@@ -2710,5 +2710,89 @@
   "backupCancelledMessage": "Backup action cancelled",
   "@backupCancelledMessage": {
     "description": "SnackBar notice when user cancels system file picker"
+  },
+  "semanticsCalorieRingRemaining": "{consumed} of {goal} kcal consumed, {remaining} kcal remaining",
+  "@semanticsCalorieRingRemaining": {
+    "description": "Screen-reader label for the daily calorie progress ring when under target",
+    "placeholders": {
+      "consumed": { "type": "int" },
+      "goal": { "type": "int" },
+      "remaining": { "type": "int" }
+    }
+  },
+  "semanticsCalorieRingOver": "{consumed} of {goal} kcal consumed, {over} kcal over goal",
+  "@semanticsCalorieRingOver": {
+    "description": "Screen-reader label for the daily calorie progress ring when over target",
+    "placeholders": {
+      "consumed": { "type": "int" },
+      "goal": { "type": "int" },
+      "over": { "type": "int" }
+    }
+  },
+  "semanticsMacroProgress": "{macro}: {consumed} of {goal} grams, {percent} percent",
+  "@semanticsMacroProgress": {
+    "description": "Screen-reader label for a macronutrient progress bar",
+    "placeholders": {
+      "macro": { "type": "String" },
+      "consumed": { "type": "int" },
+      "goal": { "type": "int" },
+      "percent": { "type": "int" }
+    }
+  },
+  "semanticsSodiumProgress": "{label}: {consumed} of {limit} milligrams",
+  "@semanticsSodiumProgress": {
+    "description": "Screen-reader label for the daily sodium progress bar",
+    "placeholders": {
+      "label": { "type": "String" },
+      "consumed": { "type": "int" },
+      "limit": { "type": "int" }
+    }
+  },
+  "semanticsWeightChart": "Weight history chart with {count} records, latest {latestKg} kg, target {targetKg} kg",
+  "@semanticsWeightChart": {
+    "description": "Screen-reader summary for the weight history line chart",
+    "placeholders": {
+      "count": { "type": "int" },
+      "latestKg": { "type": "String" },
+      "targetKg": { "type": "String" }
+    }
+  },
+  "semanticsGoalProjectionChart": "Target weight projection chart from {currentKg} kg toward {targetKg} kg",
+  "@semanticsGoalProjectionChart": {
+    "description": "Screen-reader summary for the target weight projection line chart",
+    "placeholders": {
+      "currentKg": { "type": "String" },
+      "targetKg": { "type": "String" }
+    }
+  },
+  "semanticsShowApiKey": "Show API key",
+  "@semanticsShowApiKey": {
+    "description": "Screen-reader tooltip for revealing the Gemini API key field"
+  },
+  "semanticsHideApiKey": "Hide API key",
+  "@semanticsHideApiKey": {
+    "description": "Screen-reader tooltip for hiding the Gemini API key field"
+  },
+  "semanticsMealAddFood": "Add food to {meal}",
+  "@semanticsMealAddFood": {
+    "description": "Screen-reader label for the add-food icon button in a meal card",
+    "placeholders": {
+      "meal": { "type": "String" }
+    }
+  },
+  "semanticsDeleteEntry": "Delete {item}",
+  "@semanticsDeleteEntry": {
+    "description": "Screen-reader label for deleting a specific logged item",
+    "placeholders": {
+      "item": { "type": "String" }
+    }
+  },
+  "semanticsDayAdherence": "Day {day}: {percent} percent of calorie goal",
+  "@semanticsDayAdherence": {
+    "description": "Screen-reader label for a weekly calendar strip day capsule",
+    "placeholders": {
+      "day": { "type": "int" },
+      "percent": { "type": "int" }
+    }
   }
 }

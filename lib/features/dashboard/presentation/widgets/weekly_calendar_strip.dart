@@ -126,11 +126,15 @@ class WeeklyCalendarStrip extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l10n.previousWeek,
-                  icon: const Icon(Icons.chevron_left_rounded),
-                  onPressed: () => _shiftWeeks(-1),
+                Semantics(
+                  button: true,
+                  label: l10n.previousWeek,
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: l10n.previousWeek,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    onPressed: () => _shiftWeeks(-1),
+                  ),
                 ),
                 Expanded(
                   child: Tooltip(
@@ -200,15 +204,22 @@ class WeeklyCalendarStrip extends StatelessWidget {
                       ),
                     ),
                   ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l10n.nextWeek,
-                  icon: const Icon(Icons.chevron_right_rounded),
-                  onPressed: () => _shiftWeeks(1),
+                Semantics(
+                  button: true,
+                  label: l10n.nextWeek,
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: l10n.nextWeek,
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    onPressed: () => _shiftWeeks(1),
+                  ),
                 ),
                 if (onCopyFullDayFromYesterday != null ||
                     onCopyFullDayFromAnotherDate != null)
-                  PopupMenuButton<_DayStripMenuAction>(
+                  Semantics(
+                    button: true,
+                    label: l10n.dayOptions,
+                    child: PopupMenuButton<_DayStripMenuAction>(
                     tooltip: l10n.dayOptions,
                     padding: EdgeInsets.zero,
                     icon: Icon(
@@ -249,6 +260,7 @@ class WeeklyCalendarStrip extends StatelessWidget {
                           ),
                         ),
                     ],
+                  ),
                   ),
               ],
             ),
@@ -339,60 +351,69 @@ class _WeeklyDayCapsule extends StatelessWidget {
         ? colorScheme.onPrimary.withValues(alpha: 0.22)
         : colorScheme.onSurfaceVariant.withValues(alpha: isDark ? 0.22 : 0.16);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(
-              color: capsuleColor,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  weekdayLetter,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: weekdayColor,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  width: 34,
-                  height: 34,
-                  child: CustomPaint(
-                    painter: _MiniAdherenceRingPainter(
-                      progress:
-                          status == DayAdherenceStatus.empty ? 0.0 : progress,
-                      trackColor: trackColor,
-                      progressColor: ringColor,
-                      strokeWidth: 3.0,
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final int adherencePercent =
+        status == DayAdherenceStatus.empty ? 0 : (progress * 100).round();
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: l10n.semanticsDayAdherence(dayNumber, adherencePercent),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: capsuleColor,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    weekdayLetter,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: weekdayColor,
+                      fontWeight: FontWeight.w700,
                     ),
-                    child: Center(
-                      child: Text(
-                        '$dayNumber',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: numberColor,
-                          fontWeight:
-                              isSelected || isToday ? FontWeight.w800 : FontWeight.w600,
-                          fontFeatures: kTabularFigures,
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: CustomPaint(
+                      painter: _MiniAdherenceRingPainter(
+                        progress:
+                            status == DayAdherenceStatus.empty ? 0.0 : progress,
+                        trackColor: trackColor,
+                        progressColor: ringColor,
+                        strokeWidth: 3.0,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$dayNumber',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: numberColor,
+                            fontWeight: isSelected || isToday
+                                ? FontWeight.w800
+                                : FontWeight.w600,
+                            fontFeatures: kTabularFigures,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: 4,
-                  child: isToday
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 4,
+                    child: isToday
                       ? Container(
                           width: 4,
                           height: 4,
@@ -404,8 +425,9 @@ class _WeeklyDayCapsule extends StatelessWidget {
                           ),
                         )
                       : null,
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

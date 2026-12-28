@@ -236,23 +236,31 @@ class ProgressScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.progress),
         actions: <Widget>[
-          IconButton(
-            tooltip: l10n.exportPdfReport,
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            onPressed: () => _exportPdfReport(
-              context,
-              ref,
-              profile: profile,
-              analytics: analyticsReport,
-              history: currentList,
-              measurements: measurements,
-              projection: projection,
+          Semantics(
+            button: true,
+            label: l10n.exportPdfReport,
+            child: IconButton(
+              tooltip: l10n.exportPdfReport,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () => _exportPdfReport(
+                context,
+                ref,
+                profile: profile,
+                analytics: analyticsReport,
+                history: currentList,
+                measurements: measurements,
+                projection: projection,
+              ),
             ),
           ),
-          IconButton(
-            tooltip: l10n.settings,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.go(AppRoutes.settings),
+          Semantics(
+            button: true,
+            label: l10n.settings,
+            child: IconButton(
+              tooltip: l10n.settings,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.go(AppRoutes.settings),
+            ),
           ),
         ],
       ),
@@ -739,9 +747,15 @@ class _WeightTrendChartCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            SizedBox(
-              height: 220,
-              child: LineChart(
+            Semantics(
+              label: l10n.semanticsWeightChart(
+                history.length,
+                history.last.weightKg.toStringAsFixed(1),
+                (targetWeightKg ?? history.last.weightKg).toStringAsFixed(1),
+              ),
+              child: SizedBox(
+                height: 220,
+                child: LineChart(
                 LineChartData(
                   minX: minX,
                   maxX: maxX,
@@ -892,6 +906,7 @@ class _WeightTrendChartCard extends StatelessWidget {
                   ],
                 ),
               ),
+              ),
             ),
           ],
         ),
@@ -935,13 +950,17 @@ class _WeightHistoryTile extends StatelessWidget {
           color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
-      trailing: IconButton(
-        tooltip: l10n.delete,
-        icon: Icon(
-          Icons.delete_outline_rounded,
-          color: theme.colorScheme.onSurfaceVariant,
+      trailing: Semantics(
+        button: true,
+        label: l10n.semanticsDeleteEntry(formattedDate),
+        child: IconButton(
+          tooltip: l10n.delete,
+          icon: Icon(
+            Icons.delete_outline_rounded,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          onPressed: onDelete,
         ),
-        onPressed: onDelete,
       ),
     );
   }

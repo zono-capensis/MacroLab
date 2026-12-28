@@ -35,6 +35,18 @@ class CalorieAndMacrosCard extends StatelessWidget {
     final String ringSubtitle =
         summary.isOverCalories ? l10n.kcalOver : l10n.kcalRemaining;
 
+    final String calorieRingSemantics = summary.isOverCalories
+        ? l10n.semanticsCalorieRingOver(
+            summary.consumed.calories.round(),
+            summary.effectiveTargetCalories.round(),
+            summary.overCalories.round(),
+          )
+        : l10n.semanticsCalorieRingRemaining(
+            summary.consumed.calories.round(),
+            summary.effectiveTargetCalories.round(),
+            summary.remainingCalories.round(),
+          );
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 22, 18, 12),
@@ -42,58 +54,63 @@ class CalorieAndMacrosCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Center(
-              child: SizedBox(
-                width: 186,
-                height: 186,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween<double>(end: summary.calorieProgress),
-                  duration: const Duration(milliseconds: 520),
-                  curve: Curves.easeOutCubic,
-                  builder: (BuildContext context, double value, _) {
-                    return CustomPaint(
-                      painter: _CalorieRingPainter(
-                        progress: value,
-                        trackColor: colorScheme.surfaceContainerHighest,
-                        progressColor: ringColor,
-                        strokeWidth: 16,
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(22),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  '$ringDisplayCalories',
-                                  style: theme.textTheme.displaySmall?.copyWith(
-                                    color: ringColor,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -1.0,
-                                    fontFeatures: kTabularFigures,
+              child: Semantics(
+                container: true,
+                label: calorieRingSemantics,
+                child: SizedBox(
+                  width: 186,
+                  height: 186,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: summary.calorieProgress),
+                    duration: const Duration(milliseconds: 520),
+                    curve: Curves.easeOutCubic,
+                    builder: (BuildContext context, double value, _) {
+                      return CustomPaint(
+                        painter: _CalorieRingPainter(
+                          progress: value,
+                          trackColor: colorScheme.surfaceContainerHighest,
+                          progressColor: ringColor,
+                          strokeWidth: 16,
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(22),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    '$ringDisplayCalories',
+                                    style:
+                                        theme.textTheme.displaySmall?.copyWith(
+                                      color: ringColor,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -1.0,
+                                      fontFeatures: kTabularFigures,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                ringSubtitle,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: summary.isOverCalories
-                                      ? macroColors.excess
-                                      : colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w600,
+                                const SizedBox(height: 4),
+                                Text(
+                                  ringSubtitle,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: summary.isOverCalories
+                                        ? macroColors.excess
+                                        : colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -302,80 +319,90 @@ class _CompactMacroTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final int percent = targetGrams > 0
         ? ((consumedGrams / targetGrams) * 100).round()
         : 0;
 
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: color.withValues(alpha: 0.22),
-          width: 1,
-        ),
+    return Semantics(
+      container: true,
+      label: l10n.semanticsMacroProgress(
+        label,
+        consumedGrams.round(),
+        targetGrams.round(),
+        percent,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: color.withValues(alpha: 0.22),
+            width: 1,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '$percent%',
+                const SizedBox(width: 4),
+                Text(
+                  '$percent%',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: kTabularFigures,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: progress),
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeOutCubic,
+              builder: (BuildContext context, double animatedValue, _) {
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: animatedValue,
+                    minHeight: 7,
+                    backgroundColor: color.withValues(alpha: 0.16),
+                    valueColor: AlwaysStoppedAnimation<Color>(color),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${consumedGrams.round()} / ${targetGrams.round()} $gramsShort',
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
+                  color: colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
                   fontFeatures: kTabularFigures,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: progress),
-            duration: const Duration(milliseconds: 420),
-            curve: Curves.easeOutCubic,
-            builder: (BuildContext context, double animatedValue, _) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: animatedValue,
-                  minHeight: 7,
-                  backgroundColor: color.withValues(alpha: 0.16),
-                  valueColor: AlwaysStoppedAnimation<Color>(color),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 8),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '${consumedGrams.round()} / ${targetGrams.round()} $gramsShort',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-                fontFeatures: kTabularFigures,
-              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -402,43 +429,52 @@ class _SodiumBarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final Color barColor = isOver ? excessColor : colorScheme.tertiary;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Text(
-              label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+    return Semantics(
+      container: true,
+      label: l10n.semanticsSodiumProgress(
+        label,
+        consumedMg.round(),
+        limitMg.round(),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            Text(
-              '${consumedMg.round()} / ${limitMg.round()} $mgUnit',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: isOver ? excessColor : colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-                fontFeatures: kTabularFigures,
+              Text(
+                '${consumedMg.round()} / ${limitMg.round()} $mgUnit',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: isOver ? excessColor : colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: kTabularFigures,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 6,
-            backgroundColor: barColor.withValues(alpha: 0.16),
-            valueColor: AlwaysStoppedAnimation<Color>(barColor),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              backgroundColor: barColor.withValues(alpha: 0.16),
+              valueColor: AlwaysStoppedAnimation<Color>(barColor),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

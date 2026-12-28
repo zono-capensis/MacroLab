@@ -532,15 +532,23 @@ class DashboardScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.dashboard),
         actions: <Widget>[
-          IconButton(
-            tooltip: l10n.importFormLabWorkout,
-            icon: const Icon(Icons.fitness_center_rounded),
-            onPressed: () => _openFormLabImportSheet(context),
+          Semantics(
+            button: true,
+            label: l10n.importFormLabWorkout,
+            child: IconButton(
+              tooltip: l10n.importFormLabWorkout,
+              icon: const Icon(Icons.fitness_center_rounded),
+              onPressed: () => _openFormLabImportSheet(context),
+            ),
           ),
-          IconButton(
-            tooltip: l10n.generateDayPlan,
-            icon: const Icon(Icons.auto_awesome_rounded),
-            onPressed: () => context.push(AppRoutes.smartPlan),
+          Semantics(
+            button: true,
+            label: l10n.generateDayPlan,
+            child: IconButton(
+              tooltip: l10n.generateDayPlan,
+              icon: const Icon(Icons.auto_awesome_rounded),
+              onPressed: () => context.push(AppRoutes.smartPlan),
+            ),
           ),
         ],
       ),

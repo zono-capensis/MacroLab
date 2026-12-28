@@ -3759,6 +3759,77 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup action cancelled'**
   String get backupCancelledMessage;
+
+  /// Screen-reader label for the daily calorie progress ring when under target
+  ///
+  /// In en, this message translates to:
+  /// **'{consumed} of {goal} kcal consumed, {remaining} kcal remaining'**
+  String semanticsCalorieRingRemaining(int consumed, int goal, int remaining);
+
+  /// Screen-reader label for the daily calorie progress ring when over target
+  ///
+  /// In en, this message translates to:
+  /// **'{consumed} of {goal} kcal consumed, {over} kcal over goal'**
+  String semanticsCalorieRingOver(int consumed, int goal, int over);
+
+  /// Screen-reader label for a macronutrient progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'{macro}: {consumed} of {goal} grams, {percent} percent'**
+  String semanticsMacroProgress(
+    String macro,
+    int consumed,
+    int goal,
+    int percent,
+  );
+
+  /// Screen-reader label for the daily sodium progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {consumed} of {limit} milligrams'**
+  String semanticsSodiumProgress(String label, int consumed, int limit);
+
+  /// Screen-reader summary for the weight history line chart
+  ///
+  /// In en, this message translates to:
+  /// **'Weight history chart with {count} records, latest {latestKg} kg, target {targetKg} kg'**
+  String semanticsWeightChart(int count, String latestKg, String targetKg);
+
+  /// Screen-reader summary for the target weight projection line chart
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight projection chart from {currentKg} kg toward {targetKg} kg'**
+  String semanticsGoalProjectionChart(String currentKg, String targetKg);
+
+  /// Screen-reader tooltip for revealing the Gemini API key field
+  ///
+  /// In en, this message translates to:
+  /// **'Show API key'**
+  String get semanticsShowApiKey;
+
+  /// Screen-reader tooltip for hiding the Gemini API key field
+  ///
+  /// In en, this message translates to:
+  /// **'Hide API key'**
+  String get semanticsHideApiKey;
+
+  /// Screen-reader label for the add-food icon button in a meal card
+  ///
+  /// In en, this message translates to:
+  /// **'Add food to {meal}'**
+  String semanticsMealAddFood(String meal);
+
+  /// Screen-reader label for deleting a specific logged item
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {item}'**
+  String semanticsDeleteEntry(String item);
+
+  /// Screen-reader label for a weekly calendar strip day capsule
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}: {percent} percent of calorie goal'**
+  String semanticsDayAdherence(int day, int percent);
 }
 
 class _AppLocalizationsDelegate
