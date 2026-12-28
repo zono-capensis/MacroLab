@@ -597,5 +597,17 @@
   "lastLocalSyncLabel": "Última sincronización: {dateTime}",
   "syncCompletedSummary": "Sincronizado: {changes} cambios combinados ({conflicts} conflictos resueltos por fecha)",
   "quickWaterAddedMessage": "+{ml} ml de agua registrados",
-  "wearOsCompanionNote": "Acciones rápidas de Widget y puente Wear OS listos (+250 ml, +500 ml, Calorías rápidas)."
+  "wearOsCompanionNote": "Acciones rápidas de Widget y puente Wear OS listos (+250 ml, +500 ml, Calorías rápidas).",
+  "deepLinkConfirmTitle": "Confirmar acción externa",
+  "deepLinkConfirmWaterBody": "Un enlace externo solicitó agregar +{ml} ml de agua al registro de hoy. ¿Deseas guardarlo?",
+  "deepLinkConfirmFormLabBody": "¿Importar entrenamiento de FormLab ({type}, {minutes} min, {kcal} kcal) del {date}?",
+  "deepLinkConfirmAction": "Confirmar",
+  "deepLinkQuickCaloriesSaved": "{title} ({kcal} kcal) registrado",
+  "deepLinkActionReverted": "Acción revertida",
+  "shareBackupButton": "Compartir respaldo",
+  "saveBackupToDeviceButton": "Guardar en dispositivo",
+  "pickBackupFileButton": "Elegir archivo JSON...",
+  "backupSharedSuccess": "Respaldo listo para compartir",
+  "backupSavedSafSuccess": "Respaldo guardado fuera del almacenamiento privado",
+  "backupCancelledMessage": "Operación cancelada"
 }

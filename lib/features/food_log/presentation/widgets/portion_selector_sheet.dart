@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/widgets/nutrition_facts_table.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
@@ -122,7 +123,13 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
         _applyUnits(units);
         _isLoadingUnits = false;
       });
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'PortionSelectorSheet',
+        e,
+        st,
+        'Failed loading household units for foodId=${widget.food.id}',
+      );
       if (mounted) {
         setState(() => _isLoadingUnits = false);
       }

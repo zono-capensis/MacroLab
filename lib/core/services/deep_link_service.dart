@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 
 /// Parsed nutritional payload received from ChefLab via a
@@ -97,6 +98,16 @@ class DeepLinkQuickLogPayload {
   final bool autoSave;
   final String source;
   final String sourceUri;
+
+  /// Only locally initiated OS surfaces (home widget, launcher shortcuts,
+  /// paired Wear OS watch) are trusted for immediate logging with Undo.
+  /// Arbitrary external `deeplink` URIs always require explicit user consent.
+  bool get isTrustedLocalSource =>
+      source == 'widget' || source == 'shortcut' || source == 'wearos';
+
+  /// Effective auto-save flag: external untrusted deep links can never bypass
+  /// user confirmation or the prefilled review sheet.
+  bool get allowImmediateAutoSave => autoSave && isTrustedLocalSource;
 
   @override
   bool operator ==(Object other) {
@@ -236,7 +247,13 @@ class DeepLinkService {
         );
         final String decodedJson = utf8.decode(base64Url.decode(normalizedBase64));
         return FormLabWorkoutSummary.parseJsonString(decodedJson);
-      } catch (_) {
+      } catch (e, st) {
+        AppLogger.error(
+          'DeepLinkService',
+          e,
+          st,
+          'Invalid FormLab sync deep-link payload',
+        );
         return null;
       }
     }
@@ -322,7 +339,13 @@ class DeepLinkService {
   static Map<String, String> _safeQueryParameters(Uri uri) {
     try {
       return uri.queryParameters;
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.warning(
+        'DeepLinkService',
+        'Fallback query parsing triggered for malformed URI query',
+        error: e,
+      );
+      AppLogger.error('DeepLinkService', e, st);
       final Map<String, String> fallback = <String, String>{};
       for (final String pair in uri.query.split('&')) {
         if (pair.isEmpty) {
@@ -354,7 +377,13 @@ class DeepLinkService {
       if (trimmed.contains('%')) {
         return Uri.decodeComponent(trimmed).trim();
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'DeepLinkService',
+        e,
+        st,
+        'Malformed percent-encoding in deep link parameter',
+      );
       // Keep original text when percent-encoding is malformed.
     }
     return trimmed;
@@ -546,3 +575,38 @@ final StateProvider<FormLabWorkoutSummary?> pendingFormLabSyncProvider =
 /// dashboard.
 final StateProvider<DeepLinkQuickLogPayload?> pendingQuickLogProvider =
     StateProvider<DeepLinkQuickLogPayload?>((Ref ref) => null);
+
+/// Undoable feedback event emitted after a trusted quick action (widget,
+/// shortcut, Wear OS) or confirmed external deep link persists a record.
+@immutable
+class DeepLinkUndoEvent {
+  const DeepLinkUndoEvent.water({
+    required this.logId,
+    required this.waterMl,
+  })  : kind = DeepLinkUndoKind.water,
+        title = null,
+        calories = null;
+
+  const DeepLinkUndoEvent.quickCalories({
+    required this.logId,
+    required this.title,
+    required this.calories,
+  })  : kind = DeepLinkUndoKind.quickCalories,
+        waterMl = null;
+
+  final DeepLinkUndoKind kind;
+  final int logId;
+  final int? waterMl;
+  final String? title;
+  final double? calories;
+}
+
+enum DeepLinkUndoKind {
+  water,
+  quickCalories,
+}
+
+/// Emitted so `DashboardScreen` displays a localized SnackBar with an **Undo**
+/// button that reverts the newly inserted record in Drift.
+final StateProvider<DeepLinkUndoEvent?> pendingDeepLinkUndoProvider =
+    StateProvider<DeepLinkUndoEvent?>((Ref ref) => null);

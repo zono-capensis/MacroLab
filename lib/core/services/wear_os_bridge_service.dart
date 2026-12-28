@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:macrolab/core/services/deep_link_service.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 
 /// Compact daily summary payload published to the native Android Wear OS
 /// bridge (`com.zonocapensis.macrolab/wear_os`) for Wearable Data Layer
@@ -82,9 +83,21 @@ class WearOsBridgeService {
       return true;
     } on MissingPluginException {
       return false;
-    } on PlatformException {
+    } on PlatformException catch (e, st) {
+      AppLogger.error(
+        'WearOsBridgeService',
+        e,
+        st,
+        'Platform error syncing daily summary to Wear OS',
+      );
       return false;
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'WearOsBridgeService',
+        e,
+        st,
+        'Unexpected error syncing daily summary to Wear OS',
+      );
       return false;
     }
   }

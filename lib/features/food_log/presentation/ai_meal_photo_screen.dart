@@ -12,6 +12,7 @@ import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/ai_credentials_store.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/data/ai_meal_photo_service.dart';
@@ -209,7 +210,13 @@ class _AiMealPhotoScreenState extends ConsumerState<AiMealPhotoScreen> {
         _errorType = e.type;
         _errorDetail = e.detail;
       });
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'AiMealPhotoScreen',
+        e,
+        st,
+        'Unexpected error analyzing meal photo',
+      );
       if (!mounted) {
         return;
       }

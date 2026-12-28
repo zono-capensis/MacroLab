@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/food_log/domain/macro_gap_matcher.dart';
@@ -90,7 +91,13 @@ class _MacroGapMatcherSheetState extends ConsumerState<MacroGapMatcherSheet> {
           _isLoading = false;
         });
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'MacroGapMatcherSheet',
+        e,
+        st,
+        'Failed loading macro gap suggestions',
+      );
       if (mounted) {
         setState(() => _isLoading = false);
       }

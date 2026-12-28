@@ -13,6 +13,7 @@
   <a href="https://drift.simonbinder.eu"><img src="https://img.shields.io/badge/Drift-SQLite%20v11-003B57?logo=sqlite&logoColor=white" alt="Drift" /></a>
   <a href="https://riverpod.dev"><img src="https://img.shields.io/badge/State-Riverpod-00B4AB" alt="Riverpod" /></a>
   <a href="https://pub.dev/packages/go_router"><img src="https://img.shields.io/badge/Routing-GoRouter-6366F1" alt="GoRouter" /></a>
+  <a href="https://github.com/zono-capensis/MacroLab/actions/workflows/ci.yml"><img src="https://github.com/zono-capensis/MacroLab/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/zono-capensis/MacroLab/releases"><img src="https://img.shields.io/badge/Version-v1.6-10B981" alt="Version v1.6" /></a>
 </p>
 
@@ -81,8 +82,8 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 - **100% Bilingual Architecture:** Zero hardcoded UI strings (`lib/l10n/app_en.arb` and `lib/l10n/app_es.arb`), instant in-app switching between System, English, and Spanish, active-locale-only food listings, Light/Dark Material 3 themes, biometric app lock (`local_auth`), and full versioned offline JSON backup & restore.
 
 ### Local Device File Sync (ThinkPad ↔ Redmi) & Wear OS / Widget Quick Actions
-- **Incremental File Sync & Conflict Resolution (`BackupService.syncWithFile` / `mergeFromJson`):** Syncs your local SQLite database across desktop and mobile using any shared local folder or file (e.g. **Syncthing**, local storage, or manual Drive sync) configured in **Settings → Backup & Restore → Device File Sync**. Resolves conflicts automatically by `id` and newest `updatedAt` timestamp without duplicating or overwriting newer records, while remaining 100% backwards-compatible with v1 JSON backups.
-- **Home Widget & Launcher Quick Actions (`macrolab://quick-log`):** The Android home screen widget (`MacroLabWidgetProvider`) and static launcher shortcuts (`shortcuts.xml`) provide one-tap **`+250 ml` water**, **`+500 ml` water**, and **`+ kcal` quick calorie** triggers directly via `macrolab://quick-log`.
+- **Incremental File Sync & Safe External Backups (`BackupService`, SAF & Share):** Syncs your local SQLite database across desktop and mobile using any shared local folder or file (e.g. **Syncthing**, local storage, or manual Drive sync) configured in **Settings → Backup & Restore → Device File Sync**, resolving conflicts by `id` and newest `updatedAt` without duplicates. Manual backups use the system file picker (**Android Storage Access Framework / `file_picker`**) and native **OS Share Sheet (`share_plus`)** so backups live safely outside app-private storage and survive uninstalls, while staying 100% compatible with v1 JSON backups.
+- **Hardened Quick Actions (`macrolab://quick-log`) & Consent/Undo Guardrails:** The Android home screen widget (`MacroLabWidgetProvider`) and static launcher shortcuts (`shortcuts.xml`) provide one-tap **`+250 ml` water**, **`+500 ml` water**, and **`+ kcal` quick calorie** triggers with immediate **Undo SnackBars**. External `macrolab://quick-log` and `macrolab://sync` deep links always require explicit user confirmation (never silently mutating data without consent).
 - **Wear OS Companion Bridge (Galaxy Watch 7 / Wear OS 4+):** `WearOsBridgeService` (`MethodChannel("com.zonocapensis.macrolab/wear_os")`) exposes daily calories, protein, and hydration summaries (`/macrolab/daily_summary`) and ingests watch quick actions (`/macrolab/quick_action`). See [`docs/wear-os-integration.md`](docs/wear-os-integration.md) for the complete channel and ADB testing contract.
 
 ---
@@ -95,6 +96,7 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 | **`v1.4`** | Optional **BYOK Gemini AI Meal Photo Recognition** (`flutter_secure_storage`, model selector with `404`/`503` fallback, strict JSON extraction, editable review screen, `quickFiber` in Drift v10) |
 | **`v1.5`** | **Clinical Biomarkers** local logbook (Low / In range / High reference badges, dual-series `fl_chart` vs. nutrition/weight) & nullable advanced micronutrients (**Vitamin B12**, **Magnesium**, **Zinc**, **Omega-3** in Drift v11) |
 | **`v1.6`** | **Incremental Local File Sync** (Desktop ↔ Mobile merge by `id` & `updatedAt`), **Home Widget & Launcher Quick Actions** (`+250 ml`, `+500 ml`, `macrolab://quick-log`), and **Wear OS** companion bridge |
+| **`v1.7`** | **Hardening & CI:** External deep-link consent dialogs & **Undo SnackBars**, safe external JSON backups via **SAF (`file_picker`) & `share_plus`**, privacy-redacting `AppLogger` (zero silent `catch (_)`), automated `v1/v3→v11` Drift migration tests, and **GitHub Actions CI** |
 
 ---
 
@@ -167,9 +169,11 @@ flutter run -d linux
 
 ---
 
-## Testing
+## Testing & Continuous Integration
 
-MacroLab includes an automated suite of **24 test files (157 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering Drift `v1→v11` migrations, DAOs, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, optional BYOK Gemini meal photo JSON parsing, HTTP error/fallback handling & editable review UI, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links (`macrolab://add-food`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+Every push and pull request to `main` runs the automated **GitHub Actions CI** workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) executing `flutter pub get`, `flutter gen-l10n`, `flutter analyze`, and `flutter test --reporter expanded`.
+
+MacroLab includes an automated suite of **26 test files (162 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3→v11` schema migrations (including the manual `daily_logs` rebuild and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, deep-link consent & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, optional BYOK Gemini 3.5 meal photo JSON parsing, HTTP error/fallback handling & editable review UI, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), ChefLab deep links (`macrolab://add-food`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)

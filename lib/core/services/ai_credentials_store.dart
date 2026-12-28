@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'package:macrolab/core/utils/app_logger.dart';
+
 /// Supported Gemini multimodal models for optional BYOK meal photo recognition,
 /// aligned with ChefLab's active Gemini 3.5 & 2.5 vision configuration.
 enum GeminiModelOption {
@@ -71,9 +73,21 @@ class FlutterSecureKeyStore implements SecureKeyStore {
       return await _storage.read(key: key);
     } on MissingPluginException {
       return null;
-    } on PlatformException {
+    } on PlatformException catch (e, st) {
+      AppLogger.error(
+        'FlutterSecureKeyStore',
+        e,
+        st,
+        'Platform error reading secure storage key',
+      );
       return null;
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'FlutterSecureKeyStore',
+        e,
+        st,
+        'Unexpected error reading secure storage key',
+      );
       return null;
     }
   }

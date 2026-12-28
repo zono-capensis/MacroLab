@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/workouts/domain/formlab_profile_sync.dart';
 
 /// Service handling outbound biometric profile export from MacroLab to FormLab
@@ -32,11 +33,23 @@ class FormLabProfileSyncService {
         uri,
         mode: LaunchMode.externalApplication,
       );
-    } on PlatformException {
+    } on PlatformException catch (e, st) {
+      AppLogger.error(
+        'FormLabProfileSyncService',
+        e,
+        st,
+        'Platform error launching FormLab deep link',
+      );
       return false;
     } on MissingPluginException {
       return false;
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'FormLabProfileSyncService',
+        e,
+        st,
+        'Unexpected error launching FormLab deep link',
+      );
       return false;
     }
   }

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:macrolab/core/services/ai_credentials_store.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 
 /// Typed failure categories for optional BYOK Gemini meal photo analysis.
 enum AiMealPhotoErrorType {
@@ -446,7 +447,13 @@ class AiMealPhotoService {
     final Object? decoded;
     try {
       decoded = jsonDecode(responseBody);
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'AiMealPhotoService',
+        e,
+        st,
+        'Gemini response body is not valid JSON',
+      );
       throw const AiMealPhotoException(
         AiMealPhotoErrorType.malformedResponse,
         detail: 'Response body is not valid JSON.',
@@ -522,7 +529,13 @@ class AiMealPhotoService {
     final Object? decoded;
     try {
       decoded = jsonDecode(cleaned);
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'AiMealPhotoService',
+        e,
+        st,
+        'Gemini model output text is not valid JSON',
+      );
       throw const AiMealPhotoException(
         AiMealPhotoErrorType.malformedResponse,
         detail: 'Model text is not valid JSON.',
@@ -803,8 +816,13 @@ class AiMealPhotoService {
           return err['message'] as String;
         }
       }
-    } catch (_) {
-      // Ignore unparseable error bodies.
+    } catch (e, st) {
+      AppLogger.warning(
+        'AiMealPhotoService',
+        'Could not parse JSON error payload from Gemini',
+        error: e,
+      );
+      AppLogger.error('AiMealPhotoService', e, st);
     }
     return null;
   }

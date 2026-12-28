@@ -3682,6 +3682,83 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Widget & Wear OS quick actions ready (+250 ml, +500 ml, Quick kcal).'**
   String get wearOsCompanionNote;
+
+  /// Dialog title asking user consent before persisting an external deep-link action
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm external action'**
+  String get deepLinkConfirmTitle;
+
+  /// Dialog body confirming an external water quick-log deep link
+  ///
+  /// In en, this message translates to:
+  /// **'An external link requested adding +{ml} ml of water to today\'s log. Do you want to save it?'**
+  String deepLinkConfirmWaterBody(int ml);
+
+  /// Dialog body confirming a FormLab workout import received via deep link
+  ///
+  /// In en, this message translates to:
+  /// **'Import FormLab workout ({type}, {minutes} min, {kcal} kcal) for {date}?'**
+  String deepLinkConfirmFormLabBody(
+    String type,
+    int minutes,
+    int kcal,
+    String date,
+  );
+
+  /// Confirm button label in external deep-link consent dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get deepLinkConfirmAction;
+
+  /// SnackBar message after saving quick calories from widget/Wear OS with Undo option
+  ///
+  /// In en, this message translates to:
+  /// **'{title} ({kcal} kcal) logged'**
+  String deepLinkQuickCaloriesSaved(String title, int kcal);
+
+  /// SnackBar confirmation after undoing a deep-link quick action
+  ///
+  /// In en, this message translates to:
+  /// **'Action undone'**
+  String get deepLinkActionReverted;
+
+  /// Button label to share an exported JSON backup via the OS share sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Share backup'**
+  String get shareBackupButton;
+
+  /// Button label to export JSON backup using the system file picker outside private storage
+  ///
+  /// In en, this message translates to:
+  /// **'Save to device (SAF)'**
+  String get saveBackupToDeviceButton;
+
+  /// Button label to browse for a JSON backup file using the system file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Browse JSON file...'**
+  String get pickBackupFileButton;
+
+  /// SnackBar confirmation when sharing a JSON backup file
+  ///
+  /// In en, this message translates to:
+  /// **'Backup ready to share'**
+  String get backupSharedSuccess;
+
+  /// SnackBar confirmation when backup is saved via system file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved safely outside app storage'**
+  String get backupSavedSafSuccess;
+
+  /// SnackBar notice when user cancels system file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Backup action cancelled'**
+  String get backupCancelledMessage;
 }
 
 class _AppLocalizationsDelegate

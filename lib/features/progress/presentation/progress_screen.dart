@@ -18,6 +18,7 @@ import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/onboarding/onboarding_controller.dart';
@@ -176,7 +177,13 @@ class ProgressScreen extends ConsumerWidget {
             );
         }
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'ProgressScreen',
+        e,
+        st,
+        'Failed exporting PDF progress report',
+      );
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()

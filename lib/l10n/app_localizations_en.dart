@@ -1990,4 +1990,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wearOsCompanionNote =>
       'Widget & Wear OS quick actions ready (+250 ml, +500 ml, Quick kcal).';
+
+  @override
+  String get deepLinkConfirmTitle => 'Confirm external action';
+
+  @override
+  String deepLinkConfirmWaterBody(int ml) {
+    return 'An external link requested adding +$ml ml of water to today\'s log. Do you want to save it?';
+  }
+
+  @override
+  String deepLinkConfirmFormLabBody(
+    String type,
+    int minutes,
+    int kcal,
+    String date,
+  ) {
+    return 'Import FormLab workout ($type, $minutes min, $kcal kcal) for $date?';
+  }
+
+  @override
+  String get deepLinkConfirmAction => 'Confirm';
+
+  @override
+  String deepLinkQuickCaloriesSaved(String title, int kcal) {
+    return '$title ($kcal kcal) logged';
+  }
+
+  @override
+  String get deepLinkActionReverted => 'Action undone';
+
+  @override
+  String get shareBackupButton => 'Share backup';
+
+  @override
+  String get saveBackupToDeviceButton => 'Save to device (SAF)';
+
+  @override
+  String get pickBackupFileButton => 'Browse JSON file...';
+
+  @override
+  String get backupSharedSuccess => 'Backup ready to share';
+
+  @override
+  String get backupSavedSafSuccess => 'Backup saved safely outside app storage';
+
+  @override
+  String get backupCancelledMessage => 'Backup action cancelled';
 }

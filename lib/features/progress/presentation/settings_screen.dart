@@ -16,6 +16,7 @@ import 'package:macrolab/core/services/biometric_lock_service.dart';
 import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/utils/notification_service.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
@@ -140,63 +141,121 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final BackupService backupService = ref.read(backupServiceProvider);
     try {
-      final File file = await ref.read(backupServiceProvider).exportToFile();
+      final String? savedDestination =
+          await backupService.exportWithSystemPicker(
+        dialogTitle: l10n.exportBackupJson,
+      );
       if (!context.mounted) {
         return;
       }
+      if (savedDestination == null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.backupCancelledMessage)));
+        return;
+      }
 
-      await showDialog<void>(
-        context: context,
-        builder: (BuildContext dialogContext) {
-          return AlertDialog(
-            title: Text(l10n.backupExportedSuccess),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l10n.backupSavedPathLabel,
-                  style: Theme.of(dialogContext).textTheme.labelMedium,
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.backupSavedSafSuccess)));
+    } catch (e, st) {
+      AppLogger.error(
+        'SettingsScreen',
+        e,
+        st,
+        'System picker backup export failed; falling back to direct file export',
+      );
+      try {
+        final File file = await backupService.exportToFile();
+        if (!context.mounted) {
+          return;
+        }
+        await showDialog<void>(
+          context: context,
+          builder: (BuildContext dialogContext) {
+            return AlertDialog(
+              title: Text(l10n.backupExportedSuccess),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.backupSavedPathLabel,
+                    style: Theme.of(dialogContext).textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: 6),
+                  SelectableText(
+                    file.path,
+                    style: Theme.of(dialogContext).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: file.path));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(content: Text(l10n.pathCopiedMessage)),
+                        );
+                    }
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: Text(l10n.copyPath),
                 ),
-                const SizedBox(height: 6),
-                SelectableText(
-                  file.path,
-                  style: Theme.of(dialogContext).textTheme.bodySmall,
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size.zero,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(l10n.close),
                 ),
               ],
-            ),
-            actions: <Widget>[
-              TextButton.icon(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: file.path));
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        SnackBar(content: Text(l10n.pathCopiedMessage)),
-                      );
-                  }
-                },
-                icon: const Icon(Icons.copy_rounded, size: 18),
-                label: Text(l10n.copyPath),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: Size.zero,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                ),
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l10n.close),
-              ),
-            ],
+            );
+          },
+        );
+      } catch (fallbackErr, fallbackSt) {
+        AppLogger.error(
+          'SettingsScreen',
+          fallbackErr,
+          fallbackSt,
+          'Backup export fallback failed',
+        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+        }
+      }
+    }
+  }
+
+  Future<void> _shareBackup(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    try {
+      await ref.read(backupServiceProvider).shareBackupJson(
+            subject: l10n.exportBackupJson,
           );
-        },
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.backupSharedSuccess)));
+      }
+    } catch (e, st) {
+      AppLogger.error(
+        'SettingsScreen',
+        e,
+        st,
+        'Sharing JSON backup failed',
       );
-    } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -208,34 +267,50 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final BackupService backupService = ref.read(backupServiceProvider);
-    final List<File> discoveredFiles = await backupService.listBackupFiles();
 
-    if (!context.mounted) {
-      return;
-    }
-
-    final String? selectedPath = await showDialog<String>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return _SelectBackupDialog(discoveredFiles: discoveredFiles);
-      },
-    );
-
-    if (selectedPath == null || selectedPath.trim().isEmpty || !context.mounted) {
-      return;
-    }
-
-    final File file = File(selectedPath.trim());
-    if (!await file.exists()) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(l10n.fileNotFound)));
+    String? jsonContent;
+    try {
+      jsonContent = await backupService.pickJsonContentWithSystemPicker(
+        dialogTitle: l10n.importBackupJson,
+      );
+    } catch (e, st) {
+      AppLogger.error(
+        'SettingsScreen',
+        e,
+        st,
+        'System picker unavailable for restore; falling back to manual dialog',
+      );
+      if (!context.mounted) {
+        return;
       }
-      return;
+      final List<File> discoveredFiles = await backupService.listBackupFiles();
+      if (!context.mounted) {
+        return;
+      }
+      final String? selectedPath = await showDialog<String>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return _SelectBackupDialog(discoveredFiles: discoveredFiles);
+        },
+      );
+      if (selectedPath == null ||
+          selectedPath.trim().isEmpty ||
+          !context.mounted) {
+        return;
+      }
+      final File file = File(selectedPath.trim());
+      if (!await file.exists()) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.fileNotFound)));
+        }
+        return;
+      }
+      jsonContent = await file.readAsString();
     }
 
-    if (!context.mounted) {
+    if (jsonContent == null || jsonContent.trim().isEmpty || !context.mounted) {
       return;
     }
 
@@ -271,19 +346,21 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     try {
-      await backupService.importFromFile(file);
+      await backupService.importFromJson(jsonContent);
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(l10n.backupImportedSuccess)));
       }
-    } on BackupFormatException {
+    } on BackupFormatException catch (e, st) {
+      AppLogger.error('SettingsScreen', e, st, 'Invalid backup JSON format');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('SettingsScreen', e, st, 'Failed restoring JSON backup');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -374,7 +451,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
           );
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('SettingsScreen', e, st, 'Local file sync failed');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -386,37 +464,54 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _mergeJsonBackup(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final BackupService backupService = ref.read(backupServiceProvider);
-    final List<File> discoveredFiles = await backupService.listBackupFiles();
 
-    if (!context.mounted) {
-      return;
-    }
-
-    final String? selectedPath = await showDialog<String>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return _SelectBackupDialog(discoveredFiles: discoveredFiles);
-      },
-    );
-
-    if (selectedPath == null ||
-        selectedPath.trim().isEmpty ||
-        !context.mounted) {
-      return;
-    }
-
-    final File file = File(selectedPath.trim());
-    if (!await file.exists()) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+    String? raw;
+    try {
+      raw = await backupService.pickJsonContentWithSystemPicker(
+        dialogTitle: l10n.mergeJsonFileButton,
+      );
+    } catch (e, st) {
+      AppLogger.error(
+        'SettingsScreen',
+        e,
+        st,
+        'System picker unavailable for merge; falling back to manual dialog',
+      );
+      if (!context.mounted) {
+        return;
       }
+      final List<File> discoveredFiles = await backupService.listBackupFiles();
+      if (!context.mounted) {
+        return;
+      }
+      final String? selectedPath = await showDialog<String>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return _SelectBackupDialog(discoveredFiles: discoveredFiles);
+        },
+      );
+      if (selectedPath == null ||
+          selectedPath.trim().isEmpty ||
+          !context.mounted) {
+        return;
+      }
+      final File file = File(selectedPath.trim());
+      if (!await file.exists()) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.invalidBackupFile)));
+        }
+        return;
+      }
+      raw = await file.readAsString();
+    }
+
+    if (raw == null || raw.trim().isEmpty || !context.mounted) {
       return;
     }
 
     try {
-      final String raw = await file.readAsString();
       final SyncMergeReport report = await backupService.mergeFromJson(raw);
       await ref.read(appPreferencesProvider.notifier).recordLocalFileSync();
       if (context.mounted) {
@@ -433,7 +528,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
           );
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error('SettingsScreen', e, st, 'Incremental JSON merge failed');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -1280,8 +1376,17 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: () => _exportBackup(context, ref),
-                    icon: const Icon(Icons.upload_file_rounded),
-                    label: Text(l10n.exportBackupJson),
+                    icon: const Icon(Icons.save_alt_rounded),
+                    label: Text(l10n.saveBackupToDeviceButton),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                    ),
+                    onPressed: () => _shareBackup(context, ref),
+                    icon: const Icon(Icons.share_rounded),
+                    label: Text(l10n.shareBackupButton),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(

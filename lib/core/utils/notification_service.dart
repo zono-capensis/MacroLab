@@ -7,6 +7,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 
 /// Localized strings supplied to [NotificationService] so zero UI text is hardcoded.
 class NotificationCopy {
@@ -196,8 +197,13 @@ class NotificationService {
           details: details,
         );
       }
-    } catch (_) {
-      // Degrade safely if OS scheduling is restricted or unavailable.
+    } catch (e, st) {
+      AppLogger.error(
+        'NotificationService',
+        e,
+        st,
+        'Failed scheduling local notifications',
+      );
     }
   }
 

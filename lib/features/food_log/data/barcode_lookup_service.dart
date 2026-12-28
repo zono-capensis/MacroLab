@@ -9,6 +9,7 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/food_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 
 /// Origin of a resolved barcode lookup.
 enum BarcodeLookupSource {
@@ -316,7 +317,13 @@ class BarcodeLookupService {
       }
 
       return parseOpenFoodFactsProduct(rawProduct, barcode: barcode);
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'Open Food Facts lookup failed for barcode=$barcode',
+      );
       return null;
     }
   }
@@ -358,7 +365,13 @@ class BarcodeLookupService {
       }
 
       return parseUsdaFood(first, barcode: barcode);
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'USDA FoodData Central lookup failed for barcode=$barcode',
+      );
       return null;
     }
   }

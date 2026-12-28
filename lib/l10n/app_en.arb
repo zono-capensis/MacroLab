@@ -2635,5 +2635,80 @@
   "wearOsCompanionNote": "Widget & Wear OS quick actions ready (+250 ml, +500 ml, Quick kcal).",
   "@wearOsCompanionNote": {
     "description": "Discrete informational note in Settings describing quick actions and Wear OS bridge readiness"
+  },
+  "deepLinkConfirmTitle": "Confirm external action",
+  "@deepLinkConfirmTitle": {
+    "description": "Dialog title asking user consent before persisting an external deep-link action"
+  },
+  "deepLinkConfirmWaterBody": "An external link requested adding +{ml} ml of water to today's log. Do you want to save it?",
+  "@deepLinkConfirmWaterBody": {
+    "description": "Dialog body confirming an external water quick-log deep link",
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "deepLinkConfirmFormLabBody": "Import FormLab workout ({type}, {minutes} min, {kcal} kcal) for {date}?",
+  "@deepLinkConfirmFormLabBody": {
+    "description": "Dialog body confirming a FormLab workout import received via deep link",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "kcal": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deepLinkConfirmAction": "Confirm",
+  "@deepLinkConfirmAction": {
+    "description": "Confirm button label in external deep-link consent dialog"
+  },
+  "deepLinkQuickCaloriesSaved": "{title} ({kcal} kcal) logged",
+  "@deepLinkQuickCaloriesSaved": {
+    "description": "SnackBar message after saving quick calories from widget/Wear OS with Undo option",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "deepLinkActionReverted": "Action undone",
+  "@deepLinkActionReverted": {
+    "description": "SnackBar confirmation after undoing a deep-link quick action"
+  },
+  "shareBackupButton": "Share backup",
+  "@shareBackupButton": {
+    "description": "Button label to share an exported JSON backup via the OS share sheet"
+  },
+  "saveBackupToDeviceButton": "Save to device (SAF)",
+  "@saveBackupToDeviceButton": {
+    "description": "Button label to export JSON backup using the system file picker outside private storage"
+  },
+  "pickBackupFileButton": "Browse JSON file...",
+  "@pickBackupFileButton": {
+    "description": "Button label to browse for a JSON backup file using the system file picker"
+  },
+  "backupSharedSuccess": "Backup ready to share",
+  "@backupSharedSuccess": {
+    "description": "SnackBar confirmation when sharing a JSON backup file"
+  },
+  "backupSavedSafSuccess": "Backup saved safely outside app storage",
+  "@backupSavedSafSuccess": {
+    "description": "SnackBar confirmation when backup is saved via system file picker"
+  },
+  "backupCancelledMessage": "Backup action cancelled",
+  "@backupCancelledMessage": {
+    "description": "SnackBar notice when user cancels system file picker"
   }
 }

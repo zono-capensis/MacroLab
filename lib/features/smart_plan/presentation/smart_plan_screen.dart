@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
@@ -79,7 +80,13 @@ class _SmartPlanScreenState extends ConsumerState<SmartPlanScreen> {
         _plan = generated;
         _isLoading = false;
       });
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'SmartPlanScreen',
+        e,
+        st,
+        'Failed generating smart meal plan',
+      );
       if (mounted) {
         setState(() => _isLoading = false);
       }

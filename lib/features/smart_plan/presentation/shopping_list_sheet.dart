@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/features/smart_plan/domain/shopping_list_generator.dart';
 import 'package:macrolab/features/smart_plan/domain/smart_meal_planner.dart';
@@ -80,8 +81,13 @@ class _ShoppingListSheetState extends ConsumerState<ShoppingListSheet> {
         if (units.isNotEmpty) {
           loaded[id] = units.first;
         }
-      } catch (_) {
-        // Ignore individual lookup failures; grams remain available.
+      } catch (e, st) {
+        AppLogger.error(
+          'ShoppingListSheet',
+          e,
+          st,
+          'Failed loading preferred units for foodId=$id',
+        );
       }
     }
     if (mounted && loaded.isNotEmpty) {

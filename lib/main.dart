@@ -16,7 +16,6 @@ import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/home_widget_service.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
-import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
 import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -124,17 +123,8 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
       return;
     }
 
-    ref.read(pendingFormLabSyncProvider.notifier).state = null;
-
-    final bool syncHc = ref.read(appPreferencesProvider).healthConnectEnabled;
-    await ref
-        .read(formLabImportServiceProvider)
-        .importSummary(pending, syncToHealthConnect: syncHc);
-
-    if (!mounted) {
-      return;
-    }
-
+    // Do not silently persist external FormLab deep links: navigate to
+    // Dashboard where DashboardScreen shows a confirmation dialog with Undo.
     final DateTime? workoutDate = DateTime.tryParse(pending.fecha);
     if (workoutDate != null) {
       ref.read(selectedDateProvider.notifier).state =
@@ -163,10 +153,15 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
     final DateTime today = normalizeLocalDate(DateTime.now());
     final String todayIso = formatIsoDate(today);
 
-    if (pending.type == QuickLogActionType.addWater) {
+    // Trusted local quick actions (home widget, launcher shortcuts, Wear OS)
+    // log immediately AND always display a SnackBar with an Undo action.
+    // External untrusted `deeplink` URIs stay in `pendingQuickLogProvider` so
+    // DashboardScreen asks for explicit user confirmation first.
+    if (pending.type == QuickLogActionType.addWater &&
+        pending.isTrustedLocalSource) {
       ref.read(pendingQuickLogProvider.notifier).state = null;
       final int ml = pending.waterMl ?? 250;
-      await ref.read(waterLogDaoProvider).addWater(
+      final int insertedId = await ref.read(waterLogDaoProvider).addWater(
             date: todayIso,
             amountMl: ml,
           );
@@ -196,6 +191,8 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
         return;
       }
       ref.read(selectedDateProvider.notifier).state = today;
+      ref.read(pendingDeepLinkUndoProvider.notifier).state =
+          DeepLinkUndoEvent.water(logId: insertedId, waterMl: ml);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) {
           return;
@@ -205,12 +202,13 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
       return;
     }
 
-    if (pending.autoSave && (pending.calories ?? 0) > 0) {
+    if (pending.allowImmediateAutoSave && (pending.calories ?? 0) > 0) {
       ref.read(pendingQuickLogProvider.notifier).state = null;
-      final String meal = pending.mealType ?? _defaultMealForHour(DateTime.now().hour);
+      final String meal =
+          pending.mealType ?? _defaultMealForHour(DateTime.now().hour);
       final String title = pending.title ??
           (pending.source == 'wearos' ? 'Wear OS Quick Log' : 'Quick Calories');
-      await ref.read(dailyLogDaoProvider).addQuickMacroLog(
+      final int insertedId = await ref.read(dailyLogDaoProvider).addQuickMacroLog(
             logDate: todayIso,
             mealType: meal,
             titleEn: title,
@@ -224,6 +222,12 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
         return;
       }
       ref.read(selectedDateProvider.notifier).state = today;
+      ref.read(pendingDeepLinkUndoProvider.notifier).state =
+          DeepLinkUndoEvent.quickCalories(
+        logId: insertedId,
+        title: title,
+        calories: pending.calories ?? 0.0,
+      );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) {
           return;
@@ -233,8 +237,9 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
       return;
     }
 
-    // Interactive quick-calories action: route to Dashboard where
-    // DashboardScreen opens the prefilled QuickAddMacrosSheet.
+    // Untrusted external links & interactive quick-calories actions route to
+    // Dashboard where DashboardScreen shows a confirmation dialog or opens
+    // the prefilled QuickAddMacrosSheet.
     ref.read(selectedDateProvider.notifier).state = today;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {

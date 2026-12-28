@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/food_log/data/nutrition_label_ocr_parser.dart';
 
 /// Outcome of an offline nutrition-label OCR scan attempt.
@@ -83,7 +84,13 @@ class NutritionLabelOcrService {
       } finally {
         await recognizer.close();
       }
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'NutritionLabelOcrService',
+        e,
+        st,
+        'Offline OCR scan failed',
+      );
       return const OcrScanResult(status: OcrScanStatus.error);
     }
   }

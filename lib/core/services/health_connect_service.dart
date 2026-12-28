@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:health/health.dart' as hc;
 
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
@@ -151,7 +152,13 @@ class HealthConnectService {
         _types,
         permissions: _permissions,
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'HealthConnectService',
+        e,
+        st,
+        'Failed requesting Health Connect permissions',
+      );
       return false;
     }
   }
@@ -187,7 +194,13 @@ class HealthConnectService {
         steps: steps,
         activeCaloriesKcal: activeKcal,
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'HealthConnectService',
+        e,
+        st,
+        'Failed reading daily activity from Health Connect',
+      );
       return null;
     }
   }
@@ -204,7 +217,13 @@ class HealthConnectService {
         startTime: at,
         endTime: at,
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'HealthConnectService',
+        e,
+        st,
+        'Failed writing weight to Health Connect',
+      );
       return false;
     }
   }
@@ -221,7 +240,13 @@ class HealthConnectService {
         startTime: at,
         endTime: at,
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'HealthConnectService',
+        e,
+        st,
+        'Failed writing water intake to Health Connect',
+      );
       return false;
     }
   }
@@ -249,7 +274,13 @@ class HealthConnectService {
         sodium: payload.sodiumGrams,
         name: payload.name,
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'HealthConnectService',
+        e,
+        st,
+        'Failed writing nutrition meal to Health Connect',
+      );
       return false;
     }
   }
@@ -277,7 +308,13 @@ class HealthConnectService {
         totalEnergyBurned: summary.caloriasEstimadas.round(),
         title: 'FormLab · ${summary.tipoEntreno}',
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'HealthConnectService',
+        e,
+        st,
+        'Failed writing FormLab workout to Health Connect',
+      );
       return false;
     }
   }

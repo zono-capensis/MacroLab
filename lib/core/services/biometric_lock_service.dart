@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 /// Wraps `local_auth` to provide optional biometric authentication on Android
@@ -25,7 +26,13 @@ class BiometricLockService {
       final bool deviceSupported = await _auth.isDeviceSupported();
       final bool canCheck = await _auth.canCheckBiometrics;
       return deviceSupported || canCheck;
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'BiometricLockService',
+        e,
+        st,
+        'canAuthenticate check failed',
+      );
       return false;
     }
   }
@@ -42,7 +49,13 @@ class BiometricLockService {
           biometricOnly: false,
         ),
       );
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'BiometricLockService',
+        e,
+        st,
+        'Biometric authentication failed',
+      );
       return false;
     }
   }

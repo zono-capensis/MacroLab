@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
 import 'package:macrolab/core/services/wear_os_bridge_service.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 
 /// Synchronizes today's calorie, macro, and hydration totals to the native
@@ -101,8 +102,13 @@ abstract final class HomeWidgetService {
           ),
         ),
       );
-    } catch (_) {
-      // Never block or crash dashboard streams if the launcher widget isn't pinned.
+    } catch (e, st) {
+      AppLogger.error(
+        'HomeWidgetService',
+        e,
+        st,
+        'Failed syncing dashboard summary to home widget',
+      );
     }
   }
 
@@ -120,8 +126,13 @@ abstract final class HomeWidgetService {
         HomeWidget.saveWidgetData<int>('water_goal_ml', waterGoalMl),
       ]);
       await HomeWidget.updateWidget(androidName: androidProviderName);
-    } catch (_) {
-      // Safe no-op when widget is not pinned.
+    } catch (e, st) {
+      AppLogger.error(
+        'HomeWidgetService',
+        e,
+        st,
+        'Failed syncing water totals to home widget',
+      );
     }
   }
 }

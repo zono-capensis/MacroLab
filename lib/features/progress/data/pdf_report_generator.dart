@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
 import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
@@ -381,7 +382,13 @@ abstract final class PdfReportGenerator {
       Directory? downloads;
       try {
         downloads = await getDownloadsDirectory();
-      } catch (_) {
+      } catch (e, st) {
+        AppLogger.warning(
+          'PdfReportGenerator',
+          'Downloads directory unavailable; falling back to app documents',
+          error: e,
+        );
+        AppLogger.error('PdfReportGenerator', e, st);
         downloads = null;
       }
       targetDir = downloads ?? await getApplicationDocumentsDirectory();

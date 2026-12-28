@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 
 /// Parsed household unit entry from `assets/data/colombia_foods.json`.
 class CatalogFoodUnit {
@@ -195,7 +196,12 @@ class DatabaseSeeder {
   Future<String?> _loadCatalogAssetString() async {
     try {
       return await rootBundle.loadString(catalogAssetPath);
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.warning(
+        'DatabaseSeeder',
+        'Asset bundle unavailable, trying local disk fallback',
+        error: e,
+      );
       // Pure Dart unit tests (without Flutter ServicesBinding) can read
       // the repository asset file directly from disk.
       try {
@@ -203,9 +209,20 @@ class DatabaseSeeder {
         if (await localFile.exists()) {
           return await localFile.readAsString();
         }
-      } catch (_) {
-        // Ignore if unavailable.
+      } catch (diskErr, diskSt) {
+        AppLogger.error(
+          'DatabaseSeeder',
+          diskErr,
+          diskSt,
+          'Failed reading catalog JSON from disk fallback',
+        );
       }
+      AppLogger.error(
+        'DatabaseSeeder',
+        e,
+        st,
+        'Failed loading initial food catalog asset',
+      );
       return null;
     }
   }

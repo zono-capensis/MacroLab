@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:macrolab/core/services/ai_credentials_store.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 
 /// Persisted local reminder toggles and schedules for offline notifications.
 @immutable
@@ -498,7 +499,13 @@ class FilePreferencesStore implements PreferencesStore {
         return AppPreferences.fromJson(decoded);
       }
       return const AppPreferences();
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'FilePreferencesStore',
+        e,
+        st,
+        'Failed loading persisted preferences JSON',
+      );
       return const AppPreferences();
     }
   }
@@ -509,8 +516,13 @@ class FilePreferencesStore implements PreferencesStore {
       final File file = await _resolveFile();
       await file.parent.create(recursive: true);
       await file.writeAsString(jsonEncode(preferences.toJson()));
-    } catch (_) {
-      // Keep in-memory state intact even if storage is unavailable.
+    } catch (e, st) {
+      AppLogger.error(
+        'FilePreferencesStore',
+        e,
+        st,
+        'Failed persisting preferences JSON',
+      );
     }
   }
 }

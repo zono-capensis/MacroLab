@@ -316,17 +316,29 @@ void main() {
           queryParameters: <String, String>{'payload': compactJson},
         );
 
+        final List<FormLabWorkoutSummary> captured = <FormLabWorkoutSummary>[];
+        container.listen<FormLabWorkoutSummary?>(
+          pendingFormLabSyncProvider,
+          (_, FormLabWorkoutSummary? next) {
+            if (next != null) {
+              captured.add(next);
+            }
+          },
+        );
+
         container.read(appRouterProvider).go(routeUri.toString());
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 100));
 
-        final FormLabWorkoutSummary? queued =
-            container.read(pendingFormLabSyncProvider);
-        expect(queued, isNotNull);
-        expect(queued!.source, 'formlab');
+        expect(captured, isNotEmpty);
+        final FormLabWorkoutSummary queued = captured.first;
+        expect(queued.source, 'formlab');
         expect(queued.schemaVersion, 1);
         expect(queued.fecha, '2026-12-19');
         expect(queued.caloriasEstimadas, closeTo(350.0, 0.01));
+        // DashboardScreen consumes the pending payload into a confirmation
+        // dialog so external deep links never save silently.
+        expect(find.text('Confirmar acción externa'), findsOneWidget);
       },
     );
 

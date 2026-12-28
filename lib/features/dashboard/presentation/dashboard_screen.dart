@@ -13,6 +13,7 @@ import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/home_widget_service.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
@@ -30,6 +31,7 @@ import 'package:macrolab/features/progress/domain/predictive_analytics_engine.da
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
 import 'package:macrolab/features/workouts/data/formlab_import_service.dart';
+import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 import 'package:macrolab/features/workouts/presentation/widgets/formlab_import_sheet.dart';
 import 'package:macrolab/features/workouts/presentation/widgets/formlab_workout_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
@@ -191,6 +193,237 @@ class DashboardScreen extends ConsumerWidget {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _confirmAndLogExternalWater(
+    BuildContext context,
+    WidgetRef ref, {
+    required int ml,
+    required UserProfile? profile,
+  }) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.deepLinkConfirmTitle),
+          content: Text(l10n.deepLinkConfirmWaterBody(ml)),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.deepLinkConfirmAction),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+
+    final String todayIso = formatIsoDate(DateTime.now());
+    final int insertedId = await ref.read(waterLogDaoProvider).addWater(
+          date: todayIso,
+          amountMl: ml,
+        );
+    if (ref.read(appPreferencesProvider).healthConnectEnabled) {
+      unawaited(
+        ref.read(healthConnectServiceProvider).writeWaterMl(ml, DateTime.now()),
+      );
+    }
+    if (profile != null) {
+      final List<WaterLog> todayWater =
+          await ref.read(waterLogDaoProvider).watchWaterForDate(todayIso).first;
+      final int totalMl = todayWater.fold<int>(
+        0,
+        (int sum, WaterLog entry) => sum + entry.amountMl,
+      );
+      unawaited(
+        HomeWidgetService.syncWaterTotals(
+          waterConsumedMl: totalMl,
+          waterGoalMl: profile.dailyWaterGoalMl,
+        ),
+      );
+    }
+    if (context.mounted) {
+      _showUndoSnackBar(
+        context,
+        ref,
+        DeepLinkUndoEvent.water(logId: insertedId, waterMl: ml),
+        profile: profile,
+      );
+    }
+  }
+
+  Future<void> _confirmAndImportFormLabDeepLink(
+    BuildContext context,
+    WidgetRef ref,
+    FormLabWorkoutSummary summary,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.deepLinkConfirmTitle),
+          content: Text(
+            l10n.deepLinkConfirmFormLabBody(
+              summary.tipoEntreno,
+              summary.duracionMinutos,
+              summary.caloriasEstimadas.round(),
+              summary.fecha,
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: Size.zero,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.deepLinkConfirmAction),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+
+    final bool syncHc = ref.read(appPreferencesProvider).healthConnectEnabled;
+    final FormLabImportResult result = await ref
+        .read(formLabImportServiceProvider)
+        .importSummary(summary, syncToHealthConnect: syncHc);
+    if (!context.mounted) {
+      return;
+    }
+
+    if (!result.hasImported) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.formLabDuplicateWarning)));
+      return;
+    }
+
+    final int kcal = summary.caloriasEstimadas.round();
+    final List<FormLabWorkoutSummary> matching = await ref
+        .read(workoutLogDaoProvider)
+        .getWorkoutsForDate(summary.fecha);
+    final FormLabWorkoutSummary? insertedRow =
+        matching.cast<FormLabWorkoutSummary?>().firstWhere(
+              (FormLabWorkoutSummary? row) =>
+                  row?.fingerprint == summary.fingerprint,
+              orElse: () => null,
+            );
+    final int? insertedId = insertedRow?.id;
+
+    if (!context.mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 5),
+          content: Text(l10n.formLabImportedSuccess(kcal)),
+          action: insertedId == null
+              ? null
+              : SnackBarAction(
+                  label: l10n.undo,
+                  onPressed: () {
+                    unawaited(
+                      ref
+                          .read(workoutLogDaoProvider)
+                          .deleteWorkout(insertedId),
+                    );
+                  },
+                ),
+        ),
+      );
+  }
+
+  void _showUndoSnackBar(
+    BuildContext context,
+    WidgetRef ref,
+    DeepLinkUndoEvent event, {
+    required UserProfile? profile,
+  }) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String label = switch (event.kind) {
+      DeepLinkUndoKind.water => l10n.quickWaterAddedMessage(event.waterMl ?? 0),
+      DeepLinkUndoKind.quickCalories => l10n.deepLinkQuickCaloriesSaved(
+          event.title ?? l10n.quickAddMacros,
+          (event.calories ?? 0).round(),
+        ),
+    };
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 5),
+          content: Text(label),
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () {
+              unawaited(() async {
+                switch (event.kind) {
+                  case DeepLinkUndoKind.water:
+                    await ref
+                        .read(waterLogDaoProvider)
+                        .deleteWaterLog(event.logId);
+                    if (profile != null) {
+                      final String todayIso = formatIsoDate(DateTime.now());
+                      final List<WaterLog> remaining = await ref
+                          .read(waterLogDaoProvider)
+                          .watchWaterForDate(todayIso)
+                          .first;
+                      final int totalMl = remaining.fold<int>(
+                        0,
+                        (int sum, WaterLog w) => sum + w.amountMl,
+                      );
+                      await HomeWidgetService.syncWaterTotals(
+                        waterConsumedMl: totalMl,
+                        waterGoalMl: profile.dailyWaterGoalMl,
+                      );
+                    }
+                  case DeepLinkUndoKind.quickCalories:
+                    await ref.read(dailyLogDaoProvider).deleteLog(event.logId);
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(content: Text(l10n.deepLinkActionReverted)),
+                    );
+                }
+              }());
+            },
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -217,36 +450,81 @@ class DashboardScreen extends ConsumerWidget {
 
     final DeepLinkQuickLogPayload? pendingQuickLog =
         ref.watch(pendingQuickLogProvider);
-    if (pendingQuickLog != null &&
-        pendingQuickLog.type == QuickLogActionType.quickCalories &&
-        !pendingQuickLog.autoSave) {
+    if (pendingQuickLog != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) {
           return;
         }
         final DeepLinkQuickLogPayload? current =
             ref.read(pendingQuickLogProvider);
-        if (current == null ||
-            current.type != QuickLogActionType.quickCalories ||
-            current.autoSave) {
+        if (current == null) {
           return;
         }
-        ref.read(pendingQuickLogProvider.notifier).state = null;
-        final MealType meal = current.mealType != null
-            ? MealType.fromStorage(current.mealType!)
-            : _defaultMealForHour(DateTime.now().hour);
-        unawaited(
-          _openQuickAddSheet(
-            context,
-            mealType: meal,
-            dateIso: formatIsoDate(DateTime.now()),
-            initialTitle: current.title,
-            initialCalories: current.calories,
-            initialProtein: current.protein,
-            initialCarbs: current.carbs,
-            initialFats: current.fats,
-          ),
-        );
+        if (current.type == QuickLogActionType.addWater &&
+            !current.isTrustedLocalSource) {
+          ref.read(pendingQuickLogProvider.notifier).state = null;
+          unawaited(
+            _confirmAndLogExternalWater(
+              context,
+              ref,
+              ml: current.waterMl ?? 250,
+              profile: profile,
+            ),
+          );
+          return;
+        }
+        if (current.type == QuickLogActionType.quickCalories &&
+            !current.allowImmediateAutoSave) {
+          ref.read(pendingQuickLogProvider.notifier).state = null;
+          final MealType meal = current.mealType != null
+              ? MealType.fromStorage(current.mealType!)
+              : _defaultMealForHour(DateTime.now().hour);
+          unawaited(
+            _openQuickAddSheet(
+              context,
+              mealType: meal,
+              dateIso: formatIsoDate(DateTime.now()),
+              initialTitle: current.title,
+              initialCalories: current.calories,
+              initialProtein: current.protein,
+              initialCarbs: current.carbs,
+              initialFats: current.fats,
+            ),
+          );
+        }
+      });
+    }
+
+    final FormLabWorkoutSummary? pendingFormLab =
+        ref.watch(pendingFormLabSyncProvider);
+    if (pendingFormLab != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) {
+          return;
+        }
+        final FormLabWorkoutSummary? current =
+            ref.read(pendingFormLabSyncProvider);
+        if (current == null) {
+          return;
+        }
+        ref.read(pendingFormLabSyncProvider.notifier).state = null;
+        unawaited(_confirmAndImportFormLabDeepLink(context, ref, current));
+      });
+    }
+
+    final DeepLinkUndoEvent? undoEvent = ref.watch(pendingDeepLinkUndoProvider);
+    if (undoEvent != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) {
+          return;
+        }
+        final DeepLinkUndoEvent? current =
+            ref.read(pendingDeepLinkUndoProvider);
+        if (current == null) {
+          return;
+        }
+        ref.read(pendingDeepLinkUndoProvider.notifier).state = null;
+        _showUndoSnackBar(context, ref, current, profile: profile);
       });
     }
 

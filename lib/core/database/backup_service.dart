@@ -2,12 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 
 /// Thrown when an imported backup JSON does not match the MacroLab schema.
@@ -540,8 +543,13 @@ class BackupService {
       if (downloads != null) {
         return downloads;
       }
-    } catch (_) {
-      // Fallback to application documents directory below.
+    } catch (e, st) {
+      AppLogger.error(
+        'BackupService',
+        e,
+        st,
+        'Downloads directory unavailable; falling back to app documents',
+      );
     }
     return getApplicationDocumentsDirectory();
   }
@@ -558,6 +566,62 @@ class BackupService {
     final String jsonContent = await exportToJson();
     await file.writeAsString(jsonContent);
     return file;
+  }
+
+  /// Exports a JSON backup outside app-private storage using the OS file
+  /// picker (Android Storage Access Framework / Linux & Desktop save dialog).
+  ///
+  /// Returns the destination URI/path string, or `null` if the user cancelled.
+  Future<String?> exportWithSystemPicker({String? dialogTitle}) async {
+    final String fileName =
+        'macrolab_backup_${formatIsoDate(DateTime.now())}.json';
+    final String jsonContent = await exportToJson();
+    final Uint8List bytes = Uint8List.fromList(utf8.encode(jsonContent));
+
+    final Uri? savedUri = await FilePicker.saveFile(
+      dialogTitle: dialogTitle ?? fileName,
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: 'application/json',
+    );
+    return savedUri?.toString();
+  }
+
+  /// Writes the current JSON backup to a temporary shareable file and opens
+  /// the OS share sheet (`SharePlus`) so users can back up to Google Drive,
+  /// Files, Nextcloud, email, or another device.
+  Future<ShareResult> shareBackupJson({String? subject}) async {
+    final Directory tempDir = await getTemporaryDirectory();
+    final String fileName =
+        'macrolab_backup_${formatIsoDate(DateTime.now())}.json';
+    final File tempFile = File(p.join(tempDir.path, fileName));
+    final String jsonContent = await exportToJson();
+    await tempFile.writeAsString(jsonContent);
+
+    return SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[
+          XFile(tempFile.path, mimeType: 'application/json', name: fileName),
+        ],
+        subject: subject ?? fileName,
+      ),
+    );
+  }
+
+  /// Opens the system file picker (SAF / desktop dialog) to select a `.json`
+  /// backup or sync file and returns its decoded UTF-8 JSON content, or `null`
+  /// if cancelled.
+  Future<String?> pickJsonContentWithSystemPicker({String? dialogTitle}) async {
+    final List<PlatformFile> files = await FilePicker.pickFiles(
+      dialogTitle: dialogTitle,
+      type: FileType.custom,
+      allowedExtensions: const <String>['json'],
+    );
+    if (files.isEmpty) {
+      return null;
+    }
+    final Uint8List bytes = await files.first.readAsBytes();
+    return utf8.decode(bytes);
   }
 
   /// Lists existing MacroLab JSON backups in [directory] (newest first).
@@ -581,7 +645,13 @@ class BackupService {
             b.lastModifiedSync().compareTo(a.lastModifiedSync()),
       );
       return files;
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'BackupService',
+        e,
+        st,
+        'Failed listing local backup files',
+      );
       return const <File>[];
     }
   }

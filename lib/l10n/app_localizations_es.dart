@@ -2006,4 +2006,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get wearOsCompanionNote =>
       'Acciones rápidas de Widget y puente Wear OS listos (+250 ml, +500 ml, Calorías rápidas).';
+
+  @override
+  String get deepLinkConfirmTitle => 'Confirmar acción externa';
+
+  @override
+  String deepLinkConfirmWaterBody(int ml) {
+    return 'Un enlace externo solicitó agregar +$ml ml de agua al registro de hoy. ¿Deseas guardarlo?';
+  }
+
+  @override
+  String deepLinkConfirmFormLabBody(
+    String type,
+    int minutes,
+    int kcal,
+    String date,
+  ) {
+    return '¿Importar entrenamiento de FormLab ($type, $minutes min, $kcal kcal) del $date?';
+  }
+
+  @override
+  String get deepLinkConfirmAction => 'Confirmar';
+
+  @override
+  String deepLinkQuickCaloriesSaved(String title, int kcal) {
+    return '$title ($kcal kcal) registrado';
+  }
+
+  @override
+  String get deepLinkActionReverted => 'Acción revertida';
+
+  @override
+  String get shareBackupButton => 'Compartir respaldo';
+
+  @override
+  String get saveBackupToDeviceButton => 'Guardar en dispositivo';
+
+  @override
+  String get pickBackupFileButton => 'Elegir archivo JSON...';
+
+  @override
+  String get backupSharedSuccess => 'Respaldo listo para compartir';
+
+  @override
+  String get backupSavedSafSuccess =>
+      'Respaldo guardado fuera del almacenamiento privado';
+
+  @override
+  String get backupCancelledMessage => 'Operación cancelada';
 }

@@ -8,6 +8,7 @@ import 'package:macrolab/core/database/daos/recipe_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
@@ -426,7 +427,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
         _onlineResults = results;
         _isSearchingOnline = false;
       });
-    } catch (_) {
+    } catch (e, st) {
+      AppLogger.error(
+        'FoodSearchScreen',
+        e,
+        st,
+        'Online catalog search failed for query="$trimmed"',
+      );
       if (!mounted || _query.trim() != trimmed) {
         return;
       }
