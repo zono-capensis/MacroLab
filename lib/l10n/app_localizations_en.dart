@@ -2154,4 +2154,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chefLabNotInstalledMessage =>
       'ChefLab is not installed on this device. Install ChefLab to browse recipes and send nutrition back to MacroLab.';
+
+  @override
+  String get adaptiveEnergyTitle => 'Adaptive Energy Expenditure';
+
+  @override
+  String get adaptiveEnergyCalibratingTitle =>
+      'Calibrating · Insufficient data';
+
+  @override
+  String adaptiveEnergyCalibratingBody(
+    int loggedDays,
+    int requiredDays,
+    int loggedWeights,
+    int requiredWeights,
+  ) {
+    return 'Log at least $requiredDays consistent days of intake ($loggedDays/$requiredDays) and $requiredWeights weigh-ins ($loggedWeights/$requiredWeights) over 14+ days so the EWMA trend can filter water fluctuations.';
+  }
+
+  @override
+  String get adaptiveEnergyEstimatedTdee => 'Estimated TDEE';
+
+  @override
+  String get adaptiveEnergyFormulaBaseline => 'Mifflin-St Jeor';
+
+  @override
+  String get adaptiveEnergyConfidenceHigh => 'High confidence';
+
+  @override
+  String get adaptiveEnergyConfidenceMedium => 'Medium confidence';
+
+  @override
+  String get adaptiveEnergyConfidenceLow => 'Low confidence';
+
+  @override
+  String get adaptiveEnergyConfidenceCalibrating => 'Calibrating';
+
+  @override
+  String adaptiveEnergyMetricsSummary(
+    int avgKcal,
+    String weeklyDelta,
+    int days,
+  ) {
+    return 'Avg intake $avgKcal kcal/day · EWMA trend $weeklyDelta kg/wk ($days days)';
+  }
+
+  @override
+  String adaptiveEnergyExplainMatches(String delta) {
+    return 'Your observed energy balance closely matches the Mifflin-St Jeor estimate ($delta kcal/day).';
+  }
+
+  @override
+  String adaptiveEnergyExplainHigher(String delta) {
+    return 'Your smoothed weight trend indicates $delta kcal/day higher expenditure than Mifflin-St Jeor (higher NEAT/activity or metabolic output).';
+  }
+
+  @override
+  String adaptiveEnergyExplainLower(String delta) {
+    return 'Your smoothed weight trend indicates $delta kcal/day lower expenditure than Mifflin-St Jeor (metabolic adaptation, lower NEAT, or under-logged portions).';
+  }
+
+  @override
+  String adaptiveEnergyApplyButton(String delta) {
+    return 'Apply suggested adjustment ($delta kcal)';
+  }
+
+  @override
+  String adaptiveEnergyOnTargetNote(int targetKcal) {
+    return 'Your current daily calorie goal ($targetKcal kcal) is already aligned with your observed expenditure.';
+  }
+
+  @override
+  String get adaptiveEnergyConfirmTitle => 'Apply adaptive calorie target?';
+
+  @override
+  String adaptiveEnergyConfirmBody(int currentKcal, int newKcal, String delta) {
+    return 'Update your daily target from $currentKcal kcal to $newKcal kcal ($delta kcal/day, capped for safe gradual adjustments) and recalculate daily macros?';
+  }
+
+  @override
+  String adaptiveEnergyAppliedSuccess(int newKcal) {
+    return 'Daily calorie target updated to $newKcal kcal';
+  }
+
+  @override
+  String get adaptiveEnergyDisclaimer =>
+      'Informational estimate based on logged intake and smoothed weight trend (~7,700 kcal/kg). Not medical or clinical advice.';
+
+  @override
+  String semanticsAdaptiveEnergyComparison(
+    int estimatedKcal,
+    int formulaKcal,
+    String confidence,
+  ) {
+    return 'Adaptive expenditure $estimatedKcal kcal per day compared to Mifflin-St Jeor $formulaKcal kcal per day, $confidence';
+  }
+
+  @override
+  String semanticsAdaptiveEnergyCalibrating(int loggedDays, int requiredDays) {
+    return 'Adaptive energy expenditure calibrating: $loggedDays of $requiredDays intake days logged';
+  }
 }

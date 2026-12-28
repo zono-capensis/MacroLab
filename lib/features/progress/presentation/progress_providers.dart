@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/domain/adaptive_energy_engine.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/nutrition_calculator.dart';
 import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
 import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
@@ -75,6 +77,59 @@ final Provider<AdaptiveCoachingRecommendation?> adaptiveCoachingProvider =
     weightLogs: weights,
     dailyCaloriesByDate: caloriesByDate,
     referenceToday: DateTime.now(),
+  );
+});
+
+/// Estimates longitudinal real-world TDEE via [AdaptiveEnergyEngine] from the
+/// user's EWMA-smoothed weight trend and last 30 days of logged calorie intake.
+final Provider<AdaptiveEnergyEstimate?> adaptiveEnergyProvider =
+    Provider<AdaptiveEnergyEstimate?>((Ref ref) {
+  final UserProfile? profile = ref.watch(userProfileProvider).valueOrNull;
+  if (profile == null) {
+    return null;
+  }
+
+  final List<WeightLog> weights =
+      ref.watch(weightHistoryProvider).valueOrNull ?? const <WeightLog>[];
+  final List<DailyLogWithFood> logs =
+      ref.watch(last30DaysLogsProvider).valueOrNull ??
+          const <DailyLogWithFood>[];
+
+  final Map<String, double> caloriesByDate = <String, double>{};
+  for (final DailyLogWithFood entry in logs) {
+    caloriesByDate[entry.log.logDate] =
+        (caloriesByDate[entry.log.logDate] ?? 0.0) + entry.calories;
+  }
+
+  final List<DailyWeightSample> weightSamples = weights
+      .map(
+        (WeightLog w) => DailyWeightSample(
+          dateIso: w.logDate,
+          weightKg: w.weightKg,
+        ),
+      )
+      .toList();
+
+  final List<DailyCalorieSample> calorieSamples = caloriesByDate.entries
+      .map(
+        (MapEntry<String, double> e) => DailyCalorieSample(
+          dateIso: e.key,
+          calories: e.value,
+        ),
+      )
+      .toList();
+
+  return AdaptiveEnergyEngine.estimate(
+    sex: Sex.fromStorage(profile.sex),
+    age: profile.age,
+    heightCm: profile.heightCm,
+    currentWeightKg: profile.currentWeightKg,
+    activityLevel: ActivityLevel.fromStorage(profile.activityLevel),
+    goal: FitnessGoal.fromStorage(profile.goal),
+    currentDailyCalorieTarget: profile.dailyCalories,
+    weightSamples: weightSamples,
+    calorieSamples: calorieSamples,
+    referenceDate: DateTime.now(),
   );
 });
 

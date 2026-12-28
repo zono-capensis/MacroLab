@@ -60,6 +60,8 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 ### Body Recomposition & Weight Projection
 - **Mifflin-St Jeor Metabolic Engine:** Supports **Lose**, **Maintain**, **Gain**, and **Body Recomposition** (`TDEE × 0.88`, `2.2 g/kg` protein, `35 ml/kg` hydration) alongside weekly **Calorie & Carb Cycling** for training vs. rest days.
 - **Dedicated Target Weight Projection Chart (`fl_chart`):** Combines exponential smoothing, recency-weighted linear regression, and a TDEE calorie-balance fallback to plot historical weight (solid), target weight (horizontal dashed), and a dotted projected curve intercepting `targetWeightKg` with estimated arrival date, weeks remaining, and live `±200 kcal/day` what-if simulation.
+- **Adaptive Energy Expenditure Engine (`AdaptiveEnergyEngine`, `v1.9`):** Pure Dart longitudinal TDEE estimator (`lib/core/domain/adaptive_energy_engine.dart`) combining EWMA-smoothed weight trends (`α = 0.30`) with daily logged calorie intake via `TDEE = mean_intake − (daily_weight_trend × 7,700 kcal/kg)`. Surfaces an explicit **Calibrating · Insufficient data** state when fewer than 14 consistent intake days or 6 weigh-ins exist, grades estimate confidence (**Low / Medium / High**) based on duration and scale noise, compares observed TDEE against static **Mifflin-St Jeor**, enforces safe adjustment caps (`±200 kcal` per cycle plus `1,200 / 1,500 kcal` sex floors), includes a non-medical informational disclaimer, and offers confirmed one-tap goal updates in **Progress**.
+  - *Assumptions & Limitations:* Uses the standard `~7,700 kcal/kg` tissue energy density approximation, requires plausibly logged days (`≥ 600 kcal/day`), and filters transient water/sodium fluctuations via EWMA; extreme metabolic conditions, menstrual-cycle fluid shifts, or under-reported portions reduce confidence and are strictly informational (not medical advice).
 - **Adaptive Coaching, Top Contributors & Analytics:** 14-day adaptive weekly calorie recommendations, SQL-aggregated **Top 5 Contributors by Nutrient** (Protein, Carbs, Fats, Sodium, Fiber, Sugar over 7/30 days with share %), U.S. Navy body fat % and lean mass tracking, daily Nutrition Quality Index (`0–100`), 30-day local correlation insights, intermittent fasting timer (`14:10` / `16:8` / `18:6`), 7/30-day adherence stats, and 1-page A4 **PDF report export**.
 
 ### Clinical Biomarkers & Advanced Micronutrients (100% Local)
@@ -95,7 +97,7 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 
 ---
 
-## Completed Roadmap (`v1.3` → `v1.8`)
+## Completed Roadmap (`v1.3` → `v1.9`)
 
 | Milestone | Key Highlights |
 | --- | --- |
@@ -105,6 +107,7 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 | **`v1.6`** | **Incremental Local File Sync** (Desktop ↔ Mobile merge by `id` & `updatedAt`), **Home Widget & Launcher Quick Actions** (`+250 ml`, `+500 ml`, `macrolab://quick-log`), and **Wear OS** companion bridge |
 | **`v1.7`** | **Hardening, Refactoring & CI:** External deep-link consent dialogs & **Undo SnackBars**, safe external JSON backups via **SAF (`file_picker`) & `share_plus`**, privacy-redacting `AppLogger` (zero silent `catch (_)`), modularized settings/search/backup architecture, localized `Semantics` accessibility labels, automated Drift migration tests, and **GitHub Actions CI** |
 | **`v1.8`** | **Text Meal Logging, Provenance & ChefLab Handoff:** Optional **BYOK Gemini 3.5 text meal estimation** sharing the editable review flow, nullable `Foods.source` (Drift v12) with localized reliability badges (**Official / Label**, **USDA**, **Open Food Facts**, **User**, **AI Estimate**, **ChefLab**), and **ChefLab** recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`) |
+| **`v1.9`** | **Adaptive Energy Expenditure (`AdaptiveEnergyEngine`):** Pure Dart EWMA longitudinal TDEE estimator vs. Mifflin-St Jeor, 14-day calibration gate, Low/Medium/High confidence grading, `±200 kcal` safety step caps & sex calorie floors, informational non-medical disclaimer, and confirmed one-tap target updates in **Progress** |
 
 ---
 
@@ -125,7 +128,7 @@ MacroLab follows a **Feature-First** layered architecture with strict domain pur
 ```text
 Presentation  →  Flutter (Material 3) · flutter_riverpod · go_router · fl_chart
      │
-Domain        →  NutritionCalculator · PhysiologyEngine · SmartMealPlanner
+Domain        →  NutritionCalculator · AdaptiveEnergyEngine · PhysiologyEngine · SmartMealPlanner
                  FoodPortionCalculator · MacroGapMatcher · VoiceMealParser
                  AdherenceAnalyticsEngine · PredictiveAnalyticsEngine · BiomarkerAnalytics
                  FormLabWorkoutSummary · FormLabProfileSync · WorkoutBudgetImpact
@@ -181,7 +184,7 @@ flutter run -d linux
 
 Every push and pull request to `main` runs the automated **GitHub Actions CI** workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) executing `flutter pub get`, `flutter gen-l10n`, `flutter analyze`, and `flutter test --reporter expanded`.
 
-MacroLab includes an automated suite of **27 test files (169 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3/v11→v12` schema migrations (including the manual `daily_logs` rebuild, nullable `Foods.source`, and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, BYOK Gemini 3.5 text & photo meal estimation, nutrition provenance badges, ChefLab recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`), deep-link consent & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+MacroLab includes an automated suite of **28 test files (175 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3/v11→v12` schema migrations (including the manual `daily_logs` rebuild, nullable `Foods.source`, and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, longitudinal `AdaptiveEnergyEngine` TDEE estimation (maintenance, deficit, calibration, scale noise, safety caps & confirmed UI updates), BYOK Gemini 3.5 text & photo meal estimation, nutrition provenance badges, ChefLab recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`), deep-link consent & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)

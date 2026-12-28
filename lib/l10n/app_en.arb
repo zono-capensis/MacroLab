@@ -2869,5 +2869,132 @@
   "chefLabNotInstalledMessage": "ChefLab is not installed on this device. Install ChefLab to browse recipes and send nutrition back to MacroLab.",
   "@chefLabNotInstalledMessage": {
     "description": "Friendly fallback SnackBar when ChefLab app cannot be launched"
+  },
+  "adaptiveEnergyTitle": "Adaptive Energy Expenditure",
+  "@adaptiveEnergyTitle": {
+    "description": "Title of the longitudinal adaptive TDEE card in ProgressScreen"
+  },
+  "adaptiveEnergyCalibratingTitle": "Calibrating · Insufficient data",
+  "@adaptiveEnergyCalibratingTitle": {
+    "description": "Status title when fewer than 14 days of consistent weight and intake logs exist"
+  },
+  "adaptiveEnergyCalibratingBody": "Log at least {requiredDays} consistent days of intake ({loggedDays}/{requiredDays}) and {requiredWeights} weigh-ins ({loggedWeights}/{requiredWeights}) over 14+ days so the EWMA trend can filter water fluctuations.",
+  "@adaptiveEnergyCalibratingBody": {
+    "description": "Explanation shown while AdaptiveEnergyEngine is calibrating",
+    "placeholders": {
+      "loggedDays": { "type": "int" },
+      "requiredDays": { "type": "int" },
+      "loggedWeights": { "type": "int" },
+      "requiredWeights": { "type": "int" }
+    }
+  },
+  "adaptiveEnergyEstimatedTdee": "Estimated TDEE",
+  "@adaptiveEnergyEstimatedTdee": {
+    "description": "Label for the observed longitudinal TDEE estimate"
+  },
+  "adaptiveEnergyFormulaBaseline": "Mifflin-St Jeor",
+  "@adaptiveEnergyFormulaBaseline": {
+    "description": "Label for the static Mifflin-St Jeor formula baseline TDEE"
+  },
+  "adaptiveEnergyConfidenceHigh": "High confidence",
+  "@adaptiveEnergyConfidenceHigh": {
+    "description": "Badge when adaptive TDEE estimate has high data density and low noise"
+  },
+  "adaptiveEnergyConfidenceMedium": "Medium confidence",
+  "@adaptiveEnergyConfidenceMedium": {
+    "description": "Badge when adaptive TDEE estimate has moderate data density"
+  },
+  "adaptiveEnergyConfidenceLow": "Low confidence",
+  "@adaptiveEnergyConfidenceLow": {
+    "description": "Badge when adaptive TDEE estimate has higher scale noise or sparse weigh-ins"
+  },
+  "adaptiveEnergyConfidenceCalibrating": "Calibrating",
+  "@adaptiveEnergyConfidenceCalibrating": {
+    "description": "Badge when adaptive TDEE estimate is still gathering baseline data"
+  },
+  "adaptiveEnergyMetricsSummary": "Avg intake {avgKcal} kcal/day · EWMA trend {weeklyDelta} kg/wk ({days} days)",
+  "@adaptiveEnergyMetricsSummary": {
+    "description": "Compact summary of the inputs behind the observed adaptive TDEE",
+    "placeholders": {
+      "avgKcal": { "type": "int" },
+      "weeklyDelta": { "type": "String" },
+      "days": { "type": "int" }
+    }
+  },
+  "adaptiveEnergyExplainMatches": "Your observed energy balance closely matches the Mifflin-St Jeor estimate ({delta} kcal/day).",
+  "@adaptiveEnergyExplainMatches": {
+    "description": "Explanation when adaptive TDEE is within 75 kcal of Mifflin-St Jeor",
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "adaptiveEnergyExplainHigher": "Your smoothed weight trend indicates {delta} kcal/day higher expenditure than Mifflin-St Jeor (higher NEAT/activity or metabolic output).",
+  "@adaptiveEnergyExplainHigher": {
+    "description": "Explanation when observed TDEE exceeds Mifflin-St Jeor",
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "adaptiveEnergyExplainLower": "Your smoothed weight trend indicates {delta} kcal/day lower expenditure than Mifflin-St Jeor (metabolic adaptation, lower NEAT, or under-logged portions).",
+  "@adaptiveEnergyExplainLower": {
+    "description": "Explanation when observed TDEE is below Mifflin-St Jeor",
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "adaptiveEnergyApplyButton": "Apply suggested adjustment ({delta} kcal)",
+  "@adaptiveEnergyApplyButton": {
+    "description": "Optional CTA to update daily targets using the safely clamped adaptive recommendation",
+    "placeholders": {
+      "delta": { "type": "String" }
+    }
+  },
+  "adaptiveEnergyOnTargetNote": "Your current daily calorie goal ({targetKcal} kcal) is already aligned with your observed expenditure.",
+  "@adaptiveEnergyOnTargetNote": {
+    "description": "Note shown when no calorie adjustment is needed",
+    "placeholders": {
+      "targetKcal": { "type": "int" }
+    }
+  },
+  "adaptiveEnergyConfirmTitle": "Apply adaptive calorie target?",
+  "@adaptiveEnergyConfirmTitle": {
+    "description": "Confirmation dialog title before updating daily goals from AdaptiveEnergyEngine"
+  },
+  "adaptiveEnergyConfirmBody": "Update your daily target from {currentKcal} kcal to {newKcal} kcal ({delta} kcal/day, capped for safe gradual adjustments) and recalculate daily macros?",
+  "@adaptiveEnergyConfirmBody": {
+    "description": "Confirmation dialog message before applying adaptive calorie adjustment",
+    "placeholders": {
+      "currentKcal": { "type": "int" },
+      "newKcal": { "type": "int" },
+      "delta": { "type": "String" }
+    }
+  },
+  "adaptiveEnergyAppliedSuccess": "Daily calorie target updated to {newKcal} kcal",
+  "@adaptiveEnergyAppliedSuccess": {
+    "description": "SnackBar confirmation after applying adaptive calorie target",
+    "placeholders": {
+      "newKcal": { "type": "int" }
+    }
+  },
+  "adaptiveEnergyDisclaimer": "Informational estimate based on logged intake and smoothed weight trend (~7,700 kcal/kg). Not medical or clinical advice.",
+  "@adaptiveEnergyDisclaimer": {
+    "description": "Non-medical informational disclaimer displayed on the AdaptiveEnergyCard"
+  },
+  "semanticsAdaptiveEnergyComparison": "Adaptive expenditure {estimatedKcal} kcal per day compared to Mifflin-St Jeor {formulaKcal} kcal per day, {confidence}",
+  "@semanticsAdaptiveEnergyComparison": {
+    "description": "Screen-reader summary for the AdaptiveEnergyCard comparison indicator",
+    "placeholders": {
+      "estimatedKcal": { "type": "int" },
+      "formulaKcal": { "type": "int" },
+      "confidence": { "type": "String" }
+    }
+  },
+  "semanticsAdaptiveEnergyCalibrating": "Adaptive energy expenditure calibrating: {loggedDays} of {requiredDays} intake days logged",
+  "@semanticsAdaptiveEnergyCalibrating": {
+    "description": "Screen-reader summary while AdaptiveEnergyEngine is calibrating",
+    "placeholders": {
+      "loggedDays": { "type": "int" },
+      "requiredDays": { "type": "int" }
+    }
   }
 }

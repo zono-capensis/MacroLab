@@ -2171,4 +2171,104 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chefLabNotInstalledMessage =>
       'ChefLab no está instalada en este dispositivo. Instala ChefLab para buscar recetas y enviar su tabla nutricional a MacroLab.';
+
+  @override
+  String get adaptiveEnergyTitle => 'Gasto Energético Adaptativo';
+
+  @override
+  String get adaptiveEnergyCalibratingTitle =>
+      'Calibrando · Datos insuficientes';
+
+  @override
+  String adaptiveEnergyCalibratingBody(
+    int loggedDays,
+    int requiredDays,
+    int loggedWeights,
+    int requiredWeights,
+  ) {
+    return 'Registra al menos $requiredDays días consistentes de ingesta ($loggedDays/$requiredDays) y $requiredWeights pesajes ($loggedWeights/$requiredWeights) en 14+ días para filtrar fluctuaciones de agua con EWMA.';
+  }
+
+  @override
+  String get adaptiveEnergyEstimatedTdee => 'TDEE estimado';
+
+  @override
+  String get adaptiveEnergyFormulaBaseline => 'Mifflin-St Jeor';
+
+  @override
+  String get adaptiveEnergyConfidenceHigh => 'Confianza alta';
+
+  @override
+  String get adaptiveEnergyConfidenceMedium => 'Confianza media';
+
+  @override
+  String get adaptiveEnergyConfidenceLow => 'Confianza baja';
+
+  @override
+  String get adaptiveEnergyConfidenceCalibrating => 'Calibrando';
+
+  @override
+  String adaptiveEnergyMetricsSummary(
+    int avgKcal,
+    String weeklyDelta,
+    int days,
+  ) {
+    return 'Ingesta media $avgKcal kcal/día · Tendencia EWMA $weeklyDelta kg/sem ($days días)';
+  }
+
+  @override
+  String adaptiveEnergyExplainMatches(String delta) {
+    return 'Tu balance energético observado coincide de cerca con la fórmula Mifflin-St Jeor ($delta kcal/día).';
+  }
+
+  @override
+  String adaptiveEnergyExplainHigher(String delta) {
+    return 'Tu tendencia de peso suavizada sugiere un gasto $delta kcal/día mayor que Mifflin-St Jeor (mayor NEAT/actividad o gasto metabólico).';
+  }
+
+  @override
+  String adaptiveEnergyExplainLower(String delta) {
+    return 'Tu tendencia de peso suavizada sugiere un gasto $delta kcal/día menor que Mifflin-St Jeor (adaptación metabólica, menor NEAT o porciones subestimadas).';
+  }
+
+  @override
+  String adaptiveEnergyApplyButton(String delta) {
+    return 'Aplicar ajuste sugerido ($delta kcal)';
+  }
+
+  @override
+  String adaptiveEnergyOnTargetNote(int targetKcal) {
+    return 'Tu meta calórica actual ($targetKcal kcal) ya está alineada con tu gasto energético observado.';
+  }
+
+  @override
+  String get adaptiveEnergyConfirmTitle => '¿Aplicar meta calórica adaptativa?';
+
+  @override
+  String adaptiveEnergyConfirmBody(int currentKcal, int newKcal, String delta) {
+    return '¿Actualizar tu meta diaria de $currentKcal kcal a $newKcal kcal ($delta kcal/día, con tope seguro para cambios graduales) y recalcular tus macros diarios?';
+  }
+
+  @override
+  String adaptiveEnergyAppliedSuccess(int newKcal) {
+    return 'Meta calórica diaria actualizada a $newKcal kcal';
+  }
+
+  @override
+  String get adaptiveEnergyDisclaimer =>
+      'Estimación orientativa basada en tu ingesta registrada y tendencia de peso suavizada (~7.700 kcal/kg). No sustituye consejo médico ni clínico.';
+
+  @override
+  String semanticsAdaptiveEnergyComparison(
+    int estimatedKcal,
+    int formulaKcal,
+    String confidence,
+  ) {
+    return 'Gasto energético adaptativo de $estimatedKcal kcal por día frente a $formulaKcal kcal de Mifflin-St Jeor, $confidence';
+  }
+
+  @override
+  String semanticsAdaptiveEnergyCalibrating(int loggedDays, int requiredDays) {
+    return 'Gasto energético adaptativo calibrando: $loggedDays de $requiredDays días de ingesta registrados';
+  }
 }

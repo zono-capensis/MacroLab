@@ -3938,6 +3938,145 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ChefLab is not installed on this device. Install ChefLab to browse recipes and send nutrition back to MacroLab.'**
   String get chefLabNotInstalledMessage;
+
+  /// Title of the longitudinal adaptive TDEE card in ProgressScreen
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive Energy Expenditure'**
+  String get adaptiveEnergyTitle;
+
+  /// Status title when fewer than 14 days of consistent weight and intake logs exist
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrating · Insufficient data'**
+  String get adaptiveEnergyCalibratingTitle;
+
+  /// Explanation shown while AdaptiveEnergyEngine is calibrating
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least {requiredDays} consistent days of intake ({loggedDays}/{requiredDays}) and {requiredWeights} weigh-ins ({loggedWeights}/{requiredWeights}) over 14+ days so the EWMA trend can filter water fluctuations.'**
+  String adaptiveEnergyCalibratingBody(
+    int loggedDays,
+    int requiredDays,
+    int loggedWeights,
+    int requiredWeights,
+  );
+
+  /// Label for the observed longitudinal TDEE estimate
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated TDEE'**
+  String get adaptiveEnergyEstimatedTdee;
+
+  /// Label for the static Mifflin-St Jeor formula baseline TDEE
+  ///
+  /// In en, this message translates to:
+  /// **'Mifflin-St Jeor'**
+  String get adaptiveEnergyFormulaBaseline;
+
+  /// Badge when adaptive TDEE estimate has high data density and low noise
+  ///
+  /// In en, this message translates to:
+  /// **'High confidence'**
+  String get adaptiveEnergyConfidenceHigh;
+
+  /// Badge when adaptive TDEE estimate has moderate data density
+  ///
+  /// In en, this message translates to:
+  /// **'Medium confidence'**
+  String get adaptiveEnergyConfidenceMedium;
+
+  /// Badge when adaptive TDEE estimate has higher scale noise or sparse weigh-ins
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get adaptiveEnergyConfidenceLow;
+
+  /// Badge when adaptive TDEE estimate is still gathering baseline data
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrating'**
+  String get adaptiveEnergyConfidenceCalibrating;
+
+  /// Compact summary of the inputs behind the observed adaptive TDEE
+  ///
+  /// In en, this message translates to:
+  /// **'Avg intake {avgKcal} kcal/day · EWMA trend {weeklyDelta} kg/wk ({days} days)'**
+  String adaptiveEnergyMetricsSummary(
+    int avgKcal,
+    String weeklyDelta,
+    int days,
+  );
+
+  /// Explanation when adaptive TDEE is within 75 kcal of Mifflin-St Jeor
+  ///
+  /// In en, this message translates to:
+  /// **'Your observed energy balance closely matches the Mifflin-St Jeor estimate ({delta} kcal/day).'**
+  String adaptiveEnergyExplainMatches(String delta);
+
+  /// Explanation when observed TDEE exceeds Mifflin-St Jeor
+  ///
+  /// In en, this message translates to:
+  /// **'Your smoothed weight trend indicates {delta} kcal/day higher expenditure than Mifflin-St Jeor (higher NEAT/activity or metabolic output).'**
+  String adaptiveEnergyExplainHigher(String delta);
+
+  /// Explanation when observed TDEE is below Mifflin-St Jeor
+  ///
+  /// In en, this message translates to:
+  /// **'Your smoothed weight trend indicates {delta} kcal/day lower expenditure than Mifflin-St Jeor (metabolic adaptation, lower NEAT, or under-logged portions).'**
+  String adaptiveEnergyExplainLower(String delta);
+
+  /// Optional CTA to update daily targets using the safely clamped adaptive recommendation
+  ///
+  /// In en, this message translates to:
+  /// **'Apply suggested adjustment ({delta} kcal)'**
+  String adaptiveEnergyApplyButton(String delta);
+
+  /// Note shown when no calorie adjustment is needed
+  ///
+  /// In en, this message translates to:
+  /// **'Your current daily calorie goal ({targetKcal} kcal) is already aligned with your observed expenditure.'**
+  String adaptiveEnergyOnTargetNote(int targetKcal);
+
+  /// Confirmation dialog title before updating daily goals from AdaptiveEnergyEngine
+  ///
+  /// In en, this message translates to:
+  /// **'Apply adaptive calorie target?'**
+  String get adaptiveEnergyConfirmTitle;
+
+  /// Confirmation dialog message before applying adaptive calorie adjustment
+  ///
+  /// In en, this message translates to:
+  /// **'Update your daily target from {currentKcal} kcal to {newKcal} kcal ({delta} kcal/day, capped for safe gradual adjustments) and recalculate daily macros?'**
+  String adaptiveEnergyConfirmBody(int currentKcal, int newKcal, String delta);
+
+  /// SnackBar confirmation after applying adaptive calorie target
+  ///
+  /// In en, this message translates to:
+  /// **'Daily calorie target updated to {newKcal} kcal'**
+  String adaptiveEnergyAppliedSuccess(int newKcal);
+
+  /// Non-medical informational disclaimer displayed on the AdaptiveEnergyCard
+  ///
+  /// In en, this message translates to:
+  /// **'Informational estimate based on logged intake and smoothed weight trend (~7,700 kcal/kg). Not medical or clinical advice.'**
+  String get adaptiveEnergyDisclaimer;
+
+  /// Screen-reader summary for the AdaptiveEnergyCard comparison indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive expenditure {estimatedKcal} kcal per day compared to Mifflin-St Jeor {formulaKcal} kcal per day, {confidence}'**
+  String semanticsAdaptiveEnergyComparison(
+    int estimatedKcal,
+    int formulaKcal,
+    String confidence,
+  );
+
+  /// Screen-reader summary while AdaptiveEnergyEngine is calibrating
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive energy expenditure calibrating: {loggedDays} of {requiredDays} intake days logged'**
+  String semanticsAdaptiveEnergyCalibrating(int loggedDays, int requiredDays);
 }
 
 class _AppLocalizationsDelegate

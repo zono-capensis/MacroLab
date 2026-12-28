@@ -14,6 +14,7 @@ import 'package:printing/printing.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
+import 'package:macrolab/core/domain/adaptive_energy_engine.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/health_connect_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
@@ -27,6 +28,7 @@ import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
 import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
+import 'package:macrolab/features/progress/presentation/widgets/adaptive_energy_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adherence_analytics_section.dart';
 import 'package:macrolab/features/progress/presentation/widgets/biomarkers_summary_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/body_measurements_section.dart';
@@ -205,6 +207,8 @@ class ProgressScreen extends ConsumerWidget {
         ref.watch(biomarkersProvider).valueOrNull ?? const <Biomarker>[];
     final AdaptiveCoachingRecommendation? coaching =
         ref.watch(adaptiveCoachingProvider);
+    final AdaptiveEnergyEstimate? adaptiveEnergy =
+        ref.watch(adaptiveEnergyProvider);
     final AdherenceAnalyticsReport analyticsReport =
         ref.watch(adherenceAnalyticsProvider);
     final GoalProjectionResult? projection = ref.watch(goalProjectionProvider);
@@ -298,6 +302,16 @@ class ProgressScreen extends ConsumerWidget {
                     child: AdaptiveCoachingCard(
                       profile: profile,
                       recommendation: coaching,
+                    ),
+                  ),
+                ),
+              if (profile != null && adaptiveEnergy != null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: AdaptiveEnergyCard(
+                      profile: profile,
+                      estimate: adaptiveEnergy,
                     ),
                   ),
                 ),
