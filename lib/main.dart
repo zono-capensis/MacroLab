@@ -153,10 +153,11 @@ class _MacroLabAppState extends ConsumerState<MacroLabApp> {
     final DateTime today = normalizeLocalDate(DateTime.now());
     final String todayIso = formatIsoDate(today);
 
-    // Trusted local quick actions (home widget, launcher shortcuts, Wear OS)
-    // log immediately AND always display a SnackBar with an Undo action.
-    // External untrusted `deeplink` URIs stay in `pendingQuickLogProvider` so
-    // DashboardScreen asks for explicit user confirmation first.
+    // Only non-exported internal native channels (e.g. private Wear OS
+    // MethodChannel) log immediately with an Undo SnackBar. Every external URI
+    // (including links claiming source=widget|shortcut|wearos) stays in
+    // `pendingQuickLogProvider` so DashboardScreen requires explicit user
+    // confirmation before writing to Drift.
     if (pending.type == QuickLogActionType.addWater &&
         pending.isTrustedLocalSource) {
       ref.read(pendingQuickLogProvider.notifier).state = null;

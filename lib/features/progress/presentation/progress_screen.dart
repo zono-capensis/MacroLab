@@ -27,7 +27,6 @@ import 'package:macrolab/features/progress/data/pdf_report_generator.dart';
 import 'package:macrolab/features/progress/domain/adherence_analytics.dart';
 import 'package:macrolab/features/progress/domain/predictive_analytics_engine.dart';
 import 'package:macrolab/features/progress/presentation/progress_providers.dart';
-import 'package:macrolab/features/progress/presentation/widgets/adaptive_coaching_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_energy_card.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adherence_analytics_section.dart';
 import 'package:macrolab/features/progress/presentation/widgets/biomarkers_summary_card.dart';
@@ -295,16 +294,6 @@ class ProgressScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (profile != null && coaching != null)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: AdaptiveCoachingCard(
-                      profile: profile,
-                      recommendation: coaching,
-                    ),
-                  ),
-                ),
               if (profile != null && adaptiveEnergy != null)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -312,6 +301,7 @@ class ProgressScreen extends ConsumerWidget {
                     child: AdaptiveEnergyCard(
                       profile: profile,
                       estimate: adaptiveEnergy,
+                      coachingRecommendation: coaching,
                     ),
                   ),
                 ),

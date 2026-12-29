@@ -6,20 +6,26 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/domain/adaptive_energy_engine.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/date_formatter.dart';
+import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
-/// Card in [ProgressScreen] surfacing the longitudinal [AdaptiveEnergyEstimate]
-/// (observed EWMA-based TDEE vs. Mifflin-St Jeor baseline, confidence badge,
-/// explanation, informational disclaimer, and optional confirmed target update).
+/// Unified adaptive card in [ProgressScreen] combining the longitudinal
+/// [AdaptiveEnergyEstimate] (observed EWMA-based TDEE vs. Mifflin-St Jeor
+/// baseline, confidence badge, explanation, disclaimer, and confirmed target
+/// update) with any active weekly [AdaptiveCoachingRecommendation] check-in
+/// so users see a single cohesive adaptive section without duplicate cards.
 class AdaptiveEnergyCard extends ConsumerWidget {
   const AdaptiveEnergyCard({
     super.key,
     required this.profile,
     required this.estimate,
+    this.coachingRecommendation,
   });
 
   final UserProfile profile;
   final AdaptiveEnergyEstimate estimate;
+  final AdaptiveCoachingRecommendation? coachingRecommendation;
 
   String _signedInt(double value) {
     final int rounded = value.round();
@@ -76,6 +82,58 @@ class AdaptiveEnergyCard extends ConsumerWidget {
       AdaptiveEnergyDeltaReason.lowerThanFormula =>
         l10n.adaptiveEnergyExplainLower(absDelta),
     };
+  }
+
+  String _coachingReasonCopy(
+    CoachingReason reason,
+    AppLocalizations l10n,
+  ) {
+    return switch (reason) {
+      CoachingReason.loseTooSlow => l10n.coachingReasonLoseTooSlow,
+      CoachingReason.loseTooFast => l10n.coachingReasonLoseTooFast,
+      CoachingReason.recompGainingWeight => l10n.coachingReasonRecompGaining,
+      CoachingReason.recompLosingTooFast =>
+        l10n.coachingReasonRecompLosingTooFast,
+      CoachingReason.gainTooSlow => l10n.coachingReasonGainTooSlow,
+      CoachingReason.gainTooFast => l10n.coachingReasonGainTooFast,
+      CoachingReason.maintainDriftingUp => l10n.coachingReasonMaintainUp,
+      CoachingReason.maintainDriftingDown => l10n.coachingReasonMaintainDown,
+    };
+  }
+
+  Future<void> _acceptCoaching(
+    BuildContext context,
+    WidgetRef ref,
+    AdaptiveCoachingRecommendation rec,
+  ) async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String todayIso = formatIsoDate(DateTime.now());
+    final double nextAdjustment =
+        profile.adaptiveCalorieAdjustment + rec.suggestedDeltaCalories;
+
+    await ref.read(userProfileDaoProvider).upsertProfile(
+          UserProfilesCompanion(
+            id: Value<int>(profile.id),
+            adaptiveCalorieAdjustment: Value<double>(nextAdjustment),
+            lastCoachingCheckDate: Value<String?>(todayIso),
+          ),
+        );
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.coachingAppliedMessage)));
+    }
+  }
+
+  Future<void> _dismissCoaching(WidgetRef ref) async {
+    final String todayIso = formatIsoDate(DateTime.now());
+    await ref.read(userProfileDaoProvider).upsertProfile(
+          UserProfilesCompanion(
+            id: Value<int>(profile.id),
+            lastCoachingCheckDate: Value<String?>(todayIso),
+          ),
+        );
   }
 
   Future<void> _confirmAndApply(BuildContext context, WidgetRef ref) async {
@@ -322,6 +380,20 @@ class AdaptiveEnergyCard extends ConsumerWidget {
                   ),
                 ),
             ],
+            if (coachingRecommendation != null) ...<Widget>[
+              const SizedBox(height: 14),
+              Divider(height: 1, color: colorScheme.outlineVariant),
+              const SizedBox(height: 12),
+              _buildWeeklyCoachingSubsection(
+                context,
+                ref,
+                coachingRecommendation!,
+                l10n,
+                theme,
+                colorScheme,
+                macroColors,
+              ),
+            ],
             const SizedBox(height: 10),
             Text(
               l10n.adaptiveEnergyDisclaimer,
@@ -332,6 +404,97 @@ class AdaptiveEnergyCard extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildWeeklyCoachingSubsection(
+    BuildContext context,
+    WidgetRef ref,
+    AdaptiveCoachingRecommendation rec,
+    AppLocalizations l10n,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    MacroColors macroColors,
+  ) {
+    final String deltaText = _signedInt(rec.suggestedDeltaCalories);
+    final int adherencePct = (rec.adherenceRatio * 100).round();
+    final String adherenceSummary = l10n.coachingAdherenceSummary(
+      adherencePct,
+      _signedWeeklyKg(rec.weeklyWeightDeltaKg),
+    );
+    final String reasonCopy = _coachingReasonCopy(rec.reason, l10n);
+
+    return Semantics(
+      container: true,
+      label: '${l10n.adaptiveCoachingTitle}. $adherenceSummary. $reasonCopy',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.insights_rounded,
+                size: 18,
+                color: macroColors.calories,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.adaptiveCoachingTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      adherenceSummary,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontFeatures: kTabularFigures,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            reasonCopy,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: l10n.dismissAdjustment,
+                  child: OutlinedButton(
+                    onPressed: () => _dismissCoaching(ref),
+                    child: Text(l10n.dismissAdjustment),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: l10n.acceptAdjustment(deltaText),
+                  child: FilledButton(
+                    onPressed: () => _acceptCoaching(context, ref, rec),
+                    child: Text(l10n.acceptAdjustment(deltaText)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

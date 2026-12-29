@@ -9,6 +9,7 @@ import 'package:macrolab/core/domain/adaptive_energy_engine.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/date_formatter.dart';
 import 'package:macrolab/core/utils/nutrition_calculator.dart';
+import 'package:macrolab/core/utils/physiology_engine.dart';
 import 'package:macrolab/features/progress/presentation/widgets/adaptive_energy_card.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -441,6 +442,112 @@ void main() {
           updated.dailyCalories,
           closeTo(ready.suggestedCalorieTarget!, 0.1),
         );
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(milliseconds: 50));
+      },
+    );
+
+    testWidgets(
+      'merges weekly AdaptiveCoachingRecommendation inside AdaptiveEnergyCard with accept/dismiss actions',
+      (WidgetTester tester) async {
+        final AppDatabase db = AppDatabase(NativeDatabase.memory());
+        await tester.runAsync(() async {
+          await db.customSelect('SELECT 1').get();
+          await db.userProfileDao.upsertProfile(
+            UserProfilesCompanion.insert(
+              age: 30,
+              sex: 'male',
+              heightCm: 180.0,
+              currentWeightKg: 80.0,
+              targetWeightKg: 75.0,
+              activityLevel: 'moderate',
+              goal: 'lose',
+              dailyCalories: 2200.0,
+              proteinGrams: 160.0,
+              carbsGrams: 230.0,
+              fatsGrams: 61.0,
+            ),
+          );
+        });
+        addTearDown(() async {
+          await tester.runAsync(db.close);
+        });
+
+        final UserProfile profile = (await tester.runAsync<UserProfile?>(
+          () => db.userProfileDao.getProfile(),
+        ))!;
+
+        final AdaptiveEnergyEstimate calibrating =
+            AdaptiveEnergyEngine.estimate(
+          sex: Sex.male,
+          age: profile.age,
+          heightCm: profile.heightCm,
+          currentWeightKg: profile.currentWeightKg,
+          activityLevel: ActivityLevel.moderate,
+          goal: FitnessGoal.lose,
+          currentDailyCalorieTarget: profile.dailyCalories,
+          weightSamples: const <DailyWeightSample>[
+            DailyWeightSample(dateIso: '2026-11-01', weightKg: 80.0),
+          ],
+          calorieSamples: const <DailyCalorieSample>[
+            DailyCalorieSample(dateIso: '2026-11-01', calories: 2200.0),
+          ],
+          referenceDate: DateTime(2026, 11, 5),
+        );
+
+        const AdaptiveCoachingRecommendation coaching =
+            AdaptiveCoachingRecommendation(
+          suggestedDeltaCalories: -150.0,
+          weeklyWeightDeltaKg: 0.05,
+          averageLoggedCalories: 2180.0,
+          loggedDaysCount: 13,
+          adherenceRatio: 0.92,
+          reason: CoachingReason.loseTooSlow,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              appDatabaseProvider.overrideWithValue(db),
+            ],
+            child: MaterialApp(
+              locale: const Locale('es'),
+              theme: AppTheme.lightTheme,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: AdaptiveEnergyCard(
+                    profile: profile,
+                    estimate: calibrating,
+                    coachingRecommendation: coaching,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.text('Gasto Energético Adaptativo'), findsOneWidget);
+        expect(find.text('Coach Adaptativo Semanal'), findsOneWidget);
+        expect(find.textContaining('92%'), findsOneWidget);
+        expect(find.text('Aplicar -150 kcal'), findsOneWidget);
+
+        await tester.ensureVisible(find.text('Aplicar -150 kcal'));
+        await tester.pump();
+        await tester.tap(find.text('Aplicar -150 kcal'));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump(const Duration(milliseconds: 150));
+
+        final UserProfile updated = (await tester.runAsync<UserProfile?>(
+          () => db.userProfileDao.getProfile(),
+        ))!;
+        expect(updated.adaptiveCalorieAdjustment, closeTo(-150.0, 0.01));
+        expect(updated.lastCoachingCheckDate, isNotNull);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(milliseconds: 50));

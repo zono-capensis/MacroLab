@@ -134,6 +134,7 @@ class DeepLinkQuickLogPayload {
     this.autoSave = false,
     this.source = 'deeplink',
     this.sourceUri = '',
+    this.isInternalNativeChannel = false,
   });
 
   final QuickLogActionType type;
@@ -148,15 +149,21 @@ class DeepLinkQuickLogPayload {
   final String source;
   final String sourceUri;
 
-  /// Only locally initiated OS surfaces (home widget, launcher shortcuts,
-  /// paired Wear OS watch) are trusted for immediate logging with Undo.
-  /// Arbitrary external `deeplink` URIs always require explicit user consent.
-  bool get isTrustedLocalSource =>
-      source == 'widget' || source == 'shortcut' || source == 'wearos';
+  /// True ONLY when constructed from a non-exported internal native bridge
+  /// (such as the private Wear OS `MethodChannel`). External URIs parsed by
+  /// [DeepLinkService.parseQuickLogUri] always leave this `false` so query
+  /// parameters like `source=widget|shortcut|wearos` can never be forged to
+  /// bypass user confirmation.
+  final bool isInternalNativeChannel;
 
-  /// Effective auto-save flag: external untrusted deep links can never bypass
-  /// user confirmation or the prefilled review sheet.
-  bool get allowImmediateAutoSave => autoSave && isTrustedLocalSource;
+  /// True only for verified non-exported internal native channels.
+  /// Any external URI (regardless of its `source` query param) returns `false`
+  /// and must go through explicit user confirmation before persisting data.
+  bool get isTrustedLocalSource => isInternalNativeChannel;
+
+  /// Effective auto-save flag: external URIs can never bypass user
+  /// confirmation or the prefilled review sheet.
+  bool get allowImmediateAutoSave => autoSave && isInternalNativeChannel;
 
   @override
   bool operator ==(Object other) {
@@ -172,7 +179,8 @@ class DeepLinkQuickLogPayload {
             other.mealType == mealType &&
             other.autoSave == autoSave &&
             other.source == source &&
-            other.sourceUri == sourceUri);
+            other.sourceUri == sourceUri &&
+            other.isInternalNativeChannel == isInternalNativeChannel);
   }
 
   @override
@@ -188,6 +196,7 @@ class DeepLinkQuickLogPayload {
         autoSave,
         source,
         sourceUri,
+        isInternalNativeChannel,
       );
 }
 
@@ -435,6 +444,7 @@ class DeepLinkService {
         waterMl: ml,
         source: source,
         sourceUri: uri.toString(),
+        isInternalNativeChannel: false,
       );
     }
 
@@ -469,6 +479,7 @@ class DeepLinkService {
       autoSave: autoSave,
       source: source,
       sourceUri: uri.toString(),
+      isInternalNativeChannel: false,
     );
   }
 

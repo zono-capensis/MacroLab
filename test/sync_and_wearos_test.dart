@@ -255,6 +255,8 @@ void main() {
       expect(prefilled.title, equals('Post Workout'));
       expect(prefilled.autoSave, isTrue);
       expect(prefilled.source, equals('wearos'));
+      expect(prefilled.isTrustedLocalSource, isFalse);
+      expect(prefilled.allowImmediateAutoSave, isFalse);
 
       expect(
         DeepLinkService.parseQuickLogUri(
@@ -312,6 +314,8 @@ void main() {
       expect(watchCalories.protein, equals(25.0));
       expect(watchCalories.autoSave, isTrue);
       expect(watchCalories.source, equals('wearos'));
+      expect(watchCalories.isTrustedLocalSource, isTrue);
+      expect(watchCalories.allowImmediateAutoSave, isTrue);
     });
   });
 }

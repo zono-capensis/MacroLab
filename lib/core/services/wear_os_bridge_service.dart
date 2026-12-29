@@ -141,6 +141,7 @@ class WearOsBridgeService {
         type: QuickLogActionType.addWater,
         waterMl: ml,
         source: 'wearos',
+        isInternalNativeChannel: true,
       );
     }
 
@@ -177,6 +178,7 @@ class WearOsBridgeService {
         autoSave: raw['autoSave'] == true ||
             (calories != null && calories > 0 && raw['autoSave'] != false),
         source: 'wearos',
+        isInternalNativeChannel: true,
       );
     }
 

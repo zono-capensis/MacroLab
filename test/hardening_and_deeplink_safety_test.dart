@@ -10,6 +10,7 @@ import 'package:macrolab/core/database/daos/supplement_dao.dart';
 import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/core/services/deep_link_service.dart';
+import 'package:macrolab/core/services/wear_os_bridge_service.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/core/utils/app_logger.dart';
@@ -75,26 +76,52 @@ void main() {
   });
 
   group('Deep link consent & Undo hardening', () {
-    test('external untrusted quick-log URIs never allow silent autoSave', () {
-      final DeepLinkQuickLogPayload? external = DeepLinkService.parseQuickLogUri(
-        Uri.parse(
+    test(
+      'external quick-log URIs never allow silent autoSave even with spoofed source=widget|shortcut|wearos',
+      () {
+        for (final String uriStr in <String>[
           'macrolab://quick-log?action=calories&calories=500&autoSave=true',
-        ),
-      );
-      expect(external, isNotNull);
-      expect(external!.source, equals('deeplink'));
-      expect(external.isTrustedLocalSource, isFalse);
-      expect(external.allowImmediateAutoSave, isFalse);
-
-      final DeepLinkQuickLogPayload? wearOs = DeepLinkService.parseQuickLogUri(
-        Uri.parse(
+          'macrolab://quick-log?action=calories&calories=250&autoSave=true&source=widget',
+          'macrolab://quick-log?action=calories&calories=250&autoSave=true&source=shortcut',
           'macrolab://quick-log?action=calories&calories=250&autoSave=true&source=wearos',
-        ),
-      );
-      expect(wearOs, isNotNull);
-      expect(wearOs!.isTrustedLocalSource, isTrue);
-      expect(wearOs.allowImmediateAutoSave, isTrue);
-    });
+          'macrolab://quick-log?action=water&ml=500&autoSave=true&source=widget',
+          'macrolab://quick-log?action=water&ml=500&autoSave=true&source=shortcut',
+          'macrolab://quick-log?action=water&ml=500&autoSave=true&source=wearos',
+        ]) {
+          final DeepLinkQuickLogPayload? parsed =
+              DeepLinkService.parseQuickLogUri(Uri.parse(uriStr));
+          expect(parsed, isNotNull, reason: 'Failed to parse $uriStr');
+          expect(
+            parsed!.isInternalNativeChannel,
+            isFalse,
+            reason: 'External URI must not be trusted: $uriStr',
+          );
+          expect(
+            parsed.isTrustedLocalSource,
+            isFalse,
+            reason: 'Spoofed source must not bypass confirmation: $uriStr',
+          );
+          expect(
+            parsed.allowImmediateAutoSave,
+            isFalse,
+            reason: 'External URI must never silently auto-save: $uriStr',
+          );
+        }
+
+        // Only non-exported internal native channel events (Wear OS bridge)
+        // are marked as trusted internal native channel actions.
+        final DeepLinkQuickLogPayload? internalWear =
+            WearOsBridgeService.parseWearActionMap(<String, Object>{
+          'action': 'quick_calories',
+          'calories': 250,
+          'autoSave': true,
+        });
+        expect(internalWear, isNotNull);
+        expect(internalWear!.isInternalNativeChannel, isTrue);
+        expect(internalWear.isTrustedLocalSource, isTrue);
+        expect(internalWear.allowImmediateAutoSave, isTrue);
+      },
+    );
 
     testWidgets(
       'external water deep link requires confirmation dialog and supports Undo SnackBar',
@@ -153,10 +180,10 @@ void main() {
                 ),
               ),
               pendingQuickLogProvider.overrideWith(
-                (Ref ref) => const DeepLinkQuickLogPayload(
-                  type: QuickLogActionType.addWater,
-                  waterMl: 500,
-                  source: 'deeplink',
+                (Ref ref) => DeepLinkService.parseQuickLogUri(
+                  Uri.parse(
+                    'macrolab://quick-log?action=water&ml=500&source=widget',
+                  ),
                 ),
               ),
             ],
