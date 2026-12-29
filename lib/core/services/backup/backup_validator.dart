@@ -176,24 +176,37 @@ class BackupValidator {
             proteinPer100g: _requireDouble(item, 'proteinPer100g'),
             carbsPer100g: _requireDouble(item, 'carbsPer100g'),
             fatsPer100g: _requireDouble(item, 'fatsPer100g'),
-            fiberPer100g: Value<double>(_optionalDouble(item, 'fiberPer100g')),
-            sodiumMgPer100g:
-                Value<double>(_optionalDouble(item, 'sodiumMgPer100g')),
-            sugarPer100g: Value<double>(_optionalDouble(item, 'sugarPer100g')),
-            saturatedFatPer100g: Value<double>(
-              _optionalDouble(item, 'saturatedFatPer100g'),
+            fiberPer100g: Value<double?>(
+              _optionalNullableDouble(item, 'fiberPer100g'),
             ),
-            transFatGrams:
-                Value<double>(_optionalDouble(item, 'transFatGrams')),
-            cholesterolMg:
-                Value<double>(_optionalDouble(item, 'cholesterolMg')),
-            addedSugarGrams: Value<double>(
-              _optionalDouble(item, 'addedSugarGrams'),
+            sodiumMgPer100g: Value<double?>(
+              _optionalNullableDouble(item, 'sodiumMgPer100g'),
             ),
-            vitaminDMcg: Value<double>(_optionalDouble(item, 'vitaminDMcg')),
-            calciumMg: Value<double>(_optionalDouble(item, 'calciumMg')),
-            ironMg: Value<double>(_optionalDouble(item, 'ironMg')),
-            potassiumMg: Value<double>(_optionalDouble(item, 'potassiumMg')),
+            sugarPer100g: Value<double?>(
+              _optionalNullableDouble(item, 'sugarPer100g'),
+            ),
+            saturatedFatPer100g: Value<double?>(
+              _optionalNullableDouble(item, 'saturatedFatPer100g'),
+            ),
+            transFatGrams: Value<double?>(
+              _optionalNullableDouble(item, 'transFatGrams'),
+            ),
+            cholesterolMg: Value<double?>(
+              _optionalNullableDouble(item, 'cholesterolMg'),
+            ),
+            addedSugarGrams: Value<double?>(
+              _optionalNullableDouble(item, 'addedSugarGrams'),
+            ),
+            vitaminDMcg: Value<double?>(
+              _optionalNullableDouble(item, 'vitaminDMcg'),
+            ),
+            calciumMg: Value<double?>(
+              _optionalNullableDouble(item, 'calciumMg'),
+            ),
+            ironMg: Value<double?>(_optionalNullableDouble(item, 'ironMg')),
+            potassiumMg: Value<double?>(
+              _optionalNullableDouble(item, 'potassiumMg'),
+            ),
             vitaminB12Mcg: item['vitaminB12Mcg'] is num
                 ? Value<double?>((item['vitaminB12Mcg'] as num).toDouble())
                 : const Value<double?>.absent(),
@@ -625,6 +638,17 @@ class BackupValidator {
     final Object? value = map[key];
     if (value == null) {
       return 0.0;
+    }
+    if (value is num) {
+      return value.toDouble();
+    }
+    throw BackupFormatException('Invalid numeric field "$key".');
+  }
+
+  double? _optionalNullableDouble(Map<String, dynamic> map, String key) {
+    final Object? value = map[key];
+    if (value == null) {
+      return null;
     }
     if (value is num) {
       return value.toDouble();

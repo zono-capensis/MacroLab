@@ -440,7 +440,7 @@ void main() {
           await migratedDb.foodDao.searchFoods('legacy oats');
       expect(legacyFoods, hasLength(1));
       expect(legacyFoods.first.barcode, isNull);
-      expect(legacyFoods.first.sodiumMgPer100g, equals(0.0));
+      expect(legacyFoods.first.sodiumMgPer100g, isNull);
 
       // Verify newly created WaterLogs table works seamlessly after upgrade.
       await migratedDb.waterLogDao.addWater(

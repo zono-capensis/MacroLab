@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/core/database/daos/daily_log_dao.dart';
 import 'package:macrolab/core/database/database_seeder.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/widgets/nutrition_facts_table.dart';
 import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/nutrition_source_badge.dart';
 import 'package:macrolab/features/settings/presentation/widgets/about_and_attributions_section.dart';
@@ -114,8 +116,22 @@ void main() {
         expect(cookedLentils.caloriesPer100g, closeTo(122.0, 0.01));
         expect(cookedLentils.fiberPer100g, closeTo(6.5, 0.01));
 
-        // Blank/ND cells remain null (e.g. A002 fiber is blank in TCAC PDF).
-        expect(byCode['A002']!.fiberPer100g, isNull);
+        // Blank/ND cells remain null (e.g. A002 fiber/sodium/saturated fat are blank in TCAC PDF).
+        final IcbfFoodItem almojabana = byCode['A002']!;
+        expect(almojabana.fiberPer100g, isNull);
+        expect(almojabana.sodiumMgPer100g, isNull);
+        expect(almojabana.saturatedFatPer100g, isNull);
+        expect(almojabana.cholesterolMg, isNull);
+
+        // Verified PDF erratum fix on A011 (cooked brown rice normalized from
+        // dry-grain 370 kcal -> 123 kcal/100 g with sourceErratumNote).
+        final IcbfFoodItem cookedBrownRice = byCode['A011']!;
+        expect(cookedBrownRice.nameEs, equals('Arroz integral, cocido, sin sal'));
+        expect(cookedBrownRice.caloriesPer100g, closeTo(123.0, 0.01));
+        expect(cookedBrownRice.proteinPer100g, closeTo(2.5, 0.01));
+        expect(cookedBrownRice.carbsPer100g, closeTo(25.8, 0.01));
+        expect(cookedBrownRice.fatsPer100g, closeTo(0.9, 0.01));
+        expect(cookedBrownRice.sourceErratumNote, isNotNull);
       },
     );
   });
@@ -235,6 +251,115 @@ void main() {
         expect(find.text('ICBF TCAC (Colombia)'), findsOneWidget);
         expect(find.text('USDA FoodData Central (CC0)'), findsOneWidget);
         expect(find.text('Open Food Facts (ODbL)'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'renders em-dash (—) for null optional nutrients in NutritionFactsTable and sums null-safe daily totals',
+      (WidgetTester tester) async {
+        expect(
+          NutritionFactsTable.formatDecimalAmount(null, 'g'),
+          equals('—'),
+        );
+        expect(
+          NutritionFactsTable.formatWholeAmount(null, 'mg'),
+          equals('—'),
+        );
+        expect(
+          NutritionFactsTable.formatDecimalAmount(0.0, 'g'),
+          equals('0 g'),
+        );
+
+        const Food partialIcbfFood = Food(
+          id: 900,
+          nameEn: 'Almojábana, bogotana, horneada',
+          nameEs: 'Almojábana, bogotana, horneada',
+          category: 'carb',
+          caloriesPer100g: 285.0,
+          proteinPer100g: 13.0,
+          carbsPer100g: 30.6,
+          fatsPer100g: 12.3,
+          fiberPer100g: null,
+          sodiumMgPer100g: null,
+          sugarPer100g: null,
+          saturatedFatPer100g: null,
+          transFatGrams: null,
+          cholesterolMg: null,
+          addedSugarGrams: null,
+          vitaminDMcg: null,
+          calciumMg: 320.0,
+          ironMg: 2.2,
+          potassiumMg: null,
+          rawToCookedRatio: 1.0,
+          source: 'icbf_official',
+          isCustom: false,
+        );
+
+        final ScaledNutritionFacts facts = ScaledNutritionFacts.fromFood(
+          partialIcbfFood,
+          100.0,
+        );
+        expect(facts.fiberGrams, isNull);
+        expect(facts.fiberDv, isNull);
+        expect(facts.sodiumMg, isNull);
+        expect(facts.sodiumDv, isNull);
+        expect(facts.saturatedFatGrams, isNull);
+        expect(facts.cholesterolMg, isNull);
+        expect(facts.potassiumMg, isNull);
+        expect(facts.calciumMg, closeTo(320.0, 0.01));
+        expect(facts.ironMg, closeTo(2.2, 0.01));
+
+        // Daily sum treats null nutrients safely as 0 contribution without NaN.
+        final DailyLogWithFood logEntry = DailyLogWithFood(
+          log: DailyLog(
+            id: 1,
+            logDate: '2026-12-29',
+            mealType: 'breakfast',
+            foodId: partialIcbfFood.id,
+            quantity: 1.0,
+            unitLabelEn: '100 g',
+            unitLabelEs: '100 g',
+            totalGrams: 100.0,
+            createdAt: DateTime(2026, 12, 29),
+          ),
+          food: partialIcbfFood,
+        );
+        expect(logEntry.fiber, equals(0.0));
+        expect(logEntry.sodiumMg, equals(0.0));
+        expect(logEntry.saturatedFat, equals(0.0));
+        expect(logEntry.calories, closeTo(285.0, 0.01));
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            theme: AppTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: NutritionFactsTable(
+                  food: partialIcbfFood,
+                  totalGrams: 100.0,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // RichText spans must render "—" for null fiber/sodium/saturated fat/cholesterol/potassium,
+        // and real numbers for calcium (320 mg) & iron (2.2 mg), never false "0 g" / "0 mg".
+        final String fullRichText = tester
+            .widgetList<RichText>(find.byType(RichText))
+            .map((RichText rt) => rt.text.toPlainText())
+            .join('\n');
+        expect(fullRichText, contains('Fibra —'));
+        expect(fullRichText, contains('Sodio —'));
+        expect(fullRichText, contains('Grasa saturada —'));
+        expect(fullRichText, contains('Colesterol —'));
+        expect(fullRichText, contains('Potasio —'));
+        expect(fullRichText, contains('Calcio 320 mg'));
+        expect(fullRichText, contains('Hierro 2.2 mg'));
       },
     );
   });

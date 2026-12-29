@@ -93,18 +93,20 @@ class DailyLogWithFood {
       : (log.quickFats ?? 0.0);
 
   double get fiber => food != null
-      ? food!.fiberPer100g * (log.totalGrams / 100.0)
+      ? (food!.fiberPer100g ?? 0.0) * (log.totalGrams / 100.0)
       : (log.quickFiber ?? 0.0);
 
   double get sodiumMg => food != null
-      ? food!.sodiumMgPer100g * (log.totalGrams / 100.0)
+      ? (food!.sodiumMgPer100g ?? 0.0) * (log.totalGrams / 100.0)
       : (log.quickSodiumMg ?? 0.0);
 
-  double get sugar =>
-      food != null ? food!.sugarPer100g * (log.totalGrams / 100.0) : 0.0;
+  double get sugar => food != null
+      ? (food!.sugarPer100g ?? 0.0) * (log.totalGrams / 100.0)
+      : 0.0;
 
-  double get saturatedFat =>
-      food != null ? food!.saturatedFatPer100g * (log.totalGrams / 100.0) : 0.0;
+  double get saturatedFat => food != null
+      ? (food!.saturatedFatPer100g ?? 0.0) * (log.totalGrams / 100.0)
+      : 0.0;
 }
 
 /// Data access object for querying, mutating, quick-adding, and copying daily
@@ -390,13 +392,13 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
         'CASE WHEN f.id IS NOT NULL THEN f.fats_per100g * (dl.total_grams / 100.0) '
             'ELSE COALESCE(dl.quick_fats, 0.0) END',
       ContributorNutrient.sodium =>
-        'CASE WHEN f.id IS NOT NULL THEN f.sodium_mg_per100g * (dl.total_grams / 100.0) '
+        'CASE WHEN f.id IS NOT NULL THEN COALESCE(f.sodium_mg_per100g, 0.0) * (dl.total_grams / 100.0) '
             'ELSE COALESCE(dl.quick_sodium_mg, 0.0) END',
       ContributorNutrient.fiber =>
-        'CASE WHEN f.id IS NOT NULL THEN f.fiber_per100g * (dl.total_grams / 100.0) '
+        'CASE WHEN f.id IS NOT NULL THEN COALESCE(f.fiber_per100g, 0.0) * (dl.total_grams / 100.0) '
             'ELSE COALESCE(dl.quick_fiber, 0.0) END',
       ContributorNutrient.sugar =>
-        'CASE WHEN f.id IS NOT NULL THEN f.sugar_per100g * (dl.total_grams / 100.0) '
+        'CASE WHEN f.id IS NOT NULL THEN COALESCE(f.sugar_per100g, 0.0) * (dl.total_grams / 100.0) '
             'ELSE 0.0 END',
     };
   }

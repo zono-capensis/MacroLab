@@ -24,8 +24,8 @@ class RecipeItemWithFood {
   double get proteinGrams => food.proteinPer100g * _factor;
   double get carbsGrams => food.carbsPer100g * _factor;
   double get fatsGrams => food.fatsPer100g * _factor;
-  double get fiberGrams => food.fiberPer100g * _factor;
-  double get sodiumMg => food.sodiumMgPer100g * _factor;
+  double get fiberGrams => (food.fiberPer100g ?? 0.0) * _factor;
+  double get sodiumMg => (food.sodiumMgPer100g ?? 0.0) * _factor;
 }
 
 /// Complete recipe with all joined ingredients plus total & per-serving macros.

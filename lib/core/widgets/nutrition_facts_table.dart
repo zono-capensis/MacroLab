@@ -4,8 +4,14 @@ import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
+/// Display symbol rendered whenever an optional nutrient value is unknown
+/// (`null`) rather than falsely printing `0 g` or `0 mg`.
+const String kUnknownNutrientSymbol = '—';
+
 /// Pure scaled values and `% Daily Value` reference percentages derived from
 /// a per-100g [Food] and a live [totalGrams] serving weight.
+///
+/// Optional nutrients remain `null` when unknown in the underlying [Food] row.
 class ScaledNutritionFacts {
   const ScaledNutritionFacts({
     required this.totalGrams,
@@ -47,49 +53,52 @@ class ScaledNutritionFacts {
   static const double dvMagnesiumMg = 420.0;
   static const double dvZincMg = 11.0;
 
+  static double? _scaleOptional(double? valuePer100g, double factor) {
+    return valuePer100g != null ? valuePer100g * factor : null;
+  }
+
   factory ScaledNutritionFacts.fromFood(Food food, double totalGrams) {
     final double factor = totalGrams > 0 ? totalGrams / 100.0 : 0.0;
     return ScaledNutritionFacts(
       totalGrams: totalGrams > 0 ? totalGrams : 0.0,
       calories: food.caloriesPer100g * factor,
       totalFatGrams: food.fatsPer100g * factor,
-      saturatedFatGrams: food.saturatedFatPer100g * factor,
-      transFatGrams: food.transFatGrams * factor,
-      cholesterolMg: food.cholesterolMg * factor,
-      sodiumMg: food.sodiumMgPer100g * factor,
+      saturatedFatGrams: _scaleOptional(food.saturatedFatPer100g, factor),
+      transFatGrams: _scaleOptional(food.transFatGrams, factor),
+      cholesterolMg: _scaleOptional(food.cholesterolMg, factor),
+      sodiumMg: _scaleOptional(food.sodiumMgPer100g, factor),
       totalCarbsGrams: food.carbsPer100g * factor,
-      fiberGrams: food.fiberPer100g * factor,
-      totalSugarsGrams: food.sugarPer100g * factor,
-      addedSugarsGrams: food.addedSugarGrams * factor,
+      fiberGrams: _scaleOptional(food.fiberPer100g, factor),
+      totalSugarsGrams: _scaleOptional(food.sugarPer100g, factor),
+      addedSugarsGrams: _scaleOptional(food.addedSugarGrams, factor),
       proteinGrams: food.proteinPer100g * factor,
-      vitaminDMcg: food.vitaminDMcg * factor,
-      calciumMg: food.calciumMg * factor,
-      ironMg: food.ironMg * factor,
-      potassiumMg: food.potassiumMg * factor,
-      vitaminB12Mcg:
-          food.vitaminB12Mcg != null ? food.vitaminB12Mcg! * factor : null,
-      magnesiumMg: food.magnesiumMg != null ? food.magnesiumMg! * factor : null,
-      zincMg: food.zincMg != null ? food.zincMg! * factor : null,
-      omega3Grams: food.omega3Grams != null ? food.omega3Grams! * factor : null,
+      vitaminDMcg: _scaleOptional(food.vitaminDMcg, factor),
+      calciumMg: _scaleOptional(food.calciumMg, factor),
+      ironMg: _scaleOptional(food.ironMg, factor),
+      potassiumMg: _scaleOptional(food.potassiumMg, factor),
+      vitaminB12Mcg: _scaleOptional(food.vitaminB12Mcg, factor),
+      magnesiumMg: _scaleOptional(food.magnesiumMg, factor),
+      zincMg: _scaleOptional(food.zincMg, factor),
+      omega3Grams: _scaleOptional(food.omega3Grams, factor),
     );
   }
 
   final double totalGrams;
   final double calories;
   final double totalFatGrams;
-  final double saturatedFatGrams;
-  final double transFatGrams;
-  final double cholesterolMg;
-  final double sodiumMg;
+  final double? saturatedFatGrams;
+  final double? transFatGrams;
+  final double? cholesterolMg;
+  final double? sodiumMg;
   final double totalCarbsGrams;
-  final double fiberGrams;
-  final double totalSugarsGrams;
-  final double addedSugarsGrams;
+  final double? fiberGrams;
+  final double? totalSugarsGrams;
+  final double? addedSugarsGrams;
   final double proteinGrams;
-  final double vitaminDMcg;
-  final double calciumMg;
-  final double ironMg;
-  final double potassiumMg;
+  final double? vitaminDMcg;
+  final double? calciumMg;
+  final double? ironMg;
+  final double? potassiumMg;
   final double? vitaminB12Mcg;
   final double? magnesiumMg;
   final double? zincMg;
@@ -102,28 +111,29 @@ class ScaledNutritionFacts {
     return ((value / reference) * 100.0).round();
   }
 
+  static int? _optionalDailyValue(double? value, double reference) {
+    return value != null ? dailyValuePercent(value, reference) : null;
+  }
+
   int get totalFatDv => dailyValuePercent(totalFatGrams, dvTotalFatGrams);
-  int get saturatedFatDv =>
-      dailyValuePercent(saturatedFatGrams, dvSaturatedFatGrams);
-  int get cholesterolDv => dailyValuePercent(cholesterolMg, dvCholesterolMg);
-  int get sodiumDv => dailyValuePercent(sodiumMg, dvSodiumMg);
+  int? get saturatedFatDv =>
+      _optionalDailyValue(saturatedFatGrams, dvSaturatedFatGrams);
+  int? get cholesterolDv =>
+      _optionalDailyValue(cholesterolMg, dvCholesterolMg);
+  int? get sodiumDv => _optionalDailyValue(sodiumMg, dvSodiumMg);
   int get totalCarbsDv => dailyValuePercent(totalCarbsGrams, dvTotalCarbsGrams);
-  int get fiberDv => dailyValuePercent(fiberGrams, dvFiberGrams);
-  int get addedSugarsDv =>
-      dailyValuePercent(addedSugarsGrams, dvAddedSugarsGrams);
+  int? get fiberDv => _optionalDailyValue(fiberGrams, dvFiberGrams);
+  int? get addedSugarsDv =>
+      _optionalDailyValue(addedSugarsGrams, dvAddedSugarsGrams);
   int get proteinDv => dailyValuePercent(proteinGrams, dvProteinGrams);
-  int get vitaminDDv => dailyValuePercent(vitaminDMcg, dvVitaminDMcg);
-  int get calciumDv => dailyValuePercent(calciumMg, dvCalciumMg);
-  int get ironDv => dailyValuePercent(ironMg, dvIronMg);
-  int get potassiumDv => dailyValuePercent(potassiumMg, dvPotassiumMg);
-  int? get vitaminB12Dv => vitaminB12Mcg != null
-      ? dailyValuePercent(vitaminB12Mcg!, dvVitaminB12Mcg)
-      : null;
-  int? get magnesiumDv => magnesiumMg != null
-      ? dailyValuePercent(magnesiumMg!, dvMagnesiumMg)
-      : null;
-  int? get zincDv =>
-      zincMg != null ? dailyValuePercent(zincMg!, dvZincMg) : null;
+  int? get vitaminDDv => _optionalDailyValue(vitaminDMcg, dvVitaminDMcg);
+  int? get calciumDv => _optionalDailyValue(calciumMg, dvCalciumMg);
+  int? get ironDv => _optionalDailyValue(ironMg, dvIronMg);
+  int? get potassiumDv => _optionalDailyValue(potassiumMg, dvPotassiumMg);
+  int? get vitaminB12Dv =>
+      _optionalDailyValue(vitaminB12Mcg, dvVitaminB12Mcg);
+  int? get magnesiumDv => _optionalDailyValue(magnesiumMg, dvMagnesiumMg);
+  int? get zincDv => _optionalDailyValue(zincMg, dvZincMg);
 
   bool get hasAdvancedMicronutrients =>
       (vitaminB12Mcg != null && vitaminB12Mcg! > 0) ||
@@ -133,7 +143,8 @@ class ScaledNutritionFacts {
 }
 
 /// Official-style Nutrition Facts label widget scaling all values in real time
-/// from [food] (stored per 100 g) to [totalGrams].
+/// from [food] (stored per 100 g) to [totalGrams], rendering `—` whenever an
+/// optional nutrient is `null`.
 class NutritionFactsTable extends StatelessWidget {
   const NutritionFactsTable({
     super.key,
@@ -146,7 +157,12 @@ class NutritionFactsTable extends StatelessWidget {
   final double totalGrams;
   final bool showDailyValue;
 
-  String _fmtGrams(double value, String unit) {
+  /// Formats a decimal nutrient amount with its [unit], or returns `—` when
+  /// [value] is `null`.
+  static String formatDecimalAmount(double? value, String unit) {
+    if (value == null) {
+      return kUnknownNutrientSymbol;
+    }
     if (value == 0) {
       return '0 $unit';
     }
@@ -156,9 +172,20 @@ class NutritionFactsTable extends StatelessWidget {
     return '${value.toStringAsFixed(1)} $unit';
   }
 
-  String _fmtWhole(double value, String unit) {
+  /// Formats a whole-number nutrient amount with its [unit], or returns `—`
+  /// when [value] is `null`.
+  static String formatWholeAmount(double? value, String unit) {
+    if (value == null) {
+      return kUnknownNutrientSymbol;
+    }
     return '${value.round()} $unit';
   }
+
+  String _fmtGrams(double? value, String unit) =>
+      formatDecimalAmount(value, unit);
+
+  String _fmtWhole(double? value, String unit) =>
+      formatWholeAmount(value, unit);
 
   @override
   Widget build(BuildContext context) {

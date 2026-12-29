@@ -61,11 +61,11 @@ class PortionNutritionPreview {
     required this.proteinGrams,
     required this.carbsGrams,
     required this.fatsGrams,
-    required this.fiberGrams,
+    this.fiberGrams,
     double? enteredGrams,
-    this.sodiumMg = 0.0,
-    this.sugarGrams = 0.0,
-    this.saturatedFatGrams = 0.0,
+    this.sodiumMg,
+    this.sugarGrams,
+    this.saturatedFatGrams,
   }) : enteredGrams = enteredGrams ?? totalGrams;
 
   /// Nutritional equivalent grams matching the food's stored 100 g reference.
@@ -78,10 +78,10 @@ class PortionNutritionPreview {
   final double proteinGrams;
   final double carbsGrams;
   final double fatsGrams;
-  final double fiberGrams;
-  final double sodiumMg;
-  final double sugarGrams;
-  final double saturatedFatGrams;
+  final double? fiberGrams;
+  final double? sodiumMg;
+  final double? sugarGrams;
+  final double? saturatedFatGrams;
 
   bool get wasConverted => (enteredGrams - totalGrams).abs() > 0.05;
 }
@@ -230,10 +230,15 @@ abstract final class FoodPortionCalculator {
       proteinGrams: food.proteinPer100g * factor,
       carbsGrams: food.carbsPer100g * factor,
       fatsGrams: food.fatsPer100g * factor,
-      fiberGrams: food.fiberPer100g * factor,
-      sodiumMg: food.sodiumMgPer100g * factor,
-      sugarGrams: food.sugarPer100g * factor,
-      saturatedFatGrams: food.saturatedFatPer100g * factor,
+      fiberGrams:
+          food.fiberPer100g != null ? food.fiberPer100g! * factor : null,
+      sodiumMg:
+          food.sodiumMgPer100g != null ? food.sodiumMgPer100g! * factor : null,
+      sugarGrams:
+          food.sugarPer100g != null ? food.sugarPer100g! * factor : null,
+      saturatedFatGrams: food.saturatedFatPer100g != null
+          ? food.saturatedFatPer100g! * factor
+          : null,
     );
   }
 

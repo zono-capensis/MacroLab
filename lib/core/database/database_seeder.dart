@@ -183,10 +183,10 @@ class IcbfFoodItem {
     required this.category,
     required this.source,
     required this.caloriesPer100g,
-    required this.proteinPer100g,
-    required this.carbsPer100g,
+    this.proteinPer100g,
+    this.carbsPer100g,
     this.availableCarbsPer100g,
-    required this.fatsPer100g,
+    this.fatsPer100g,
     this.fiberPer100g,
     this.sodiumMgPer100g,
     this.saturatedFatPer100g,
@@ -198,6 +198,7 @@ class IcbfFoodItem {
     this.magnesiumMg,
     this.zincMg,
     this.rawToCookedRatio = 1.0,
+    this.sourceErratumNote,
   });
 
   factory IcbfFoodItem.fromJson(Map<String, dynamic> json) {
@@ -240,10 +241,10 @@ class IcbfFoodItem {
       category: category.trim(),
       source: source,
       caloriesPer100g: _requireNonNegative(json, 'caloriesPer100g'),
-      proteinPer100g: _requireNonNegative(json, 'proteinPer100g'),
-      carbsPer100g: _requireNonNegative(json, 'carbsPer100g'),
+      proteinPer100g: _nullableNonNegative(json, 'proteinPer100g'),
+      carbsPer100g: _nullableNonNegative(json, 'carbsPer100g'),
       availableCarbsPer100g: _nullableNonNegative(json, 'availableCarbsPer100g'),
-      fatsPer100g: _requireNonNegative(json, 'fatsPer100g'),
+      fatsPer100g: _nullableNonNegative(json, 'fatsPer100g'),
       fiberPer100g: _nullableNonNegative(json, 'fiberPer100g'),
       sodiumMgPer100g: _nullableNonNegative(json, 'sodiumMgPer100g'),
       saturatedFatPer100g: _nullableNonNegative(json, 'saturatedFatPer100g'),
@@ -255,6 +256,10 @@ class IcbfFoodItem {
       magnesiumMg: _nullableNonNegative(json, 'magnesiumMg'),
       zincMg: _nullableNonNegative(json, 'zincMg'),
       rawToCookedRatio: _optionalPositive(json, 'rawToCookedRatio', 1.0),
+      sourceErratumNote: json['sourceErratumNote'] is String &&
+              (json['sourceErratumNote'] as String).trim().isNotEmpty
+          ? (json['sourceErratumNote'] as String).trim()
+          : null,
     );
   }
 
@@ -300,10 +305,10 @@ class IcbfFoodItem {
   final String category;
   final String source;
   final double caloriesPer100g;
-  final double proteinPer100g;
-  final double carbsPer100g;
+  final double? proteinPer100g;
+  final double? carbsPer100g;
   final double? availableCarbsPer100g;
-  final double fatsPer100g;
+  final double? fatsPer100g;
   final double? fiberPer100g;
   final double? sodiumMgPer100g;
   final double? saturatedFatPer100g;
@@ -315,6 +320,7 @@ class IcbfFoodItem {
   final double? magnesiumMg;
   final double? zincMg;
   final double rawToCookedRatio;
+  final String? sourceErratumNote;
 }
 
 /// Loads and idempotently seeds the offline Colombia food catalogs from
@@ -460,10 +466,10 @@ class DatabaseSeeder {
                   proteinPer100g: item.proteinPer100g,
                   carbsPer100g: item.carbsPer100g,
                   fatsPer100g: item.fatsPer100g,
-                  fiberPer100g: Value<double>(item.fiberPer100g),
-                  sodiumMgPer100g: Value<double>(item.sodiumMgPer100g),
-                  sugarPer100g: Value<double>(item.sugarPer100g),
-                  saturatedFatPer100g: Value<double>(item.saturatedFatPer100g),
+                  fiberPer100g: Value<double?>(item.fiberPer100g),
+                  sodiumMgPer100g: Value<double?>(item.sodiumMgPer100g),
+                  sugarPer100g: Value<double?>(item.sugarPer100g),
+                  saturatedFatPer100g: Value<double?>(item.saturatedFatPer100g),
                   rawToCookedRatio: Value<double>(item.rawToCookedRatio),
                   source: Value<String?>(
                     FoodNutritionSource.official.storageValue,
@@ -524,12 +530,25 @@ class DatabaseSeeder {
     return insertedCount;
   }
 
+  static bool _nullableDiffers(double? a, double? b) {
+    if (a == null && b == null) {
+      return false;
+    }
+    if (a == null || b == null) {
+      return true;
+    }
+    return (a - b).abs() > 0.001;
+  }
+
   /// Idempotently seeds the official Colombian Food Composition Table
   /// (`assets/data/icbf_tcac.json`, ICBF TCAC 2018) into Drift `Foods` and
   /// `FoodUnits` using batched inserts, marking each food's origin as
   /// `icbf_official` (`ICBF (Oficial)`).
   ///
-  /// Running this method multiple times is a safe no-op and inserts 0 duplicates.
+  /// Missing/unknown nutrients remain `null` (never coerced to `0.0`).
+  /// Already-seeded non-custom `icbf_official` rows that hold stale data (such
+  /// as pre-v13 false `0.0` defaults or the `A011` dry-grain erratum) are
+  /// updated cleanly in place without duplicating rows or altering IDs.
   Future<int> seedIcbfTcacIfNeeded({String? overrideJson}) async {
     final String? jsonContent =
         overrideJson ?? await _loadAssetString(icbfAssetPath);
@@ -546,17 +565,93 @@ class DatabaseSeeder {
 
     await db.transaction(() async {
       final List<Food> existingFoods = await db.select(db.foods).get();
-      final Set<String> existingNamesEs = <String>{
-        for (final Food food in existingFoods) food.nameEs.trim().toLowerCase(),
+      final Map<String, Food> existingByNameEs = <String, Food>{
+        for (final Food food in existingFoods)
+          food.nameEs.trim().toLowerCase(): food,
       };
 
       final List<FoodsCompanion> pendingFoods = <FoodsCompanion>[];
+      final List<({int id, FoodsCompanion companion})> pendingUpdates =
+          <({int id, FoodsCompanion companion})>[];
       final Set<String> newlyQueuedNames = <String>{};
 
       for (final IcbfFoodItem item in icbfItems) {
         final String normalizedName = item.nameEs.trim().toLowerCase();
-        if (existingNamesEs.contains(normalizedName) ||
-            newlyQueuedNames.contains(normalizedName)) {
+        final Food? existing = existingByNameEs[normalizedName];
+        if (existing != null) {
+          // Reconcile previously seeded non-custom ICBF rows in place:
+          // restores true `null`s where v12 wrote false `0.0` and applies
+          // verified erratum corrections (e.g. A011 cooked brown rice).
+          if (!existing.isCustom &&
+              existing.source == FoodNutritionSource.icbfOfficial.storageValue) {
+            final double targetProtein = item.proteinPer100g ?? 0.0;
+            final double targetCarbs = item.carbsPer100g ?? 0.0;
+            final double targetFats = item.fatsPer100g ?? 0.0;
+            final bool needsRepair =
+                _nullableDiffers(existing.caloriesPer100g, item.caloriesPer100g) ||
+                    _nullableDiffers(existing.proteinPer100g, targetProtein) ||
+                    _nullableDiffers(existing.carbsPer100g, targetCarbs) ||
+                    _nullableDiffers(existing.fatsPer100g, targetFats) ||
+                    _nullableDiffers(existing.fiberPer100g, item.fiberPer100g) ||
+                    _nullableDiffers(
+                      existing.sodiumMgPer100g,
+                      item.sodiumMgPer100g,
+                    ) ||
+                    existing.sugarPer100g != null ||
+                    _nullableDiffers(
+                      existing.saturatedFatPer100g,
+                      item.saturatedFatPer100g,
+                    ) ||
+                    existing.transFatGrams != null ||
+                    _nullableDiffers(
+                      existing.cholesterolMg,
+                      item.cholesterolMg,
+                    ) ||
+                    existing.addedSugarGrams != null ||
+                    existing.vitaminDMcg != null ||
+                    _nullableDiffers(existing.calciumMg, item.calciumMg) ||
+                    _nullableDiffers(existing.ironMg, item.ironMg) ||
+                    _nullableDiffers(existing.potassiumMg, item.potassiumMg) ||
+                    _nullableDiffers(
+                      existing.vitaminB12Mcg,
+                      item.vitaminB12Mcg,
+                    ) ||
+                    _nullableDiffers(existing.magnesiumMg, item.magnesiumMg) ||
+                    _nullableDiffers(existing.zincMg, item.zincMg) ||
+                    _nullableDiffers(
+                      existing.rawToCookedRatio,
+                      item.rawToCookedRatio,
+                    );
+            if (needsRepair) {
+              pendingUpdates.add((
+                id: existing.id,
+                companion: FoodsCompanion(
+                  caloriesPer100g: Value<double>(item.caloriesPer100g),
+                  proteinPer100g: Value<double>(targetProtein),
+                  carbsPer100g: Value<double>(targetCarbs),
+                  fatsPer100g: Value<double>(targetFats),
+                  fiberPer100g: Value<double?>(item.fiberPer100g),
+                  sodiumMgPer100g: Value<double?>(item.sodiumMgPer100g),
+                  sugarPer100g: const Value<double?>(null),
+                  saturatedFatPer100g: Value<double?>(item.saturatedFatPer100g),
+                  transFatGrams: const Value<double?>(null),
+                  cholesterolMg: Value<double?>(item.cholesterolMg),
+                  addedSugarGrams: const Value<double?>(null),
+                  vitaminDMcg: const Value<double?>(null),
+                  calciumMg: Value<double?>(item.calciumMg),
+                  ironMg: Value<double?>(item.ironMg),
+                  potassiumMg: Value<double?>(item.potassiumMg),
+                  vitaminB12Mcg: Value<double?>(item.vitaminB12Mcg),
+                  magnesiumMg: Value<double?>(item.magnesiumMg),
+                  zincMg: Value<double?>(item.zincMg),
+                  rawToCookedRatio: Value<double>(item.rawToCookedRatio),
+                ),
+              ));
+            }
+          }
+          continue;
+        }
+        if (newlyQueuedNames.contains(normalizedName)) {
           continue;
         }
         newlyQueuedNames.add(normalizedName);
@@ -566,31 +661,42 @@ class DatabaseSeeder {
             nameEs: item.nameEs,
             category: item.category,
             caloriesPer100g: item.caloriesPer100g,
-            proteinPer100g: item.proteinPer100g,
-            carbsPer100g: item.carbsPer100g,
-            fatsPer100g: item.fatsPer100g,
-            fiberPer100g: Value<double>(item.fiberPer100g ?? 0.0),
-            sodiumMgPer100g: Value<double>(item.sodiumMgPer100g ?? 0.0),
-            saturatedFatPer100g: Value<double>(item.saturatedFatPer100g ?? 0.0),
-            cholesterolMg: Value<double>(item.cholesterolMg ?? 0.0),
-            calciumMg: Value<double>(item.calciumMg ?? 0.0),
-            ironMg: Value<double>(item.ironMg ?? 0.0),
-            potassiumMg: Value<double>(item.potassiumMg ?? 0.0),
-            vitaminB12Mcg: item.vitaminB12Mcg != null
-                ? Value<double?>(item.vitaminB12Mcg)
-                : const Value<double?>.absent(),
-            magnesiumMg: item.magnesiumMg != null
-                ? Value<double?>(item.magnesiumMg)
-                : const Value<double?>.absent(),
-            zincMg: item.zincMg != null
-                ? Value<double?>(item.zincMg)
-                : const Value<double?>.absent(),
+            proteinPer100g: item.proteinPer100g ?? 0.0,
+            carbsPer100g: item.carbsPer100g ?? 0.0,
+            fatsPer100g: item.fatsPer100g ?? 0.0,
+            fiberPer100g: Value<double?>(item.fiberPer100g),
+            sodiumMgPer100g: Value<double?>(item.sodiumMgPer100g),
+            sugarPer100g: const Value<double?>(null),
+            saturatedFatPer100g: Value<double?>(item.saturatedFatPer100g),
+            transFatGrams: const Value<double?>(null),
+            cholesterolMg: Value<double?>(item.cholesterolMg),
+            addedSugarGrams: const Value<double?>(null),
+            vitaminDMcg: const Value<double?>(null),
+            calciumMg: Value<double?>(item.calciumMg),
+            ironMg: Value<double?>(item.ironMg),
+            potassiumMg: Value<double?>(item.potassiumMg),
+            vitaminB12Mcg: Value<double?>(item.vitaminB12Mcg),
+            magnesiumMg: Value<double?>(item.magnesiumMg),
+            zincMg: Value<double?>(item.zincMg),
             rawToCookedRatio: Value<double>(item.rawToCookedRatio),
             source: Value<String?>(
               FoodNutritionSource.icbfOfficial.storageValue,
             ),
           ),
         );
+      }
+
+      if (pendingUpdates.isNotEmpty) {
+        await db.batch((Batch batch) {
+          for (final ({int id, FoodsCompanion companion}) upd
+              in pendingUpdates) {
+            batch.update(
+              db.foods,
+              upd.companion,
+              where: ($FoodsTable tbl) => tbl.id.equals(upd.id),
+            );
+          }
+        });
       }
 
       if (pendingFoods.isEmpty) {

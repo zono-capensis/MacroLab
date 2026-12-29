@@ -484,16 +484,29 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                           ),
                         ],
                       ),
-                      if (preview.sodiumMg > 0) ...<Widget>[
-                        const SizedBox(height: 10),
-                        Text(
-                          '${l10n.sodium}: ${preview.sodiumMg.round()} ${l10n.mgUnit}',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: <Widget>[
+                          Text(
+                            '${l10n.fiber}: ${NutritionFactsTable.formatDecimalAmount(preview.fiberGrams, l10n.gramsShort)}',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: kTabularFigures,
+                            ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            '${l10n.sodium}: ${NutritionFactsTable.formatWholeAmount(preview.sodiumMg, l10n.mgUnit)}',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: kTabularFigures,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

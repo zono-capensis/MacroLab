@@ -1,11 +1,11 @@
 # MacroLab — Architecture & Coding Guidelines
 
 ## Project Overview
-MacroLab is an offline-first, bilingual (EN/ES) calorie, macronutrient, and body recomposition tracking application built with Flutter. All user profiles, food catalogs (including the official **ICBF TCAC 2018** dataset and curated Colombian supermarket staples), daily logs, recipes, weight/hydration records, supplements, body measurements, clinical biomarkers, and imported workouts are stored locally in SQLite using Drift (`schemaVersion = 12`).
+MacroLab is an offline-first, bilingual (EN/ES) calorie, macronutrient, and body recomposition tracking application built with Flutter. All user profiles, food catalogs (including the official **ICBF TCAC 2018** dataset and curated Colombian supermarket staples), daily logs, recipes, weight/hydration records, supplements, body measurements, clinical biomarkers, and imported workouts are stored locally in SQLite using Drift (`schemaVersion = 13`).
 
 ## Tech Stack
 - **Framework:** Flutter (Material 3, `material_ui`)
-- **Local Database:** `drift` + `drift_flutter` + `sqlite3_flutter_libs` (`schemaVersion = 12`: 14 tables, 11 reactive DAOs)
+- **Local Database:** `drift` + `drift_flutter` + `sqlite3_flutter_libs` (`schemaVersion = 13`: 14 tables, 11 reactive DAOs)
 - **State Management:** `flutter_riverpod`
 - **Navigation:** `go_router` (`StatefulShellRoute` + onboarding guard + deep-link routes)
 - **Localization:** `flutter_localizations` + `intl` (ARB files in `lib/l10n/`)
@@ -22,7 +22,7 @@ scripts/
 └── parse_icbf_tcac.py             # Reproducible ICBF TCAC normalizer, OCR extractor & validator
 lib/
 ├── core/
-│   ├── database/                  # AppDatabase (schema v12), DatabaseSeeder, 14 tables/, 11 daos/
+│   ├── database/                  # AppDatabase (schema v13), DatabaseSeeder, 14 tables/, 11 daos/
 │   ├── domain/                    # Pure Dart domain engines (AdaptiveEnergyEngine)
 │   ├── router/                    # GoRouter configuration, redirect guards & deep-link routes
 │   ├── services/                  # DeepLinkService, WearOsBridgeService, HealthConnectService,
@@ -49,10 +49,10 @@ lib/
 ## Strict Rules
 1. **Offline-First Core:** Keep all core tracking, analytics, and food lookup 100% functional offline. Optional network integrations (Open Food Facts, USDA FoodData Central, BYOK Gemini AI) must degrade gracefully and never require cloud accounts.
 2. **Zero Hardcoded Strings:** Every UI label, button, tooltip, `Semantics` description, and validation message must use `AppLocalizations` (`AppLocalizations.of(context)!`). Always update both `lib/l10n/app_en.arb` and `lib/l10n/app_es.arb` and run `flutter gen-l10n`.
-3. **Database Conventions (Drift — `schemaVersion = 12`):**
-   - Store all nutritional values in `Foods` normalized per **100 g** (or 100 ml).
+3. **Database Conventions (Drift — `schemaVersion = 13`):**
+   - Store all nutritional values in `Foods` normalized per **100 g** (or 100 ml), preserving unknown optional nutrients/micronutrients as `null` (rendered as `—` in UI, never coerced to `0.0`).
    - Store dates in `DailyLogs`, `WeightLogs`, `WaterLogs`, and `WorkoutLogs` as ISO-8601 date strings (`YYYY-MM-DD`) in local time to prevent timezone drift across days.
-   - Preserve full backwards compatibility across Drift migrations (`v1 → v12`) and never break JSON/deep-link contracts with sister apps **FormLab** (`macrolab://sync`, `formlab://profile`) and **ChefLab** (`macrolab://add-food`, `cheflab://recipes`).
+   - Preserve full backwards compatibility across Drift migrations (`v1 → v13`) and never break JSON/deep-link contracts with sister apps **FormLab** (`macrolab://sync`, `formlab://profile`) and **ChefLab** (`macrolab://add-food`, `cheflab://recipes`).
    - Always run `dart run build_runner build --delete-conflicting-outputs` after modifying Drift tables or DAOs.
 4. **Deep Link & Logging Safety:**
    - Every external URI (`macrolab://add-food`, `macrolab://sync`, `macrolab://quick-log`) must require explicit user confirmation before persisting data; never trust URI query parameters such as `source=widget|shortcut|wearos` to bypass consent.

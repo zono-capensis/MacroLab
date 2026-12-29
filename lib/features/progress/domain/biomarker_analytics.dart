@@ -429,10 +429,10 @@ abstract final class BiomarkerAnalytics {
         CorrelationMetric.sodiumMg => entry.sodiumMg,
         CorrelationMetric.calories => entry.calories,
         CorrelationMetric.vitaminDMcg => entry.food != null
-            ? entry.food!.vitaminDMcg * (entry.log.totalGrams / 100.0)
+            ? (entry.food!.vitaminDMcg ?? 0.0) * (entry.log.totalGrams / 100.0)
             : 0.0,
         CorrelationMetric.ironMg => entry.food != null
-            ? entry.food!.ironMg * (entry.log.totalGrams / 100.0)
+            ? (entry.food!.ironMg ?? 0.0) * (entry.log.totalGrams / 100.0)
             : 0.0,
       };
       dailySums[entry.log.logDate] =

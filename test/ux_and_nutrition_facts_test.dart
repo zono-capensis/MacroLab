@@ -229,13 +229,13 @@ void main() {
       final List<Food> legacyFoods =
           await db.foodDao.searchFoods('Legacy Arepa');
       expect(legacyFoods, hasLength(1));
-      expect(legacyFoods.first.transFatGrams, 0.0);
-      expect(legacyFoods.first.cholesterolMg, 0.0);
-      expect(legacyFoods.first.addedSugarGrams, 0.0);
-      expect(legacyFoods.first.vitaminDMcg, 0.0);
-      expect(legacyFoods.first.calciumMg, 0.0);
-      expect(legacyFoods.first.ironMg, 0.0);
-      expect(legacyFoods.first.potassiumMg, 0.0);
+      expect(legacyFoods.first.transFatGrams, isNull);
+      expect(legacyFoods.first.cholesterolMg, isNull);
+      expect(legacyFoods.first.addedSugarGrams, isNull);
+      expect(legacyFoods.first.vitaminDMcg, isNull);
+      expect(legacyFoods.first.calciumMg, isNull);
+      expect(legacyFoods.first.ironMg, isNull);
+      expect(legacyFoods.first.potassiumMg, isNull);
 
       final int insertedId = await db.foodDao.insertCustomFood(
         food: FoodsCompanion.insert(

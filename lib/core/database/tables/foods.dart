@@ -23,38 +23,30 @@ class Foods extends Table {
 
   RealColumn get fatsPer100g => real()();
 
-  RealColumn get fiberPer100g =>
-      real().withDefault(const Constant<double>(0.0))();
+  /// Optional / partial nutrients per 100g. Stored as nullable `REAL` (schema v13)
+  /// so unknown/missing values from official tables (e.g. ICBF TCAC) remain
+  /// `null` instead of being misreported as `0.0`.
+  RealColumn get fiberPer100g => real().nullable()();
 
-  RealColumn get sodiumMgPer100g =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get sodiumMgPer100g => real().nullable()();
 
-  RealColumn get sugarPer100g =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get sugarPer100g => real().nullable()();
 
-  RealColumn get saturatedFatPer100g =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get saturatedFatPer100g => real().nullable()();
 
-  RealColumn get transFatGrams =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get transFatGrams => real().nullable()();
 
-  RealColumn get cholesterolMg =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get cholesterolMg => real().nullable()();
 
-  RealColumn get addedSugarGrams =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get addedSugarGrams => real().nullable()();
 
-  RealColumn get vitaminDMcg =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get vitaminDMcg => real().nullable()();
 
-  RealColumn get calciumMg =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get calciumMg => real().nullable()();
 
-  RealColumn get ironMg =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get ironMg => real().nullable()();
 
-  RealColumn get potassiumMg =>
-      real().withDefault(const Constant<double>(0.0))();
+  RealColumn get potassiumMg => real().nullable()();
 
   /// Optional advanced micronutrients per 100g (nullable for full backwards
   /// compatibility with existing rows and JSON imports).

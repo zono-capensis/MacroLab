@@ -18,6 +18,10 @@ Why `pdfplumber.extract_tables()` returns 0 rows on `./tcac_web.pdf`:
        Vitamina A, (optional: Grasa Saturada, Mono, Poli, Colesterol),
        Parte Comestible (%), Código]
 
+Missing/unknown cells (`""`, `"-"`, `"ND"`) are strictly preserved as `None`
+(`null` in JSON) — never coerced to `0.0`. Only explicit trace cells (`"Tr"`)
+map to `0.0`.
+
 Usage:
   1. Normalize & validate verified raw pipe-delimited extraction chunks into
      `assets/data/icbf_tcac.json`:
@@ -25,13 +29,14 @@ Usage:
          --input-tsv path/to/tcac_chunks*.tsv \\
          --output assets/data/icbf_tcac.json
 
-  2. Reproducible direct OCR extraction from `./tcac_web.pdf` (requires
-     `pdftoppm` and `tesseract` on PATH):
+  2. Reproducible direct OCR extraction from `./tcac_web.pdf` (merges BOTH odd
+     proximate pages AND even mineral/vitamin/fatty-acid pages by food code;
+     requires `pdftoppm` and `tesseract` on PATH):
        python3 scripts/parse_icbf_tcac.py \\
          --pdf tcac_web.pdf \\
          --output assets/data/icbf_tcac.json
 
-  3. Validate an existing `assets/data/icbf_tcac.json`:
+  3. Validate & audit an existing `assets/data/icbf_tcac.json`:
        python3 scripts/parse_icbf_tcac.py --validate assets/data/icbf_tcac.json
 """
 
@@ -52,8 +57,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-# Left-page column X-boundaries in 300-DPI rendered coordinates (2646x2598 px)
-# derived from native 831x831 table geometry (34 px per numeric column).
+# Left-page (odd) column X-boundaries as fractions of page width (derived from
+# native 831x831 table geometry where each numeric column is 34 px wide).
 LEFT_COL_X_RATIO: list[tuple[str, float, float]] = [
     ("code", 0.068, 0.114),
     ("name", 0.114, 0.455),
@@ -68,6 +73,69 @@ LEFT_COL_X_RATIO: list[tuple[str, float, float]] = [
     ("fiber", 0.851, 0.892),
     ("ash", 0.892, 0.935),
 ]
+
+# Right-page (even) column X-boundaries for 21-column spreads (includes
+# Ácidos Grasos y Colesterol: groups A, D, E, F, G, J, N, R, S).
+RIGHT_COL_X_RATIO_21: list[tuple[str, float, float]] = [
+    ("calcium", 0.065, 0.106),
+    ("iron", 0.106, 0.147),
+    ("sodium", 0.147, 0.188),
+    ("phosphorus", 0.188, 0.229),
+    ("iodine", 0.229, 0.270),
+    ("zinc", 0.270, 0.311),
+    ("magnesium", 0.311, 0.352),
+    ("potassium", 0.352, 0.393),
+    ("thiamin", 0.393, 0.434),
+    ("riboflavin", 0.434, 0.475),
+    ("niacin", 0.475, 0.516),
+    ("folate", 0.516, 0.557),
+    ("vit_b12", 0.557, 0.598),
+    ("vit_c", 0.598, 0.639),
+    ("vit_a", 0.639, 0.680),
+    ("sat_fat", 0.680, 0.721),
+    ("mono_fat", 0.721, 0.762),
+    ("poly_fat", 0.762, 0.803),
+    ("cholesterol", 0.803, 0.844),
+    ("edible_pct", 0.844, 0.885),
+    ("code", 0.885, 0.945),
+]
+
+# Right-page (even) column X-boundaries for 17-column spreads (without
+# Ácidos Grasos y Colesterol: groups B, C, H, K, L, P, T).
+RIGHT_COL_X_RATIO_17: list[tuple[str, float, float]] = [
+    ("calcium", 0.065, 0.116),
+    ("iron", 0.116, 0.167),
+    ("sodium", 0.167, 0.218),
+    ("phosphorus", 0.218, 0.269),
+    ("iodine", 0.269, 0.320),
+    ("zinc", 0.320, 0.371),
+    ("magnesium", 0.371, 0.422),
+    ("potassium", 0.422, 0.473),
+    ("thiamin", 0.473, 0.524),
+    ("riboflavin", 0.524, 0.575),
+    ("niacin", 0.575, 0.626),
+    ("folate", 0.626, 0.677),
+    ("vit_b12", 0.677, 0.728),
+    ("vit_c", 0.728, 0.779),
+    ("vit_a", 0.779, 0.830),
+    ("edible_pct", 0.830, 0.885),
+    ("code", 0.885, 0.945),
+]
+
+RIGHT_MERGED_FIELDS: tuple[str, ...] = (
+    "calcium",
+    "iron",
+    "sodium",
+    "zinc",
+    "magnesium",
+    "potassium",
+    "vit_b12",
+    "sat_fat",
+    "cholesterol",
+)
+
+# ICBF groups whose even pages include the 4 fatty-acid & cholesterol columns.
+GROUPS_WITH_FATTY_ACIDS: set[str] = {"A", "D", "E", "F", "G", "J", "N", "R", "S"}
 
 TSV_COLUMNS: list[str] = [
     "code",
@@ -95,6 +163,18 @@ TSV_COLUMNS: list[str] = [
 
 CODE_PATTERN = re.compile(r"^[A-Z]\d{3}$")
 
+# Yield divisor for normalizing ICBF TCAC 2018 p. 42 erratum on A011
+# ("Arroz integral, cocido, sin sal", which erroneously printed dry-grain
+# 11.5% moisture / 370 kcal values). Dividing by 3.0 matches standard cooked
+# brown rice hydration (~70% moisture, 123 kcal / 100 g, USDA FDC #169704).
+A011_COOKED_HYDRATION_YIELD = 3.0
+A011_ERRATUM_NOTE = (
+    "ICBF TCAC 2018 p. 42 source erratum: printed dry/raw brown rice composition "
+    "(11.5% moisture, 370 kcal/100 g) under the label 'Arroz integral, cocido, sin sal'. "
+    "Values normalized by 1:3 cooked hydration yield (~123 kcal/100 g) to match "
+    "cooked brown rice."
+)
+
 
 def strip_accents(text: str) -> str:
     return "".join(
@@ -104,9 +184,27 @@ def strip_accents(text: str) -> str:
     )
 
 
+def normalize_ocr_code(raw: str) -> str:
+    """Cleans common 7px OCR confusions on ICBF 4-char codes (e.g. AD01 -> A001)."""
+    cleaned = re.sub(r"[^A-Za-z0-9]", "", raw).upper()
+    if len(cleaned) == 4 and cleaned[0].isalpha():
+        digits = (
+            cleaned[1:]
+            .replace("D", "0")
+            .replace("O", "0")
+            .replace("Q", "0")
+            .replace("I", "1")
+            .replace("L", "1")
+            .replace("S", "5")
+            .replace("B", "8")
+        )
+        return cleaned[0] + digits
+    return cleaned
+
+
 def parse_nutrient_value(raw: str | None) -> float | None:
     """Normalizes a single TCAC numeric cell:
-    - blank / '-' / '—' / 'ND' / 'N/D' -> None (JSON null)
+    - blank / '-' / '—' / 'ND' / 'N/D' -> None (JSON null, never 0.0!)
     - 'Tr' / 'tr' / 'trazas'           -> 0.0
     - decimal comma ','                -> '.'
     """
@@ -141,11 +239,37 @@ def infer_preparation(name_es: str) -> str | None:
         return "grilled"
     if any(tok in norm for tok in ("tostado", "tostada", "salteado", "salteada")):
         return "roasted"
-    if any(tok in norm for tok in ("precocido", "precocida", "enlatado", "enlatada", "enlatadas", "en conserva", "encurtida")):
+    if any(
+        tok in norm
+        for tok in (
+            "precocido",
+            "precocida",
+            "enlatado",
+            "enlatada",
+            "enlatadas",
+            "en conserva",
+            "encurtida",
+        )
+    ):
         return "processed"
-    if any(tok in norm for tok in ("cocido", "cocida", "cocidos", "cocidas", "hervido", "hervida", "escaldada", "escaldado")):
+    if any(
+        tok in norm
+        for tok in (
+            "cocido",
+            "cocida",
+            "cocidos",
+            "cocidas",
+            "hervido",
+            "hervida",
+            "escaldada",
+            "escaldado",
+        )
+    ):
         return "cooked"
-    if any(tok in norm for tok in ("deshidratado", "deshidratada", "liofilizado", "en polvo", ", seco", ", seca")):
+    if any(
+        tok in norm
+        for tok in ("deshidratado", "deshidratada", "liofilizado", "en polvo", ", seco", ", seca")
+    ):
         return "dried"
     if any(tok in norm for tok in ("crudo", "cruda", "crudos", "crudas", "fresco", "fresca")):
         return "raw"
@@ -155,13 +279,16 @@ def infer_preparation(name_es: str) -> str | None:
 def infer_category(
     group: str,
     name_es: str,
-    protein: float,
-    fat: float,
-    carbs: float,
+    protein: float | None,
+    fat: float | None,
+    carbs: float | None,
 ) -> str:
     """Maps ICBF TCAC food group (A–T) + macro profile to MacroLab's 6 categories."""
     g = group.strip().upper()
     norm = strip_accents(name_es).lower()
+    p = protein or 0.0
+    f = fat or 0.0
+    c = carbs or 0.0
 
     if g == "A":
         return "carb"
@@ -181,18 +308,21 @@ def infer_category(
             return "carb"
         return "veggie_fruit"
     if g == "C":
-        if any(
-            kw in norm
-            for kw in (
-                "aguacate",
-                "almendra",
-                "coco",
-                "macadamia",
-                "maranon",
-                "nuez",
-                "pistacho",
+        if (
+            any(
+                kw in norm
+                for kw in (
+                    "aguacate",
+                    "almendra",
+                    "coco",
+                    "macadamia",
+                    "maranon",
+                    "nuez",
+                    "pistacho",
+                )
             )
-        ) and fat >= 10.0:
+            and f >= 10.0
+        ):
             return "fat"
         return "veggie_fruit"
     if g == "D":
@@ -200,31 +330,31 @@ def infer_category(
     if g in {"E", "F", "J"}:
         return "protein"
     if g == "G":
-        return "protein" if protein >= 12.0 else "dairy_other"
+        return "protein" if p >= 12.0 else "dairy_other"
     if g in {"H", "L"}:
         return "dairy_other"
     if g == "K":
         return "carb"
     if g == "N":
-        if protein >= 12.0:
+        if p >= 12.0:
             return "protein"
-        if fat >= 25.0:
+        if f >= 25.0:
             return "fat"
         return "dairy_other"
     if g == "P":
-        if fat >= 20.0:
+        if f >= 20.0:
             return "fat"
-        if protein >= 15.0:
+        if p >= 15.0:
             return "protein"
-        if carbs >= 20.0:
+        if c >= 20.0:
             return "carb"
         return "veggie_fruit"
     if g == "R":
-        return "protein" if protein >= 15.0 else "carb"
+        return "protein" if p >= 15.0 else "carb"
     if g == "S":
         return "complete_meal"
     if g == "T":
-        if fat >= 35.0:
+        if f >= 35.0:
             return "fat"
         return "protein"
     return "dairy_other"
@@ -251,8 +381,86 @@ def infer_raw_to_cooked_ratio(group: str, name_es: str, prep: str | None) -> flo
     return 1.0
 
 
+def apply_known_source_errata(
+    record: dict[str, Any],
+    moisture: float | None = None,
+) -> tuple[dict[str, Any], list[str]]:
+    """Corrects verified printing errata in the official ICBF TCAC 2018 PDF.
+
+    Specifically:
+      - `A011` (`Arroz integral, cocido, sin sal`): PDF p. 42 erroneously
+        printed dry/raw brown rice composition (11.5% moisture, 370 kcal/100 g,
+        77.3 g carbs). When detected, scales per-100g nutrients by `1/3.0` to
+        standard cooked brown rice hydration (~123 kcal/100 g) and attaches a
+        transparent `sourceErratumNote`.
+    """
+    notes: list[str] = []
+    if record.get("code") == "A011":
+        kcal = record.get("caloriesPer100g")
+        is_dry_erratum = (kcal is not None and kcal >= 300.0) or (
+            moisture is not None and moisture < 25.0
+        )
+        if is_dry_erratum:
+            scalable_fields = (
+                "caloriesPer100g",
+                "proteinPer100g",
+                "carbsPer100g",
+                "availableCarbsPer100g",
+                "fatsPer100g",
+                "fiberPer100g",
+                "sodiumMgPer100g",
+                "saturatedFatPer100g",
+                "cholesterolMg",
+                "calciumMg",
+                "ironMg",
+                "potassiumMg",
+                "vitaminB12Mcg",
+                "magnesiumMg",
+                "zincMg",
+            )
+            for field in scalable_fields:
+                val = record.get(field)
+                if val is not None:
+                    digits = 0 if field == "caloriesPer100g" else 1
+                    record[field] = round(val / A011_COOKED_HYDRATION_YIELD, digits)
+            record["sourceErratumNote"] = A011_ERRATUM_NOTE
+            notes.append(
+                "A011 (Arroz integral, cocido, sin sal): applied 1:3 cooked hydration "
+                f"correction for ICBF PDF dry-grain erratum -> {record['caloriesPer100g']} kcal/100g"
+            )
+    return record, notes
+
+
+def merge_spread_rows(
+    left_rows: dict[str, dict[str, str]],
+    right_rows: dict[str, dict[str, str]],
+) -> list[dict[str, str]]:
+    """Merges odd-page (proximate) and even-page (minerals/vitamins/fats) rows
+    by normalized food `code`, preserving missing values as empty strings
+    (which later normalize to `None`/`null`, never `0.0`).
+    """
+    merged: list[dict[str, str]] = []
+    for code in sorted(left_rows.keys()):
+        combined = {col: "" for col in TSV_COLUMNS}
+        combined.update(left_rows[code])
+        right = right_rows.get(code)
+        if right:
+            for field in RIGHT_MERGED_FIELDS:
+                if field in right and right[field] != "":
+                    combined[field] = right[field]
+        combined["code"] = code
+        if not combined.get("group"):
+            combined["group"] = code[0]
+        merged.append(combined)
+    return merged
+
+
 def build_normalized_record(row: dict[str, str]) -> tuple[dict[str, Any], list[str]]:
-    """Converts a raw TCAC row dict into a MacroLab-ready normalized record + warnings."""
+    """Converts a raw TCAC row dict into a MacroLab-ready normalized record + warnings.
+
+    Missing/unknown cells remain `None` (`null` in JSON) across both macros and
+    micronutrients — never coerced to `0.0`.
+    """
     code = row["code"].strip().upper()
     if not CODE_PATTERN.match(code):
         raise ValueError(f"Invalid ICBF food code: {code!r}")
@@ -285,21 +493,26 @@ def build_normalized_record(row: dict[str, str]) -> tuple[dict[str, Any], list[s
     if kcal is None:
         raise ValueError(f"Missing calories (kcal) for {code} ({name_es})")
 
-    protein_val = protein if protein is not None else 0.0
-    fat_val = fat if fat is not None else 0.0
-    carbs_val = carbs_tot if carbs_tot is not None else (carbs_avail or 0.0)
+    # Keep `None` as `None` (never fabricate `0.0`); use carbs_avail only when
+    # carbs_tot is missing and carbs_avail was explicitly measured.
+    resolved_carbs = carbs_tot if carbs_tot is not None else carbs_avail
 
     warnings: list[str] = []
 
     # Physical invariant 1: Proximate mass balance (water + P + F + C + ash ≈ 100 g)
-    # Alcoholic beverages (group H) contain ethanol which makes sum < 100 g.
-    if moisture is not None and ash is not None:
-        prox_sum = moisture + protein_val + fat_val + carbs_val + ash
+    if (
+        moisture is not None
+        and ash is not None
+        and protein is not None
+        and fat is not None
+        and resolved_carbs is not None
+    ):
+        prox_sum = moisture + protein + fat + resolved_carbs + ash
         is_alcoholic = group == "H" and "alcohol" in strip_accents(name_es).lower()
         if not is_alcoholic and not (94.0 <= prox_sum <= 106.0):
             warnings.append(
                 f"{code} ({name_es}): proximate sum={prox_sum:.1f}g "
-                f"(H2O={moisture}, P={protein_val}, F={fat_val}, C={carbs_val}, ash={ash})"
+                f"(H2O={moisture}, P={protein}, F={fat}, C={resolved_carbs}, ash={ash})"
             )
 
     # Physical invariant 2: kJ / Kcal ratio ≈ 4.184
@@ -313,28 +526,30 @@ def build_normalized_record(row: dict[str, str]) -> tuple[dict[str, Any], list[s
     # Physical invariant 3: Available carbs + fiber ≈ Total carbs
     if carbs_tot is not None and carbs_avail is not None and fiber is not None:
         diff = abs((carbs_avail + fiber) - carbs_tot)
-        # Exclude known ICBF special cases like N001 where carbs_avail is reported 0.0
         if diff > 2.5 and not (carbs_avail == 0.0 and fiber == 0.0):
             warnings.append(
-                f"{code} ({name_es}): carbs_tot={carbs_tot} vs avail({carbs_avail})+fiber({fiber})={carbs_avail + fiber:.1f}"
+                f"{code} ({name_es}): carbs_tot={carbs_tot} vs "
+                f"avail({carbs_avail})+fiber({fiber})={carbs_avail + fiber:.1f}"
             )
 
-    # Physical invariant 4: Rough Atwater consistency
-    est_kcal = (
-        protein_val * 4.0
-        + fat_val * 9.0
-        + (carbs_avail if carbs_avail is not None else carbs_val) * 4.0
-        + (fiber or 0.0) * 2.0
-    )
+    # Physical invariant 4: Atwater 4*P + 4*C + 9*F consistency (>25% discrepancy)
     is_alcoholic = group == "H" and "alcohol" in strip_accents(name_es).lower()
-    if not is_alcoholic and kcal >= 40 and abs(est_kcal - kcal) > max(45.0, kcal * 0.25):
-        warnings.append(
-            f"{code} ({name_es}): kcal={kcal} vs Atwater~{est_kcal:.0f} "
-            f"(P={protein_val}, F={fat_val}, C={carbs_val}, Fib={fiber})"
-        )
+    if (
+        not is_alcoholic
+        and kcal >= 40
+        and protein is not None
+        and fat is not None
+        and resolved_carbs is not None
+    ):
+        atwater_total = protein * 4.0 + fat * 9.0 + resolved_carbs * 4.0
+        if abs(atwater_total - kcal) / kcal > 0.25:
+            warnings.append(
+                f"{code} ({name_es}): kcal={kcal} vs 4P+4C+9F={atwater_total:.0f} "
+                f"(P={protein}, F={fat}, C={resolved_carbs}, Fib={fiber})"
+            )
 
     prep = infer_preparation(name_es)
-    category = infer_category(group, name_es, protein_val, fat_val, carbs_val)
+    category = infer_category(group, name_es, protein, fat, resolved_carbs)
     raw_to_cooked = infer_raw_to_cooked_ratio(group, name_es, prep)
 
     record: dict[str, Any] = {
@@ -346,10 +561,10 @@ def build_normalized_record(row: dict[str, str]) -> tuple[dict[str, Any], list[s
         "category": category,
         "source": "icbf_official",
         "caloriesPer100g": kcal,
-        "proteinPer100g": protein_val,
-        "carbsPer100g": carbs_val,
+        "proteinPer100g": protein,
+        "carbsPer100g": resolved_carbs,
         "availableCarbsPer100g": carbs_avail,
-        "fatsPer100g": fat_val,
+        "fatsPer100g": fat,
         "fiberPer100g": fiber,
         "sodiumMgPer100g": sodium,
         "saturatedFatPer100g": sat_fat,
@@ -362,6 +577,9 @@ def build_normalized_record(row: dict[str, str]) -> tuple[dict[str, Any], list[s
         "zincMg": zinc,
         "rawToCookedRatio": raw_to_cooked,
     }
+
+    record, errata_notes = apply_known_source_errata(record, moisture=moisture)
+    warnings.extend(errata_notes)
     return record, warnings
 
 
@@ -378,18 +596,154 @@ def parse_tsv_files(paths: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
                 parts = line.split("|")
                 if len(parts) != len(TSV_COLUMNS):
                     raise ValueError(
-                        f"{path}:{line_no}: expected {len(TSV_COLUMNS)} columns, got {len(parts)}: {line[:100]}"
+                        f"{path}:{line_no}: expected {len(TSV_COLUMNS)} columns, "
+                        f"got {len(parts)}: {line[:100]}"
                     )
                 row = dict(zip(TSV_COLUMNS, parts))
                 record, warnings = build_normalized_record(row)
                 code = record["code"]
                 if code in records_by_code:
-                    all_warnings.append(f"Duplicate code {code} encountered in {path}:{line_no}")
+                    all_warnings.append(
+                        f"Duplicate code {code} encountered in {path}:{line_no}"
+                    )
                 records_by_code[code] = record
                 all_warnings.extend(warnings)
 
     ordered = [records_by_code[k] for k in sorted(records_by_code.keys())]
     return ordered, all_warnings
+
+
+def _parse_ocr_tsv_lines(tsv_text: str, img_w: int) -> list[list[tuple[float, str]]]:
+    """Groups Tesseract TSV words into sorted lines of `(x_center_ratio, text)`."""
+    lines: dict[tuple[str, str, str], list[tuple[float, str]]] = {}
+    for rec in csv.DictReader(io.StringIO(tsv_text), delimiter="\t"):
+        txt = (rec.get("text") or "").strip()
+        if not txt:
+            continue
+        key = (rec["block_num"], rec["par_num"], rec["line_num"])
+        x_center = (int(rec["left"]) + int(rec["width"]) / 2.0) / float(img_w)
+        lines.setdefault(key, []).append((x_center, txt))
+
+    grouped: list[list[tuple[float, str]]] = []
+    for words in lines.values():
+        words.sort()
+        grouped.append(words)
+    return grouped
+
+
+def parse_odd_page_tsv(tsv_text: str, img_w: int) -> dict[str, dict[str, str]]:
+    """Extracts proximate analysis rows keyed by `code` from an odd TCAC page TSV."""
+    rows: dict[str, dict[str, str]] = {}
+    for words in _parse_ocr_tsv_lines(tsv_text, img_w):
+        buckets: dict[str, list[str]] = {col: [] for col, _, _ in LEFT_COL_X_RATIO}
+        for x_ratio, token in words:
+            for col, x0, x1 in LEFT_COL_X_RATIO:
+                if x0 <= x_ratio < x1:
+                    buckets[col].append(token)
+                    break
+        code = normalize_ocr_code("".join(buckets["code"]))
+        if not CODE_PATTERN.match(code):
+            continue
+        row = {
+            "code": code,
+            "group": code[0],
+            "name": " ".join(buckets["name"]).strip(),
+        }
+        for col in (
+            "moisture",
+            "kcal",
+            "kj",
+            "protein",
+            "fat",
+            "carbs_tot",
+            "carbs_avail",
+            "fiber",
+            "ash",
+        ):
+            row[col] = "".join(buckets[col]).strip()
+        rows[code] = row
+    return rows
+
+
+def parse_even_page_tsv(
+    tsv_text: str,
+    img_w: int,
+    has_fatty_acids: bool | None = None,
+) -> dict[str, dict[str, str]]:
+    """Extracts minerals, vitamins, saturated fat, and cholesterol rows keyed by
+    `code` from an even TCAC page TSV.
+
+    Automatically detects 21-column vs 17-column spreads from the food group
+    code on each row when [has_fatty_acids] is `None`.
+    """
+    rows: dict[str, dict[str, str]] = {}
+    for words in _parse_ocr_tsv_lines(tsv_text, img_w):
+        # Rightmost column holds the row's food code (e.g. A001, T025).
+        code_tokens = [tok for x_ratio, tok in words if x_ratio >= 0.885]
+        code = normalize_ocr_code("".join(code_tokens))
+        if not CODE_PATTERN.match(code):
+            continue
+
+        use_21 = (
+            has_fatty_acids
+            if has_fatty_acids is not None
+            else (code[0] in GROUPS_WITH_FATTY_ACIDS)
+        )
+        schema = RIGHT_COL_X_RATIO_21 if use_21 else RIGHT_COL_X_RATIO_17
+        buckets: dict[str, list[str]] = {col: [] for col, _, _ in schema}
+        for x_ratio, token in words:
+            for col, x0, x1 in schema:
+                if x0 <= x_ratio < x1:
+                    buckets[col].append(token)
+                    break
+
+        extracted: dict[str, str] = {"code": code}
+        for field in RIGHT_MERGED_FIELDS:
+            extracted[field] = "".join(buckets.get(field, [])).strip()
+        rows[code] = extracted
+    return rows
+
+
+def _render_and_ocr_page(pdf_path: Path, page: int, dpi: int, tmpdir: str) -> tuple[str, int]:
+    """Renders a single PDF page with `pdftoppm` and runs `tesseract ... tsv`."""
+    prefix = os.path.join(tmpdir, f"page_{page}")
+    subprocess.run(
+        [
+            "pdftoppm",
+            "-png",
+            "-r",
+            str(dpi),
+            "-f",
+            str(page),
+            "-l",
+            str(page),
+            str(pdf_path),
+            prefix,
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    png_files = glob.glob(f"{prefix}*.png")
+    if not png_files:
+        raise RuntimeError(f"Page {page}: no rendered PNG found")
+    img_path = png_files[0]
+
+    img_w = 2646
+    try:
+        dims = subprocess.check_output(
+            ["magick", img_path, "-format", "%w", "info:"],
+            stderr=subprocess.DEVNULL,
+        ).decode().strip()
+        img_w = int(dims)
+    except Exception:
+        pass
+
+    tsv_out = subprocess.check_output(
+        ["tesseract", img_path, "stdout", "--psm", "6", "-l", "eng", "tsv"],
+        stderr=subprocess.DEVNULL,
+    ).decode("utf-8", errors="replace")
+    return tsv_out, img_w
 
 
 def extract_from_pdf_ocr(
@@ -398,94 +752,45 @@ def extract_from_pdf_ocr(
     end_page: int = 108,
     dpi: int = 300,
 ) -> tuple[list[dict[str, Any]], list[str]]:
-    """Reproducible fallback OCR extractor for rasterized `tcac_web.pdf` pages.
+    """Reproducible direct OCR extractor for rasterized `tcac_web.pdf` spreads.
 
-    Renders odd (proximate analysis) pages with `pdftoppm` and extracts text
-    with coordinates via `tesseract --psm 6 tsv`, mapping words into the fixed
-    TCAC column X-ratios.
+    Processes BOTH every odd page (proximate analysis: calories, macros, fiber)
+    AND its paired even page (minerals, vitamins, saturated fat, cholesterol)
+    and merges them by food `code`.
     """
-    records: list[dict[str, Any]] = []
+    records_by_code: dict[str, dict[str, Any]] = {}
     warnings: list[str] = []
 
     with tempfile.TemporaryDirectory(prefix="icbf_tcac_") as tmpdir:
-        for page in range(start_page, end_page + 1, 2):
-            prefix = os.path.join(tmpdir, f"page_{page}")
-            subprocess.run(
-                [
-                    "pdftoppm",
-                    "-png",
-                    "-r",
-                    str(dpi),
-                    "-f",
-                    str(page),
-                    "-l",
-                    str(page),
-                    str(pdf_path),
-                    prefix,
-                ],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            png_files = glob.glob(f"{prefix}*.png")
-            if not png_files:
-                warnings.append(f"Page {page}: no rendered image found")
-                continue
-            img_path = png_files[0]
-
-            # Read image dimensions via ImageMagick or fallback to standard 300 DPI width.
-            img_w = 2646
+        for odd_page in range(start_page, end_page + 1, 2):
+            even_page = odd_page + 1
             try:
-                dims = subprocess.check_output(
-                    ["magick", img_path, "-format", "%w", "info:"],
-                    stderr=subprocess.DEVNULL,
-                ).decode().strip()
-                img_w = int(dims)
-            except Exception:
-                pass
+                odd_tsv, odd_w = _render_and_ocr_page(pdf_path, odd_page, dpi, tmpdir)
+            except Exception as err:
+                warnings.append(f"Page {odd_page}: OCR failed ({err})")
+                continue
 
-            tsv_out = subprocess.check_output(
-                ["tesseract", img_path, "stdout", "--psm", "6", "-l", "eng", "tsv"],
-                stderr=subprocess.DEVNULL,
-            ).decode("utf-8", errors="replace")
+            left_rows = parse_odd_page_tsv(odd_tsv, odd_w)
 
-            lines: dict[tuple[str, str, str], list[tuple[float, str]]] = {}
-            for rec in csv.DictReader(io.StringIO(tsv_out), delimiter="\t"):
-                txt = (rec.get("text") or "").strip()
-                if not txt:
-                    continue
-                key = (rec["block_num"], rec["par_num"], rec["line_num"])
-                x_center = (int(rec["left"]) + int(rec["width"]) / 2.0) / float(img_w)
-                lines.setdefault(key, []).append((x_center, txt))
-
-            for words in lines.values():
-                words.sort()
-                buckets: dict[str, list[str]] = {col: [] for col, _, _ in LEFT_COL_X_RATIO}
-                for x_ratio, token in words:
-                    for col, x0, x1 in LEFT_COL_X_RATIO:
-                        if x0 <= x_ratio < x1:
-                            buckets[col].append(token)
-                            break
-                raw_code = "".join(buckets["code"]).upper()
-                # Common OCR confusion on 7px digits: D/O -> 0
-                if len(raw_code) == 4 and raw_code[0].isalpha():
-                    raw_code = raw_code[0] + raw_code[1:].replace("D", "0").replace("O", "0")
-                if not CODE_PATTERN.match(raw_code):
-                    continue
-                row = {col: "" for col in TSV_COLUMNS}
-                row["code"] = raw_code
-                row["group"] = raw_code[0]
-                row["name"] = " ".join(buckets["name"])
-                for col in ("moisture", "kcal", "kj", "protein", "fat", "carbs_tot", "carbs_avail", "fiber", "ash"):
-                    row[col] = "".join(buckets[col])
+            right_rows: dict[str, dict[str, str]] = {}
+            if even_page <= end_page:
                 try:
-                    rec_obj, rec_warns = build_normalized_record(row)
-                    records.append(rec_obj)
+                    even_tsv, even_w = _render_and_ocr_page(pdf_path, even_page, dpi, tmpdir)
+                    right_rows = parse_even_page_tsv(even_tsv, even_w)
+                except Exception as err:
+                    warnings.append(f"Page {even_page}: even-page OCR failed ({err})")
+
+            for combined_row in merge_spread_rows(left_rows, right_rows):
+                code = combined_row["code"]
+                try:
+                    rec_obj, rec_warns = build_normalized_record(combined_row)
+                    records_by_code[code] = rec_obj
                     warnings.extend(rec_warns)
                 except ValueError as err:
-                    warnings.append(f"Page {page} {raw_code}: {err}")
+                    warnings.append(f"Spread {odd_page}/{even_page} {code}: {err}")
 
-    return records, warnings
+    ordered = [records_by_code[k] for k in sorted(records_by_code.keys())]
+    return ordered, warnings
 
 
 def validate_output_json(json_path: Path) -> int:
@@ -498,6 +803,23 @@ def validate_output_json(json_path: Path) -> int:
     seen_codes: set[str] = set()
     errors: list[str] = []
     groups: dict[str, int] = {}
+
+    nullable_numeric_fields = (
+        "proteinPer100g",
+        "carbsPer100g",
+        "availableCarbsPer100g",
+        "fatsPer100g",
+        "fiberPer100g",
+        "sodiumMgPer100g",
+        "saturatedFatPer100g",
+        "cholesterolMg",
+        "calciumMg",
+        "ironMg",
+        "potassiumMg",
+        "vitaminB12Mcg",
+        "magnesiumMg",
+        "zincMg",
+    )
 
     for idx, item in enumerate(data):
         code = item.get("code", "")
@@ -513,17 +835,23 @@ def validate_output_json(json_path: Path) -> int:
         if not str(item.get("nameEs", "")).strip():
             errors.append(f"{code}: empty nameEs")
         if item.get("source") != "icbf_official":
-            errors.append(f"{code}: expected source='icbf_official', got {item.get('source')!r}")
+            errors.append(
+                f"{code}: expected source='icbf_official', got {item.get('source')!r}"
+            )
 
-        for req_num in ("caloriesPer100g", "proteinPer100g", "carbsPer100g", "fatsPer100g"):
-            val = item.get(req_num)
-            if not isinstance(val, (int, float)) or val < 0:
-                errors.append(f"{code}: invalid {req_num}={val!r}")
+        kcal = item.get("caloriesPer100g")
+        if not isinstance(kcal, (int, float)) or kcal < 0 or kcal > 950:
+            errors.append(f"{code}: invalid caloriesPer100g={kcal!r}")
 
-        if item["caloriesPer100g"] > 950:
-            errors.append(f"{code}: suspicious caloriesPer100g={item['caloriesPer100g']}")
+        for field in nullable_numeric_fields:
+            val = item.get(field)
+            if val is not None and (not isinstance(val, (int, float)) or val < 0):
+                errors.append(f"{code}: invalid {field}={val!r}")
 
-    print(f"Validated {len(data)} ICBF TCAC foods across {len(groups)} groups: {dict(sorted(groups.items()))}")
+    print(
+        f"Validated {len(data)} ICBF TCAC foods across {len(groups)} groups: "
+        f"{dict(sorted(groups.items()))}"
+    )
     if errors:
         print(f"Found {len(errors)} validation errors:", file=sys.stderr)
         for err in errors[:30]:
@@ -545,7 +873,7 @@ def main() -> int:
     parser.add_argument(
         "--pdf",
         type=Path,
-        help="Path to tcac_web.pdf for direct OCR extraction via pdftoppm + tesseract.",
+        help="Path to tcac_web.pdf for direct odd+even spread OCR extraction.",
     )
     parser.add_argument(
         "--output",

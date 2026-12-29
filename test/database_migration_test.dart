@@ -434,5 +434,195 @@ void main() {
         expect(integrity.first.data.values.first, equals('ok'));
       },
     );
+
+    test(
+      'migrates v12 database to v13 making optional nutrients nullable and repairing seeded ICBF rows including A011',
+      () async {
+        final AppDatabase db = AppDatabase(
+          NativeDatabase.memory(
+            setup: (dynamic rawDb) {
+              rawDb.execute('PRAGMA user_version = 12;');
+              rawDb.execute('''
+                CREATE TABLE foods (
+                  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                  name_en TEXT NOT NULL,
+                  name_es TEXT NOT NULL,
+                  brand TEXT NULL,
+                  category TEXT NOT NULL,
+                  barcode TEXT NULL,
+                  calories_per100g REAL NOT NULL,
+                  protein_per100g REAL NOT NULL,
+                  carbs_per100g REAL NOT NULL,
+                  fats_per100g REAL NOT NULL,
+                  fiber_per100g REAL NOT NULL DEFAULT 0.0,
+                  sodium_mg_per100g REAL NOT NULL DEFAULT 0.0,
+                  sugar_per100g REAL NOT NULL DEFAULT 0.0,
+                  saturated_fat_per100g REAL NOT NULL DEFAULT 0.0,
+                  trans_fat_grams REAL NOT NULL DEFAULT 0.0,
+                  cholesterol_mg REAL NOT NULL DEFAULT 0.0,
+                  added_sugar_grams REAL NOT NULL DEFAULT 0.0,
+                  vitamin_d_mcg REAL NOT NULL DEFAULT 0.0,
+                  calcium_mg REAL NOT NULL DEFAULT 0.0,
+                  iron_mg REAL NOT NULL DEFAULT 0.0,
+                  potassium_mg REAL NOT NULL DEFAULT 0.0,
+                  vitamin_b12_mcg REAL NULL,
+                  magnesium_mg REAL NULL,
+                  zinc_mg REAL NULL,
+                  omega3_grams REAL NULL,
+                  raw_to_cooked_ratio REAL NOT NULL DEFAULT 1.0,
+                  source TEXT NULL,
+                  is_custom INTEGER NOT NULL DEFAULT 0
+                );
+              ''');
+              rawDb.execute('''
+                CREATE TABLE food_units (
+                  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                  food_id INTEGER NOT NULL,
+                  unit_name_en TEXT NOT NULL,
+                  unit_name_es TEXT NOT NULL,
+                  grams_equivalent REAL NOT NULL,
+                  FOREIGN KEY (food_id) REFERENCES foods (id) ON DELETE CASCADE
+                );
+              ''');
+              rawDb.execute('''
+                CREATE TABLE daily_logs (
+                  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                  log_date TEXT NOT NULL,
+                  meal_type TEXT NOT NULL,
+                  food_id INTEGER NULL,
+                  quantity REAL NOT NULL,
+                  unit_label_en TEXT NOT NULL,
+                  unit_label_es TEXT NOT NULL,
+                  total_grams REAL NOT NULL,
+                  custom_title_en TEXT NULL,
+                  custom_title_es TEXT NULL,
+                  quick_calories REAL NULL,
+                  quick_protein REAL NULL,
+                  quick_carbs REAL NULL,
+                  quick_fats REAL NULL,
+                  quick_fiber REAL NULL,
+                  quick_sodium_mg REAL NULL,
+                  created_at INTEGER NOT NULL,
+                  FOREIGN KEY (food_id) REFERENCES foods (id) ON DELETE CASCADE
+                );
+              ''');
+
+              // Seed pre-v13 ICBF rows with false 0.0s (A002) and A011 dry-grain erratum (370 kcal).
+              rawDb.execute('''
+                INSERT INTO foods (
+                  id, name_en, name_es, category,
+                  calories_per100g, protein_per100g, carbs_per100g, fats_per100g,
+                  fiber_per100g, sodium_mg_per100g, saturated_fat_per100g,
+                  cholesterol_mg, calcium_mg, iron_mg, potassium_mg,
+                  source, is_custom
+                ) VALUES (
+                  10,
+                  'Almojábana, bogotana, horneada',
+                  'Almojábana, bogotana, horneada',
+                  'carb',
+                  285.0, 13.0, 30.6, 12.3,
+                  0.0, 0.0, 0.0,
+                  0.0, 320.0, 2.2, 0.0,
+                  'icbf_official', 0
+                );
+              ''');
+              rawDb.execute('''
+                INSERT INTO foods (
+                  id, name_en, name_es, category,
+                  calories_per100g, protein_per100g, carbs_per100g, fats_per100g,
+                  fiber_per100g, sodium_mg_per100g, saturated_fat_per100g,
+                  cholesterol_mg, calcium_mg, iron_mg, potassium_mg,
+                  source, is_custom
+                ) VALUES (
+                  11,
+                  'Arroz integral, cocido, sin sal',
+                  'Arroz integral, cocido, sin sal',
+                  'carb',
+                  370.0, 7.5, 77.3, 2.6,
+                  3.6, 4.0, 0.5,
+                  0.0, 28.0, 1.8, 268.0,
+                  'icbf_official', 0
+                );
+              ''');
+              rawDb.execute('''
+                INSERT INTO foods (
+                  id, name_en, name_es, category,
+                  calories_per100g, protein_per100g, carbs_per100g, fats_per100g,
+                  fiber_per100g, sodium_mg_per100g, source, is_custom
+                ) VALUES (
+                  12, 'Custom Shake', 'Batido Custom', 'protein',
+                  150.0, 25.0, 5.0, 3.0, 2.0, 80.0, 'user', 1
+                );
+              ''');
+              rawDb.execute('''
+                INSERT INTO daily_logs (
+                  log_date, meal_type, food_id, quantity,
+                  unit_label_en, unit_label_es, total_grams, created_at
+                ) VALUES ('2026-12-20', 'breakfast', 10, 1.0, '100 g', '100 g', 100.0, 1700003000);
+              ''');
+            },
+          ),
+        );
+        addTearDown(db.close);
+
+        // 1. Pre-existing A002 row kept its exact ID (no duplicate) and false
+        // 0.0 values were repaired to true SQL NULLs while calcium/iron stayed intact.
+        final List<Food> almojabanas = await (db.select(db.foods)
+              ..where(
+                ($FoodsTable t) =>
+                    t.nameEs.equals('Almojábana, bogotana, horneada'),
+              ))
+            .get();
+        expect(almojabanas, hasLength(1));
+        final Food a002 = almojabanas.first;
+        expect(a002.id, equals(10));
+        expect(a002.fiberPer100g, isNull);
+        expect(a002.sodiumMgPer100g, isNull);
+        expect(a002.saturatedFatPer100g, isNull);
+        expect(a002.cholesterolMg, isNull);
+        expect(a002.potassiumMg, isNull);
+        expect(a002.calciumMg, closeTo(320.0, 0.01));
+        expect(a002.ironMg, closeTo(2.2, 0.01));
+
+        // 2. Pre-existing A011 row repaired in place from 370 kcal -> 123 kcal.
+        final List<Food> brownRiceRows = await (db.select(db.foods)
+              ..where(
+                ($FoodsTable t) =>
+                    t.nameEs.equals('Arroz integral, cocido, sin sal'),
+              ))
+            .get();
+        expect(brownRiceRows, hasLength(1));
+        final Food a011 = brownRiceRows.first;
+        expect(a011.id, equals(11));
+        expect(a011.caloriesPer100g, closeTo(123.0, 0.01));
+        expect(a011.proteinPer100g, closeTo(2.5, 0.01));
+        expect(a011.carbsPer100g, closeTo(25.8, 0.01));
+        expect(a011.fatsPer100g, closeTo(0.9, 0.01));
+        expect(a011.fiberPer100g, closeTo(1.2, 0.01));
+
+        // 3. Custom food & DailyLog referencing A002 are preserved cleanly, and
+        // summing daily totals with null optional nutrients never throws or yields NaN.
+        final Food custom = await (db.select(db.foods)
+              ..where(($FoodsTable t) => t.id.equals(12)))
+            .getSingle();
+        expect(custom.nameEn, equals('Custom Shake'));
+        expect(custom.fiberPer100g, closeTo(2.0, 0.01));
+
+        final List<DailyLogWithFood> logs =
+            await db.dailyLogDao.watchLogsForDate('2026-12-20').first;
+        expect(logs, hasLength(1));
+        expect(logs.first.fiber, equals(0.0));
+        expect(logs.first.sodiumMg, equals(0.0));
+        expect(logs.first.saturatedFat, equals(0.0));
+        expect(logs.first.calories, closeTo(285.0, 0.01));
+
+        final List<QueryRow> integrity =
+            await db.customSelect('PRAGMA integrity_check').get();
+        expect(integrity.first.data.values.first, equals('ok'));
+        final List<QueryRow> fkCheck =
+            await db.customSelect('PRAGMA foreign_key_check').get();
+        expect(fkCheck, isEmpty);
+      },
+    );
   });
 }

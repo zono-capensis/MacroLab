@@ -1307,10 +1307,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> fiberPer100g = GeneratedColumn<double>(
     'fiber_per100g',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _sodiumMgPer100gMeta = const VerificationMeta(
     'sodiumMgPer100g',
@@ -1319,10 +1318,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> sodiumMgPer100g = GeneratedColumn<double>(
     'sodium_mg_per100g',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _sugarPer100gMeta = const VerificationMeta(
     'sugarPer100g',
@@ -1331,10 +1329,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> sugarPer100g = GeneratedColumn<double>(
     'sugar_per100g',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _saturatedFatPer100gMeta =
       const VerificationMeta('saturatedFatPer100g');
@@ -1343,10 +1340,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
       GeneratedColumn<double>(
         'saturated_fat_per100g',
         aliasedName,
-        false,
+        true,
         type: DriftSqlType.double,
         requiredDuringInsert: false,
-        defaultValue: const Constant<double>(0.0),
       );
   static const VerificationMeta _transFatGramsMeta = const VerificationMeta(
     'transFatGrams',
@@ -1355,10 +1351,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> transFatGrams = GeneratedColumn<double>(
     'trans_fat_grams',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _cholesterolMgMeta = const VerificationMeta(
     'cholesterolMg',
@@ -1367,10 +1362,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> cholesterolMg = GeneratedColumn<double>(
     'cholesterol_mg',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _addedSugarGramsMeta = const VerificationMeta(
     'addedSugarGrams',
@@ -1379,10 +1373,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> addedSugarGrams = GeneratedColumn<double>(
     'added_sugar_grams',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _vitaminDMcgMeta = const VerificationMeta(
     'vitaminDMcg',
@@ -1391,10 +1384,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> vitaminDMcg = GeneratedColumn<double>(
     'vitamin_d_mcg',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _calciumMgMeta = const VerificationMeta(
     'calciumMg',
@@ -1403,20 +1395,18 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> calciumMg = GeneratedColumn<double>(
     'calcium_mg',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _ironMgMeta = const VerificationMeta('ironMg');
   @override
   late final GeneratedColumn<double> ironMg = GeneratedColumn<double>(
     'iron_mg',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _potassiumMgMeta = const VerificationMeta(
     'potassiumMg',
@@ -1425,10 +1415,9 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
   late final GeneratedColumn<double> potassiumMg = GeneratedColumn<double>(
     'potassium_mg',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant<double>(0.0),
   );
   static const VerificationMeta _vitaminB12McgMeta = const VerificationMeta(
     'vitaminB12Mcg',
@@ -1833,47 +1822,47 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
       fiberPer100g: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}fiber_per100g'],
-      )!,
+      ),
       sodiumMgPer100g: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}sodium_mg_per100g'],
-      )!,
+      ),
       sugarPer100g: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}sugar_per100g'],
-      )!,
+      ),
       saturatedFatPer100g: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}saturated_fat_per100g'],
-      )!,
+      ),
       transFatGrams: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}trans_fat_grams'],
-      )!,
+      ),
       cholesterolMg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}cholesterol_mg'],
-      )!,
+      ),
       addedSugarGrams: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}added_sugar_grams'],
-      )!,
+      ),
       vitaminDMcg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}vitamin_d_mcg'],
-      )!,
+      ),
       calciumMg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}calcium_mg'],
-      )!,
+      ),
       ironMg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}iron_mg'],
-      )!,
+      ),
       potassiumMg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}potassium_mg'],
-      )!,
+      ),
       vitaminB12Mcg: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}vitamin_b12_mcg'],
@@ -1924,17 +1913,21 @@ class Food extends DataClass implements Insertable<Food> {
   final double proteinPer100g;
   final double carbsPer100g;
   final double fatsPer100g;
-  final double fiberPer100g;
-  final double sodiumMgPer100g;
-  final double sugarPer100g;
-  final double saturatedFatPer100g;
-  final double transFatGrams;
-  final double cholesterolMg;
-  final double addedSugarGrams;
-  final double vitaminDMcg;
-  final double calciumMg;
-  final double ironMg;
-  final double potassiumMg;
+
+  /// Optional / partial nutrients per 100g. Stored as nullable `REAL` (schema v13)
+  /// so unknown/missing values from official tables (e.g. ICBF TCAC) remain
+  /// `null` instead of being misreported as `0.0`.
+  final double? fiberPer100g;
+  final double? sodiumMgPer100g;
+  final double? sugarPer100g;
+  final double? saturatedFatPer100g;
+  final double? transFatGrams;
+  final double? cholesterolMg;
+  final double? addedSugarGrams;
+  final double? vitaminDMcg;
+  final double? calciumMg;
+  final double? ironMg;
+  final double? potassiumMg;
 
   /// Optional advanced micronutrients per 100g (nullable for full backwards
   /// compatibility with existing rows and JSON imports).
@@ -1963,17 +1956,17 @@ class Food extends DataClass implements Insertable<Food> {
     required this.proteinPer100g,
     required this.carbsPer100g,
     required this.fatsPer100g,
-    required this.fiberPer100g,
-    required this.sodiumMgPer100g,
-    required this.sugarPer100g,
-    required this.saturatedFatPer100g,
-    required this.transFatGrams,
-    required this.cholesterolMg,
-    required this.addedSugarGrams,
-    required this.vitaminDMcg,
-    required this.calciumMg,
-    required this.ironMg,
-    required this.potassiumMg,
+    this.fiberPer100g,
+    this.sodiumMgPer100g,
+    this.sugarPer100g,
+    this.saturatedFatPer100g,
+    this.transFatGrams,
+    this.cholesterolMg,
+    this.addedSugarGrams,
+    this.vitaminDMcg,
+    this.calciumMg,
+    this.ironMg,
+    this.potassiumMg,
     this.vitaminB12Mcg,
     this.magnesiumMg,
     this.zincMg,
@@ -1999,17 +1992,39 @@ class Food extends DataClass implements Insertable<Food> {
     map['protein_per100g'] = Variable<double>(proteinPer100g);
     map['carbs_per100g'] = Variable<double>(carbsPer100g);
     map['fats_per100g'] = Variable<double>(fatsPer100g);
-    map['fiber_per100g'] = Variable<double>(fiberPer100g);
-    map['sodium_mg_per100g'] = Variable<double>(sodiumMgPer100g);
-    map['sugar_per100g'] = Variable<double>(sugarPer100g);
-    map['saturated_fat_per100g'] = Variable<double>(saturatedFatPer100g);
-    map['trans_fat_grams'] = Variable<double>(transFatGrams);
-    map['cholesterol_mg'] = Variable<double>(cholesterolMg);
-    map['added_sugar_grams'] = Variable<double>(addedSugarGrams);
-    map['vitamin_d_mcg'] = Variable<double>(vitaminDMcg);
-    map['calcium_mg'] = Variable<double>(calciumMg);
-    map['iron_mg'] = Variable<double>(ironMg);
-    map['potassium_mg'] = Variable<double>(potassiumMg);
+    if (!nullToAbsent || fiberPer100g != null) {
+      map['fiber_per100g'] = Variable<double>(fiberPer100g);
+    }
+    if (!nullToAbsent || sodiumMgPer100g != null) {
+      map['sodium_mg_per100g'] = Variable<double>(sodiumMgPer100g);
+    }
+    if (!nullToAbsent || sugarPer100g != null) {
+      map['sugar_per100g'] = Variable<double>(sugarPer100g);
+    }
+    if (!nullToAbsent || saturatedFatPer100g != null) {
+      map['saturated_fat_per100g'] = Variable<double>(saturatedFatPer100g);
+    }
+    if (!nullToAbsent || transFatGrams != null) {
+      map['trans_fat_grams'] = Variable<double>(transFatGrams);
+    }
+    if (!nullToAbsent || cholesterolMg != null) {
+      map['cholesterol_mg'] = Variable<double>(cholesterolMg);
+    }
+    if (!nullToAbsent || addedSugarGrams != null) {
+      map['added_sugar_grams'] = Variable<double>(addedSugarGrams);
+    }
+    if (!nullToAbsent || vitaminDMcg != null) {
+      map['vitamin_d_mcg'] = Variable<double>(vitaminDMcg);
+    }
+    if (!nullToAbsent || calciumMg != null) {
+      map['calcium_mg'] = Variable<double>(calciumMg);
+    }
+    if (!nullToAbsent || ironMg != null) {
+      map['iron_mg'] = Variable<double>(ironMg);
+    }
+    if (!nullToAbsent || potassiumMg != null) {
+      map['potassium_mg'] = Variable<double>(potassiumMg);
+    }
     if (!nullToAbsent || vitaminB12Mcg != null) {
       map['vitamin_b12_mcg'] = Variable<double>(vitaminB12Mcg);
     }
@@ -2046,17 +2061,39 @@ class Food extends DataClass implements Insertable<Food> {
       proteinPer100g: Value(proteinPer100g),
       carbsPer100g: Value(carbsPer100g),
       fatsPer100g: Value(fatsPer100g),
-      fiberPer100g: Value(fiberPer100g),
-      sodiumMgPer100g: Value(sodiumMgPer100g),
-      sugarPer100g: Value(sugarPer100g),
-      saturatedFatPer100g: Value(saturatedFatPer100g),
-      transFatGrams: Value(transFatGrams),
-      cholesterolMg: Value(cholesterolMg),
-      addedSugarGrams: Value(addedSugarGrams),
-      vitaminDMcg: Value(vitaminDMcg),
-      calciumMg: Value(calciumMg),
-      ironMg: Value(ironMg),
-      potassiumMg: Value(potassiumMg),
+      fiberPer100g: fiberPer100g == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fiberPer100g),
+      sodiumMgPer100g: sodiumMgPer100g == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sodiumMgPer100g),
+      sugarPer100g: sugarPer100g == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sugarPer100g),
+      saturatedFatPer100g: saturatedFatPer100g == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saturatedFatPer100g),
+      transFatGrams: transFatGrams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transFatGrams),
+      cholesterolMg: cholesterolMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cholesterolMg),
+      addedSugarGrams: addedSugarGrams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(addedSugarGrams),
+      vitaminDMcg: vitaminDMcg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitaminDMcg),
+      calciumMg: calciumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(calciumMg),
+      ironMg: ironMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ironMg),
+      potassiumMg: potassiumMg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(potassiumMg),
       vitaminB12Mcg: vitaminB12Mcg == null && nullToAbsent
           ? const Value.absent()
           : Value(vitaminB12Mcg),
@@ -2093,19 +2130,19 @@ class Food extends DataClass implements Insertable<Food> {
       proteinPer100g: serializer.fromJson<double>(json['proteinPer100g']),
       carbsPer100g: serializer.fromJson<double>(json['carbsPer100g']),
       fatsPer100g: serializer.fromJson<double>(json['fatsPer100g']),
-      fiberPer100g: serializer.fromJson<double>(json['fiberPer100g']),
-      sodiumMgPer100g: serializer.fromJson<double>(json['sodiumMgPer100g']),
-      sugarPer100g: serializer.fromJson<double>(json['sugarPer100g']),
-      saturatedFatPer100g: serializer.fromJson<double>(
+      fiberPer100g: serializer.fromJson<double?>(json['fiberPer100g']),
+      sodiumMgPer100g: serializer.fromJson<double?>(json['sodiumMgPer100g']),
+      sugarPer100g: serializer.fromJson<double?>(json['sugarPer100g']),
+      saturatedFatPer100g: serializer.fromJson<double?>(
         json['saturatedFatPer100g'],
       ),
-      transFatGrams: serializer.fromJson<double>(json['transFatGrams']),
-      cholesterolMg: serializer.fromJson<double>(json['cholesterolMg']),
-      addedSugarGrams: serializer.fromJson<double>(json['addedSugarGrams']),
-      vitaminDMcg: serializer.fromJson<double>(json['vitaminDMcg']),
-      calciumMg: serializer.fromJson<double>(json['calciumMg']),
-      ironMg: serializer.fromJson<double>(json['ironMg']),
-      potassiumMg: serializer.fromJson<double>(json['potassiumMg']),
+      transFatGrams: serializer.fromJson<double?>(json['transFatGrams']),
+      cholesterolMg: serializer.fromJson<double?>(json['cholesterolMg']),
+      addedSugarGrams: serializer.fromJson<double?>(json['addedSugarGrams']),
+      vitaminDMcg: serializer.fromJson<double?>(json['vitaminDMcg']),
+      calciumMg: serializer.fromJson<double?>(json['calciumMg']),
+      ironMg: serializer.fromJson<double?>(json['ironMg']),
+      potassiumMg: serializer.fromJson<double?>(json['potassiumMg']),
       vitaminB12Mcg: serializer.fromJson<double?>(json['vitaminB12Mcg']),
       magnesiumMg: serializer.fromJson<double?>(json['magnesiumMg']),
       zincMg: serializer.fromJson<double?>(json['zincMg']),
@@ -2129,17 +2166,17 @@ class Food extends DataClass implements Insertable<Food> {
       'proteinPer100g': serializer.toJson<double>(proteinPer100g),
       'carbsPer100g': serializer.toJson<double>(carbsPer100g),
       'fatsPer100g': serializer.toJson<double>(fatsPer100g),
-      'fiberPer100g': serializer.toJson<double>(fiberPer100g),
-      'sodiumMgPer100g': serializer.toJson<double>(sodiumMgPer100g),
-      'sugarPer100g': serializer.toJson<double>(sugarPer100g),
-      'saturatedFatPer100g': serializer.toJson<double>(saturatedFatPer100g),
-      'transFatGrams': serializer.toJson<double>(transFatGrams),
-      'cholesterolMg': serializer.toJson<double>(cholesterolMg),
-      'addedSugarGrams': serializer.toJson<double>(addedSugarGrams),
-      'vitaminDMcg': serializer.toJson<double>(vitaminDMcg),
-      'calciumMg': serializer.toJson<double>(calciumMg),
-      'ironMg': serializer.toJson<double>(ironMg),
-      'potassiumMg': serializer.toJson<double>(potassiumMg),
+      'fiberPer100g': serializer.toJson<double?>(fiberPer100g),
+      'sodiumMgPer100g': serializer.toJson<double?>(sodiumMgPer100g),
+      'sugarPer100g': serializer.toJson<double?>(sugarPer100g),
+      'saturatedFatPer100g': serializer.toJson<double?>(saturatedFatPer100g),
+      'transFatGrams': serializer.toJson<double?>(transFatGrams),
+      'cholesterolMg': serializer.toJson<double?>(cholesterolMg),
+      'addedSugarGrams': serializer.toJson<double?>(addedSugarGrams),
+      'vitaminDMcg': serializer.toJson<double?>(vitaminDMcg),
+      'calciumMg': serializer.toJson<double?>(calciumMg),
+      'ironMg': serializer.toJson<double?>(ironMg),
+      'potassiumMg': serializer.toJson<double?>(potassiumMg),
       'vitaminB12Mcg': serializer.toJson<double?>(vitaminB12Mcg),
       'magnesiumMg': serializer.toJson<double?>(magnesiumMg),
       'zincMg': serializer.toJson<double?>(zincMg),
@@ -2161,17 +2198,17 @@ class Food extends DataClass implements Insertable<Food> {
     double? proteinPer100g,
     double? carbsPer100g,
     double? fatsPer100g,
-    double? fiberPer100g,
-    double? sodiumMgPer100g,
-    double? sugarPer100g,
-    double? saturatedFatPer100g,
-    double? transFatGrams,
-    double? cholesterolMg,
-    double? addedSugarGrams,
-    double? vitaminDMcg,
-    double? calciumMg,
-    double? ironMg,
-    double? potassiumMg,
+    Value<double?> fiberPer100g = const Value.absent(),
+    Value<double?> sodiumMgPer100g = const Value.absent(),
+    Value<double?> sugarPer100g = const Value.absent(),
+    Value<double?> saturatedFatPer100g = const Value.absent(),
+    Value<double?> transFatGrams = const Value.absent(),
+    Value<double?> cholesterolMg = const Value.absent(),
+    Value<double?> addedSugarGrams = const Value.absent(),
+    Value<double?> vitaminDMcg = const Value.absent(),
+    Value<double?> calciumMg = const Value.absent(),
+    Value<double?> ironMg = const Value.absent(),
+    Value<double?> potassiumMg = const Value.absent(),
     Value<double?> vitaminB12Mcg = const Value.absent(),
     Value<double?> magnesiumMg = const Value.absent(),
     Value<double?> zincMg = const Value.absent(),
@@ -2190,17 +2227,27 @@ class Food extends DataClass implements Insertable<Food> {
     proteinPer100g: proteinPer100g ?? this.proteinPer100g,
     carbsPer100g: carbsPer100g ?? this.carbsPer100g,
     fatsPer100g: fatsPer100g ?? this.fatsPer100g,
-    fiberPer100g: fiberPer100g ?? this.fiberPer100g,
-    sodiumMgPer100g: sodiumMgPer100g ?? this.sodiumMgPer100g,
-    sugarPer100g: sugarPer100g ?? this.sugarPer100g,
-    saturatedFatPer100g: saturatedFatPer100g ?? this.saturatedFatPer100g,
-    transFatGrams: transFatGrams ?? this.transFatGrams,
-    cholesterolMg: cholesterolMg ?? this.cholesterolMg,
-    addedSugarGrams: addedSugarGrams ?? this.addedSugarGrams,
-    vitaminDMcg: vitaminDMcg ?? this.vitaminDMcg,
-    calciumMg: calciumMg ?? this.calciumMg,
-    ironMg: ironMg ?? this.ironMg,
-    potassiumMg: potassiumMg ?? this.potassiumMg,
+    fiberPer100g: fiberPer100g.present ? fiberPer100g.value : this.fiberPer100g,
+    sodiumMgPer100g: sodiumMgPer100g.present
+        ? sodiumMgPer100g.value
+        : this.sodiumMgPer100g,
+    sugarPer100g: sugarPer100g.present ? sugarPer100g.value : this.sugarPer100g,
+    saturatedFatPer100g: saturatedFatPer100g.present
+        ? saturatedFatPer100g.value
+        : this.saturatedFatPer100g,
+    transFatGrams: transFatGrams.present
+        ? transFatGrams.value
+        : this.transFatGrams,
+    cholesterolMg: cholesterolMg.present
+        ? cholesterolMg.value
+        : this.cholesterolMg,
+    addedSugarGrams: addedSugarGrams.present
+        ? addedSugarGrams.value
+        : this.addedSugarGrams,
+    vitaminDMcg: vitaminDMcg.present ? vitaminDMcg.value : this.vitaminDMcg,
+    calciumMg: calciumMg.present ? calciumMg.value : this.calciumMg,
+    ironMg: ironMg.present ? ironMg.value : this.ironMg,
+    potassiumMg: potassiumMg.present ? potassiumMg.value : this.potassiumMg,
     vitaminB12Mcg: vitaminB12Mcg.present
         ? vitaminB12Mcg.value
         : this.vitaminB12Mcg,
@@ -2389,17 +2436,17 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double> proteinPer100g;
   final Value<double> carbsPer100g;
   final Value<double> fatsPer100g;
-  final Value<double> fiberPer100g;
-  final Value<double> sodiumMgPer100g;
-  final Value<double> sugarPer100g;
-  final Value<double> saturatedFatPer100g;
-  final Value<double> transFatGrams;
-  final Value<double> cholesterolMg;
-  final Value<double> addedSugarGrams;
-  final Value<double> vitaminDMcg;
-  final Value<double> calciumMg;
-  final Value<double> ironMg;
-  final Value<double> potassiumMg;
+  final Value<double?> fiberPer100g;
+  final Value<double?> sodiumMgPer100g;
+  final Value<double?> sugarPer100g;
+  final Value<double?> saturatedFatPer100g;
+  final Value<double?> transFatGrams;
+  final Value<double?> cholesterolMg;
+  final Value<double?> addedSugarGrams;
+  final Value<double?> vitaminDMcg;
+  final Value<double?> calciumMg;
+  final Value<double?> ironMg;
+  final Value<double?> potassiumMg;
   final Value<double?> vitaminB12Mcg;
   final Value<double?> magnesiumMg;
   final Value<double?> zincMg;
@@ -2547,17 +2594,17 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double>? proteinPer100g,
     Value<double>? carbsPer100g,
     Value<double>? fatsPer100g,
-    Value<double>? fiberPer100g,
-    Value<double>? sodiumMgPer100g,
-    Value<double>? sugarPer100g,
-    Value<double>? saturatedFatPer100g,
-    Value<double>? transFatGrams,
-    Value<double>? cholesterolMg,
-    Value<double>? addedSugarGrams,
-    Value<double>? vitaminDMcg,
-    Value<double>? calciumMg,
-    Value<double>? ironMg,
-    Value<double>? potassiumMg,
+    Value<double?>? fiberPer100g,
+    Value<double?>? sodiumMgPer100g,
+    Value<double?>? sugarPer100g,
+    Value<double?>? saturatedFatPer100g,
+    Value<double?>? transFatGrams,
+    Value<double?>? cholesterolMg,
+    Value<double?>? addedSugarGrams,
+    Value<double?>? vitaminDMcg,
+    Value<double?>? calciumMg,
+    Value<double?>? ironMg,
+    Value<double?>? potassiumMg,
     Value<double?>? vitaminB12Mcg,
     Value<double?>? magnesiumMg,
     Value<double?>? zincMg,
@@ -8724,17 +8771,17 @@ typedef $$FoodsTableCreateCompanionBuilder =
       required double proteinPer100g,
       required double carbsPer100g,
       required double fatsPer100g,
-      Value<double> fiberPer100g,
-      Value<double> sodiumMgPer100g,
-      Value<double> sugarPer100g,
-      Value<double> saturatedFatPer100g,
-      Value<double> transFatGrams,
-      Value<double> cholesterolMg,
-      Value<double> addedSugarGrams,
-      Value<double> vitaminDMcg,
-      Value<double> calciumMg,
-      Value<double> ironMg,
-      Value<double> potassiumMg,
+      Value<double?> fiberPer100g,
+      Value<double?> sodiumMgPer100g,
+      Value<double?> sugarPer100g,
+      Value<double?> saturatedFatPer100g,
+      Value<double?> transFatGrams,
+      Value<double?> cholesterolMg,
+      Value<double?> addedSugarGrams,
+      Value<double?> vitaminDMcg,
+      Value<double?> calciumMg,
+      Value<double?> ironMg,
+      Value<double?> potassiumMg,
       Value<double?> vitaminB12Mcg,
       Value<double?> magnesiumMg,
       Value<double?> zincMg,
@@ -8755,17 +8802,17 @@ typedef $$FoodsTableUpdateCompanionBuilder =
       Value<double> proteinPer100g,
       Value<double> carbsPer100g,
       Value<double> fatsPer100g,
-      Value<double> fiberPer100g,
-      Value<double> sodiumMgPer100g,
-      Value<double> sugarPer100g,
-      Value<double> saturatedFatPer100g,
-      Value<double> transFatGrams,
-      Value<double> cholesterolMg,
-      Value<double> addedSugarGrams,
-      Value<double> vitaminDMcg,
-      Value<double> calciumMg,
-      Value<double> ironMg,
-      Value<double> potassiumMg,
+      Value<double?> fiberPer100g,
+      Value<double?> sodiumMgPer100g,
+      Value<double?> sugarPer100g,
+      Value<double?> saturatedFatPer100g,
+      Value<double?> transFatGrams,
+      Value<double?> cholesterolMg,
+      Value<double?> addedSugarGrams,
+      Value<double?> vitaminDMcg,
+      Value<double?> calciumMg,
+      Value<double?> ironMg,
+      Value<double?> potassiumMg,
       Value<double?> vitaminB12Mcg,
       Value<double?> magnesiumMg,
       Value<double?> zincMg,
@@ -9240,17 +9287,17 @@ class $$FoodsTableTableManager
                 Value<double> proteinPer100g = const Value.absent(),
                 Value<double> carbsPer100g = const Value.absent(),
                 Value<double> fatsPer100g = const Value.absent(),
-                Value<double> fiberPer100g = const Value.absent(),
-                Value<double> sodiumMgPer100g = const Value.absent(),
-                Value<double> sugarPer100g = const Value.absent(),
-                Value<double> saturatedFatPer100g = const Value.absent(),
-                Value<double> transFatGrams = const Value.absent(),
-                Value<double> cholesterolMg = const Value.absent(),
-                Value<double> addedSugarGrams = const Value.absent(),
-                Value<double> vitaminDMcg = const Value.absent(),
-                Value<double> calciumMg = const Value.absent(),
-                Value<double> ironMg = const Value.absent(),
-                Value<double> potassiumMg = const Value.absent(),
+                Value<double?> fiberPer100g = const Value.absent(),
+                Value<double?> sodiumMgPer100g = const Value.absent(),
+                Value<double?> sugarPer100g = const Value.absent(),
+                Value<double?> saturatedFatPer100g = const Value.absent(),
+                Value<double?> transFatGrams = const Value.absent(),
+                Value<double?> cholesterolMg = const Value.absent(),
+                Value<double?> addedSugarGrams = const Value.absent(),
+                Value<double?> vitaminDMcg = const Value.absent(),
+                Value<double?> calciumMg = const Value.absent(),
+                Value<double?> ironMg = const Value.absent(),
+                Value<double?> potassiumMg = const Value.absent(),
                 Value<double?> vitaminB12Mcg = const Value.absent(),
                 Value<double?> magnesiumMg = const Value.absent(),
                 Value<double?> zincMg = const Value.absent(),
@@ -9300,17 +9347,17 @@ class $$FoodsTableTableManager
                 required double proteinPer100g,
                 required double carbsPer100g,
                 required double fatsPer100g,
-                Value<double> fiberPer100g = const Value.absent(),
-                Value<double> sodiumMgPer100g = const Value.absent(),
-                Value<double> sugarPer100g = const Value.absent(),
-                Value<double> saturatedFatPer100g = const Value.absent(),
-                Value<double> transFatGrams = const Value.absent(),
-                Value<double> cholesterolMg = const Value.absent(),
-                Value<double> addedSugarGrams = const Value.absent(),
-                Value<double> vitaminDMcg = const Value.absent(),
-                Value<double> calciumMg = const Value.absent(),
-                Value<double> ironMg = const Value.absent(),
-                Value<double> potassiumMg = const Value.absent(),
+                Value<double?> fiberPer100g = const Value.absent(),
+                Value<double?> sodiumMgPer100g = const Value.absent(),
+                Value<double?> sugarPer100g = const Value.absent(),
+                Value<double?> saturatedFatPer100g = const Value.absent(),
+                Value<double?> transFatGrams = const Value.absent(),
+                Value<double?> cholesterolMg = const Value.absent(),
+                Value<double?> addedSugarGrams = const Value.absent(),
+                Value<double?> vitaminDMcg = const Value.absent(),
+                Value<double?> calciumMg = const Value.absent(),
+                Value<double?> ironMg = const Value.absent(),
+                Value<double?> potassiumMg = const Value.absent(),
                 Value<double?> vitaminB12Mcg = const Value.absent(),
                 Value<double?> magnesiumMg = const Value.absent(),
                 Value<double?> zincMg = const Value.absent(),

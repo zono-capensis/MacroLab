@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-Material%203-02569B?logo=flutter&logoColor=white" alt="Flutter" /></a>
-  <a href="https://drift.simonbinder.eu"><img src="https://img.shields.io/badge/Drift-SQLite%20v12-003B57?logo=sqlite&logoColor=white" alt="Drift" /></a>
+  <a href="https://drift.simonbinder.eu"><img src="https://img.shields.io/badge/Drift-SQLite%20v13-003B57?logo=sqlite&logoColor=white" alt="Drift" /></a>
   <a href="https://riverpod.dev"><img src="https://img.shields.io/badge/State-Riverpod-00B4AB" alt="Riverpod" /></a>
   <a href="https://pub.dev/packages/go_router"><img src="https://img.shields.io/badge/Routing-GoRouter-6366F1" alt="GoRouter" /></a>
   <a href="https://github.com/zono-capensis/MacroLab/actions/workflows/ci.yml"><img src="https://github.com/zono-capensis/MacroLab/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -138,7 +138,7 @@ Domain        →  NutritionCalculator · AdaptiveEnergyEngine · PhysiologyEngi
                  AdherenceAnalyticsEngine · PredictiveAnalyticsEngine · BiomarkerAnalytics
                  FormLabWorkoutSummary · FormLabProfileSync · WorkoutBudgetImpact
      │
-Data          →  Drift SQLite (schema v12: 14 tables, 11 reactive DAOs)
+Data          →  Drift SQLite (schema v13: 14 tables, 11 reactive DAOs)
                  BarcodeLookupService · NutritionLabelOcrService · AiMealPhotoService
                  AiCredentialsStore (flutter_secure_storage)
                  FormLabImportService · FormLabProfileSyncService · DeepLinkService
@@ -150,7 +150,7 @@ Data          →  Drift SQLite (schema v12: 14 tables, 11 reactive DAOs)
 | --- | --- |
 | **Framework & UI** | Flutter (Material 3, `material_ui`), `fl_chart`, `intl`, `flutter_localizations` |
 | **State & Navigation** | `flutter_riverpod`, `go_router` (`StatefulShellRoute` + onboarding guard + `/add-food`, `/sync`, `/quick-log`, `/ai-meal-photo` & `/biomarkers` routes) |
-| **Local Database** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider` (schema v12: normalized per 100 g, local ISO `YYYY-MM-DD` dates, SQL Top Contributors, per-meal goals, quick fiber, clinical biomarkers, nullable advanced micronutrients & nullable `Foods.source` provenance) |
+| **Local Database** | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `path_provider` (schema v13: normalized per 100 g, local ISO `YYYY-MM-DD` dates, SQL Top Contributors, per-meal goals, quick fiber, clinical biomarkers, nullable optional/advanced micronutrients & nullable `Foods.source` provenance) |
 | **Scanning, AI (BYOK) & Ecosystem** | `mobile_scanner`, `google_mlkit_text_recognition`, `image_picker`, `flutter_secure_storage`, `http`, `app_links`, `url_launcher`, `health`, `home_widget`, `local_auth`, `speech_to_text`, `flutter_local_notifications`, `pdf`, `printing` |
 | **Android Release Hardening** | `minSdk 26` (Android 8.0+), JDK 17, and custom R8/ProGuard keep rules in [`android/app/proguard-rules.pro`](android/app/proguard-rules.pro) for **Google ML Kit** text recognition and **WorkManager / Room** compatibility |
 
@@ -189,7 +189,7 @@ flutter run -d linux
 
 Every push and pull request to `main` runs the automated **GitHub Actions CI** workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) executing `flutter pub get`, `flutter gen-l10n`, `flutter analyze`, and `flutter test --reporter expanded`.
 
-MacroLab includes an automated suite of **30 test files (185 unit and widget tests)** using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3/v11→v12` schema migrations (including the manual `daily_logs` rebuild, nullable `Foods.source`, and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, **ICBF TCAC 2018** JSON integrity (773 foods), idempotent Drift seeding (`232 + 773 − 4 = 1,001` unique foods) & `ICBF (Oficial)` / **About & Data Sources** attributions, typed online search error diagnostics & fallback, AI portion editing & macro rescaling, simplified Log AppBar & unified logging sheet, enhanced ChefLab form/unit deep links, 232-item idempotent Colombia catalog seeding, longitudinal `AdaptiveEnergyEngine` TDEE estimation & unified weekly coaching UI, BYOK Gemini 3.5 text & photo meal estimation, nutrition provenance badges, ChefLab recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`), strict external deep-link confirmation (including spoofed `source=widget|shortcut|wearos`) & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+MacroLab includes an automated suite of **30 test files (187 unit and widget tests)** plus Python parser regression tests (`scripts/test_parse_icbf_tcac.py`) using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3/v11/v12→v13` schema migrations (including the manual `daily_logs` and nullable `foods` rebuilds, in-place repair of pre-seeded ICBF rows including `A011`, nullable `Foods.source`, and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, **ICBF TCAC 2018** JSON integrity (773 foods), `—` rendering for `null` nutrients, idempotent Drift seeding (`232 + 773 − 4 = 1,001` unique foods) & `ICBF (Oficial)` / **About & Data Sources** attributions, typed online search error diagnostics & fallback, AI portion editing & macro rescaling, simplified Log AppBar & unified logging sheet, enhanced ChefLab form/unit deep links, 232-item idempotent Colombia catalog seeding, longitudinal `AdaptiveEnergyEngine` TDEE estimation & unified weekly coaching UI, BYOK Gemini 3.5 text & photo meal estimation, nutrition provenance badges, ChefLab recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`), strict external deep-link confirmation (including spoofed `source=widget|shortcut|wearos`) & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)

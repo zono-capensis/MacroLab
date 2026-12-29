@@ -67,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -194,6 +194,70 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 12) {
             await m.addColumn(foods, foods.source);
+          }
+          if (from < 13) {
+            await customStatement('PRAGMA foreign_keys = OFF');
+            try {
+              await customStatement('''
+                CREATE TABLE foods_v13 (
+                  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                  name_en TEXT NOT NULL,
+                  name_es TEXT NOT NULL,
+                  brand TEXT NULL,
+                  category TEXT NOT NULL,
+                  barcode TEXT NULL,
+                  calories_per100g REAL NOT NULL,
+                  protein_per100g REAL NOT NULL,
+                  carbs_per100g REAL NOT NULL,
+                  fats_per100g REAL NOT NULL,
+                  fiber_per100g REAL NULL,
+                  sodium_mg_per100g REAL NULL,
+                  sugar_per100g REAL NULL,
+                  saturated_fat_per100g REAL NULL,
+                  trans_fat_grams REAL NULL,
+                  cholesterol_mg REAL NULL,
+                  added_sugar_grams REAL NULL,
+                  vitamin_d_mcg REAL NULL,
+                  calcium_mg REAL NULL,
+                  iron_mg REAL NULL,
+                  potassium_mg REAL NULL,
+                  vitamin_b12_mcg REAL NULL,
+                  magnesium_mg REAL NULL,
+                  zinc_mg REAL NULL,
+                  omega3_grams REAL NULL,
+                  raw_to_cooked_ratio REAL NOT NULL DEFAULT 1.0,
+                  source TEXT NULL,
+                  is_custom INTEGER NOT NULL DEFAULT 0 CHECK (is_custom IN (0, 1))
+                )
+              ''');
+              await customStatement('''
+                INSERT INTO foods_v13 (
+                  id, name_en, name_es, brand, category, barcode,
+                  calories_per100g, protein_per100g, carbs_per100g, fats_per100g,
+                  fiber_per100g, sodium_mg_per100g, sugar_per100g,
+                  saturated_fat_per100g, trans_fat_grams, cholesterol_mg,
+                  added_sugar_grams, vitamin_d_mcg, calcium_mg, iron_mg,
+                  potassium_mg, vitamin_b12_mcg, magnesium_mg, zinc_mg,
+                  omega3_grams, raw_to_cooked_ratio, source, is_custom
+                )
+                SELECT
+                  id, name_en, name_es, brand, category, barcode,
+                  calories_per100g, protein_per100g, carbs_per100g, fats_per100g,
+                  fiber_per100g, sodium_mg_per100g, sugar_per100g,
+                  saturated_fat_per100g, trans_fat_grams, cholesterol_mg,
+                  added_sugar_grams, vitamin_d_mcg, calcium_mg, iron_mg,
+                  potassium_mg, vitamin_b12_mcg, magnesium_mg, zinc_mg,
+                  omega3_grams, raw_to_cooked_ratio, source, is_custom
+                FROM foods
+              ''');
+              await customStatement('DROP TABLE foods');
+              await customStatement('ALTER TABLE foods_v13 RENAME TO foods');
+              await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_foods_barcode ON foods (barcode)',
+              );
+            } finally {
+              await customStatement('PRAGMA foreign_keys = ON');
+            }
           }
         },
         beforeOpen: (OpeningDetails details) async {
