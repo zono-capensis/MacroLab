@@ -33,42 +33,83 @@ class FoodDao extends DatabaseAccessor<AppDatabase> with _$FoodDaoMixin {
       return candidates;
     }
 
-    final List<({Food food, int rank})> scored = <({Food food, int rank})>[];
+    final List<({Food food, int rank, bool isBranded, int matchedLength})>
+        scored = <({Food food, int rank, bool isBranded, int matchedLength})>[];
     for (final Food food in candidates) {
-      final int? rank = _matchRank(food, normalizedQuery);
-      if (rank != null) {
-        scored.add((food: food, rank: rank));
+      final ({int rank, int matchedLength})? match = _matchScore(
+        food,
+        normalizedQuery,
+      );
+      if (match != null) {
+        final bool isBranded =
+            food.brand != null && food.brand!.trim().isNotEmpty;
+        scored.add((
+          food: food,
+          rank: match.rank,
+          isBranded: isBranded,
+          matchedLength: match.matchedLength,
+        ));
       }
     }
 
-    scored.sort((({Food food, int rank}) a, ({Food food, int rank}) b) {
+    scored.sort((
+      ({Food food, int rank, bool isBranded, int matchedLength}) a,
+      ({Food food, int rank, bool isBranded, int matchedLength}) b,
+    ) {
       final int rankCmp = a.rank.compareTo(b.rank);
       if (rankCmp != 0) {
         return rankCmp;
       }
+      // For name matches, prefer generic unbranded base staples over branded
+      // supermarket variants unless the user explicitly matched a brand.
+      if (a.rank <= 2 && a.isBranded != b.isBranded) {
+        return a.isBranded ? 1 : -1;
+      }
+      final int lengthCmp = a.matchedLength.compareTo(b.matchedLength);
+      if (lengthCmp != 0) {
+        return lengthCmp;
+      }
       return a.food.nameEn.toLowerCase().compareTo(b.food.nameEn.toLowerCase());
     });
 
-    return scored.map((({Food food, int rank}) entry) => entry.food).toList();
+    return scored
+        .map(
+          (({Food food, int rank, bool isBranded, int matchedLength}) entry) =>
+              entry.food,
+        )
+        .toList();
   }
 
-  int? _matchRank(Food food, String normalizedQuery) {
+  ({int rank, int matchedLength})? _matchScore(
+    Food food,
+    String normalizedQuery,
+  ) {
     final String nameEn = normalizeSearchText(food.nameEn);
     final String nameEs = normalizeSearchText(food.nameEs);
     final String brand = normalizeSearchText(food.brand ?? '');
 
     if (nameEn == normalizedQuery || nameEs == normalizedQuery) {
-      return 0;
+      final int len = nameEn == normalizedQuery ? nameEn.length : nameEs.length;
+      return (rank: 0, matchedLength: len);
     }
-    if (nameEn.startsWith(normalizedQuery) ||
-        nameEs.startsWith(normalizedQuery)) {
-      return 1;
+    final bool enPrefix = nameEn.startsWith(normalizedQuery);
+    final bool esPrefix = nameEs.startsWith(normalizedQuery);
+    if (enPrefix || esPrefix) {
+      final int len = enPrefix && esPrefix
+          ? (nameEn.length < nameEs.length ? nameEn.length : nameEs.length)
+          : (enPrefix ? nameEn.length : nameEs.length);
+      return (rank: 1, matchedLength: len);
     }
-    if (nameEn.contains(normalizedQuery) || nameEs.contains(normalizedQuery)) {
-      return 2;
+    final bool enContains = nameEn.contains(normalizedQuery);
+    final bool esContains = nameEs.contains(normalizedQuery);
+    if (enContains || esContains) {
+      final int len = enContains && esContains
+          ? (nameEn.length < nameEs.length ? nameEn.length : nameEs.length)
+          : (enContains ? nameEn.length : nameEs.length);
+      return (rank: 2, matchedLength: len);
     }
     if (brand.isNotEmpty && brand.contains(normalizedQuery)) {
-      return 3;
+      return (rank: 3, matchedLength: brand.length);
     }
     return null;
   }

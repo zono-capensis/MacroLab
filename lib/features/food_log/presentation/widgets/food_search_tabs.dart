@@ -157,7 +157,7 @@ class InstantSearchResultsView extends StatelessWidget {
     required this.canSearchOnline,
     required this.isSearchingOnline,
     required this.hasSearchedOnline,
-    required this.onlineSearchFailed,
+    this.onlineSearchError,
     required this.onlineResults,
     required this.onTapFood,
     required this.onQuickAddFood,
@@ -169,8 +169,24 @@ class InstantSearchResultsView extends StatelessWidget {
   final bool canSearchOnline;
   final bool isSearchingOnline;
   final bool hasSearchedOnline;
-  final bool onlineSearchFailed;
+  final OnlineSearchException? onlineSearchError;
   final List<OnlineFoodCandidate> onlineResults;
+
+  String _localizedOnlineError(
+    AppLocalizations l10n,
+    OnlineSearchException error,
+  ) {
+    return switch (error.type) {
+      OnlineSearchErrorType.noConnection => l10n.onlineSearchNoConnectionError,
+      OnlineSearchErrorType.timeout => l10n.onlineSearchTimeoutError,
+      OnlineSearchErrorType.rateLimited => l10n.onlineSearchRateLimitedError,
+      OnlineSearchErrorType.notFound => l10n.noOnlineResults,
+      OnlineSearchErrorType.serverError => l10n.onlineSearchServerError(
+          error.statusCode ?? 500,
+        ),
+      OnlineSearchErrorType.parseError => l10n.onlineSearchParseError,
+    };
+  }
   final ValueChanged<Food> onTapFood;
   final ValueChanged<Food> onQuickAddFood;
   final VoidCallback onSearchOnline;
@@ -269,12 +285,12 @@ class InstantSearchResultsView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              if (onlineSearchFailed)
+              if (onlineSearchError != null)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      l10n.onlineSearchError,
+                      _localizedOnlineError(l10n, onlineSearchError!),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.error,
                       ),

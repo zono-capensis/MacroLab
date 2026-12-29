@@ -49,7 +49,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
 
   bool _isSearchingOnline = false;
   bool _hasSearchedOnline = false;
-  bool _onlineSearchFailed = false;
+  OnlineSearchException? _onlineSearchError;
   List<OnlineFoodCandidate> _onlineResults = const <OnlineFoodCandidate>[];
 
   bool get _openedFromDashboardMeal => widget.initialMealType != null;
@@ -88,7 +88,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
   void _resetOnlineSearchState() {
     _isSearchingOnline = false;
     _hasSearchedOnline = false;
-    _onlineSearchFailed = false;
+    _onlineSearchError = null;
     _onlineResults = const <OnlineFoodCandidate>[];
   }
 
@@ -405,7 +405,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
     setState(() {
       _isSearchingOnline = true;
       _hasSearchedOnline = true;
-      _onlineSearchFailed = false;
+      _onlineSearchError = null;
       _onlineResults = const <OnlineFoodCandidate>[];
     });
 
@@ -420,18 +420,35 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
         _onlineResults = results;
         _isSearchingOnline = false;
       });
-    } catch (e, st) {
+    } on OnlineSearchException catch (e, st) {
       AppLogger.error(
         'FoodSearchScreen',
         e,
         st,
-        'Online catalog search failed for query="$trimmed"',
+        'Online catalog search failed (${e.type}, HTTP ${e.statusCode}) for query="$trimmed"',
       );
       if (!mounted || _query.trim() != trimmed) {
         return;
       }
       setState(() {
-        _onlineSearchFailed = true;
+        _onlineSearchError = e;
+        _isSearchingOnline = false;
+      });
+    } catch (e, st) {
+      AppLogger.error(
+        'FoodSearchScreen',
+        e,
+        st,
+        'Unexpected online catalog search failure for query="$trimmed"',
+      );
+      if (!mounted || _query.trim() != trimmed) {
+        return;
+      }
+      setState(() {
+        _onlineSearchError = OnlineSearchException(
+          OnlineSearchErrorType.parseError,
+          detail: e.toString(),
+        );
         _isSearchingOnline = false;
       });
     }
@@ -460,34 +477,39 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.foodSearch),
+        title: Text(l10n.diary),
         actions: buildFoodSearchAppBarActions(
           l10n: l10n,
-          onMacroGap: () => _onMacroGapPressed(targetDateIso),
-          onVoiceLog: () => _onVoiceLogPressed(targetDateIso),
-          onQuickAddMacros: () => _onQuickAddMacrosPressed(targetDateIso),
-          onAiMealText: () {
-            final Uri uri = Uri(
-              path: AppRoutes.aiMealPhoto,
-              queryParameters: <String, String>{
-                'mealType': _selectedMealType.storageValue,
-                'date': targetDateIso,
-                'mode': 'text',
-              },
-            );
-            context.push(uri.toString());
-          },
-          onAiMealPhoto: () {
-            final Uri uri = Uri(
-              path: AppRoutes.aiMealPhoto,
-              queryParameters: <String, String>{
-                'mealType': _selectedMealType.storageValue,
-                'date': targetDateIso,
-              },
-            );
-            context.push(uri.toString());
-          },
           onScanBarcode: () => _onScanBarcodePressed(targetDateIso),
+          onOpenAddMethods: () => showAddFoodMethodsSheet(
+            context,
+            onAiMealPhoto: () {
+              final Uri uri = Uri(
+                path: AppRoutes.aiMealPhoto,
+                queryParameters: <String, String>{
+                  'mealType': _selectedMealType.storageValue,
+                  'date': targetDateIso,
+                },
+              );
+              context.push(uri.toString());
+            },
+            onAiMealText: () {
+              final Uri uri = Uri(
+                path: AppRoutes.aiMealPhoto,
+                queryParameters: <String, String>{
+                  'mealType': _selectedMealType.storageValue,
+                  'date': targetDateIso,
+                  'mode': 'text',
+                },
+              );
+              context.push(uri.toString());
+            },
+            onScanBarcode: () => _onScanBarcodePressed(targetDateIso),
+            onScanNutritionLabel: () => context.push(AppRoutes.createFood),
+            onVoiceLog: () => _onVoiceLogPressed(targetDateIso),
+            onQuickAddMacros: () => _onQuickAddMacrosPressed(targetDateIso),
+            onMacroGap: () => _onMacroGapPressed(targetDateIso),
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -576,7 +598,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
                 canSearchOnline: _query.trim().length >= 2,
                 isSearchingOnline: _isSearchingOnline,
                 hasSearchedOnline: _hasSearchedOnline,
-                onlineSearchFailed: _onlineSearchFailed,
+                onlineSearchError: _onlineSearchError,
                 onlineResults: _onlineResults,
                 onTapFood: (Food f) => _onFoodTapped(f, targetDateIso),
                 onQuickAddFood: (Food f) => _quickAddFood(f, targetDateIso),

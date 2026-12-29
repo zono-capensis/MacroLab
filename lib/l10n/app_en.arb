@@ -4,11 +4,11 @@
   "@appTitle": {
     "description": "Application display name"
   },
-  "dashboard": "Dashboard",
+  "dashboard": "Today",
   "@dashboard": {
     "description": "Main dashboard navigation destination label"
   },
-  "diary": "Diary",
+  "diary": "Log",
   "@diary": {
     "description": "Food diary and search navigation destination label"
   },
@@ -2996,5 +2996,88 @@
       "loggedDays": { "type": "int" },
       "requiredDays": { "type": "int" }
     }
+  },
+  "onlineSearchNoConnectionError": "No internet connection detected. Check your network and try again.",
+  "@onlineSearchNoConnectionError": {
+    "description": "Error shown when online food search fails due to a true network/DNS error"
+  },
+  "onlineSearchTimeoutError": "The online catalog took too long to respond. Please try again.",
+  "@onlineSearchTimeoutError": {
+    "description": "Error shown when online food search times out"
+  },
+  "onlineSearchRateLimitedError": "Too many requests to the online catalog (HTTP 429). Wait a moment and try again.",
+  "@onlineSearchRateLimitedError": {
+    "description": "Error shown when Open Food Facts or USDA returns HTTP 429"
+  },
+  "onlineSearchServerError": "The online catalog service returned an error (HTTP {code}). Try again later.",
+  "@onlineSearchServerError": {
+    "description": "Error shown when online food search returns an HTTP 4xx/5xx error",
+    "placeholders": {
+      "code": { "type": "int" }
+    }
+  },
+  "onlineSearchParseError": "Unexpected response format received from the online catalog.",
+  "@onlineSearchParseError": {
+    "description": "Error shown when online food search receives malformed JSON"
+  },
+  "moreLoggingMethods": "Add",
+  "@moreLoggingMethods": {
+    "description": "Compact button label opening the unified quick-logging methods bottom sheet"
+  },
+  "addMethodsSheetTitle": "Logging methods",
+  "@addMethodsSheetTitle": {
+    "description": "Header of the unified bottom sheet grouping camera, AI text, voice, barcode, OCR, and quick add"
+  },
+  "scanNutritionLabel": "Scan nutrition label (OCR)",
+  "@scanNutritionLabel": {
+    "description": "Quick logging option to open CreateFoodScreen with on-device OCR label scanner"
+  },
+  "editPortionSize": "Edit portion",
+  "@editPortionSize": {
+    "description": "Title for editing the portion size or weight of a logged food or AI entry"
+  },
+  "portionGramsLabel": "Portion weight (g)",
+  "@portionGramsLabel": {
+    "description": "Input label when editing the gram weight of an AI-estimated meal entry"
+  },
+  "portionMultiplierLabel": "Portion multiplier",
+  "@portionMultiplierLabel": {
+    "description": "Input label when scaling a quick-add entry without an explicit gram weight"
+  },
+  "chefLabFoodFormLabel": "Form / Preparation",
+  "@chefLabFoodFormLabel": {
+    "description": "Label showing the food preparation state received from ChefLab"
+  },
+  "chefLabUnitLabel": "Serving unit",
+  "@chefLabUnitLabel": {
+    "description": "Label showing the serving unit received from ChefLab"
+  },
+  "chefLabFormRaw": "Raw",
+  "@chefLabFormRaw": {
+    "description": "Food preparation state: raw"
+  },
+  "chefLabFormCooked": "Cooked",
+  "@chefLabFormCooked": {
+    "description": "Food preparation state: cooked"
+  },
+  "chefLabFormGrilled": "Grilled",
+  "@chefLabFormGrilled": {
+    "description": "Food preparation state: grilled"
+  },
+  "chefLabFormBaked": "Baked",
+  "@chefLabFormBaked": {
+    "description": "Food preparation state: baked"
+  },
+  "chefLabFormFried": "Fried",
+  "@chefLabFormFried": {
+    "description": "Food preparation state: fried"
+  },
+  "chefLabFormBoiled": "Boiled",
+  "@chefLabFormBoiled": {
+    "description": "Food preparation state: boiled"
+  },
+  "chefLabFormSteamed": "Steamed",
+  "@chefLabFormSteamed": {
+    "description": "Food preparation state: steamed"
   }
 }

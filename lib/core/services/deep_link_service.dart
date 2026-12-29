@@ -11,6 +11,11 @@ import 'package:macrolab/features/workouts/domain/formlab_workout_summary.dart';
 
 /// Parsed nutritional payload received from ChefLab via a
 /// `macrolab://add-food?...` deep link.
+///
+/// Backwards-compatible with legacy links sending only `name`, macros,
+/// `serving`, and optional `weight`, while additionally supporting optional
+/// `form`/`preparation`/`state`, `unit`/`servingUnit`, `quantity`/`servings`,
+/// and `rawToCookedRatio` parameters.
 class DeepLinkFoodPayload {
   const DeepLinkFoodPayload({
     required this.name,
@@ -20,6 +25,10 @@ class DeepLinkFoodPayload {
     required this.fat,
     required this.serving,
     this.weight,
+    this.preparationForm,
+    this.unit,
+    this.quantity = 1.0,
+    this.rawToCookedRatio,
     this.category = DeepLinkService.defaultFoodCategory,
     this.sourceUri = '',
   });
@@ -31,8 +40,40 @@ class DeepLinkFoodPayload {
   final double fat;
   final String serving;
   final double? weight;
+
+  /// Canonical preparation state when provided (e.g. `'raw'`, `'cooked'`,
+  /// `'grilled'`, `'baked'`, `'fried'`, `'boiled'`, `'steamed'`, or custom).
+  final String? preparationForm;
+
+  /// Optional structured serving unit (e.g. `'portion'`, `'cup'`, `'unit'`,
+  /// `'g'`, `'ml'`, `'slice'`, `'tbsp'`).
+  final String? unit;
+
+  /// Number of servings/units to log (defaults to `1.0`).
+  final double quantity;
+
+  /// Optional cooked/raw yield ratio when supplied by ChefLab.
+  final double? rawToCookedRatio;
+
   final String category;
   final String sourceUri;
+
+  /// Formats the serving label with the localized preparation form suffix when
+  /// [preparationForm] is set and not already present in [serving].
+  String formattedServingLabel({required String languageCode}) {
+    final String base = serving.trim().isNotEmpty ? serving.trim() : '100 g';
+    final String? form = preparationForm?.trim();
+    if (form == null || form.isEmpty) {
+      return base;
+    }
+    final String localizedForm =
+        DeepLinkService.localizePreparationForm(form, languageCode);
+    if (base.toLowerCase().contains(localizedForm.toLowerCase()) ||
+        base.toLowerCase().contains(form.toLowerCase())) {
+      return base;
+    }
+    return '$base ($localizedForm)';
+  }
 
   @override
   bool operator ==(Object other) {
@@ -45,6 +86,10 @@ class DeepLinkFoodPayload {
             other.fat == fat &&
             other.serving == serving &&
             other.weight == weight &&
+            other.preparationForm == preparationForm &&
+            other.unit == unit &&
+            other.quantity == quantity &&
+            other.rawToCookedRatio == rawToCookedRatio &&
             other.category == category &&
             other.sourceUri == sourceUri);
   }
@@ -58,6 +103,10 @@ class DeepLinkFoodPayload {
         fat,
         serving,
         weight,
+        preparationForm,
+        unit,
+        quantity,
+        rawToCookedRatio,
         category,
         sourceUri,
       );
@@ -195,11 +244,46 @@ class DeepLinkService {
     final double carbs = _parseNonNegativeDouble(params['carbs']) ?? 0.0;
     final double fat = _parseNonNegativeDouble(params['fat']) ?? 0.0;
     final String rawServing = _safeDecodeText(params['serving']);
-    final double? parsedWeight = _parsePositiveDouble(params['weight']);
+    final String rawUnit = _safeDecodeText(
+      params['unit'] ?? params['servingUnit'],
+    );
+    final String rawForm = _safeDecodeText(
+      params['form'] ?? params['preparation'] ?? params['state'],
+    );
+    final String? normalizedForm = normalizePreparationForm(rawForm);
+    final double quantity =
+        _parsePositiveDouble(params['quantity'] ?? params['servings']) ?? 1.0;
+    final double? rawToCookedRatio = _parsePositiveDouble(
+      params['rawToCookedRatio'] ?? params['yieldRatio'],
+    );
 
-    final String serving = rawServing.isNotEmpty
-        ? rawServing
-        : (parsedWeight != null ? '${_formatGrams(parsedWeight)} g' : '100 g');
+    double? parsedWeight = _parsePositiveDouble(params['weight']);
+    // If explicit weight wasn't sent, infer gram weight from serving strings
+    // like "250 g", "1 taza (200g)", or unit="g" with quantity.
+    if (parsedWeight == null) {
+      final RegExpMatch? embeddedGrams = RegExp(
+        r'(\d+(?:[.,]\d+)?)\s*(?:g|gr|gramos?|grams?|ml)\b',
+        caseSensitive: false,
+      ).firstMatch(rawServing);
+      if (embeddedGrams != null) {
+        parsedWeight = _parsePositiveDouble(embeddedGrams.group(1));
+      } else if (_isGramOrMlUnit(rawUnit) && quantity > 0) {
+        parsedWeight = quantity;
+      }
+    }
+
+    final String serving;
+    if (rawServing.isNotEmpty) {
+      serving = rawServing;
+    } else if (rawUnit.isNotEmpty) {
+      serving = _isGramOrMlUnit(rawUnit) && parsedWeight != null
+          ? '${_formatGrams(parsedWeight)} $rawUnit'
+          : '1 $rawUnit';
+    } else if (parsedWeight != null) {
+      serving = '${_formatGrams(parsedWeight)} g';
+    } else {
+      serving = '100 g';
+    }
 
     return DeepLinkFoodPayload(
       name: name,
@@ -209,9 +293,61 @@ class DeepLinkService {
       fat: fat,
       serving: serving,
       weight: parsedWeight,
+      preparationForm: normalizedForm,
+      unit: rawUnit.isNotEmpty ? rawUnit : null,
+      quantity: _isGramOrMlUnit(rawUnit) && rawServing.isEmpty ? 1.0 : quantity,
+      rawToCookedRatio: rawToCookedRatio,
       category: defaultFoodCategory,
       sourceUri: uri.toString(),
     );
+  }
+
+  /// Normalizes EN/ES preparation form strings from ChefLab into canonical keys
+  /// (`'raw'`, `'cooked'`, `'grilled'`, `'baked'`, `'fried'`, `'boiled'`,
+  /// `'steamed'`) while preserving unrecognized custom forms cleanly.
+  static String? normalizePreparationForm(String? raw) {
+    final String trimmed = (raw ?? '').trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    return switch (trimmed.toLowerCase()) {
+      'raw' || 'crudo' || 'cruda' || 'dry' || 'seco' || 'seca' || 'fresh' || 'fresco' =>
+        'raw',
+      'cooked' || 'cocido' || 'cocida' || 'preparado' => 'cooked',
+      'grilled' || 'plancha' || 'a la plancha' || 'asado' || 'asada' =>
+        'grilled',
+      'baked' || 'horneado' || 'horneada' || 'roasted' => 'baked',
+      'fried' || 'frito' || 'frita' => 'fried',
+      'boiled' || 'hervido' || 'hervida' => 'boiled',
+      'steamed' || 'al vapor' || 'vapor' => 'steamed',
+      _ => trimmed,
+    };
+  }
+
+  /// Returns a localized display name for a canonical preparation form.
+  static String localizePreparationForm(String form, String languageCode) {
+    final bool isEs = languageCode.toLowerCase().startsWith('es');
+    return switch (form.toLowerCase()) {
+      'raw' => isEs ? 'Crudo' : 'Raw',
+      'cooked' => isEs ? 'Cocido' : 'Cooked',
+      'grilled' => isEs ? 'A la plancha' : 'Grilled',
+      'baked' => isEs ? 'Horneado' : 'Baked',
+      'fried' => isEs ? 'Frito' : 'Fried',
+      'boiled' => isEs ? 'Hervido' : 'Boiled',
+      'steamed' => isEs ? 'Al vapor' : 'Steamed',
+      _ => form,
+    };
+  }
+
+  static bool _isGramOrMlUnit(String unit) {
+    final String lower = unit.trim().toLowerCase();
+    return lower == 'g' ||
+        lower == 'gr' ||
+        lower == 'gram' ||
+        lower == 'grams' ||
+        lower == 'gramo' ||
+        lower == 'gramos' ||
+        lower == 'ml';
   }
 
   /// Parses a FormLab sync deep link (`macrolab://sync?payload=...`) where

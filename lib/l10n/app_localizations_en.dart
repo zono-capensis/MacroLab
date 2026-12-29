@@ -13,10 +13,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'MacroLab';
 
   @override
-  String get dashboard => 'Dashboard';
+  String get dashboard => 'Today';
 
   @override
-  String get diary => 'Diary';
+  String get diary => 'Log';
 
   @override
   String get progress => 'Progress';
@@ -904,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionalEquivalent => 'Nutritional equivalent';
 
   @override
-  String get scanNutritionLabel => 'Scan nutrition label (Offline)';
+  String get scanNutritionLabel => 'Scan nutrition label (OCR)';
 
   @override
   String get scanFromCamera => 'Take photo';
@@ -2254,4 +2254,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String semanticsAdaptiveEnergyCalibrating(int loggedDays, int requiredDays) {
     return 'Adaptive energy expenditure calibrating: $loggedDays of $requiredDays intake days logged';
   }
+
+  @override
+  String get onlineSearchNoConnectionError =>
+      'No internet connection detected. Check your network and try again.';
+
+  @override
+  String get onlineSearchTimeoutError =>
+      'The online catalog took too long to respond. Please try again.';
+
+  @override
+  String get onlineSearchRateLimitedError =>
+      'Too many requests to the online catalog (HTTP 429). Wait a moment and try again.';
+
+  @override
+  String onlineSearchServerError(int code) {
+    return 'The online catalog service returned an error (HTTP $code). Try again later.';
+  }
+
+  @override
+  String get onlineSearchParseError =>
+      'Unexpected response format received from the online catalog.';
+
+  @override
+  String get moreLoggingMethods => 'Add';
+
+  @override
+  String get addMethodsSheetTitle => 'Logging methods';
+
+  @override
+  String get editPortionSize => 'Edit portion';
+
+  @override
+  String get portionGramsLabel => 'Portion weight (g)';
+
+  @override
+  String get portionMultiplierLabel => 'Portion multiplier';
+
+  @override
+  String get chefLabFoodFormLabel => 'Form / Preparation';
+
+  @override
+  String get chefLabUnitLabel => 'Serving unit';
+
+  @override
+  String get chefLabFormRaw => 'Raw';
+
+  @override
+  String get chefLabFormCooked => 'Cooked';
+
+  @override
+  String get chefLabFormGrilled => 'Grilled';
+
+  @override
+  String get chefLabFormBaked => 'Baked';
+
+  @override
+  String get chefLabFormFried => 'Fried';
+
+  @override
+  String get chefLabFormBoiled => 'Boiled';
+
+  @override
+  String get chefLabFormSteamed => 'Steamed';
 }

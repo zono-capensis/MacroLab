@@ -122,6 +122,8 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
 
     final double? weight = payload.weight;
     final String serving = payload.serving.trim();
+    final String labelEn = payload.formattedServingLabel(languageCode: 'en');
+    final String labelEs = payload.formattedServingLabel(languageCode: 'es');
     if (weight != null && weight > 0) {
       if ((weight - 100.0).abs() > 0.01) {
         _basis = NutritionBasis.perServing;
@@ -130,8 +132,8 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
         _basis = NutritionBasis.per100g;
       }
       if (serving.isNotEmpty) {
-        _unitNameEnController.text = serving;
-        _unitNameEsController.text = serving;
+        _unitNameEnController.text = labelEn;
+        _unitNameEsController.text = labelEs;
         _unitGramsController.text = _formatParsedValue(weight);
       }
     } else {
@@ -140,8 +142,8 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       if (serving.isNotEmpty &&
           lowerServing != '100 g' &&
           lowerServing != '100g') {
-        _unitNameEnController.text = serving;
-        _unitNameEsController.text = serving;
+        _unitNameEnController.text = labelEn;
+        _unitNameEsController.text = labelEs;
         _unitGramsController.text = '100';
       }
     }
@@ -530,6 +532,9 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       omega3Grams: omega3Per100g != null
           ? Value<double?>(omega3Per100g)
           : const Value<double?>.absent(),
+      rawToCookedRatio: widget.initialDeepLink?.rawToCookedRatio != null
+          ? Value<double>(widget.initialDeepLink!.rawToCookedRatio!)
+          : const Value<double>.absent(),
       source: Value<String?>(_resolvedSource.storageValue),
       isCustom: const Value<bool>(true),
     );
@@ -540,42 +545,62 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
       if (widget.onCreateFood != null) {
         foodId = await widget.onCreateFood!(food: companion, units: units);
       } else {
-        foodId = await ref.read(foodDaoProvider).insertCustomFood(
-              food: companion,
-              units: units,
-            );
+        int? reusedFoodId;
+        if (_isDeepLinkImport) {
+          final List<Food> existingMatches =
+              await ref.read(foodDaoProvider).searchFoods(nameEs);
+          for (final Food candidate in existingMatches) {
+            if (candidate.source == FoodNutritionSource.chefLab.storageValue &&
+                candidate.nameEs.trim().toLowerCase() ==
+                    nameEs.trim().toLowerCase() &&
+                (candidate.caloriesPer100g - normalized.caloriesPer100g).abs() <
+                    1.0 &&
+                (candidate.proteinPer100g - normalized.proteinPer100g).abs() <
+                    0.5) {
+              reusedFoodId = candidate.id;
+              break;
+            }
+          }
+        }
+        foodId = reusedFoodId ??
+            await ref.read(foodDaoProvider).insertCustomFood(
+                  food: companion,
+                  units: units,
+                );
       }
 
       if (_isDeepLinkImport) {
+        final DeepLinkFoodPayload payload = widget.initialDeepLink!;
         final double loggedGrams = _basis == NutritionBasis.perServing
             ? (_parseDecimal(_servingSizeController.text) ?? 100.0)
             : (_hasAnyUnitInput
                 ? (_parseDecimal(_unitGramsController.text) ?? 100.0)
                 : 100.0);
-        final String fallbackServing =
-            widget.initialDeepLink!.serving.trim().isNotEmpty
-                ? widget.initialDeepLink!.serving.trim()
-                : '${loggedGrams.round()} g';
+        final double logQuantity = payload.quantity > 0 ? payload.quantity : 1.0;
+        final String fallbackServingEn =
+            payload.formattedServingLabel(languageCode: 'en');
+        final String fallbackServingEs =
+            payload.formattedServingLabel(languageCode: 'es');
         final String unitEn = _hasAnyUnitInput &&
                 _unitNameEnController.text.trim().isNotEmpty
             ? _unitNameEnController.text.trim()
             : (_hasAnyUnitInput &&
                     _unitNameEsController.text.trim().isNotEmpty
                 ? _unitNameEsController.text.trim()
-                : fallbackServing);
+                : fallbackServingEn);
         final String unitEs = _hasAnyUnitInput &&
                 _unitNameEsController.text.trim().isNotEmpty
             ? _unitNameEsController.text.trim()
-            : unitEn;
+            : fallbackServingEs;
 
         final DailyLogsCompanion logEntry = DailyLogsCompanion.insert(
           logDate: ref.read(selectedDateIsoProvider),
           mealType: _selectedMealType.storageValue,
           foodId: Value<int?>(foodId),
-          quantity: 1.0,
+          quantity: logQuantity,
           unitLabelEn: unitEn,
           unitLabelEs: unitEs,
-          totalGrams: loggedGrams,
+          totalGrams: loggedGrams * logQuantity,
         );
 
         if (widget.onLogToMeal != null) {
@@ -667,6 +692,41 @@ class _CreateFoodScreenState extends ConsumerState<CreateFoodScreen> {
                               ),
                             ],
                           ),
+                          if (widget.initialDeepLink!.preparationForm != null ||
+                              widget.initialDeepLink!.unit != null) ...<Widget>[
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: <Widget>[
+                                if (widget.initialDeepLink!.preparationForm !=
+                                    null)
+                                  Chip(
+                                    visualDensity: VisualDensity.compact,
+                                    avatar: const Icon(
+                                      Icons.local_fire_department_outlined,
+                                      size: 16,
+                                    ),
+                                    label: Text(
+                                      '${l10n.chefLabFoodFormLabel}: '
+                                      '${DeepLinkService.localizePreparationForm(widget.initialDeepLink!.preparationForm!, Localizations.localeOf(context).languageCode)}',
+                                    ),
+                                  ),
+                                if (widget.initialDeepLink!.unit != null)
+                                  Chip(
+                                    visualDensity: VisualDensity.compact,
+                                    avatar: const Icon(
+                                      Icons.scale_outlined,
+                                      size: 16,
+                                    ),
+                                    label: Text(
+                                      '${l10n.chefLabUnitLabel}: '
+                                      '${widget.initialDeepLink!.formattedServingLabel(languageCode: Localizations.localeOf(context).languageCode)}',
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           Text(
                             l10n.selectMealLabel,

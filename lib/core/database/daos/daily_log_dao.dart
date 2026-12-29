@@ -313,6 +313,64 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
     return updatedRows > 0;
   }
 
+  /// Updates portion size (`quantity` and/or `totalGrams`) for a standalone
+  /// Quick Add or AI-estimated entry (`foodId == null`), proportionally
+  /// rescaling calories, protein, carbs, fats, fiber, sodium, and refreshing
+  /// any gram-prefixed unit label (e.g. `150 g (AI Photo)` → `220 g (AI Photo)`).
+  Future<bool> updateQuickLogPortion({
+    required int id,
+    required double newQuantity,
+    required double newTotalGrams,
+  }) async {
+    final DailyLog? existing = await (select(dailyLogs)
+          ..where(($DailyLogsTable tbl) => tbl.id.equals(id)))
+        .getSingleOrNull();
+    if (existing == null) {
+      return false;
+    }
+
+    final double factor;
+    if (existing.totalGrams > 0 && newTotalGrams > 0) {
+      factor = newTotalGrams / existing.totalGrams;
+    } else if (existing.quantity > 0 && newQuantity > 0) {
+      factor = newQuantity / existing.quantity;
+    } else {
+      factor = 1.0;
+    }
+
+    double? scaleOptional(double? value) =>
+        value == null ? null : ((value * factor) * 10.0).round() / 10.0;
+
+    String rewriteGramPrefix(String label) {
+      if (newTotalGrams <= 0) {
+        return label;
+      }
+      final RegExp gramPrefix = RegExp(r'^\d+(?:\.\d+)?\s*g\b');
+      if (gramPrefix.hasMatch(label)) {
+        return label.replaceFirst(gramPrefix, '${newTotalGrams.round()} g');
+      }
+      return label;
+    }
+
+    final int updatedRows = await (update(dailyLogs)
+          ..where(($DailyLogsTable tbl) => tbl.id.equals(id)))
+        .write(
+      DailyLogsCompanion(
+        quantity: Value<double>(newQuantity),
+        totalGrams: Value<double>(newTotalGrams),
+        unitLabelEn: Value<String>(rewriteGramPrefix(existing.unitLabelEn)),
+        unitLabelEs: Value<String>(rewriteGramPrefix(existing.unitLabelEs)),
+        quickCalories: Value<double?>(scaleOptional(existing.quickCalories)),
+        quickProtein: Value<double?>(scaleOptional(existing.quickProtein)),
+        quickCarbs: Value<double?>(scaleOptional(existing.quickCarbs)),
+        quickFats: Value<double?>(scaleOptional(existing.quickFats)),
+        quickFiber: Value<double?>(scaleOptional(existing.quickFiber)),
+        quickSodiumMg: Value<double?>(scaleOptional(existing.quickSodiumMg)),
+      ),
+    );
+    return updatedRows > 0;
+  }
+
   /// Deletes the log entry with the given [id].
   Future<int> deleteLog(int id) {
     return (delete(dailyLogs)

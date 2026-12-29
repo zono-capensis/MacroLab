@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,37 @@ import 'package:macrolab/core/database/database_provider.dart';
 import 'package:macrolab/core/theme/app_preferences_provider.dart';
 import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
+
+/// Typed failure categories for online food catalog lookups so UI messages
+/// never falsely report "no internet" on HTTP 404/429/500 or JSON parse errors.
+enum OnlineSearchErrorType {
+  noConnection,
+  timeout,
+  rateLimited,
+  notFound,
+  serverError,
+  parseError,
+}
+
+/// Structured exception thrown by [BarcodeLookupService.searchOnlineByName].
+class OnlineSearchException implements Exception {
+  const OnlineSearchException(
+    this.type, {
+    this.statusCode,
+    this.endpoint,
+    this.detail,
+  });
+
+  final OnlineSearchErrorType type;
+  final int? statusCode;
+  final String? endpoint;
+  final String? detail;
+
+  @override
+  String toString() =>
+      'OnlineSearchException($type, statusCode: $statusCode, '
+      'endpoint: $endpoint, detail: $detail)';
+}
 
 /// Origin of a resolved barcode lookup.
 enum BarcodeLookupSource {
@@ -107,7 +139,8 @@ class BarcodeLookupService {
         _ownsClient = httpClient == null;
 
   static const String defaultUsdaApiKey = 'DEMO_KEY';
-  static const String userAgent = 'MacroLab/1.0 (Android; Flutter)';
+  static const String userAgent =
+      'MacroLab/1.10 (Android; Flutter; https://github.com/zono-capensis/MacroLab)';
   static const Map<String, String> _requestHeaders = <String, String>{
     'User-Agent': userAgent,
     'Accept': 'application/json',
@@ -184,16 +217,67 @@ class BarcodeLookupService {
     return BarcodeLookupResult.notFound(barcode);
   }
 
-  /// Searches Open Food Facts Colombia by product name and returns parsed
-  /// [OnlineFoodCandidate] entries without mutating local Drift storage.
+  /// Searches Open Food Facts Colombia, falling back to Open Food Facts World
+  /// and USDA FoodData Central when upstream servers error or return empty.
+  ///
+  /// Throws a typed [OnlineSearchException] distinguishing real network
+  /// connectivity errors (`SocketException`) from timeouts, HTTP `429`/`404`/
+  /// `5xx` responses, and JSON parsing failures.
   Future<List<OnlineFoodCandidate>> searchOnlineByName(String rawQuery) async {
     final String query = rawQuery.trim();
     if (query.isEmpty) {
       return const <OnlineFoodCandidate>[];
     }
 
-    final Uri uri = Uri.https(
+    OnlineSearchException? lastError;
+
+    // 1. Open Food Facts Colombia, then Open Food Facts World.
+    for (final String host in const <String>[
       'co.openfoodfacts.org',
+      'world.openfoodfacts.org',
+    ]) {
+      try {
+        final List<OnlineFoodCandidate> offResults =
+            await _searchOpenFoodFactsByName(host: host, query: query);
+        if (offResults.isNotEmpty) {
+          return offResults;
+        }
+        // Successful HTTP 200 with zero matches: clear prior error if any.
+        lastError = null;
+      } on OnlineSearchException catch (e) {
+        lastError = e;
+        if (e.type == OnlineSearchErrorType.noConnection) {
+          rethrow;
+        }
+      }
+    }
+
+    // 2. Fallback to USDA FoodData Central Branded Foods name search.
+    try {
+      final List<OnlineFoodCandidate> usdaResults =
+          await _searchUsdaByName(query);
+      if (usdaResults.isNotEmpty) {
+        return usdaResults;
+      }
+      if (lastError == null) {
+        return const <OnlineFoodCandidate>[];
+      }
+    } on OnlineSearchException catch (e) {
+      lastError ??= e;
+      if (e.type == OnlineSearchErrorType.noConnection) {
+        rethrow;
+      }
+    }
+
+    throw lastError;
+  }
+
+  Future<List<OnlineFoodCandidate>> _searchOpenFoodFactsByName({
+    required String host,
+    required String query,
+  }) async {
+    final Uri uri = Uri.https(
+      host,
       '/cgi/search.pl',
       <String, String>{
         'search_terms': query,
@@ -204,20 +288,36 @@ class BarcodeLookupService {
       },
     );
 
-    final http.Response response = await _httpClient
-        .get(uri, headers: _requestHeaders)
-        .timeout(const Duration(seconds: 8));
+    final http.Response response = await _getWithClassifiedErrors(
+      uri,
+      searchTimeout: const Duration(seconds: 12),
+    );
 
-    if (response.statusCode != 200) {
-      throw http.ClientException(
-        'Open Food Facts search failed (${response.statusCode}).',
-        uri,
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException catch (e, st) {
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'Invalid JSON from $host (HTTP ${response.statusCode})',
+      );
+      throw OnlineSearchException(
+        OnlineSearchErrorType.parseError,
+        statusCode: response.statusCode,
+        endpoint: host,
+        detail: e.message,
       );
     }
 
-    final Object? decoded = jsonDecode(response.body);
     if (decoded is! Map<String, dynamic>) {
-      return const <OnlineFoodCandidate>[];
+      throw OnlineSearchException(
+        OnlineSearchErrorType.parseError,
+        statusCode: response.statusCode,
+        endpoint: host,
+        detail: 'Expected JSON object from $host',
+      );
     }
 
     final Object? rawProducts = decoded['products'];
@@ -243,6 +343,157 @@ class BarcodeLookupService {
       }
     }
     return results;
+  }
+
+  Future<List<OnlineFoodCandidate>> _searchUsdaByName(String query) async {
+    final Uri uri = Uri.https(
+      'api.nal.usda.gov',
+      '/fdc/v1/foods/search',
+      <String, String>{
+        'query': query,
+        'dataType': 'Branded,Foundation,SR Legacy',
+        'pageSize': '10',
+        'api_key': _effectiveUsdaApiKey,
+      },
+    );
+
+    final http.Response response = await _getWithClassifiedErrors(
+      uri,
+      searchTimeout: const Duration(seconds: 10),
+    );
+
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException catch (e, st) {
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'Invalid JSON from USDA search (HTTP ${response.statusCode})',
+      );
+      throw OnlineSearchException(
+        OnlineSearchErrorType.parseError,
+        statusCode: response.statusCode,
+        endpoint: 'api.nal.usda.gov',
+        detail: e.message,
+      );
+    }
+
+    if (decoded is! Map<String, dynamic>) {
+      throw OnlineSearchException(
+        OnlineSearchErrorType.parseError,
+        statusCode: response.statusCode,
+        endpoint: 'api.nal.usda.gov',
+        detail: 'Expected JSON object from USDA search',
+      );
+    }
+
+    final Object? foods = decoded['foods'];
+    if (foods is! List<dynamic>) {
+      return const <OnlineFoodCandidate>[];
+    }
+
+    final List<OnlineFoodCandidate> results = <OnlineFoodCandidate>[];
+    for (final Object? item in foods) {
+      if (item is! Map<String, dynamic>) {
+        continue;
+      }
+      final OnlineFoodCandidate? parsed = parseUsdaFood(item);
+      if (parsed != null) {
+        results.add(parsed);
+      }
+    }
+    return results;
+  }
+
+  Future<http.Response> _getWithClassifiedErrors(
+    Uri uri, {
+    required Duration searchTimeout,
+  }) async {
+    final http.Response response;
+    try {
+      response = await _httpClient
+          .get(uri, headers: _requestHeaders)
+          .timeout(searchTimeout);
+    } on TimeoutException catch (e, st) {
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'Online search timed out for ${uri.host}',
+      );
+      throw OnlineSearchException(
+        OnlineSearchErrorType.timeout,
+        endpoint: uri.host,
+        detail: e.message,
+      );
+    } on SocketException catch (e, st) {
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'No network connection while reaching ${uri.host}',
+      );
+      throw OnlineSearchException(
+        OnlineSearchErrorType.noConnection,
+        endpoint: uri.host,
+        detail: e.message,
+      );
+    } on HandshakeException catch (e, st) {
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'TLS handshake failed for ${uri.host}',
+      );
+      throw OnlineSearchException(
+        OnlineSearchErrorType.noConnection,
+        endpoint: uri.host,
+        detail: e.message,
+      );
+    } on http.ClientException catch (e, st) {
+      final String lower = e.message.toLowerCase();
+      final bool looksOffline = lower.contains('socketexception') ||
+          lower.contains('failed host lookup') ||
+          lower.contains('network is unreachable') ||
+          lower.contains('connection refused');
+      AppLogger.error(
+        'BarcodeLookupService',
+        e,
+        st,
+        'HTTP client exception reaching ${uri.host}',
+      );
+      throw OnlineSearchException(
+        looksOffline
+            ? OnlineSearchErrorType.noConnection
+            : OnlineSearchErrorType.serverError,
+        endpoint: uri.host,
+        detail: e.message,
+      );
+    }
+
+    if (response.statusCode == 200) {
+      return response;
+    }
+
+    final OnlineSearchErrorType errorType = switch (response.statusCode) {
+      429 => OnlineSearchErrorType.rateLimited,
+      404 => OnlineSearchErrorType.notFound,
+      _ => OnlineSearchErrorType.serverError,
+    };
+    AppLogger.error(
+      'BarcodeLookupService',
+      'HTTP ${response.statusCode} from ${uri.host}',
+      StackTrace.current,
+      'Online search non-200 response (${response.body.length} bytes)',
+    );
+    throw OnlineSearchException(
+      errorType,
+      statusCode: response.statusCode,
+      endpoint: uri.host,
+      detail: 'HTTP ${response.statusCode}',
+    );
   }
 
   /// Persists an [OnlineFoodCandidate] to Drift `Foods` (and optional serving

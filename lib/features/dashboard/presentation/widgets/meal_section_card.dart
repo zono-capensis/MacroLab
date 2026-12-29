@@ -109,7 +109,8 @@ class MealSectionCard extends StatelessWidget {
     BuildContext context,
     LoggedFoodItem item,
   ) async {
-    final double? updatedQuantity = await showModalBottomSheet<double>(
+    final ({double quantity, double totalGrams})? updated =
+        await showModalBottomSheet<({double quantity, double totalGrams})>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -118,9 +119,9 @@ class MealSectionCard extends StatelessWidget {
       },
     );
 
-    if (updatedQuantity != null && updatedQuantity > 0) {
-      final double newTotalGrams = updatedQuantity * item.gramsPerUnit;
-      await onUpdateQuantity(item, updatedQuantity, newTotalGrams);
+    if (updated != null &&
+        (updated.quantity > 0 || updated.totalGrams > 0)) {
+      await onUpdateQuantity(item, updated.quantity, updated.totalGrams);
     }
   }
 
@@ -326,10 +327,8 @@ class MealSectionCard extends StatelessWidget {
                   _LoggedFoodRow(
                     item: section.items[i],
                     languageCode: languageCode,
-                    onEdit: section.items[i].isQuickAdd
-                        ? null
-                        : () =>
-                            _showEditQuantitySheet(context, section.items[i]),
+                    onEdit: () =>
+                        _showEditQuantitySheet(context, section.items[i]),
                     onConfirmDelete: () => _confirmDelete(context),
                     onDelete: () => onDeleteLog(section.items[i].log.id),
                   ),
@@ -561,17 +560,27 @@ class _EditQuantitySheet extends StatefulWidget {
 class _EditQuantitySheetState extends State<_EditQuantitySheet> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
-  double? _previewQuantity;
+  double? _inputValue;
+
+  /// True for AI-estimated entries saved via `addQuickMacroLog` with a positive
+  /// `totalGrams` (lets users edit grams directly and rescales macros).
+  bool get _editsQuickGrams =>
+      widget.item.isQuickAdd && widget.item.log.totalGrams > 0;
+
+  bool get _editsQuickMultiplier =>
+      widget.item.isQuickAdd && widget.item.log.totalGrams <= 0;
 
   @override
   void initState() {
     super.initState();
-    final double initial = widget.item.log.quantity;
-    _previewQuantity = initial;
+    final double initial = _editsQuickGrams
+        ? widget.item.log.totalGrams
+        : widget.item.log.quantity;
+    _inputValue = initial;
     _controller = TextEditingController(
       text: initial == initial.roundToDouble()
           ? initial.round().toString()
-          : initial.toString(),
+          : initial.toStringAsFixed(1),
     );
   }
 
@@ -581,12 +590,25 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
     super.dispose();
   }
 
-  double? _parseQuantity(String raw) {
+  double? _parseNumber(String raw) {
     final String normalized = raw.trim().replaceAll(',', '.');
     if (normalized.isEmpty) {
       return null;
     }
     return double.tryParse(normalized);
+  }
+
+  void _applyMultiplierPreset(double multiplier) {
+    final double base = _editsQuickGrams
+        ? widget.item.log.totalGrams
+        : widget.item.log.quantity;
+    final double next = ((base * multiplier) * 10.0).round() / 10.0;
+    setState(() {
+      _inputValue = next;
+      _controller.text = next == next.roundToDouble()
+          ? next.round().toString()
+          : next.toStringAsFixed(1);
+    });
   }
 
   @override
@@ -596,14 +618,49 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
     final MacroColors macroColors = MacroColors.of(context);
     final String languageCode = Localizations.localeOf(context).languageCode;
 
-    final double? validQty =
-        (_previewQuantity != null && _previewQuantity! > 0)
-            ? _previewQuantity
-            : null;
-    final double previewGrams =
-        validQty != null ? validQty * widget.item.gramsPerUnit : 0.0;
-    final double previewKcal =
-        (widget.item.food?.caloriesPer100g ?? 0.0) * (previewGrams / 100.0);
+    final double? validValue =
+        (_inputValue != null && _inputValue! > 0) ? _inputValue : null;
+
+    final double previewGrams;
+    final double previewKcal;
+    final double previewProtein;
+    final double previewCarbs;
+    final double previewFats;
+
+    if (validValue == null) {
+      previewGrams = 0.0;
+      previewKcal = 0.0;
+      previewProtein = 0.0;
+      previewCarbs = 0.0;
+      previewFats = 0.0;
+    } else if (_editsQuickGrams) {
+      final double factor = validValue / widget.item.log.totalGrams;
+      previewGrams = validValue;
+      previewKcal = widget.item.calories * factor;
+      previewProtein = widget.item.proteinGrams * factor;
+      previewCarbs = widget.item.carbsGrams * factor;
+      previewFats = widget.item.fatsGrams * factor;
+    } else if (_editsQuickMultiplier) {
+      final double baseQty =
+          widget.item.log.quantity > 0 ? widget.item.log.quantity : 1.0;
+      final double factor = validValue / baseQty;
+      previewGrams = 0.0;
+      previewKcal = widget.item.calories * factor;
+      previewProtein = widget.item.proteinGrams * factor;
+      previewCarbs = widget.item.carbsGrams * factor;
+      previewFats = widget.item.fatsGrams * factor;
+    } else {
+      previewGrams = validValue * widget.item.gramsPerUnit;
+      final double factor = previewGrams / 100.0;
+      previewKcal = (widget.item.food?.caloriesPer100g ?? 0.0) * factor;
+      previewProtein = (widget.item.food?.proteinPer100g ?? 0.0) * factor;
+      previewCarbs = (widget.item.food?.carbsPer100g ?? 0.0) * factor;
+      previewFats = (widget.item.food?.fatsPer100g ?? 0.0) * factor;
+    }
+
+    final String fieldLabel = _editsQuickGrams
+        ? l10n.portionGramsLabel
+        : (_editsQuickMultiplier ? l10n.portionMultiplierLabel : l10n.quantity);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -620,7 +677,9 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
-                l10n.editQuantity,
+                widget.item.isQuickAdd
+                    ? l10n.editPortionSize
+                    : l10n.editQuantity,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -640,12 +699,15 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: InputDecoration(labelText: l10n.quantity),
+                decoration: InputDecoration(
+                  labelText: fieldLabel,
+                  suffixText: _editsQuickGrams ? l10n.gramsShort : null,
+                ),
                 validator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.validationRequired;
                   }
-                  final double? parsed = _parseQuantity(value);
+                  final double? parsed = _parseNumber(value);
                   if (parsed == null) {
                     return l10n.validationInvalidNumber;
                   }
@@ -656,17 +718,36 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
                 },
                 onChanged: (String value) {
                   setState(() {
-                    _previewQuantity = _parseQuantity(value);
+                    _inputValue = _parseNumber(value);
                   });
                 },
               ),
-              if (validQty != null) ...<Widget>[
+              if (widget.item.isQuickAdd) ...<Widget>[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  children: const <double>[0.5, 0.75, 1.0, 1.5, 2.0].map(
+                    (double mult) {
+                      final String label = mult == mult.roundToDouble()
+                          ? '${mult.round()}×'
+                          : '$mult×';
+                      return ActionChip(
+                        label: Text(label),
+                        onPressed: () => _applyMultiplierPreset(mult),
+                      );
+                    },
+                  ).toList(),
+                ),
+              ],
+              if (validValue != null) ...<Widget>[
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Text(
-                      '${previewGrams.round()} ${l10n.gramsShort}',
+                      previewGrams > 0
+                          ? '${previewGrams.round()} ${l10n.gramsShort}'
+                          : '${validValue.toStringAsFixed(1)}×',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w600,
@@ -682,6 +763,16 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${l10n.macroProteinShort} ${previewProtein.toStringAsFixed(1)}${l10n.gramsShort} · '
+                  '${l10n.macroCarbsShort} ${previewCarbs.toStringAsFixed(1)}${l10n.gramsShort} · '
+                  '${l10n.macroFatsShort} ${previewFats.toStringAsFixed(1)}${l10n.gramsShort}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontFeatures: kTabularFigures,
+                  ),
                 ),
               ],
               if (widget.item.food != null) ...<Widget>[
@@ -727,9 +818,26 @@ class _EditQuantitySheetState extends State<_EditQuantitySheet> {
                         if (!(_formKey.currentState?.validate() ?? false)) {
                           return;
                         }
-                        Navigator.of(context).pop(
-                          _parseQuantity(_controller.text),
-                        );
+                        final double parsed = _parseNumber(_controller.text)!;
+                        if (_editsQuickGrams) {
+                          Navigator.of(context).pop(
+                            (
+                              quantity: widget.item.log.quantity,
+                              totalGrams: parsed,
+                            ),
+                          );
+                        } else if (_editsQuickMultiplier) {
+                          Navigator.of(context).pop(
+                            (quantity: parsed, totalGrams: 0.0),
+                          );
+                        } else {
+                          Navigator.of(context).pop(
+                            (
+                              quantity: parsed,
+                              totalGrams: parsed * widget.item.gramsPerUnit,
+                            ),
+                          );
+                        }
                       },
                       child: Text(l10n.save),
                     ),

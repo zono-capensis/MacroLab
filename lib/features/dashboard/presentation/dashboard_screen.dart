@@ -812,11 +812,21 @@ class DashboardScreen extends ConsumerWidget {
                         double newQuantity,
                         double newTotalGrams,
                       ) async {
-                        await ref.read(dailyLogDaoProvider).updateLog(
-                              id: item.log.id,
-                              quantity: newQuantity,
-                              totalGrams: newTotalGrams,
-                            );
+                        if (item.isQuickAdd) {
+                          await ref
+                              .read(dailyLogDaoProvider)
+                              .updateQuickLogPortion(
+                                id: item.log.id,
+                                newQuantity: newQuantity,
+                                newTotalGrams: newTotalGrams,
+                              );
+                        } else {
+                          await ref.read(dailyLogDaoProvider).updateLog(
+                                id: item.log.id,
+                                quantity: newQuantity,
+                                totalGrams: newTotalGrams,
+                              );
+                        }
                       },
                       onDeleteLog: (int logId) async {
                         await ref.read(dailyLogDaoProvider).deleteLog(logId);

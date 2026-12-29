@@ -104,13 +104,13 @@ abstract class AppLocalizations {
   /// Main dashboard navigation destination label
   ///
   /// In en, this message translates to:
-  /// **'Dashboard'**
+  /// **'Today'**
   String get dashboard;
 
   /// Food diary and search navigation destination label
   ///
   /// In en, this message translates to:
-  /// **'Diary'**
+  /// **'Log'**
   String get diary;
 
   /// Weight and progress navigation destination label
@@ -1799,10 +1799,10 @@ abstract class AppLocalizations {
   /// **'Nutritional equivalent'**
   String get nutritionalEquivalent;
 
-  /// Button label on CreateFoodScreen to scan a printed nutrition table offline via ML Kit OCR
+  /// Quick logging option to open CreateFoodScreen with on-device OCR label scanner
   ///
   /// In en, this message translates to:
-  /// **'Scan nutrition label (Offline)'**
+  /// **'Scan nutrition label (OCR)'**
   String get scanNutritionLabel;
 
   /// Option to capture a nutrition label photo using the camera
@@ -4077,6 +4077,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adaptive energy expenditure calibrating: {loggedDays} of {requiredDays} intake days logged'**
   String semanticsAdaptiveEnergyCalibrating(int loggedDays, int requiredDays);
+
+  /// Error shown when online food search fails due to a true network/DNS error
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection detected. Check your network and try again.'**
+  String get onlineSearchNoConnectionError;
+
+  /// Error shown when online food search times out
+  ///
+  /// In en, this message translates to:
+  /// **'The online catalog took too long to respond. Please try again.'**
+  String get onlineSearchTimeoutError;
+
+  /// Error shown when Open Food Facts or USDA returns HTTP 429
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests to the online catalog (HTTP 429). Wait a moment and try again.'**
+  String get onlineSearchRateLimitedError;
+
+  /// Error shown when online food search returns an HTTP 4xx/5xx error
+  ///
+  /// In en, this message translates to:
+  /// **'The online catalog service returned an error (HTTP {code}). Try again later.'**
+  String onlineSearchServerError(int code);
+
+  /// Error shown when online food search receives malformed JSON
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected response format received from the online catalog.'**
+  String get onlineSearchParseError;
+
+  /// Compact button label opening the unified quick-logging methods bottom sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get moreLoggingMethods;
+
+  /// Header of the unified bottom sheet grouping camera, AI text, voice, barcode, OCR, and quick add
+  ///
+  /// In en, this message translates to:
+  /// **'Logging methods'**
+  String get addMethodsSheetTitle;
+
+  /// Title for editing the portion size or weight of a logged food or AI entry
+  ///
+  /// In en, this message translates to:
+  /// **'Edit portion'**
+  String get editPortionSize;
+
+  /// Input label when editing the gram weight of an AI-estimated meal entry
+  ///
+  /// In en, this message translates to:
+  /// **'Portion weight (g)'**
+  String get portionGramsLabel;
+
+  /// Input label when scaling a quick-add entry without an explicit gram weight
+  ///
+  /// In en, this message translates to:
+  /// **'Portion multiplier'**
+  String get portionMultiplierLabel;
+
+  /// Label showing the food preparation state received from ChefLab
+  ///
+  /// In en, this message translates to:
+  /// **'Form / Preparation'**
+  String get chefLabFoodFormLabel;
+
+  /// Label showing the serving unit received from ChefLab
+  ///
+  /// In en, this message translates to:
+  /// **'Serving unit'**
+  String get chefLabUnitLabel;
+
+  /// Food preparation state: raw
+  ///
+  /// In en, this message translates to:
+  /// **'Raw'**
+  String get chefLabFormRaw;
+
+  /// Food preparation state: cooked
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked'**
+  String get chefLabFormCooked;
+
+  /// Food preparation state: grilled
+  ///
+  /// In en, this message translates to:
+  /// **'Grilled'**
+  String get chefLabFormGrilled;
+
+  /// Food preparation state: baked
+  ///
+  /// In en, this message translates to:
+  /// **'Baked'**
+  String get chefLabFormBaked;
+
+  /// Food preparation state: fried
+  ///
+  /// In en, this message translates to:
+  /// **'Fried'**
+  String get chefLabFormFried;
+
+  /// Food preparation state: boiled
+  ///
+  /// In en, this message translates to:
+  /// **'Boiled'**
+  String get chefLabFormBoiled;
+
+  /// Food preparation state: steamed
+  ///
+  /// In en, this message translates to:
+  /// **'Steamed'**
+  String get chefLabFormSteamed;
 }
 
 class _AppLocalizationsDelegate

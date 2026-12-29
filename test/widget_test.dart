@@ -194,14 +194,17 @@ void main() {
 
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(find.text('Welcome to MacroLab'), findsNothing);
-      expect(find.text('Dashboard'), findsAtLeastNWidgets(1));
-      expect(find.text('Diary'), findsOneWidget);
+      expect(find.text('Today'), findsAtLeastNWidgets(1));
+      expect(find.text('Log'), findsOneWidget);
       expect(find.text('Progress'), findsOneWidget);
       expect(find.text('Settings'), findsOneWidget);
 
-      await tester.tap(find.text('Diary'));
+      await tester.tap(find.text('Log'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Food Search'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Log')),
+        findsOneWidget,
+      );
       expect(find.text('Recent'), findsOneWidget);
       expect(find.text('Frequent'), findsOneWidget);
       expect(find.text('My Foods'), findsOneWidget);
@@ -279,8 +282,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.text('Resumen'), findsAtLeastNWidgets(1));
-      expect(find.text('Diario'), findsOneWidget);
+      expect(find.text('Hoy'), findsAtLeastNWidgets(1));
+      expect(find.text('Registro'), findsOneWidget);
       expect(find.text('Progreso'), findsOneWidget);
       expect(find.text('Ajustes'), findsOneWidget);
     },

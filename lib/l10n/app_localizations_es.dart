@@ -13,10 +13,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'MacroLab';
 
   @override
-  String get dashboard => 'Resumen';
+  String get dashboard => 'Hoy';
 
   @override
-  String get diary => 'Diario';
+  String get diary => 'Registro';
 
   @override
   String get progress => 'Progreso';
@@ -913,7 +913,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nutritionalEquivalent => 'Equivalente nutricional';
 
   @override
-  String get scanNutritionLabel => 'Escanear tabla nutricional (Offline)';
+  String get scanNutritionLabel => 'Escanear tabla nutricional (OCR)';
 
   @override
   String get scanFromCamera => 'Tomar foto';
@@ -2271,4 +2271,67 @@ class AppLocalizationsEs extends AppLocalizations {
   String semanticsAdaptiveEnergyCalibrating(int loggedDays, int requiredDays) {
     return 'Gasto energético adaptativo calibrando: $loggedDays de $requiredDays días de ingesta registrados';
   }
+
+  @override
+  String get onlineSearchNoConnectionError =>
+      'Sin conexión a internet. Verifica tu red e inténtalo de nuevo.';
+
+  @override
+  String get onlineSearchTimeoutError =>
+      'El catálogo online tardó demasiado en responder. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get onlineSearchRateLimitedError =>
+      'Demasiadas consultas al catálogo online (HTTP 429). Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String onlineSearchServerError(int code) {
+    return 'El servicio del catálogo online devolvió un error (HTTP $code). Intenta más tarde.';
+  }
+
+  @override
+  String get onlineSearchParseError =>
+      'Se recibió un formato de respuesta inesperado del catálogo online.';
+
+  @override
+  String get moreLoggingMethods => 'Agregar';
+
+  @override
+  String get addMethodsSheetTitle => 'Métodos de registro';
+
+  @override
+  String get editPortionSize => 'Editar porción';
+
+  @override
+  String get portionGramsLabel => 'Peso de la porción (g)';
+
+  @override
+  String get portionMultiplierLabel => 'Multiplicador de porción';
+
+  @override
+  String get chefLabFoodFormLabel => 'Forma / Preparación';
+
+  @override
+  String get chefLabUnitLabel => 'Unidad de porción';
+
+  @override
+  String get chefLabFormRaw => 'Crudo';
+
+  @override
+  String get chefLabFormCooked => 'Cocido';
+
+  @override
+  String get chefLabFormGrilled => 'A la plancha';
+
+  @override
+  String get chefLabFormBaked => 'Horneado';
+
+  @override
+  String get chefLabFormFried => 'Frito';
+
+  @override
+  String get chefLabFormBoiled => 'Hervido';
+
+  @override
+  String get chefLabFormSteamed => 'Al vapor';
 }

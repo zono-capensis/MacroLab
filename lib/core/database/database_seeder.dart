@@ -260,16 +260,19 @@ class DatabaseSeeder {
             existingByNameEs[normalizedNameEs];
 
         if (matched != null) {
-          // Sync nutritional-role category and rawToCookedRatio for existing non-custom catalog items.
+          // Sync nutritional-role category, rawToCookedRatio, and official
+          // provenance tag for existing non-custom catalog items.
           if (!matched.isCustom &&
               (matched.category != item.category ||
-                  matched.rawToCookedRatio != item.rawToCookedRatio)) {
+                  matched.rawToCookedRatio != item.rawToCookedRatio ||
+                  matched.source == null)) {
             await (db.update(db.foods)
                   ..where(($FoodsTable tbl) => tbl.id.equals(matched.id)))
                 .write(
               FoodsCompanion(
                 category: Value<String>(item.category),
                 rawToCookedRatio: Value<double>(item.rawToCookedRatio),
+                source: const Value<String?>('official'),
               ),
             );
           }
