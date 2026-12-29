@@ -2334,4 +2334,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chefLabFormSteamed => 'Al vapor';
+
+  @override
+  String get foodSourceIcbfOfficial => 'ICBF (Oficial)';
+
+  @override
+  String get aboutAndAttributionsTitle => 'Acerca de y Fuentes de Datos';
+
+  @override
+  String get dataSourcesSubtitle =>
+      'MacroLab funciona sin conexión utilizando bases de datos nutricionales públicas y abiertas verificadas.';
+
+  @override
+  String get attributionIcbfTitle => 'ICBF TCAC (Colombia)';
+
+  @override
+  String get attributionIcbfDesc =>
+      'Tabla de Composición de Alimentos Colombianos (ICBF, 2018). Referencia oficial pública de composición de alimentos de Colombia.';
+
+  @override
+  String get attributionUsdaTitle => 'USDA FoodData Central (CC0)';
+
+  @override
+  String get attributionUsdaDesc =>
+      'Departamento de Agricultura de EE. UU. (USDA). Datos nutricionales de dominio público (CC0 1.0).';
+
+  @override
+  String get attributionOffTitle => 'Open Food Facts (ODbL)';
+
+  @override
+  String get attributionOffDesc =>
+      'Base colaborativa abierta de productos alimenticios bajo licencia Open Database License (ODbL 1.0).';
 }

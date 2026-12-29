@@ -51,3 +51,6 @@ app.*.map.json
 android/key.properties
 *.jks
 *.keystore
+
+# Local source PDFs (excluded from version control)
+tcac_web.pdf

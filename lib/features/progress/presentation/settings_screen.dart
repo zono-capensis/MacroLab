@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/router/app_router.dart';
 import 'package:macrolab/features/progress/presentation/widgets/ai_gemini_settings_card.dart';
+import 'package:macrolab/features/settings/presentation/widgets/about_and_attributions_section.dart';
 import 'package:macrolab/features/settings/presentation/widgets/backup_and_sync_section.dart';
 import 'package:macrolab/features/settings/presentation/widgets/ecosystem_privacy_section.dart';
 import 'package:macrolab/features/settings/presentation/widgets/fasting_and_appearance_section.dart';
@@ -56,6 +57,10 @@ class SettingsScreen extends ConsumerWidget {
           SettingsSectionTitle(title: l10n.backupAndRestore),
           const SizedBox(height: 8),
           const BackupAndSyncSection(),
+          const SizedBox(height: 20),
+          SettingsSectionTitle(title: l10n.aboutAndAttributionsTitle),
+          const SizedBox(height: 8),
+          const AboutAndAttributionsSection(),
         ],
       ),
     );

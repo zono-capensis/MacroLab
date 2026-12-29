@@ -413,7 +413,9 @@ void main() {
         expect(seeded.length, greaterThanOrEqualTo(220));
         expect(
           seeded.every(
-            (Food f) => f.source == FoodNutritionSource.official.storageValue,
+            (Food f) =>
+                f.source == FoodNutritionSource.official.storageValue ||
+                f.source == FoodNutritionSource.icbfOfficial.storageValue,
           ),
           isTrue,
         );

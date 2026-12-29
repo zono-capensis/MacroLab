@@ -60,3 +60,4 @@ flutter:
   generate: true
   assets:
     - assets/data/colombia_foods.json
+    - assets/data/icbf_tcac.json

@@ -3,6 +3,9 @@
 /// Stored as a nullable string column (`Foods.source`) so legacy SQLite rows
 /// migrate cleanly without breaking existing records or JSON backups.
 enum FoodNutritionSource {
+  /// Official Colombian Food Composition Table (ICBF TCAC 2018).
+  icbfOfficial('icbf_official'),
+
   /// Curated local catalog (`colombia_foods.json`) or OCR nutrition label.
   official('official'),
 
@@ -35,6 +38,12 @@ enum FoodNutritionSource {
   }) {
     final String normalized = (rawSource ?? '').trim().toLowerCase();
     switch (normalized) {
+      case 'icbf_official':
+      case 'icbf':
+      case 'icbf_tcac':
+      case 'icbf (oficial)':
+      case 'icbf (official)':
+        return FoodNutritionSource.icbfOfficial;
       case 'official':
       case 'ocr':
       case 'label':

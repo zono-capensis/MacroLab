@@ -679,5 +679,14 @@
   "chefLabFormBaked": "Horneado",
   "chefLabFormFried": "Frito",
   "chefLabFormBoiled": "Hervido",
-  "chefLabFormSteamed": "Al vapor"
+  "chefLabFormSteamed": "Al vapor",
+  "foodSourceIcbfOfficial": "ICBF (Oficial)",
+  "aboutAndAttributionsTitle": "Acerca de y Fuentes de Datos",
+  "dataSourcesSubtitle": "MacroLab funciona sin conexión utilizando bases de datos nutricionales públicas y abiertas verificadas.",
+  "attributionIcbfTitle": "ICBF TCAC (Colombia)",
+  "attributionIcbfDesc": "Tabla de Composición de Alimentos Colombianos (ICBF, 2018). Referencia oficial pública de composición de alimentos de Colombia.",
+  "attributionUsdaTitle": "USDA FoodData Central (CC0)",
+  "attributionUsdaDesc": "Departamento de Agricultura de EE. UU. (USDA). Datos nutricionales de dominio público (CC0 1.0).",
+  "attributionOffTitle": "Open Food Facts (ODbL)",
+  "attributionOffDesc": "Base colaborativa abierta de productos alimenticios bajo licencia Open Database License (ODbL 1.0)."
 }

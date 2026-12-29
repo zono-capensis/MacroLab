@@ -4191,6 +4191,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Steamed'**
   String get chefLabFormSteamed;
+
+  /// Provenance badge label for official ICBF TCAC food composition table entries
+  ///
+  /// In en, this message translates to:
+  /// **'ICBF (Official)'**
+  String get foodSourceIcbfOfficial;
+
+  /// Settings section heading for app credits and nutritional database attributions
+  ///
+  /// In en, this message translates to:
+  /// **'About & Data Sources'**
+  String get aboutAndAttributionsTitle;
+
+  /// Short introductory subtitle in the About & Data Sources card
+  ///
+  /// In en, this message translates to:
+  /// **'MacroLab works offline-first using verified public and open nutritional databases.'**
+  String get dataSourcesSubtitle;
+
+  /// Attribution title for Colombian Food Composition Table (ICBF TCAC)
+  ///
+  /// In en, this message translates to:
+  /// **'ICBF TCAC (Colombia)'**
+  String get attributionIcbfTitle;
+
+  /// Attribution description for ICBF TCAC
+  ///
+  /// In en, this message translates to:
+  /// **'Tabla de Composición de Alimentos Colombianos (ICBF, 2018). Official public food composition reference for Colombia.'**
+  String get attributionIcbfDesc;
+
+  /// Attribution title for USDA FoodData Central
+  ///
+  /// In en, this message translates to:
+  /// **'USDA FoodData Central (CC0)'**
+  String get attributionUsdaTitle;
+
+  /// Attribution description for USDA FoodData Central
+  ///
+  /// In en, this message translates to:
+  /// **'U.S. Department of Agriculture, Agricultural Research Service. Public domain nutritional data (CC0 1.0).'**
+  String get attributionUsdaDesc;
+
+  /// Attribution title for Open Food Facts
+  ///
+  /// In en, this message translates to:
+  /// **'Open Food Facts (ODbL)'**
+  String get attributionOffTitle;
+
+  /// Attribution description for Open Food Facts
+  ///
+  /// In en, this message translates to:
+  /// **'Open collaborative food products database licensed under the Open Database License (ODbL 1.0).'**
+  String get attributionOffDesc;
 }
 
 class _AppLocalizationsDelegate

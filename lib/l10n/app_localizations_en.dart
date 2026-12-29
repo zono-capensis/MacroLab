@@ -2317,4 +2317,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chefLabFormSteamed => 'Steamed';
+
+  @override
+  String get foodSourceIcbfOfficial => 'ICBF (Official)';
+
+  @override
+  String get aboutAndAttributionsTitle => 'About & Data Sources';
+
+  @override
+  String get dataSourcesSubtitle =>
+      'MacroLab works offline-first using verified public and open nutritional databases.';
+
+  @override
+  String get attributionIcbfTitle => 'ICBF TCAC (Colombia)';
+
+  @override
+  String get attributionIcbfDesc =>
+      'Tabla de Composición de Alimentos Colombianos (ICBF, 2018). Official public food composition reference for Colombia.';
+
+  @override
+  String get attributionUsdaTitle => 'USDA FoodData Central (CC0)';
+
+  @override
+  String get attributionUsdaDesc =>
+      'U.S. Department of Agriculture, Agricultural Research Service. Public domain nutritional data (CC0 1.0).';
+
+  @override
+  String get attributionOffTitle => 'Open Food Facts (ODbL)';
+
+  @override
+  String get attributionOffDesc =>
+      'Open collaborative food products database licensed under the Open Database License (ODbL 1.0).';
 }
