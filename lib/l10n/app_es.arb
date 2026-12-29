@@ -688,5 +688,10 @@
   "attributionUsdaTitle": "USDA FoodData Central (CC0)",
   "attributionUsdaDesc": "Departamento de Agricultura de EE. UU. (USDA). Datos nutricionales de dominio público (CC0 1.0).",
   "attributionOffTitle": "Open Food Facts (ODbL)",
-  "attributionOffDesc": "Base colaborativa abierta de productos alimenticios bajo licencia Open Database License (ODbL 1.0)."
+  "attributionOffDesc": "Base colaborativa abierta de productos alimenticios bajo licencia Open Database License (ODbL 1.0).",
+  "lastUsedPortionChip": "Última usada: {portion}",
+  "estimatedHouseholdPortions": "Porciones caseras",
+  "estimatedBadge": "Estimado",
+  "semanticsLastUsedPortion": "Aplicar última porción usada: {portion}",
+  "semanticsEstimatedPortion": "Porción casera estimada: {label}, aproximadamente {grams} gramos"
 }

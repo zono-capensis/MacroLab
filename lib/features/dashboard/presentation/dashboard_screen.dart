@@ -24,6 +24,8 @@ import 'package:macrolab/features/dashboard/presentation/widgets/meal_section_ca
 import 'package:macrolab/features/dashboard/presentation/widgets/nutrition_quality_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/supplements_card.dart';
 import 'package:macrolab/features/dashboard/presentation/widgets/weekly_calendar_strip.dart';
+import 'package:macrolab/features/food_log/data/last_used_portion_store.dart';
+import 'package:macrolab/features/food_log/domain/last_used_portion.dart';
 import 'package:macrolab/features/food_log/domain/macro_gap_matcher.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/macro_gap_matcher_sheet.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/quick_add_macros_sheet.dart';
@@ -157,6 +159,56 @@ class DashboardScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.quickAddAddedMessage)));
+    }
+  }
+
+  Future<void> _persistEditedPortion(
+    WidgetRef ref, {
+    required LoggedFoodItem item,
+    required double newQuantity,
+    required double newTotalGrams,
+    String? unitLabelEn,
+    String? unitLabelEs,
+    bool isEstimated = false,
+  }) async {
+    if (item.isQuickAdd) {
+      await ref.read(dailyLogDaoProvider).updateQuickLogPortion(
+            id: item.log.id,
+            newQuantity: newQuantity,
+            newTotalGrams: newTotalGrams,
+          );
+      return;
+    }
+
+    await ref.read(dailyLogDaoProvider).updateLog(
+          id: item.log.id,
+          quantity: newQuantity,
+          totalGrams: newTotalGrams,
+          unitLabelEn: unitLabelEn,
+          unitLabelEs: unitLabelEs,
+        );
+
+    final Food? food = item.food;
+    if (food != null && newQuantity > 0 && newTotalGrams > 0) {
+      final String resolvedEn = unitLabelEn ?? item.log.unitLabelEn;
+      final String resolvedEs = unitLabelEs ?? item.log.unitLabelEs;
+      final double gramsEq = newTotalGrams / newQuantity;
+      final bool isGramUnit = resolvedEn == '1 g' ||
+          resolvedEn == 'g' ||
+          (gramsEq - 1.0).abs() < 0.01;
+      await ref.read(lastUsedPortionStoreProvider).save(
+            LastUsedPortion(
+              foodId: food.id,
+              quantity: newQuantity,
+              gramsEquivalent: isGramUnit ? 1.0 : gramsEq,
+              totalGrams: newTotalGrams,
+              unitLabelEn: resolvedEn,
+              unitLabelEs: resolvedEs,
+              isGramUnit: isGramUnit,
+              isEstimated: isEstimated,
+              updatedAtIso: DateTime.now().toIso8601String(),
+            ),
+          );
     }
   }
 
@@ -812,21 +864,30 @@ class DashboardScreen extends ConsumerWidget {
                         double newQuantity,
                         double newTotalGrams,
                       ) async {
-                        if (item.isQuickAdd) {
-                          await ref
-                              .read(dailyLogDaoProvider)
-                              .updateQuickLogPortion(
-                                id: item.log.id,
-                                newQuantity: newQuantity,
-                                newTotalGrams: newTotalGrams,
-                              );
-                        } else {
-                          await ref.read(dailyLogDaoProvider).updateLog(
-                                id: item.log.id,
-                                quantity: newQuantity,
-                                totalGrams: newTotalGrams,
-                              );
-                        }
+                        await _persistEditedPortion(
+                          ref,
+                          item: item,
+                          newQuantity: newQuantity,
+                          newTotalGrams: newTotalGrams,
+                        );
+                      },
+                      onUpdatePortion: (
+                        LoggedFoodItem item,
+                        double newQuantity,
+                        double newTotalGrams, {
+                        String? unitLabelEn,
+                        String? unitLabelEs,
+                        bool isEstimated = false,
+                      }) async {
+                        await _persistEditedPortion(
+                          ref,
+                          item: item,
+                          newQuantity: newQuantity,
+                          newTotalGrams: newTotalGrams,
+                          unitLabelEn: unitLabelEn,
+                          unitLabelEs: unitLabelEs,
+                          isEstimated: isEstimated,
+                        );
                       },
                       onDeleteLog: (int logId) async {
                         await ref.read(dailyLogDaoProvider).deleteLog(logId);

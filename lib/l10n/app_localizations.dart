@@ -4245,6 +4245,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open collaborative food products database licensed under the Open Database License (ODbL 1.0).'**
   String get attributionOffDesc;
+
+  /// Quick action chip label showing the last logged or edited portion for a food
+  ///
+  /// In en, this message translates to:
+  /// **'Last used: {portion}'**
+  String lastUsedPortionChip(String portion);
+
+  /// Section heading for curated approximate household serving chips
+  ///
+  /// In en, this message translates to:
+  /// **'Household portions'**
+  String get estimatedHouseholdPortions;
+
+  /// Subtle badge indicating that household serving gram equivalents are approximate estimates
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated'**
+  String get estimatedBadge;
+
+  /// Accessibility label for the last-used portion quick chip
+  ///
+  /// In en, this message translates to:
+  /// **'Apply last used portion: {portion}'**
+  String semanticsLastUsedPortion(String portion);
+
+  /// Accessibility label for an estimated household serving preset chip
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated household portion: {label}, approximately {grams} grams'**
+  String semanticsEstimatedPortion(String label, String grams);
 }
 
 class _AppLocalizationsDelegate

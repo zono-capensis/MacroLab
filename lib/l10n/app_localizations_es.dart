@@ -2365,4 +2365,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get attributionOffDesc =>
       'Base colaborativa abierta de productos alimenticios bajo licencia Open Database License (ODbL 1.0).';
+
+  @override
+  String lastUsedPortionChip(String portion) {
+    return 'Última usada: $portion';
+  }
+
+  @override
+  String get estimatedHouseholdPortions => 'Porciones caseras';
+
+  @override
+  String get estimatedBadge => 'Estimado';
+
+  @override
+  String semanticsLastUsedPortion(String portion) {
+    return 'Aplicar última porción usada: $portion';
+  }
+
+  @override
+  String semanticsEstimatedPortion(String label, String grams) {
+    return 'Porción casera estimada: $label, aproximadamente $grams gramos';
+  }
 }

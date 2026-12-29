@@ -3115,5 +3115,43 @@
   "attributionOffDesc": "Open collaborative food products database licensed under the Open Database License (ODbL 1.0).",
   "@attributionOffDesc": {
     "description": "Attribution description for Open Food Facts"
+  },
+  "lastUsedPortionChip": "Last used: {portion}",
+  "@lastUsedPortionChip": {
+    "description": "Quick action chip label showing the last logged or edited portion for a food",
+    "placeholders": {
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedHouseholdPortions": "Household portions",
+  "@estimatedHouseholdPortions": {
+    "description": "Section heading for curated approximate household serving chips"
+  },
+  "estimatedBadge": "Estimated",
+  "@estimatedBadge": {
+    "description": "Subtle badge indicating that household serving gram equivalents are approximate estimates"
+  },
+  "semanticsLastUsedPortion": "Apply last used portion: {portion}",
+  "@semanticsLastUsedPortion": {
+    "description": "Accessibility label for the last-used portion quick chip",
+    "placeholders": {
+      "portion": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsEstimatedPortion": "Estimated household portion: {label}, approximately {grams} grams",
+  "@semanticsEstimatedPortion": {
+    "description": "Accessibility label for an estimated household serving preset chip",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
   }
 }

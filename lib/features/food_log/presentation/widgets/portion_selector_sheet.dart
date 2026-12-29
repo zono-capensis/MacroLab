@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:macrolab/core/database/app_database.dart';
 import 'package:macrolab/core/database/database_provider.dart';
-import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/theme/app_theme.dart';
+import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/core/widgets/nutrition_facts_table.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
+import 'package:macrolab/features/food_log/data/last_used_portion_store.dart';
 import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
 import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
+import 'package:macrolab/features/food_log/domain/last_used_portion.dart';
+import 'package:macrolab/features/food_log/domain/serving_size_presets.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/nutrition_source_badge.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
@@ -21,6 +26,7 @@ Future<bool> showPortionSelectorSheet(
   required MealType mealType,
   required String dateIso,
   List<FoodUnit>? initialUnits,
+  LastUsedPortion? initialLastPortion,
 }) async {
   final bool? added = await showModalBottomSheet<bool>(
     context: context,
@@ -32,14 +38,16 @@ Future<bool> showPortionSelectorSheet(
         mealType: mealType,
         dateIso: dateIso,
         initialUnits: initialUnits,
+        initialLastPortion: initialLastPortion,
       );
     },
   );
   return added ?? false;
 }
 
-/// Interactive bottom sheet letting the user choose a household or gram unit,
-/// pick or type a quantity, preview live macros, and log the entry to Drift.
+/// Interactive bottom sheet letting the user choose a household, estimated, or
+/// gram unit, pick or type a quantity, preview live macros, and log the entry
+/// to Drift while remembering the last used portion per food.
 class PortionSelectorSheet extends ConsumerStatefulWidget {
   const PortionSelectorSheet({
     super.key,
@@ -47,6 +55,7 @@ class PortionSelectorSheet extends ConsumerStatefulWidget {
     required this.mealType,
     required this.dateIso,
     this.initialUnits,
+    this.initialLastPortion,
     this.onConfirmLog,
   });
 
@@ -54,6 +63,9 @@ class PortionSelectorSheet extends ConsumerStatefulWidget {
   final MealType mealType;
   final String dateIso;
   final List<FoodUnit>? initialUnits;
+
+  /// Optional preloaded last-used portion (useful in tests or pre-hydrated callers).
+  final LastUsedPortion? initialLastPortion;
 
   /// Optional callback overriding default Drift persistence (useful in tests).
   final Future<void> Function(DailyLogsCompanion entry)? onConfirmLog;
@@ -73,15 +85,24 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
   ];
   PortionOption _selectedOption = PortionOption.standard100g;
   late PreparationState _preparationState;
+  LastUsedPortion? _lastUsedPortion;
   double? _quantity = 1.0;
   bool _isLoadingUnits = false;
   bool _isSaving = false;
+  bool _userModifiedPortion = false;
 
   static const List<double> _unitQuickQuantities = <double>[0.5, 1, 1.5, 2];
   static const List<double> _gramQuickQuantities = <double>[50, 100, 150, 200];
 
   bool get _supportsPreparationToggle =>
       FoodPortionCalculator.supportsPreparationToggle(widget.food);
+
+  List<HouseholdServingPreset> get _estimatedPresets =>
+      ServingSizePresets.forFood(
+        widget.food,
+        preparationState:
+            _supportsPreparationToggle ? _preparationState : null,
+      );
 
   @override
   void initState() {
@@ -93,8 +114,15 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
 
     if (widget.initialUnits != null) {
       _applyUnits(widget.initialUnits!);
+      if (widget.initialLastPortion != null &&
+          widget.initialLastPortion!.isValid) {
+        _lastUsedPortion = widget.initialLastPortion;
+        _applyLastUsedPortion(widget.initialLastPortion!);
+      } else {
+        unawaited(_loadLastUsedPortion(allowDbFallback: false));
+      }
     } else {
-      _loadUnits();
+      unawaited(_loadUnitsAndLastPortion());
     }
   }
 
@@ -113,16 +141,23 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
     _quantityController.text = _formatNumber(defaultQty);
   }
 
-  Future<void> _loadUnits() async {
+  Future<void> _loadUnitsAndLastPortion() async {
     setState(() => _isLoadingUnits = true);
     try {
       final List<FoodUnit> units =
           await ref.read(foodDaoProvider).getUnitsForFood(widget.food.id);
+      final LastUsedPortion? lastUsed = await _resolveLastUsedPortion(
+        allowDbFallback: true,
+      );
       if (!mounted) {
         return;
       }
       setState(() {
         _applyUnits(units);
+        _lastUsedPortion = lastUsed;
+        if (lastUsed != null && !_userModifiedPortion) {
+          _applyLastUsedPortion(lastUsed);
+        }
         _isLoadingUnits = false;
       });
     } catch (e, st) {
@@ -138,11 +173,108 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
     }
   }
 
+  Future<void> _loadLastUsedPortion({required bool allowDbFallback}) async {
+    final LastUsedPortion? lastUsed = await _resolveLastUsedPortion(
+      allowDbFallback: allowDbFallback,
+    );
+    if (!mounted || lastUsed == null) {
+      return;
+    }
+    setState(() {
+      _lastUsedPortion = lastUsed;
+      if (!_userModifiedPortion) {
+        _applyLastUsedPortion(lastUsed);
+      }
+    });
+  }
+
+  Future<LastUsedPortion?> _resolveLastUsedPortion({
+    required bool allowDbFallback,
+  }) async {
+    try {
+      final LastUsedPortion? stored =
+          await ref.read(lastUsedPortionStoreProvider).getForFood(
+                widget.food.id,
+              );
+      if (stored != null && stored.isValid) {
+        return stored;
+      }
+      if (!allowDbFallback) {
+        return null;
+      }
+      final DailyLog? latestLog = await ref
+          .read(dailyLogDaoProvider)
+          .getLatestLogForFood(widget.food.id);
+      if (latestLog == null) {
+        return null;
+      }
+      return LastUsedPortion.fromDailyLog(latestLog);
+    } catch (e, st) {
+      AppLogger.error(
+        'PortionSelectorSheet',
+        e,
+        st,
+        'Failed loading last used portion for foodId=${widget.food.id}',
+      );
+      return null;
+    }
+  }
+
+  void _applyLastUsedPortion(LastUsedPortion lastUsed) {
+    if (!lastUsed.isValid) {
+      return;
+    }
+
+    if (_supportsPreparationToggle && lastUsed.preparationState != null) {
+      _preparationState = lastUsed.preparationState == 'raw'
+          ? PreparationState.raw
+          : PreparationState.cooked;
+    }
+
+    if (lastUsed.isGramUnit) {
+      _selectedOption = PortionOption.standard1g;
+      _quantity = lastUsed.totalGrams;
+      _quantityController.text = _formatNumber(lastUsed.totalGrams);
+      return;
+    }
+
+    for (final PortionOption option in _options) {
+      final bool labelMatches = option.labelEn == lastUsed.unitLabelEn ||
+          option.labelEs == lastUsed.unitLabelEs;
+      final bool gramsMatch =
+          (option.gramsEquivalent - lastUsed.gramsEquivalent).abs() < 0.1;
+      if (labelMatches && gramsMatch) {
+        _selectedOption = option;
+        _quantity = lastUsed.quantity;
+        _quantityController.text = _formatNumber(lastUsed.quantity);
+        return;
+      }
+    }
+
+    for (final HouseholdServingPreset preset in _estimatedPresets) {
+      final bool labelMatches = preset.labelEn == lastUsed.unitLabelEn ||
+          preset.labelEs == lastUsed.unitLabelEs;
+      final bool gramsMatch =
+          (preset.grams - lastUsed.gramsEquivalent).abs() < 0.1;
+      if (labelMatches && gramsMatch) {
+        _selectedOption = PortionOption.fromHouseholdPreset(preset);
+        _quantity = lastUsed.quantity;
+        _quantityController.text = _formatNumber(lastUsed.quantity);
+        return;
+      }
+    }
+
+    // Fallback: select 1 g unit with the exact remembered total grams.
+    _selectedOption = PortionOption.standard1g;
+    _quantity = lastUsed.totalGrams;
+    _quantityController.text = _formatNumber(lastUsed.totalGrams);
+  }
+
   String _formatNumber(double value) {
-    if (value == value.roundToDouble()) {
+    if ((value - value.roundToDouble()).abs() < 0.001) {
       return value.round().toString();
     }
-    return value.toString();
+    return value.toStringAsFixed(1);
   }
 
   double? _parseNumber(String raw) {
@@ -154,6 +286,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
   }
 
   void _selectOption(PortionOption option) {
+    _userModifiedPortion = true;
     final bool switchedToGram = option.isGramUnit && !_selectedOption.isGramUnit;
     final bool switchedFromGram =
         !option.isGramUnit && _selectedOption.isGramUnit;
@@ -170,10 +303,42 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
     });
   }
 
+  void _selectEstimatedPreset(HouseholdServingPreset preset) {
+    _userModifiedPortion = true;
+    final PortionOption option = PortionOption.fromHouseholdPreset(preset);
+    setState(() {
+      _selectedOption = option;
+      _quantity = 1.0;
+      _quantityController.text = '1';
+    });
+  }
+
   void _setQuickQuantity(double value) {
+    _userModifiedPortion = true;
     setState(() {
       _quantity = value;
       _quantityController.text = _formatNumber(value);
+    });
+  }
+
+  void _onPreparationStateChanged(PreparationState nextState) {
+    _userModifiedPortion = true;
+    setState(() {
+      _preparationState = nextState;
+      if (_selectedOption.isEstimated) {
+        final List<HouseholdServingPreset> available = _estimatedPresets;
+        final bool stillValid = available.any(
+          (HouseholdServingPreset p) =>
+              p.labelEn == _selectedOption.labelEn &&
+              (p.grams - _selectedOption.gramsEquivalent).abs() < 0.01,
+        );
+        if (!stillValid) {
+          _selectedOption = _options.first;
+          final double defaultQty = _selectedOption.isGramUnit ? 100.0 : 1.0;
+          _quantity = defaultQty;
+          _quantityController.text = _formatNumber(defaultQty);
+        }
+      }
     });
   }
 
@@ -225,7 +390,23 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
         await ref.read(dailyLogDaoProvider).addLog(entry);
       }
 
-      if (mounted) {
+      await ref.read(lastUsedPortionStoreProvider).save(
+            LastUsedPortion(
+              foodId: widget.food.id,
+              quantity: qty,
+              gramsEquivalent: _selectedOption.gramsEquivalent,
+              totalGrams: enteredGrams,
+              unitLabelEn: _selectedOption.labelEn,
+              unitLabelEs: _selectedOption.labelEs,
+              isGramUnit: _selectedOption.isGramUnit,
+              isEstimated: _selectedOption.isEstimated,
+              preparationState:
+                  _supportsPreparationToggle ? _preparationState.name : null,
+              updatedAtIso: DateTime.now().toIso8601String(),
+            ),
+          );
+
+      if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop(true);
       }
     } finally {
@@ -256,6 +437,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
     final List<double> quickValues = _selectedOption.isGramUnit
         ? _gramQuickQuantities
         : _unitQuickQuantities;
+    final List<HouseholdServingPreset> estimatedPresets = _estimatedPresets;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -288,15 +470,30 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                 ),
               ],
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: NutritionSourceBadge(
-                  source: FoodNutritionSource.resolve(
-                    rawSource: widget.food.source,
-                    isCustom: widget.food.isCustom,
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  NutritionSourceBadge(
+                    source: FoodNutritionSource.resolve(
+                      rawSource: widget.food.source,
+                      isCustom: widget.food.isCustom,
+                    ),
+                    compact: false,
                   ),
-                  compact: false,
-                ),
+                  if (_lastUsedPortion != null)
+                    _LastUsedPortionChip(
+                      portion: _lastUsedPortion!,
+                      languageCode: languageCode,
+                      onPressed: () {
+                        setState(() {
+                          _userModifiedPortion = true;
+                          _applyLastUsedPortion(_lastUsedPortion!);
+                        });
+                      },
+                    ),
+                ],
               ),
               if (_supportsPreparationToggle) ...<Widget>[
                 const SizedBox(height: 14),
@@ -327,19 +524,19 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                   selected: <PreparationState>{_preparationState},
                   onSelectionChanged: (Set<PreparationState> selection) {
                     if (selection.isNotEmpty) {
-                      setState(() => _preparationState = selection.first);
+                      _onPreparationStateChanged(selection.first);
                     }
                   },
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               Text(
                 l10n.unit,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               if (_isLoadingUnits)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -348,12 +545,13 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
               else
                 Wrap(
                   spacing: 8,
-                  runSpacing: 8,
+                  runSpacing: 6,
                   children: _options.map((PortionOption option) {
-                    final bool isSelected = identical(option, _selectedOption) ||
-                        (option.labelEn == _selectedOption.labelEn &&
-                            option.gramsEquivalent ==
-                                _selectedOption.gramsEquivalent);
+                    final bool isSelected = !_selectedOption.isEstimated &&
+                        (identical(option, _selectedOption) ||
+                            (option.labelEn == _selectedOption.labelEn &&
+                                option.gramsEquivalent ==
+                                    _selectedOption.gramsEquivalent));
                     final String baseLabel = option.localizedLabel(languageCode);
                     final String chipLabel = option.isGramUnit ||
                             option.labelEn == '100 g'
@@ -361,19 +559,21 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                         : '$baseLabel (${_formatNumber(option.gramsEquivalent)} ${l10n.gramsShort})';
 
                     return ChoiceChip(
+                      visualDensity: VisualDensity.compact,
                       label: Text(chipLabel),
                       selected: isSelected,
                       onSelected: (_) => _selectOption(option),
                     );
                   }).toList(),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _quantityController,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
                 decoration: InputDecoration(
+                  isDense: true,
                   labelText: l10n.quantity,
                   suffixText: _selectedOption.localizedLabel(languageCode),
                 ),
@@ -391,24 +591,45 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                   return null;
                 },
                 onChanged: (String value) {
+                  _userModifiedPortion = true;
                   setState(() => _quantity = _parseNumber(value));
                 },
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
-                runSpacing: 8,
+                runSpacing: 6,
                 children: quickValues.map((double preset) {
                   return ActionChip(
+                    visualDensity: VisualDensity.compact,
                     label: Text(_formatNumber(preset)),
                     onPressed: () => _setQuickQuantity(preset),
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 16),
+              if (estimatedPresets.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                EstimatedServingPresetsBar(
+                  presets: estimatedPresets,
+                  languageCode: languageCode,
+                  selectedPreset: _selectedOption.isEstimated
+                      ? estimatedPresets.cast<HouseholdServingPreset?>().firstWhere(
+                            (HouseholdServingPreset? p) =>
+                                p != null &&
+                                p.labelEn == _selectedOption.labelEn &&
+                                (p.grams - _selectedOption.gramsEquivalent)
+                                        .abs() <
+                                    0.01,
+                            orElse: () => null,
+                          )
+                      : null,
+                  onSelectPreset: _selectEstimatedPreset,
+                ),
+              ],
+              const SizedBox(height: 10),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -453,7 +674,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       Row(
                         children: <Widget>[
                           Expanded(
@@ -484,7 +705,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Wrap(
                         spacing: 12,
                         runSpacing: 4,
@@ -511,11 +732,12 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: ExpansionTile(
-                  tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                  dense: true,
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 14),
                   childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   leading: Icon(
                     Icons.receipt_long_rounded,
@@ -536,7 +758,7 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: _isSaving ? null : _onConfirm,
                 child: _isSaving
@@ -550,6 +772,129 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Reusable compact row of curated **estimated** household serving chips with
+/// a subtle `Estimated` / `Estimado` badge, used in both portion logging and
+/// diary portion editing sheets.
+class EstimatedServingPresetsBar extends StatelessWidget {
+  const EstimatedServingPresetsBar({
+    super.key,
+    required this.presets,
+    required this.languageCode,
+    required this.onSelectPreset,
+    this.selectedPreset,
+  });
+
+  final List<HouseholdServingPreset> presets;
+  final String languageCode;
+  final HouseholdServingPreset? selectedPreset;
+  final ValueChanged<HouseholdServingPreset> onSelectPreset;
+
+  String _formatGrams(double value) {
+    if ((value - value.roundToDouble()).abs() < 0.001) {
+      return value.round().toString();
+    }
+    return value.toStringAsFixed(1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (presets.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              l10n.estimatedHouseholdPortions,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                l10n.estimatedBadge,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        ...presets.map((HouseholdServingPreset preset) {
+          final bool isSelected =
+              selectedPreset != null && selectedPreset!.id == preset.id;
+          final String label = preset.localizedLabel(languageCode);
+          final String gramsText = _formatGrams(preset.grams);
+          final String unitSuffix = preset.isLiquidMl
+              ? '${l10n.mlUnit}/${l10n.gramsShort}'
+              : l10n.gramsShort;
+
+          return Semantics(
+            button: true,
+            selected: isSelected,
+            label: l10n.semanticsEstimatedPortion(label, gramsText),
+            child: ChoiceChip(
+              visualDensity: VisualDensity.compact,
+              label: Text('$label (≈ $gramsText $unitSuffix)'),
+              selected: isSelected,
+              onSelected: (_) => onSelectPreset(preset),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class _LastUsedPortionChip extends StatelessWidget {
+  const _LastUsedPortionChip({
+    required this.portion,
+    required this.languageCode,
+    required this.onPressed,
+  });
+
+  final LastUsedPortion portion;
+  final String languageCode;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String summary = portion.formattedSummary(
+      languageCode,
+      l10n.gramsShort,
+    );
+    return Semantics(
+      button: true,
+      label: l10n.semanticsLastUsedPortion(summary),
+      child: ActionChip(
+        visualDensity: VisualDensity.compact,
+        avatar: const Icon(Icons.history_rounded, size: 16),
+        label: Text(l10n.lastUsedPortionChip(summary)),
+        onPressed: onPressed,
       ),
     );
   }

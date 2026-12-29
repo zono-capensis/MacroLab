@@ -1,4 +1,5 @@
 import 'package:macrolab/core/database/app_database.dart';
+import 'package:macrolab/features/food_log/domain/serving_size_presets.dart';
 
 /// Preparation state toggled in [PortionSelectorSheet] for foods whose weight
 /// changes significantly during cooking (e.g. rice, pasta, legumes, meats).
@@ -14,6 +15,8 @@ class PortionOption {
     required this.labelEs,
     required this.gramsEquivalent,
     this.isGramUnit = false,
+    this.isEstimated = false,
+    this.isLiquidMl = false,
   });
 
   static const PortionOption standard100g = PortionOption(
@@ -29,10 +32,22 @@ class PortionOption {
     isGramUnit: true,
   );
 
+  factory PortionOption.fromHouseholdPreset(HouseholdServingPreset preset) {
+    return PortionOption(
+      labelEn: preset.labelEn,
+      labelEs: preset.labelEs,
+      gramsEquivalent: preset.grams,
+      isEstimated: true,
+      isLiquidMl: preset.isLiquidMl,
+    );
+  }
+
   final String labelEn;
   final String labelEs;
   final double gramsEquivalent;
   final bool isGramUnit;
+  final bool isEstimated;
+  final bool isLiquidMl;
 
   String localizedLabel(String languageCode) =>
       languageCode == 'es' ? labelEs : labelEn;

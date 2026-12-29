@@ -11,6 +11,9 @@ import 'package:macrolab/core/utils/app_logger.dart';
 import 'package:macrolab/features/dashboard/domain/daily_dashboard_summary.dart';
 import 'package:macrolab/features/dashboard/presentation/dashboard_providers.dart';
 import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
+import 'package:macrolab/features/food_log/data/last_used_portion_store.dart';
+import 'package:macrolab/features/food_log/domain/food_portion_calculator.dart';
+import 'package:macrolab/features/food_log/domain/last_used_portion.dart';
 import 'package:macrolab/features/food_log/domain/macro_gap_matcher.dart';
 import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
 import 'package:macrolab/features/food_log/presentation/widgets/food_search_header.dart';
@@ -114,30 +117,71 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
     }
   }
 
-  /// Logs 1 default serving (first household unit or 100 g) in one tap and
-  /// displays a discrete SnackBar with an Undo action.
+  /// Logs 1 remembered serving (if available) or default serving (first
+  /// household unit or 100 g) in one tap and displays a discrete SnackBar with
+  /// an Undo action.
   Future<void> _quickAddFood(Food food, String targetDateIso) async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final String languageCode = Localizations.localeOf(context).languageCode;
-    final List<FoodUnit> units =
-        await ref.read(foodDaoProvider).getUnitsForFood(food.id);
+    final LastUsedPortion? lastUsed =
+        await ref.read(lastUsedPortionStoreProvider).getForFood(food.id);
 
-    final String unitEn = units.isNotEmpty ? units.first.unitNameEn : '100 g';
-    final String unitEs = units.isNotEmpty ? units.first.unitNameEs : '100 g';
-    final double grams =
-        units.isNotEmpty ? units.first.gramsEquivalent : 100.0;
+    final double quantity;
+    final String unitEn;
+    final String unitEs;
+    final double totalGrams;
+
+    if (lastUsed != null && lastUsed.isValid) {
+      quantity = lastUsed.quantity;
+      unitEn = lastUsed.unitLabelEn;
+      unitEs = lastUsed.unitLabelEs;
+      if (FoodPortionCalculator.supportsPreparationToggle(food) &&
+          lastUsed.preparationState != null) {
+        final PreparationState state = lastUsed.preparationState == 'raw'
+            ? PreparationState.raw
+            : PreparationState.cooked;
+        totalGrams = FoodPortionCalculator.convertToStoredGrams(
+          food: food,
+          enteredGrams: lastUsed.totalGrams,
+          selectedState: state,
+        );
+      } else {
+        totalGrams = lastUsed.totalGrams;
+      }
+    } else {
+      final List<FoodUnit> units =
+          await ref.read(foodDaoProvider).getUnitsForFood(food.id);
+      quantity = 1.0;
+      unitEn = units.isNotEmpty ? units.first.unitNameEn : '100 g';
+      unitEs = units.isNotEmpty ? units.first.unitNameEs : '100 g';
+      totalGrams = units.isNotEmpty ? units.first.gramsEquivalent : 100.0;
+    }
 
     final int insertedId = await ref.read(dailyLogDaoProvider).addLog(
           DailyLogsCompanion.insert(
             logDate: targetDateIso,
             mealType: _selectedMealType.storageValue,
             foodId: Value<int?>(food.id),
-            quantity: 1.0,
+            quantity: quantity,
             unitLabelEn: unitEn,
             unitLabelEs: unitEs,
-            totalGrams: grams,
+            totalGrams: totalGrams,
           ),
         );
+
+    if (lastUsed == null) {
+      await ref.read(lastUsedPortionStoreProvider).save(
+            LastUsedPortion(
+              foodId: food.id,
+              quantity: quantity,
+              gramsEquivalent: totalGrams,
+              totalGrams: totalGrams,
+              unitLabelEn: unitEn,
+              unitLabelEs: unitEs,
+              updatedAtIso: DateTime.now().toIso8601String(),
+            ),
+          );
+    }
 
     if (!mounted) {
       return;

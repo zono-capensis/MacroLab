@@ -176,6 +176,18 @@ class DailyLogDao extends DatabaseAccessor<AppDatabase>
     return into(dailyLogs).insert(entry);
   }
 
+  /// Returns the most recently logged [DailyLog] entry for [foodId], if any.
+  Future<DailyLog?> getLatestLogForFood(int foodId) {
+    return (select(dailyLogs)
+          ..where(($DailyLogsTable tbl) => tbl.foodId.equals(foodId))
+          ..orderBy(<OrderingTerm Function($DailyLogsTable)>[
+            ($DailyLogsTable tbl) => OrderingTerm.desc(tbl.createdAt),
+            ($DailyLogsTable tbl) => OrderingTerm.desc(tbl.id),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
   /// Inserts a standalone Quick Add or AI-detected macro log (`foodId = null`)
   /// without polluting the main [Foods] catalog. If [calories] is omitted,
   /// calculates `protein * 4 + carbs * 4 + fats * 9`.
