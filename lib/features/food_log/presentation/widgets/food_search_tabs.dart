@@ -179,7 +179,9 @@ class InstantSearchResultsView extends StatelessWidget {
     return switch (error.type) {
       OnlineSearchErrorType.noConnection => l10n.onlineSearchNoConnectionError,
       OnlineSearchErrorType.timeout => l10n.onlineSearchTimeoutError,
-      OnlineSearchErrorType.rateLimited => l10n.onlineSearchRateLimitedError,
+      OnlineSearchErrorType.rateLimited => error.isUsdaDemoKeyRateLimit
+          ? l10n.usdaDemoKeyRateLimitedError
+          : l10n.onlineSearchRateLimitedError,
       OnlineSearchErrorType.notFound => l10n.noOnlineResults,
       OnlineSearchErrorType.serverError => l10n.onlineSearchServerError(
           error.statusCode ?? 500,

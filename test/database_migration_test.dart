@@ -584,7 +584,8 @@ void main() {
         expect(a002.calciumMg, closeTo(320.0, 0.01));
         expect(a002.ironMg, closeTo(2.2, 0.01));
 
-        // 2. Pre-existing A011 row repaired in place from 370 kcal -> 123 kcal.
+        // 2. Pre-existing A011 row repaired in place from 370 kcal -> 123 kcal
+        // and marked as icbf_estimated rather than unaltered icbf_official.
         final List<Food> brownRiceRows = await (db.select(db.foods)
               ..where(
                 ($FoodsTable t) =>
@@ -594,6 +595,7 @@ void main() {
         expect(brownRiceRows, hasLength(1));
         final Food a011 = brownRiceRows.first;
         expect(a011.id, equals(11));
+        expect(a011.source, equals('icbf_estimated'));
         expect(a011.caloriesPer100g, closeTo(123.0, 0.01));
         expect(a011.proteinPer100g, closeTo(2.5, 0.01));
         expect(a011.carbsPer100g, closeTo(25.8, 0.01));

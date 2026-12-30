@@ -44,7 +44,11 @@ void main() {
           expect(item.nameEn.trim(), isNotEmpty);
           expect(
             item.source,
-            equals(FoodNutritionSource.icbfOfficial.storageValue),
+            equals(
+              item.code == 'A011'
+                  ? FoodNutritionSource.icbfEstimated.storageValue
+                  : FoodNutritionSource.icbfOfficial.storageValue,
+            ),
           );
 
           // Valid non-negative, non-corrupted nutritional bounds per 100 g.
@@ -124,9 +128,13 @@ void main() {
         expect(almojabana.cholesterolMg, isNull);
 
         // Verified PDF erratum fix on A011 (cooked brown rice normalized from
-        // dry-grain 370 kcal -> 123 kcal/100 g with sourceErratumNote).
+        // dry-grain 370 kcal -> 123 kcal/100 g, explicitly tagged icbf_estimated).
         final IcbfFoodItem cookedBrownRice = byCode['A011']!;
         expect(cookedBrownRice.nameEs, equals('Arroz integral, cocido, sin sal'));
+        expect(
+          cookedBrownRice.source,
+          equals(FoodNutritionSource.icbfEstimated.storageValue),
+        );
         expect(cookedBrownRice.caloriesPer100g, closeTo(123.0, 0.01));
         expect(cookedBrownRice.proteinPer100g, closeTo(2.5, 0.01));
         expect(cookedBrownRice.carbsPer100g, closeTo(25.8, 0.01));
@@ -168,6 +176,23 @@ void main() {
         final List<FoodUnit> units = await db.foodDao.getUnitsForFood(bandeja.id);
         expect(units, isNotEmpty);
         expect(units.first.gramsEquivalent, closeTo(100.0, 0.01));
+
+        // A011 (cooked brown rice adjusted by 1:3 yield) is seeded as
+        // icbf_estimated (not unaltered icbf_official) and still gets its 100 g unit.
+        final List<Food> brownRiceMatches = await db.foodDao.searchFoods(
+          'Arroz integral, cocido, sin sal',
+        );
+        final Food brownRice = brownRiceMatches.firstWhere(
+          (Food f) => f.nameEs == 'Arroz integral, cocido, sin sal',
+        );
+        expect(
+          brownRice.source,
+          equals(FoodNutritionSource.icbfEstimated.storageValue),
+        );
+        final List<FoodUnit> brownRiceUnits =
+            await db.foodDao.getUnitsForFood(brownRice.id);
+        expect(brownRiceUnits, isNotEmpty);
+        expect(brownRiceUnits.first.gramsEquivalent, closeTo(100.0, 0.01));
 
         // Idempotency: running both seeders again must insert 0 rows.
         final int repeatIcbf = await DatabaseSeeder(db).seedIcbfTcacIfNeeded();
@@ -227,6 +252,42 @@ void main() {
         );
         await tester.pump();
         expect(find.text('ICBF (Official)'), findsOneWidget);
+
+        expect(
+          FoodNutritionSource.resolve(rawSource: 'icbf_estimated'),
+          equals(FoodNutritionSource.icbfEstimated),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            theme: AppTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: NutritionSourceBadge(
+                source: FoodNutritionSource.icbfEstimated,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('ICBF (Estimado)'), findsOneWidget);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            theme: AppTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const Scaffold(
+              body: NutritionSourceBadge(
+                source: FoodNutritionSource.icbfEstimated,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.text('ICBF (Estimated)'), findsOneWidget);
       },
     );
 

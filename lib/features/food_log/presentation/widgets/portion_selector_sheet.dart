@@ -495,6 +495,19 @@ class _PortionSelectorSheetState extends ConsumerState<PortionSelectorSheet> {
                     ),
                 ],
               ),
+              if (FoodNutritionSource.resolve(
+                    rawSource: widget.food.source,
+                    isCustom: widget.food.isCustom,
+                  ) ==
+                  FoodNutritionSource.icbfEstimated) ...<Widget>[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.icbfEstimatedSourceNote,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               if (_supportsPreparationToggle) ...<Widget>[
                 const SizedBox(height: 14),
                 Text(

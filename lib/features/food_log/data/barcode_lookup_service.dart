@@ -31,17 +31,20 @@ class OnlineSearchException implements Exception {
     this.statusCode,
     this.endpoint,
     this.detail,
+    this.isUsdaDemoKeyRateLimit = false,
   });
 
   final OnlineSearchErrorType type;
   final int? statusCode;
   final String? endpoint;
   final String? detail;
+  final bool isUsdaDemoKeyRateLimit;
 
   @override
   String toString() =>
       'OnlineSearchException($type, statusCode: $statusCode, '
-      'endpoint: $endpoint, detail: $detail)';
+      'endpoint: $endpoint, detail: $detail, '
+      'isUsdaDemoKeyRateLimit: $isUsdaDemoKeyRateLimit)';
 }
 
 /// Origin of a resolved barcode lookup.
@@ -58,6 +61,7 @@ class BarcodeLookupResult {
     required this.barcode,
     this.food,
     this.source,
+    this.usdaDemoKeyRateLimited = false,
   });
 
   factory BarcodeLookupResult.found(
@@ -71,13 +75,20 @@ class BarcodeLookupResult {
     );
   }
 
-  factory BarcodeLookupResult.notFound(String barcode) {
-    return BarcodeLookupResult._(barcode: barcode);
+  factory BarcodeLookupResult.notFound(
+    String barcode, {
+    bool usdaDemoKeyRateLimited = false,
+  }) {
+    return BarcodeLookupResult._(
+      barcode: barcode,
+      usdaDemoKeyRateLimited: usdaDemoKeyRateLimited,
+    );
   }
 
   final String barcode;
   final Food? food;
   final BarcodeLookupSource? source;
+  final bool usdaDemoKeyRateLimited;
 
   bool get found => food != null;
 }
@@ -155,6 +166,11 @@ class BarcodeLookupService {
   String get _effectiveUsdaApiKey =>
       usdaApiKey.trim().isNotEmpty ? usdaApiKey.trim() : defaultUsdaApiKey;
 
+  /// Whether USDA FoodData Central requests are currently using the shared
+  /// default `DEMO_KEY` (which has strict hourly/daily rate limits).
+  bool get isUsingDefaultUsdaDemoKey =>
+      _effectiveUsdaApiKey.toUpperCase() == defaultUsdaApiKey;
+
   void dispose() {
     if (_ownsClient) {
       _httpClient.close();
@@ -205,16 +221,20 @@ class BarcodeLookupService {
     }
 
     // 3. USDA FoodData Central Branded Foods fallback.
-    final OnlineFoodCandidate? usda = await _fetchUsdaBrandedProduct(barcode);
-    if (usda != null) {
-      final Food saved = await saveOnlineCandidateToLocal(usda);
+    final ({OnlineFoodCandidate? candidate, bool demoKeyRateLimited}) usda =
+        await _fetchUsdaBrandedProduct(barcode);
+    if (usda.candidate != null) {
+      final Food saved = await saveOnlineCandidateToLocal(usda.candidate!);
       return BarcodeLookupResult.found(
         saved,
         source: BarcodeLookupSource.usdaFoodDataCentral,
       );
     }
 
-    return BarcodeLookupResult.notFound(barcode);
+    return BarcodeLookupResult.notFound(
+      barcode,
+      usdaDemoKeyRateLimited: usda.demoKeyRateLimited,
+    );
   }
 
   /// Searches Open Food Facts Colombia, falling back to Open Food Facts World
@@ -263,7 +283,11 @@ class BarcodeLookupService {
         return const <OnlineFoodCandidate>[];
       }
     } on OnlineSearchException catch (e) {
-      lastError ??= e;
+      if (e.isUsdaDemoKeyRateLimit) {
+        lastError = e;
+      } else {
+        lastError ??= e;
+      }
       if (e.type == OnlineSearchErrorType.noConnection) {
         rethrow;
       }
@@ -482,17 +506,23 @@ class BarcodeLookupService {
       404 => OnlineSearchErrorType.notFound,
       _ => OnlineSearchErrorType.serverError,
     };
+    final bool isUsdaDemoKeyRateLimit = response.statusCode == 429 &&
+        uri.host == 'api.nal.usda.gov' &&
+        isUsingDefaultUsdaDemoKey;
     AppLogger.error(
       'BarcodeLookupService',
       'HTTP ${response.statusCode} from ${uri.host}',
       StackTrace.current,
-      'Online search non-200 response (${response.body.length} bytes)',
+      isUsdaDemoKeyRateLimit
+          ? 'USDA DEMO_KEY rate limit reached (HTTP 429)'
+          : 'Online search non-200 response (${response.body.length} bytes)',
     );
     throw OnlineSearchException(
       errorType,
       statusCode: response.statusCode,
       endpoint: uri.host,
       detail: 'HTTP ${response.statusCode}',
+      isUsdaDemoKeyRateLimit: isUsdaDemoKeyRateLimit,
     );
   }
 
@@ -583,7 +613,8 @@ class BarcodeLookupService {
     }
   }
 
-  Future<OnlineFoodCandidate?> _fetchUsdaBrandedProduct(String barcode) async {
+  Future<({OnlineFoodCandidate? candidate, bool demoKeyRateLimited})>
+      _fetchUsdaBrandedProduct(String barcode) async {
     try {
       final Uri uri = Uri.https(
         'api.nal.usda.gov',
@@ -600,26 +631,37 @@ class BarcodeLookupService {
           .get(uri, headers: _requestHeaders)
           .timeout(timeout);
 
+      if (response.statusCode == 429 && isUsingDefaultUsdaDemoKey) {
+        AppLogger.warning(
+          'BarcodeLookupService',
+          'USDA DEMO_KEY rate limit reached (HTTP 429) during barcode lookup=$barcode',
+        );
+        return (candidate: null, demoKeyRateLimited: true);
+      }
+
       if (response.statusCode != 200) {
-        return null;
+        return (candidate: null, demoKeyRateLimited: false);
       }
 
       final Object? decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
-        return null;
+        return (candidate: null, demoKeyRateLimited: false);
       }
 
       final Object? rawFoods = decoded['foods'];
       if (rawFoods is! List<dynamic> || rawFoods.isEmpty) {
-        return null;
+        return (candidate: null, demoKeyRateLimited: false);
       }
 
       final Object? first = rawFoods.first;
       if (first is! Map<String, dynamic>) {
-        return null;
+        return (candidate: null, demoKeyRateLimited: false);
       }
 
-      return parseUsdaFood(first, barcode: barcode);
+      return (
+        candidate: parseUsdaFood(first, barcode: barcode),
+        demoKeyRateLimited: false,
+      );
     } catch (e, st) {
       AppLogger.error(
         'BarcodeLookupService',
@@ -627,7 +669,7 @@ class BarcodeLookupService {
         st,
         'USDA FoodData Central lookup failed for barcode=$barcode',
       );
-      return null;
+      return (candidate: null, demoKeyRateLimited: false);
     }
   }
 

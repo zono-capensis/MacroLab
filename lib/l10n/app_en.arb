@@ -3009,6 +3009,10 @@
   "@onlineSearchRateLimitedError": {
     "description": "Error shown when Open Food Facts or USDA returns HTTP 429"
   },
+  "usdaDemoKeyRateLimitedError": "USDA DEMO_KEY request limit reached (HTTP 429). Wait a moment or set your own free USDA API key in Settings.",
+  "@usdaDemoKeyRateLimitedError": {
+    "description": "Warning shown when USDA FoodData Central returns HTTP 429 while using the default DEMO_KEY"
+  },
   "onlineSearchServerError": "The online catalog service returned an error (HTTP {code}). Try again later.",
   "@onlineSearchServerError": {
     "description": "Error shown when online food search returns an HTTP 4xx/5xx error",
@@ -3083,6 +3087,14 @@
   "foodSourceIcbfOfficial": "ICBF (Official)",
   "@foodSourceIcbfOfficial": {
     "description": "Provenance badge label for official ICBF TCAC food composition table entries"
+  },
+  "foodSourceIcbfEstimated": "ICBF (Estimated)",
+  "@foodSourceIcbfEstimated": {
+    "description": "Provenance badge label for ICBF TCAC entries whose values were estimated/adjusted due to a source erratum"
+  },
+  "icbfEstimatedSourceNote": "Estimated values: adjusted from an ICBF TCAC 2018 source erratum (1:3 cooked hydration yield).",
+  "@icbfEstimatedSourceNote": {
+    "description": "Explanatory note shown on foods marked as ICBF (Estimated)"
   },
   "aboutAndAttributionsTitle": "About & Data Sources",
   "@aboutAndAttributionsTitle": {

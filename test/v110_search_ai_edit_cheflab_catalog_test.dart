@@ -21,6 +21,7 @@ import 'package:macrolab/features/food_log/data/barcode_lookup_service.dart';
 import 'package:macrolab/features/food_log/domain/food_nutrition_source.dart';
 import 'package:macrolab/features/food_log/presentation/food_log_providers.dart';
 import 'package:macrolab/features/food_log/presentation/food_search_screen.dart';
+import 'package:macrolab/features/food_log/presentation/widgets/food_search_tabs.dart';
 import 'package:macrolab/l10n/app_localizations.dart';
 
 void main() {
@@ -145,6 +146,114 @@ void main() {
           seenUserAgents.every((String ua) => ua.contains('MacroLab/1.10')),
           isTrue,
         );
+      },
+    );
+
+    test(
+      'flags USDA DEMO_KEY HTTP 429 rate limit on both online search and barcode lookup',
+      () async {
+        final AppDatabase db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+
+        // Default DEMO_KEY hits USDA HTTP 429 after OFF returns empty ->
+        // surfaces isUsdaDemoKeyRateLimit == true.
+        final BarcodeLookupService demoKeyService = BarcodeLookupService(
+          foodDao: db.foodDao,
+          httpClient: MockClient((http.Request req) async {
+            if (req.url.host.contains('openfoodfacts.org')) {
+              return http.Response(jsonEncode(<String, dynamic>{'products': <dynamic>[]}), 200);
+            }
+            return http.Response('{"error":{"code":"OVER_RATE_LIMIT"}}', 429);
+          }),
+        );
+        expect(demoKeyService.isUsingDefaultUsdaDemoKey, isTrue);
+
+        await expectLater(
+          () => demoKeyService.searchOnlineByName('brown rice'),
+          throwsA(
+            isA<OnlineSearchException>()
+                .having(
+                  (OnlineSearchException e) => e.type,
+                  'type',
+                  OnlineSearchErrorType.rateLimited,
+                )
+                .having(
+                  (OnlineSearchException e) => e.isUsdaDemoKeyRateLimit,
+                  'isUsdaDemoKeyRateLimit',
+                  isTrue,
+                ),
+          ),
+        );
+
+        final BarcodeLookupResult barcodeResult =
+            await demoKeyService.lookupBarcode('0012345678905');
+        expect(barcodeResult.found, isFalse);
+        expect(barcodeResult.usdaDemoKeyRateLimited, isTrue);
+
+        // Custom USDA API key hitting 429 must NOT report DEMO_KEY specifically.
+        final BarcodeLookupService customKeyService = BarcodeLookupService(
+          foodDao: db.foodDao,
+          usdaApiKey: 'USER_PERSONAL_KEY',
+          httpClient: MockClient((http.Request req) async {
+            if (req.url.host.contains('openfoodfacts.org')) {
+              return http.Response(jsonEncode(<String, dynamic>{'products': <dynamic>[]}), 200);
+            }
+            return http.Response('{"error":{"code":"OVER_RATE_LIMIT"}}', 429);
+          }),
+        );
+        expect(customKeyService.isUsingDefaultUsdaDemoKey, isFalse);
+        await expectLater(
+          () => customKeyService.searchOnlineByName('brown rice'),
+          throwsA(
+            isA<OnlineSearchException>()
+                .having(
+                  (OnlineSearchException e) => e.type,
+                  'type',
+                  OnlineSearchErrorType.rateLimited,
+                )
+                .having(
+                  (OnlineSearchException e) => e.isUsdaDemoKeyRateLimit,
+                  'isUsdaDemoKeyRateLimit',
+                  isFalse,
+                ),
+          ),
+        );
+      },
+    );
+
+    testWidgets(
+      'displays clear USDA DEMO_KEY 429 warning in InstantSearchResultsView',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            theme: AppTheme.lightTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: InstantSearchResultsView(
+                foodsAsync: const AsyncValue<List<Food>>.data(<Food>[]),
+                canSearchOnline: true,
+                isSearchingOnline: false,
+                hasSearchedOnline: true,
+                onlineSearchError: const OnlineSearchException(
+                  OnlineSearchErrorType.rateLimited,
+                  statusCode: 429,
+                  endpoint: 'api.nal.usda.gov',
+                  isUsdaDemoKeyRateLimit: true,
+                ),
+                onlineResults: const <OnlineFoodCandidate>[],
+                onTapFood: (_) {},
+                onQuickAddFood: (_) {},
+                onSearchOnline: () {},
+                onImportOnlineCandidate: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(find.textContaining('DEMO_KEY'), findsOneWidget);
+        expect(find.textContaining('429'), findsOneWidget);
       },
     );
   });
@@ -415,7 +524,8 @@ void main() {
           seeded.every(
             (Food f) =>
                 f.source == FoodNutritionSource.official.storageValue ||
-                f.source == FoodNutritionSource.icbfOfficial.storageValue,
+                f.source == FoodNutritionSource.icbfOfficial.storageValue ||
+                f.source == FoodNutritionSource.icbfEstimated.storageValue,
           ),
           isTrue,
         );

@@ -4096,6 +4096,12 @@ abstract class AppLocalizations {
   /// **'Too many requests to the online catalog (HTTP 429). Wait a moment and try again.'**
   String get onlineSearchRateLimitedError;
 
+  /// Warning shown when USDA FoodData Central returns HTTP 429 while using the default DEMO_KEY
+  ///
+  /// In en, this message translates to:
+  /// **'USDA DEMO_KEY request limit reached (HTTP 429). Wait a moment or set your own free USDA API key in Settings.'**
+  String get usdaDemoKeyRateLimitedError;
+
   /// Error shown when online food search returns an HTTP 4xx/5xx error
   ///
   /// In en, this message translates to:
@@ -4197,6 +4203,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ICBF (Official)'**
   String get foodSourceIcbfOfficial;
+
+  /// Provenance badge label for ICBF TCAC entries whose values were estimated/adjusted due to a source erratum
+  ///
+  /// In en, this message translates to:
+  /// **'ICBF (Estimated)'**
+  String get foodSourceIcbfEstimated;
+
+  /// Explanatory note shown on foods marked as ICBF (Estimated)
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated values: adjusted from an ICBF TCAC 2018 source erratum (1:3 cooked hydration yield).'**
+  String get icbfEstimatedSourceNote;
 
   /// Settings section heading for app credits and nutritional database attributions
   ///

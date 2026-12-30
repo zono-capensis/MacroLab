@@ -23,6 +23,7 @@ class NutritionSourceBadge extends StatelessWidget {
   ) {
     return switch (source) {
       FoodNutritionSource.icbfOfficial => l10n.foodSourceIcbfOfficial,
+      FoodNutritionSource.icbfEstimated => l10n.foodSourceIcbfEstimated,
       FoodNutritionSource.official => l10n.foodSourceOfficial,
       FoodNutritionSource.usda => l10n.foodSourceUsda,
       FoodNutritionSource.openFoodFacts => l10n.foodSourceOpenFoodFacts,
@@ -35,6 +36,7 @@ class NutritionSourceBadge extends StatelessWidget {
   static IconData iconFor(FoodNutritionSource source) {
     return switch (source) {
       FoodNutritionSource.icbfOfficial => Icons.verified_rounded,
+      FoodNutritionSource.icbfEstimated => Icons.info_outline_rounded,
       FoodNutritionSource.official => Icons.verified_outlined,
       FoodNutritionSource.usda => Icons.account_balance_outlined,
       FoodNutritionSource.openFoodFacts => Icons.public_rounded,
@@ -47,6 +49,7 @@ class NutritionSourceBadge extends StatelessWidget {
   Color _accentColor(ColorScheme colorScheme, MacroColors macroColors) {
     return switch (source) {
       FoodNutritionSource.icbfOfficial => macroColors.calories,
+      FoodNutritionSource.icbfEstimated => macroColors.carbs,
       FoodNutritionSource.official => macroColors.calories,
       FoodNutritionSource.usda => macroColors.protein,
       FoodNutritionSource.openFoodFacts => colorScheme.tertiary,

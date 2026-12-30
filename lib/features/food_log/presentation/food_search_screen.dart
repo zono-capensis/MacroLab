@@ -429,9 +429,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen>
     }
 
     if (result.barcode.isNotEmpty) {
+      final String message = result.usdaDemoKeyRateLimited
+          ? l10n.usdaDemoKeyRateLimitedError
+          : l10n.productNotFoundOffline;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.productNotFoundOffline)));
+        ..showSnackBar(SnackBar(content: Text(message)));
       final Uri createUri = Uri(
         path: AppRoutes.createFood,
         queryParameters: <String, String>{'barcode': result.barcode},

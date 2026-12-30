@@ -27,6 +27,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 
@@ -41,3 +42,6 @@ jobs:
 
       - name: Run automated test suite
         run: flutter test --reporter expanded
+
+      - name: Run ICBF parser Python unit tests
+        run: python3 -m unittest scripts/test_parse_icbf_tcac.py

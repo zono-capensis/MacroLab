@@ -6,6 +6,10 @@ enum FoodNutritionSource {
   /// Official Colombian Food Composition Table (ICBF TCAC 2018).
   icbfOfficial('icbf_official'),
 
+  /// ICBF TCAC 2018 entry whose values were estimated/adjusted due to a
+  /// verified source erratum (e.g. A011 cooked brown rice 1:3 hydration yield).
+  icbfEstimated('icbf_estimated'),
+
   /// Curated local catalog (`colombia_foods.json`) or OCR nutrition label.
   official('official'),
 
@@ -44,6 +48,10 @@ enum FoodNutritionSource {
       case 'icbf (oficial)':
       case 'icbf (official)':
         return FoodNutritionSource.icbfOfficial;
+      case 'icbf_estimated':
+      case 'icbf (estimado)':
+      case 'icbf (estimated)':
+        return FoodNutritionSource.icbfEstimated;
       case 'official':
       case 'ocr':
       case 'label':

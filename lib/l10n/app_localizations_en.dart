@@ -2268,6 +2268,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many requests to the online catalog (HTTP 429). Wait a moment and try again.';
 
   @override
+  String get usdaDemoKeyRateLimitedError =>
+      'USDA DEMO_KEY request limit reached (HTTP 429). Wait a moment or set your own free USDA API key in Settings.';
+
+  @override
   String onlineSearchServerError(int code) {
     return 'The online catalog service returned an error (HTTP $code). Try again later.';
   }
@@ -2320,6 +2324,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodSourceIcbfOfficial => 'ICBF (Official)';
+
+  @override
+  String get foodSourceIcbfEstimated => 'ICBF (Estimated)';
+
+  @override
+  String get icbfEstimatedSourceNote =>
+      'Estimated values: adjusted from an ICBF TCAC 2018 source erratum (1:3 cooked hydration yield).';
 
   @override
   String get aboutAndAttributionsTitle => 'About & Data Sources';

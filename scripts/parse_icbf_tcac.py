@@ -169,10 +169,11 @@ CODE_PATTERN = re.compile(r"^[A-Z]\d{3}$")
 # brown rice hydration (~70% moisture, 123 kcal / 100 g, USDA FDC #169704).
 A011_COOKED_HYDRATION_YIELD = 3.0
 A011_ERRATUM_NOTE = (
-    "ICBF TCAC 2018 p. 42 source erratum: printed dry/raw brown rice composition "
-    "(11.5% moisture, 370 kcal/100 g) under the label 'Arroz integral, cocido, sin sal'. "
-    "Values normalized by 1:3 cooked hydration yield (~123 kcal/100 g) to match "
-    "cooked brown rice."
+    "Estimated cooked values (adjusted from ICBF TCAC 2018 p. 42 source erratum): "
+    "the official table printed dry/raw brown rice composition (11.5% moisture, "
+    "370 kcal/100 g) under the label 'Arroz integral, cocido, sin sal'. Values were "
+    "estimated by dividing by 3 (1:3 cooked hydration yield, ~123 kcal/100 g) and "
+    "are marked as icbf_estimated rather than unaltered official figures."
 )
 
 
@@ -423,6 +424,7 @@ def apply_known_source_errata(
                 if val is not None:
                     digits = 0 if field == "caloriesPer100g" else 1
                     record[field] = round(val / A011_COOKED_HYDRATION_YIELD, digits)
+            record["source"] = "icbf_estimated"
             record["sourceErratumNote"] = A011_ERRATUM_NOTE
             notes.append(
                 "A011 (Arroz integral, cocido, sin sal): applied 1:3 cooked hydration "

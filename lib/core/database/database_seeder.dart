@@ -227,10 +227,18 @@ class IcbfFoodItem {
             (json['preparation'] as String).trim().isNotEmpty
         ? (json['preparation'] as String).trim()
         : null;
-    final String source = json['source'] is String &&
+    final String? sourceErratumNote = json['sourceErratumNote'] is String &&
+            (json['sourceErratumNote'] as String).trim().isNotEmpty
+        ? (json['sourceErratumNote'] as String).trim()
+        : null;
+    final String rawSource = json['source'] is String &&
             (json['source'] as String).trim().isNotEmpty
         ? (json['source'] as String).trim()
         : FoodNutritionSource.icbfOfficial.storageValue;
+    final String source = sourceErratumNote != null &&
+            rawSource == FoodNutritionSource.icbfOfficial.storageValue
+        ? FoodNutritionSource.icbfEstimated.storageValue
+        : rawSource;
 
     return IcbfFoodItem(
       code: code.trim(),
@@ -256,10 +264,7 @@ class IcbfFoodItem {
       magnesiumMg: _nullableNonNegative(json, 'magnesiumMg'),
       zincMg: _nullableNonNegative(json, 'zincMg'),
       rawToCookedRatio: _optionalPositive(json, 'rawToCookedRatio', 1.0),
-      sourceErratumNote: json['sourceErratumNote'] is String &&
-              (json['sourceErratumNote'] as String).trim().isNotEmpty
-          ? (json['sourceErratumNote'] as String).trim()
-          : null,
+      sourceErratumNote: sourceErratumNote,
     );
   }
 
@@ -583,11 +588,13 @@ class DatabaseSeeder {
           // restores true `null`s where v12 wrote false `0.0` and applies
           // verified erratum corrections (e.g. A011 cooked brown rice).
           if (!existing.isCustom &&
-              existing.source == FoodNutritionSource.icbfOfficial.storageValue) {
+              (existing.source == FoodNutritionSource.icbfOfficial.storageValue ||
+                  existing.source ==
+                      FoodNutritionSource.icbfEstimated.storageValue)) {
             final double targetProtein = item.proteinPer100g ?? 0.0;
             final double targetCarbs = item.carbsPer100g ?? 0.0;
             final double targetFats = item.fatsPer100g ?? 0.0;
-            final bool needsRepair =
+            final bool needsRepair = existing.source != item.source ||
                 _nullableDiffers(existing.caloriesPer100g, item.caloriesPer100g) ||
                     _nullableDiffers(existing.proteinPer100g, targetProtein) ||
                     _nullableDiffers(existing.carbsPer100g, targetCarbs) ||
@@ -645,6 +652,7 @@ class DatabaseSeeder {
                   magnesiumMg: Value<double?>(item.magnesiumMg),
                   zincMg: Value<double?>(item.zincMg),
                   rawToCookedRatio: Value<double>(item.rawToCookedRatio),
+                  source: Value<String?>(item.source),
                 ),
               ));
             }
@@ -679,9 +687,7 @@ class DatabaseSeeder {
             magnesiumMg: Value<double?>(item.magnesiumMg),
             zincMg: Value<double?>(item.zincMg),
             rawToCookedRatio: Value<double>(item.rawToCookedRatio),
-            source: Value<String?>(
-              FoodNutritionSource.icbfOfficial.storageValue,
-            ),
+            source: Value<String?>(item.source),
           ),
         );
       }
@@ -712,9 +718,10 @@ class DatabaseSeeder {
       // serving unit in FoodUnits via one batched insert.
       final List<Food> icbfRows = await (db.select(db.foods)
             ..where(
-              ($FoodsTable tbl) => tbl.source.equals(
+              ($FoodsTable tbl) => tbl.source.isIn(<String>[
                 FoodNutritionSource.icbfOfficial.storageValue,
-              ),
+                FoodNutritionSource.icbfEstimated.storageValue,
+              ]),
             ))
           .get();
       final List<FoodUnit> existingUnits = await db.select(db.foodUnits).get();

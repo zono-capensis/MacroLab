@@ -14,7 +14,8 @@
   <a href="https://riverpod.dev"><img src="https://img.shields.io/badge/State-Riverpod-00B4AB" alt="Riverpod" /></a>
   <a href="https://pub.dev/packages/go_router"><img src="https://img.shields.io/badge/Routing-GoRouter-6366F1" alt="GoRouter" /></a>
   <a href="https://github.com/zono-capensis/MacroLab/actions/workflows/ci.yml"><img src="https://github.com/zono-capensis/MacroLab/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/zono-capensis/MacroLab/releases"><img src="https://img.shields.io/badge/Version-v1.12-10B981" alt="Version v1.12" /></a>
+  <a href="https://github.com/zono-capensis/MacroLab/releases"><img src="https://img.shields.io/badge/Version-v1.12.0%2B10%20%2F%20v1.13-10B981" alt="Version v1.12.0+10 / v1.13" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT%20(Code)-blue" alt="MIT License (Code)" /></a>
 </p>
 
 <p align="center">
@@ -48,10 +49,10 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 - **Full Official Nutrition Facts & Kitchen Ergonomics:** Live-scaled `NutritionFactsTable` with `% Daily Value` (saturated/trans fat, cholesterol, sodium, fiber, total & added sugars, Vitamin D, calcium, iron, potassium, plus optional nullable advanced micronutrients **Vitamin B12**, **Magnesium**, **Zinc**, and **Omega-3**), **Raw vs. Cooked** yield conversion, composite recipes with **Batch Meal Prep** by final cooked weight, and an offline 4-meal **Smart Planner** with 1–7 day shopping lists.
 
 ### Colombian Food Catalog (ICBF TCAC 2018) & Barcode Scanning
-- **Official ICBF TCAC 2018 Offline Database (773 Foods):** Integrates the complete **Tabla de Composición de Alimentos Colombianos (ICBF TCAC, 2018)** across all 16 official food groups (`A`–`T`, normalized per 100 g edible portion with raw/cooked preparation metadata and micronutrients) in [`assets/data/icbf_tcac.json`](assets/data/icbf_tcac.json), extracted and validated via [`scripts/parse_icbf_tcac.py`](scripts/parse_icbf_tcac.py). Seeded idempotently into Drift alongside the **232 curated bilingual supermarket staples** in [`assets/data/colombia_foods.json`](assets/data/colombia_foods.json) and badged as **`ICBF (Oficial)`** / **`ICBF (Official)`**. Because `DatabaseSeeder` deduplicates case-insensitively by `nameEs` across the two catalogs (4 exact name overlaps: *aceite de girasol*, *aceite de oliva*, *mantequilla de maní*, and *panela*), a clean database seeds **`1,001` unique offline foods** (`232 + 773 − 4 = 1,001`).
+- **Official ICBF TCAC 2018 Offline Database (773 Foods):** Integrates the complete **Tabla de Composición de Alimentos Colombianos (ICBF TCAC, 2018)** across all 16 official food groups (`A`–`T`, normalized per 100 g edible portion with raw/cooked preparation metadata and nullable micronutrients) in [`assets/data/icbf_tcac.json`](assets/data/icbf_tcac.json), extracted and validated via [`scripts/parse_icbf_tcac.py`](scripts/parse_icbf_tcac.py). Seeded idempotently into Drift alongside the **232 curated bilingual supermarket staples** in [`assets/data/colombia_foods.json`](assets/data/colombia_foods.json) and badged as **`ICBF (Oficial)`** / **`ICBF (Official)`** — while erratum-adjusted entries such as **`A011`** (*Arroz integral, cocido, sin sal*, scaled by 1:3 cooked hydration yield from the PDF p. 42 dry-grain erratum) are explicitly badged as **`ICBF (Estimado)`** / **`ICBF (Estimated)`** with an explanatory note. Because `DatabaseSeeder` deduplicates case-insensitively by `nameEs` across the two catalogs (4 exact name overlaps: *aceite de girasol*, *aceite de oliva*, *mantequilla de maní*, and *panela*), a clean database seeds **`1,001` unique offline foods** (`232 + 773 − 4 = 1,001`).
 - **Pre-Seeded Supermarket & Household Catalog:** [`assets/data/colombia_foods.json`](assets/data/colombia_foods.json) provides 232 bilingual foods with household units (`egg`, `cup`, `tbsp`, `arepa`, `slice`) covering **Colombian fruits, tubers, grains, meats, cheeses, sugar-free drinks/snacks, and D1 / Ara / Éxito / Alpina / Colanta / Alquería / Bimbo / Noel / Zenú / Diana / Roa staples**.
 - **Data Source Attributions:** Transparent credits for **ICBF TCAC (Colombia)**, **USDA FoodData Central (CC0)**, and **Open Food Facts (ODbL)** live in **Settings → About & Data Sources**.
-- **Cascading Barcode & Online Name Lookup (`mobile_scanner`):** Resolves EAN/UPC scans and online name searches in order: **Local SQLite (`FoodDao`) → Open Food Facts Colombia (`co.openfoodfacts.org`) → Open Food Facts World → USDA FoodData Central**, using compliant `User-Agent` headers and typed error diagnostics (distinguishing real offline errors from HTTP `429`/`404`/`5xx`, timeouts, and JSON parse failures) while caching every hit locally.
+- **Cascading Barcode & Online Name Lookup (`mobile_scanner`):** Resolves EAN/UPC scans and online name searches in order: **Local SQLite (`FoodDao`) → Open Food Facts Colombia (`co.openfoodfacts.org`) → Open Food Facts World → USDA FoodData Central**, using compliant `User-Agent` headers and typed error diagnostics (distinguishing real offline errors from HTTP `429`/`404`/`5xx`, timeouts, JSON parse failures, and surfacing an explicit warning when USDA's default `DEMO_KEY` hits HTTP `429`) while caching every hit locally.
 - **Offline Nutrition Label OCR (`google_mlkit_text_recognition`):** Captures printed Colombian INVIMA or US FDA nutrition tables on-device and autofills `CreateFoodScreen` with per-serving-to-100 g normalization.
 
 ### Optional AI Meal Photo Recognition (BYOK Gemini)
@@ -99,7 +100,7 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 
 ---
 
-## Completed Roadmap (`v1.3` → `v1.12`)
+## Completed Roadmap (`v1.3` → `v1.13`)
 
 | Milestone | Key Highlights |
 | --- | --- |
@@ -112,7 +113,8 @@ Every user profile, food item, daily diary entry, recipe, hydration log, supplem
 | **`v1.9`** | **Adaptive Energy Expenditure (`AdaptiveEnergyEngine`):** Pure Dart EWMA longitudinal TDEE estimator vs. Mifflin-St Jeor, 14-day calibration gate, Low/Medium/High confidence grading, `±200 kcal` safety step caps & sex calorie floors, informational non-medical disclaimer, and confirmed one-tap target updates in **Progress** |
 | **`v1.10`** | **UX, Search & Catalog Polish:** Typed online search error diagnostics + Open Food Facts/USDA fallback, proportional gram/portion editing for AI-logged entries, simplified **Log** AppBar + thumb-friendly **Logging Methods** bottom sheet, renamed **Today / Log** (**Hoy / Registro**) tabs, enhanced **ChefLab** preparation form/unit deep links with deduplication, and expanded **232-item** Colombia + D1/Ara/Éxito local food catalog |
 | **`v1.11`** | **Official ICBF TCAC 2018 Seed & Attributions:** Full **773-food** Colombian Food Composition Table (`assets/data/icbf_tcac.json`, reproducible pipeline in `scripts/parse_icbf_tcac.py`), batched idempotent Drift seeding tagged **`ICBF (Oficial)`** (**1,001 unique offline foods** = `232 + 773 − 4` deduplicated overlaps), and **About & Data Sources** attributions (**ICBF TCAC**, **USDA CC0**, **Open Food Facts ODbL**) in Settings |
-| **`v1.12`** | **Deep-Link Security, Unified Adaptive UI & Docs Sync:** Removed query-param trust in `source=widget\|shortcut\|wearos` so all external URIs require explicit confirmation (reserving direct Undo logging for non-exported native channels), merged weekly coaching check-ins into `AdaptiveEnergyCard` on Progress, and synced `AGENTS.md` / `README.md` to Drift `schemaVersion = 12` |
+| **`v1.12`** | **Deep-Link Security, Drift v13 Nullable Nutrients & Portion UX (`1.12.0+10`):** Removed query-param trust in `source=widget\|shortcut\|wearos` so all external URIs require explicit confirmation, merged weekly coaching check-ins into `AdaptiveEnergyCard`, migrated Drift to **`schemaVersion = 13`** (nullable optional nutrients rendered as `—`, merged odd/even ICBF pages, `A011` erratum fix, in-place repair of pre-seeded ICBF rows), and added last-used portion memory & estimated household presets |
+| **`v1.13`** | **Permissions, Provenance Clarity, CI Pinning & License (`v1.13.0`):** Added Android `RECORD_AUDIO` + `RecognitionService` `<queries>` and iOS camera/microphone/speech `UsageDescription` keys, tagged `A011` explicitly as **`ICBF (Estimated)`** (`icbf_estimated`) with explanatory note, added clear USDA `DEMO_KEY` HTTP `429` warnings, pinned CI Flutter SDK (`3.50.4`) + Python parser unit tests, added MIT [`LICENSE`](LICENSE) excluding third-party nutritional data, and synced documentation |
 
 ---
 
@@ -133,8 +135,8 @@ MacroLab follows a **Feature-First** layered architecture with strict domain pur
 ```text
 Presentation  →  Flutter (Material 3) · flutter_riverpod · go_router · fl_chart
      │
-Domain        →  NutritionCalculator · AdaptiveEnergyEngine · PhysiologyEngine · SmartMealPlanner
-                 FoodPortionCalculator · MacroGapMatcher · VoiceMealParser
+Domain        →  core/domain (AdaptiveEnergyEngine) · NutritionCalculator · PhysiologyEngine
+                 SmartMealPlanner · FoodPortionCalculator · MacroGapMatcher · VoiceMealParser
                  AdherenceAnalyticsEngine · PredictiveAnalyticsEngine · BiomarkerAnalytics
                  FormLabWorkoutSummary · FormLabProfileSync · WorkoutBudgetImpact
      │
@@ -187,9 +189,9 @@ flutter run -d linux
 
 ## Testing & Continuous Integration
 
-Every push and pull request to `main` runs the automated **GitHub Actions CI** workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) executing `flutter pub get`, `flutter gen-l10n`, `flutter analyze`, and `flutter test --reporter expanded`.
+Every push and pull request to `main` runs the automated **GitHub Actions CI** workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) pinned to **Flutter `3.50.4`**, executing `flutter pub get`, `flutter gen-l10n`, `flutter analyze`, `flutter test --reporter expanded`, and `python3 -m unittest scripts/test_parse_icbf_tcac.py`.
 
-MacroLab includes an automated suite of **30 test files (187 unit and widget tests)** plus Python parser regression tests (`scripts/test_parse_icbf_tcac.py`) using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3/v11/v12→v13` schema migrations (including the manual `daily_logs` and nullable `foods` rebuilds, in-place repair of pre-seeded ICBF rows including `A011`, nullable `Foods.source`, and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, **ICBF TCAC 2018** JSON integrity (773 foods), `—` rendering for `null` nutrients, idempotent Drift seeding (`232 + 773 − 4 = 1,001` unique foods) & `ICBF (Oficial)` / **About & Data Sources** attributions, typed online search error diagnostics & fallback, AI portion editing & macro rescaling, simplified Log AppBar & unified logging sheet, enhanced ChefLab form/unit deep links, 232-item idempotent Colombia catalog seeding, longitudinal `AdaptiveEnergyEngine` TDEE estimation & unified weekly coaching UI, BYOK Gemini 3.5 text & photo meal estimation, nutrition provenance badges, ChefLab recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`), strict external deep-link confirmation (including spoofed `source=widget|shortcut|wearos`) & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
+MacroLab includes an automated suite of **31 test files (195 unit and widget tests)** plus **5 Python parser regression tests** (`scripts/test_parse_icbf_tcac.py`) using in-memory SQLite (`NativeDatabase.memory()`) covering full Drift `v1/v3/v11/v12→v13` schema migrations (including the manual `daily_logs` and nullable `foods` rebuilds, in-place repair of pre-seeded ICBF rows including `A011` marked `icbf_estimated`, nullable `Foods.source`, and `PRAGMA integrity_check` / `foreign_key_check`), DAOs, **ICBF TCAC 2018** JSON integrity (773 foods), `—` rendering for `null` nutrients, idempotent Drift seeding (`232 + 773 − 4 = 1,001` unique foods) & `ICBF (Oficial)` / `ICBF (Estimado)` / **About & Data Sources** attributions, typed online search error diagnostics (including USDA `DEMO_KEY` HTTP `429` warnings) & fallback, AI portion editing & macro rescaling, simplified Log AppBar & unified logging sheet, enhanced ChefLab form/unit deep links, 232-item idempotent Colombia catalog seeding, longitudinal `AdaptiveEnergyEngine` TDEE estimation & unified weekly coaching UI, BYOK Gemini 3.5 text & photo meal estimation, nutrition provenance badges, ChefLab recipe handoff (`cheflab://recipes` ↔ `macrolab://add-food`), strict external deep-link confirmation (including spoofed `source=widget|shortcut|wearos`) & Undo safety, `AppLogger` secret redaction, incremental JSON merge & bidirectional file sync conflict resolution, `macrolab://quick-log` deep links & Wear OS bridge payloads, clinical biomarkers CRUD, reference range classification & cross-metric charting, nullable advanced micronutrients, SQL Top Contributors by Nutrient, per-meal goals, Total vs. Net Carbs, Mifflin-St Jeor & physiology engines, live `NutritionFactsTable` scaling, FormLab workout import & biometric profile export (`formlab://profile`), OCR/voice parsers, smart meal planning, JSON backup round-trips, PDF export, and core UI widgets.
 
 ```bash
 # Static analysis (must pass with zero issues)
@@ -238,3 +240,11 @@ Explore the full guides on the [**GitHub Wiki**](https://github.com/zono-capensi
 - [**Home**](docs/wiki/Home.md) — Overview, offline-first principles, and guide index.
 - [**Quick Start Tutorial**](docs/wiki/Quick-Start-Tutorial.md) — Setting goals & meals, scanning your first barcode, tracking hydration/sodium, and reading the weight projection chart.
 - [**FormLab Sync Guide**](docs/wiki/FormLab-Sync-Guide.md) — Importing FormLab workouts via `macrolab://sync?payload=...` deep link or JSON (`source` & `schemaVersion: 1`).
+
+---
+
+## License
+
+MacroLab's source code is licensed under the **MIT License** — see [`LICENSE`](LICENSE).
+
+> **Third-Party Nutritional Data:** The MIT License covers only the application source code and scripts, and **does not** cover third-party nutritional datasets (**ICBF TCAC 2018**, **USDA FoodData Central (CC0 1.0)**, and **Open Food Facts (ODbL 1.0)**), which remain governed by their respective terms and attributions.

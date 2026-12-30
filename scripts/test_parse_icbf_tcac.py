@@ -199,6 +199,7 @@ class ParseIcbfTcacTests(unittest.TestCase):
         self.assertEqual(record["carbsPer100g"], 25.8)
         self.assertEqual(record["fatsPer100g"], 0.9)
         self.assertEqual(record["fiberPer100g"], 1.2)
+        self.assertEqual(record["source"], "icbf_estimated")
         self.assertIn("sourceErratumNote", record)
         self.assertTrue(any("A011" in note for note in notes))
 
@@ -209,6 +210,7 @@ class ParseIcbfTcacTests(unittest.TestCase):
         by_code = {item["code"]: item for item in data}
 
         self.assertEqual(by_code["A011"]["caloriesPer100g"], 123.0)
+        self.assertEqual(by_code["A011"]["source"], "icbf_estimated")
         self.assertIn("sourceErratumNote", by_code["A011"])
         self.assertIsNone(by_code["A002"]["fiberPer100g"])
         self.assertIsNone(by_code["A002"]["sodiumMgPer100g"])
